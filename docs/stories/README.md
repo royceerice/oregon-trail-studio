@@ -1,8 +1,8 @@
 # Story scripts
 
-One full script for each of the first eight stories in the [game plan](../GAMEPLAN.md#the-ten-stories). The two added on 2026-12-22, Jay and Silent Bob and Harold & Kumar, have none yet. A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
+One full script for each of the ten stories in the [game plan](../GAMEPLAN.md#the-ten-stories). A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
 
-## The eight, in suggested build order
+## The ten, in suggested build order
 
 | # | Story | Chapters | Scenes | Choices | Why here |
 |---|---|---|---|---|---|
@@ -14,8 +14,10 @@ One full script for each of the first eight stories in the [game plan](../GAMEPL
 | 6 | [EuroTrip](eurotrip.md) | 6 | 41 | 111 | Simple rules, but the most new pictures: seven cities |
 | 7 | [The Long Way North](the-long-way-north.md) (Road 96 style) | 5 | 42 | 119 | Best once scenes can come in a random order |
 | 8 | [Blow](blow.md) | 6 | 37 | 98 | The longest road, and based on real people. It needs the most care |
+| 9 | [Jay and Silent Bob](jay-and-silent-bob.md) | 5 | 35 | 96 | Added later. Simple rules, one desert and one ape, so it could move up |
+| 10 | [Harold & Kumar](harold-and-kumar.md) | 5 | 33 | 87 | Added later. Takes one night, so it is best once scenes can follow each other within a day |
 
-Scenes include the endings: five in every story. Together that is 295 scenes, 778 choices and about 61,000 words of game text. One play of a story shows 24 to 32 scenes at most, so nobody sees all of it the first time.
+Scenes include the endings: five in every story. Together that is 363 scenes, 961 choices and about 77,000 words of game text. One play of a story shows 24 to 32 scenes at most, so nobody sees all of it the first time.
 
 The three "style" stories are original, with their own names and worlds.
 
@@ -71,22 +73,22 @@ These come from how the Studio and the game work today. Keep to them when you ch
 
 | Need | Stories | Game plan |
 |---|---|---|
-| Table games: several rounds on one page | All eight | Step 4 |
-| Scenery for each town and road | All eight. The roads look the way their scripts say. Towns look like Fort Kearny until you pick a look for them in the Studio | **Done** on 2026-12-22 (step 2) |
-| A car, bus or plane | All eight. The sail wagon needs no oxen and can stand in, but has not been tried in a campaign | Step 5 |
-| Words other than "wagon" | All eight | Step 6 |
-| New items | Fear and Loathing, EuroTrip, Salt and Silver, Last Full Tank, Long Way North | **Done** on 2026-12-22 (step 3). A script's [new items] become real ones |
+| Table games: several rounds on one page | All ten | Step 4 |
+| Scenery for each town and road | All ten. The roads look the way their scripts say. Towns look like Fort Kearny until you pick a look for them in the Studio | **Done** on 2026-12-22 (step 2) |
+| A car, bus or plane | All ten. The sail wagon needs no oxen and can stand in, but has not been tried in a campaign | Step 5 |
+| Words other than "wagon" | All ten | Step 6 |
+| New items | Fear and Loathing, EuroTrip, Salt and Silver, Last Full Tank, Long Way North, Jay and Silent Bob, Harold & Kumar | **Done** on 2026-12-22 (step 3). A script's [new items] become real ones |
 | Choosing who leaves and who comes back | Vegas Vacation, Blow, Last Full Tank | **Done** on 2026-12-22. A choice names the traveler, in a script and in the Studio |
 | Hunting started from a scene | Salt and Silver, later Last Full Tank | Step 4 |
 | Scenes in a random order | Long Way North | After step 1 |
 | **A new traveler name halfway** | Long Way North | **Not in the plan yet.** The text can carry the names |
-| **A story that takes one night** | Harold & Kumar (no script yet) | **Not in the plan yet.** The game plays one scene per morning |
+| **A story that takes one night** | Harold & Kumar | In the plan as an open question. The game plays one scene per morning, so for now [the text tells the time](harold-and-kumar.md#one-night-many-mornings) |
 | **Jumping the calendar by years** | Blow | **Not in the plan yet.** The text can say the year |
-| Reading a script into the Studio | All eight | **Done** on 2026-12-22. See [Starting a story in the Studio](#starting-a-story-in-the-studio) |
-| A lab run after the year 2000 | EuroTrip, Last Full Tank | Only simulated so far |
+| Reading a script into the Studio | All ten | **Done** on 2026-12-22. See [Starting a story in the Studio](#starting-a-story-in-the-studio) |
+| A lab run after the year 2000 | EuroTrip, Last Full Tank, Jay and Silent Bob, Harold & Kumar | Only simulated so far |
 | A lab run with a party of one or three | Long Way North, Blow | Only simulated so far |
 
-**Made once, used again:** Las Vegas (three stories), the dam and the slot machine (two), a car (five), the desert roads (all but two).
+**Made once, used again:** Las Vegas (three stories), the dam and the slot machine (two), a car (six), the desert roads (all but three).
 
 ## Starting a story in the Studio
 
@@ -114,18 +116,20 @@ It is now a normal campaign. Changing it does not change the script, and picking
 
 ## How these were checked
 
-On 2026-12-21 every script was turned into a campaign project by a throwaway tool and passed the Studio's own checks (`campaignLegs`, `compileCampaign`, `compileCampaignStory`). Each story was then played 20,000 times with random choices: nobody got stuck, and every choice came up with both of its results. It was also played 2,000 times for each ending, choosing whatever helps to reach it, and every ending can be reached.
+On 2026-12-21 the first eight scripts were each turned into a campaign project by a throwaway tool and passed the Studio's own checks (`campaignLegs`, `compileCampaign`, `compileCampaignStory`). Each story was then played 20,000 times with random choices: nobody got stuck, and every choice came up with both of its results. It was also played 2,000 times for each ending, choosing whatever helps to reach it, and every ending can be reached.
 
-On 2026-12-22 the same eight went through the Studio's own import. They pass every check the Studio makes before staging, and a test (`work/story-import-test.mjs`) repeats this for all eight. One of them, Vegas Vacation, was also imported, played to an ending, saved, staged and built through the Studio's page in a browser.
+On 2026-12-22 the same eight went through the Studio's own import. They pass every check the Studio makes before staging, and a test (`work/story-import-test.mjs`) repeats this for every script in this folder. One of them, Vegas Vacation, was also imported, played to an ending, saved, staged and built through the Studio's page in a browser.
+
+Jay and Silent Bob and Harold & Kumar were written later that day, straight for the import. Both pass the same checks. In 20,000 random plays of each, nobody got stuck, every choice came up with both of its results, and all five endings were found by chance. Neither has been opened in the Studio's page yet.
 
 Each script was also read through once for scenes that mention something the player may not have done. Some will have been missed.
 
 **None of it has run in the game.**
 
-The hardest endings to find are *A full table* in Salt and Silver, which needs all three monsters spared, and *The road south* in The Long Way North. They are meant to be the reward for a second play.
+The hardest endings to find are *A full table* in Salt and Silver, which needs all three monsters spared, *The road south* in The Long Way North, and *Thirty each* in Harold & Kumar, which needs you to say no to almost everybody who offers you food. They are meant to be the reward for a second play.
 
 The film plots were checked against their Wikipedia summaries. The dialogue is new.
 
 ## Before sharing
 
-The five film stories use other people's titles and characters. Each script ends with replacement names for sharing, and Blow already uses invented ones because the film is about real people. New music and the owner's own pictures are needed too.
+The seven film stories use other people's titles and characters. Each script ends with replacement names for sharing, and Blow already uses invented ones because the film is about real people. New music and the owner's own pictures are needed too.

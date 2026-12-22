@@ -105,7 +105,7 @@ Three kinds, easiest first:
 
 ## The ten stories
 
-**Full scripts (chapters, scenes, dialogue, choices and their results, branches, missions, endings) of the first eight are in [stories/](stories/README.md).** Jay and Silent Bob and Harold & Kumar have no script yet. The table below is the short version: first drafts, written from memory of the originals, for the owner to change. Where the two differ, the script is newer. "Own changes" are what make each one play differently.
+**Full scripts (chapters, scenes, dialogue, choices and their results, branches, missions, endings) of all ten are in [stories/](stories/README.md).** The table below is the short version: first drafts, written from memory of the originals, for the owner to change. Where the two differ, the script is newer. "Own changes" are what make each one play differently.
 
 | Story | Route | Vehicle and supplies | Minigames | Own changes |
 |---|---|---|---|---|
@@ -125,7 +125,7 @@ The three "style" stories add two needs to the plan:
 - **Memory between runs** (Road 96): remembered facts belong to one run today. Whether anything can carry over to the next run has to be tested.
 
 Harold & Kumar adds one more:
-- **A story that takes one night.** The game plays one scene per morning, so a story of 25 scenes takes 25 days on its calendar. Either the text treats each day as an hour, or scenes learn to follow each other on the road within a day. Not tried yet.
+- **A story that takes one night.** The game plays one scene per morning, so a story of 25 scenes takes at least 25 days on its calendar. [The script](stories/harold-and-kumar.md#one-night-many-mornings) solves it with text: every scene says what time it is, and stands for about an hour of the night or less. Still open: scenes that follow each other on the road within a day, and a night sky. Not tried in the game yet.
 
 "Meters" such as sanity or heat are remembered numbers shown in scene text at first. A bar on the travel screen is a later test.
 
