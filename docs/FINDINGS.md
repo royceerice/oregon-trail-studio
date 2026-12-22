@@ -31,6 +31,14 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
    - Which event is waiting is not proven. It comes straight after `DayChangeEnd`, so the morning event `E_StartDay` is the first suspect.
    - Try next: leave the game alone while an event is waiting. The probe calls `SetEventContinue` every tick and `EndEvent` every 40, which may be what blocks it. `eventinfo=1` in the expect file logs what is running.
 
+## Family and story regression (Codex)
+
+- **GAME** The original trail played The suitcase, The clerk and Dice behind the barn on days 1, 2 and 4 with six active relationships. Each scene returned to the family hub. The clerk charged $20 because the suitcase was kept. All six encoded pairs and both StudioFact values shared ZZStudioFamily. No repeat through day 6 (124 miles). The probe advanced unrelated stock events, including EndEvent timeouts.
+- **GAME** Loading the day 3 Kansas River save in a fresh process retained both facts, story position and six pairs. The day 4 hub opened and mileage passed 104. A separate run hung there before reload.
+- **GAME** GetEventMenuOptions can report zero during a visible choice. The English button widgets distinguish the morning hub from the previous story result, whose scene number can still be set.
+- **OUT** Leaving the pending queue alone and calling NotifySpeechBubblesFinished did not release the day 4 queue at mile 104. Sim was disabled, events allowed, game unpaused. The same notification after wagon wear at mile 99 did not restart travel either (travel scale 4, route progress fixed at 21.13).
+- **OPEN** A pass without a stall does not prove a recovery. Look for the actual resume log and subsequent mileage or a new menu.
+
 ## Story pages and the morning event
 
 - **GAME** An event with a `Quest` runs only while that quest is active. The morning event `Trigger/E_StartDay` was given `S01_Winter`, which only Winter Migration starts, so scenes never played on other journeys. The fix is our own quest `ZZStudioStory` (`installStoryQuest`), or `ZZStudioFamily` when families are on. Control: the same pack with the quest put back shows no scene in 6 days.
