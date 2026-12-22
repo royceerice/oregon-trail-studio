@@ -29,6 +29,7 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
    - **OUT** Our story pack as the cause: a pack that changes nothing hung in the same way on day 8. It is frequent: all four long runs of the choices pack on 2026-12-21 (days 5 to 7) and one of three runs of the empty pack. That is too few to say whether our pack makes it more likely.
    - Not seen in the 1971 and 1852 campaigns. In the 1971 run, mornings without a scene passed in one tick.
    - Which event is waiting is not proven. It comes straight after `DayChangeEnd`, so the morning event `E_StartDay` is the first suspect.
+   - **GAME** Seen in a campaign too, on 2026-12-22: at the end of a leg, with the "leg COMPLETED" map still open, the leaving event was waiting and never started. So the open map is a new suspect.
    - Try next: leave the game alone while an event is waiting. The probe calls `SetEventContinue` every tick and `EndEvent` every 40, which may be what blocks it. `eventinfo=1` in the expect file logs what is running.
 
 ## Story pages and the morning event
@@ -71,7 +72,15 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 
 ## Scenery
 
-- **FILES** Every campaign road copies `Route04` and every town copies `FortKearny`, which is why they look alike. Scenery is chosen by `VisualLink`, a row name in `DT_RouteTableData` or `DT_LocationTableData`. The game has 39 road sceneries and 63 town scenes.
+- **FILES** A road's look is `Routes.DepartureVisualLink` and `ArrivalVisualLink`, a row of `DT_RouteTableData` (trail tiles, background, horizon, hunting ground). A town's look is `LocationVisuals.VisualLink`, a row of `DT_LocationTableData` (one level). The game has 39 road looks and 63 town looks, one of each a test row. All are listed with plain names in `scenery.mjs`.
+- **GAME** A campaign's own town can wear any of these looks. Seen on 2026-12-22: a town with `CT_LakeTahoe` stands at the lake, one with `FortLaramie` at Fort Laramie.
+- **FILES** The rest of a landscape does not come with the look. It is set by other fields of the road's row: `Region` (weather, animals, wear, hygiene), `EventTagGroup` (which chance events can come), `FishingEnvironment`, `FishingFishGroup`, `IllnessGroup`. `scenery.mjs` sets them together, with the values of the game's own roads in such country.
+- **GAME** Campaigns used to copy Fort Kearny's arrival and leaving pages, so every town greeted the party with "ENTERING FORT KEARNY". Each town now has its own events (`E_<town>_Arrive`, `_Leave`). The arrival page was seen with the town's own name and text.
+- **FILES** Fort Kearny's arrival also let the player heal one traveler. Only 4 of the game's 55 arrivals do. It is now a choice per town (`heal`).
+- **GAME** The picture runs behind the journey at the probe's 10x speed: the game says the wagon is in the next town while the screen still shows the last one. **Never judge a look from a frame taken at 10x.** `places=1` and `tour=1` in the expect file travel at the game's own speed.
+- **GAME** Weather can be set by a scene: `SetSkyConfig` and `SetWeatherConfig` before its page. Heavy rain was on the scene's page, on the road after it and in the next town the same day. The pairs in `WEATHER` (`public/scene-rules.mjs`) are the game's own.
+- **FILES** The picture filters (`DT_VisualFilters`: black and white, old paper, painted, green screen, poster) are a setting of the player's profile. No event can set one, so story files alone cannot limit a filter to one story.
+- **FILES** No event sets the clock. Time of day comes from the start hour and from "hours pass" (`AddTime`).
 - **FILES** The fog tables (`DT_RouteFog`, `DT_LocationFog`) are keyed by those same scenery names, not by road or town ids. New roads and towns need no fog rows of their own.
 - **GAME** World drawing can be switched off as a whole: `BPFL_UI_Menu_Functions.SetGameRendering`, which calls the engine's `SetEnableWorldRendering`. Read it with `GameplayStatics:GetEnableWorldRendering`. The shop, map, party, contracts, hunting and pause screens use it.
 - **GAME** **Solved: story pages over black instead of scenery, in campaigns only.** It was the lab probe, not the campaign.
