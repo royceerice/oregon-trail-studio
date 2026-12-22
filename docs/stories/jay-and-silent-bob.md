@@ -11,12 +11,12 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | June 2001. Years after 2000 have only been simulated, so this one needs an early lab run |
 | **Party** | Silent Bob (leader): Carpenter, Kind, Brilliant. Jay: Adventurer, Egotistical, Funny |
 | **Vehicle** | On foot, by thumb, a stolen van with a lobster on the roof. Until those exist: the sail wagon |
-| **Start with** | $11, Clothes, [First issue], 200 Foodstuffs (in the coat) |
+| **Start with** | $11, Clothes, [First issue], 200 Foodstuffs (in the coat), 15 Toolbox (also in the coat) |
 | **Goal text** | Stop the film. Choose your words. |
 | **Final text** | The wall outside the store. It kept your place. |
 | **What makes it different** | You play the one who does not talk. Jay talks, and it costs you. You have one speech in the whole story, and who you give it to decides the ending |
 
-**Food.** Two people eat 8 pounds a day, for about 75 days, and eleven dollars does not buy that. So every way through the story hands out enough: 200 pounds in the coat at the start, 150 from the first lift (2.3a, 2.3b), 200 in the back of the lobster van (3.6) and 100 at the studio (5.2a, 5.2b). Keep the total when you change one of these scenes.
+**Food.** Two people eat 8 pounds a day, for about 75 days, and eleven dollars does not buy that. So every way through the story hands out enough: 200 pounds in the coat at the start, 150 from the first lift (2.3a, 2.3b), 200 in the back of the lobster van (3.6) and 100 at the studio (5.2a, 5.2b). Keep the total when you change one of these scenes. The wagon wears out as it goes: some 15 to 25 of its 36 places break on the way, and what lay there has to go somewhere else. So the party also starts with 15 pieces of a toolbox. Each one mends one place. Without them the food soon has no room.
 
 ## The heart of it
 

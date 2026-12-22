@@ -11,12 +11,12 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | August 1996 |
 | **Party** | Butt-Head (leader): Adventurer, DimWitted, Slack. Beavis: Prospector, DimWitted, Pugnacious |
 | **Vehicle** | On foot, tour bus, the trunk of a car. Until those exist: the sail wagon |
-| **Start with** | $3, 200 Corn (as nachos) |
+| **Start with** | $3, 200 Corn (as nachos), 18 Toolbox (from shop class) |
 | **Goal text** | Find the TV. |
 | **Final text** | The couch is where you left it. |
 | **What makes it different** | Being clever is no help. Low Wit opens choices, and *Dumb luck* solves what brains cannot |
 
-**Food.** Two people eat 8 pounds a day, for about 75 days, and these two cannot pay for it. So every way through the story hands out enough: 200 pounds of nachos at the start, 150 pounds on the bus (2.5a, 2.5b), 100 before the desert (3.5a, 3.5b), 100 on the way to Washington (4.5a, 4.5b) and 150 there (5.3a, 5.3b). Keep the total when you change one of these scenes.
+**Food.** Two people eat 8 pounds a day, for about 75 days, and these two cannot pay for it. So every way through the story hands out enough: 200 pounds of nachos at the start, 150 pounds on the bus (2.5a, 2.5b), 100 before the desert (3.5a, 3.5b), 100 on the way to Washington (4.5a, 4.5b) and 150 there (5.3a, 5.3b). Keep the total when you change one of these scenes. The wagon wears out as it goes: some 15 to 25 of its 36 places break on the way, and what lay there has to go somewhere else. So the party also starts with 18 pieces of a toolbox. Each one mends one place. Without them the food soon has no room.
 
 ## The heart of it
 

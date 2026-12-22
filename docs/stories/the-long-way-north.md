@@ -13,12 +13,12 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | July to September 1991 |
 | **Party** | One traveler, called Runaway: Guide, Brilliant, Optimistic. Each chapter gives them a new name in the text. A party of one has only been simulated, so this needs an early lab run |
 | **Vehicle** | On foot, hitchhiking, bus, a borrowed car. Until those exist: the sail wagon |
-| **Start with** | $25, Clothes, Water, 100 Foodstuffs (in the bag) |
+| **Start with** | $25, Clothes, Water, 100 Foodstuffs (in the bag), 18 Toolbox |
 | **Goal text** | Go north. |
 | **Final text** | On the last morning of summer, the road is full of people, and none of them are hiding. |
 | **What makes it different** | Five short runs in one journey. The country remembers everything |
 
-**Food.** A runaway eats 4 pounds a day, and the five runs take about 85 days. So each of the five sets out with food: Ines has 100 pounds at the start, Tomas, Noor and Jonah pack 80 each (2.1, 3.1, 4.1) and Mika packs 100 (5.1), whichever choice you make. Keep the total when you change one of these scenes.
+**Food.** A runaway eats 4 pounds a day, and the five runs take about 85 days. So each of the five sets out with food: Ines has 100 pounds at the start, Tomas, Noor and Jonah pack 80 each (2.1, 3.1, 4.1) and Mika packs 100 (5.1), whichever choice you make. Keep the total when you change one of these scenes. The wagon wears out as it goes: some 15 to 25 of its 36 places break on the way, and what lay there has to go somewhere else. So the party also starts with 18 pieces of a toolbox. Each one mends one place. Without them the food soon has no room.
 
 **Why one journey and not five.** Whether anything can be remembered between separate journeys has not been tested. Five chapters inside one journey need nothing new: remembered facts already last from start to finish. If carrying over between runs is proven later, the chapters can be split.
 

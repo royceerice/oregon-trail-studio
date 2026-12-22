@@ -13,12 +13,12 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | 2087. Years after 2000 have only been simulated, so this one needs an early lab run |
 | **Party** | Wren (leader): Carpenter, Heroic, Pessimistic. Tick: Prospector, Wily, Messy. Mother Oda: Physician, Religious, Kind. Boone: Trapper, Athletic, Pugnacious |
 | **Vehicle** | One armored car, called the Widow. Until it exists: the sail wagon, which honestly fits |
-| **Start with** | $0, Water, Ammunition, Toolbox, 300 Hardtack |
+| **Start with** | $0, Water, Ammunition, 12 Toolbox, 300 Hardtack |
 | **Goal text** | Find the crew. Find the green. |
 | **Final text** | You switch the engine off. For the first time in years, you can hear water. |
 | **What makes it different** | Fuel replaces food. Every stranger can be helped, robbed or left, and word gets around |
 
-**Food.** Everybody in the car eats 4 pounds a day, for about 75 days, and nobody here has any money. So every way through the story hands out enough for the people who are aboard: 300 pounds of hardtack at the start, 200 of smoked lizard from the raiders (2.3, or 100 without Oda), 200 of tinned beef from the refinery (3.3), 100 of mushrooms from the church (4.3) and 150 of apples from the Hedge (5.3). If somebody comes back earlier than now, add 4 pounds for every day.
+**Food.** Everybody in the car eats 4 pounds a day, for about 75 days, and nobody here has any money. So every way through the story hands out enough for the people who are aboard: 300 pounds of hardtack at the start, 200 of smoked lizard from the raiders (2.3, or 100 without Oda), 200 of tinned beef from the refinery (3.3), 100 of mushrooms from the church (4.3) and 150 of apples from the Hedge (5.3). If somebody comes back earlier than now, add 4 pounds for every day. The wagon wears out as it goes: some 15 to 25 of its 36 places break on the way, and what lay there has to go somewhere else. So the party also starts with 12 pieces of a toolbox. Each one mends one place. Without them the food soon has no room.
 
 ## The heart of it
 
