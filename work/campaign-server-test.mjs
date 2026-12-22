@@ -15,13 +15,13 @@ process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 fs.mkdirSync('work/trial', {recursive: true});
 const root = fs.mkdtempSync(path.resolve('work/trial/campaign-'));
 console.log(root);
-const server = spawn(process.execPath, ['server.mjs'], {env: {...process.env, PORT: '3498', GAME_DIR: root, STUDIO_WORKSPACE: path.join(root, 'workspace')}, stdio: ['ignore', 'pipe', 'inherit']});
+const server = spawn(process.execPath, ['server.mjs'], {env: {...process.env, PORT:process.env.STUDIO_TEST_PORT||'3498', GAME_DIR: root, STUDIO_WORKSPACE: path.join(root, 'workspace')}, stdio: ['ignore', 'pipe', 'inherit']});
 const api = async (p, body, method = body ? 'POST' : 'GET') => {
-  const res = await fetch('http://localhost:3498' + p, {method, headers: {'Content-Type': 'application/json'}, body: body && JSON.stringify(body)});
+  const res = await fetch('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'' + p, {method, headers: {'Content-Type': 'application/json'}, body: body && JSON.stringify(body)});
   return {status: res.status, json: await res.json()};
 };
 try {
-  await new Promise(r => server.stdout.once('data', r));
+  await new Promise((r, no) => { server.stdout.once('data', r); server.once('exit', () => no(Error('The test server did not start. Is its port in use?'))); });
   const {demoCardArt, demoMarkerArt} = await import('./campaign-card-demo.mjs');
   const project = JSON.parse(fs.readFileSync('work/campaign-demo.json'));
   Object.assign(project, {id: 'server-campaign-test', story: [], scenes: [], profile: 'Default'});

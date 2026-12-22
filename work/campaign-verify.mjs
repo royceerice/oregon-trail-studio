@@ -1,6 +1,8 @@
 // Checks the campaign probe logs (work/native-lab/campaign-<phase>.log) and saves against
 // campaign-expect.txt (written by work/native-campaign-lab.mjs).
 //   node work/campaign-verify.mjs <campaign-expect.txt> <labdir> menu,travel,reload,stock
+import {slots,unpack} from '../family-state.mjs';
+import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 const [expectFile, dir, phaseList] = process.argv.slice(2);
@@ -121,9 +123,43 @@ for (const phase of phaseList.split(',')) {
     const pages = [...log.matchAll(/^story page (\d+) (.+) day (\d+) options (\d+) text (.*)$/gm)].map(m => {
       const t = want.map(w => w.title).filter(t => m[2].startsWith(t + ' at ')).sort((a, b) => b.length - a.length)[0] ?? m[2].slice(0, m[2].lastIndexOf(' at '));
       return {title: t, at: m[2].slice(t.length + 4), day: +m[3], options: +m[4], text: m[5]};
-    });
+    }).filter(p => !/^scene \d{5}$/.test(p.title)); // the pages shown after a choice (choices-verify.mjs)
+    const picks = Object.fromEntries((E.picks || '').split(';').filter(Boolean).map(x => [x.slice(0, x.lastIndexOf(':')), x.slice(x.lastIndexOf(':') + 1)]));
     const over = log.match(/^story over on day (\d+) after (\d+) miles, last scene day (\S+)$/m);
     const save = () => JSON.parse(fs.readFileSync(path.join(dir, 'campaign-report.txt.lastsave'), 'utf8')).TrailRun?.[E.scenario];
+    if (E.cargoreload) {
+      const run = raw=>JSON.parse(raw).TrailRun[E.scenario];
+      const original=run(fs.readFileSync(path.join(dir,'campaign-report.txt.cargo-save'),'utf8'));
+      const displaced=original.Inventory.filter(i=>i.Position.some(x=>x<0));
+      const saves=fs.readFileSync(path.join(dir,'campaign-report.txt.saves'),'utf8').split(/\r?\n/)
+        .filter(l=>l.startsWith('save ')).map(l=>run(l.slice(5)));
+      need(displaced.length>0 && /^repacked .*unplaced=false/m.test(log) &&
+        saves.some(r=>displaced.every(i=>r.Inventory.some(j=>j.Item===i.Item && j.Count===i.Count && j.Position.every(x=>x>=0)))),
+        'displaced items saved back on the wagon');
+      need(over && +over[2]>0, 'wagon advanced after cargo recovery');
+    }
+    if (E.familyreload) {
+      const before=JSON.parse(fs.readFileSync(path.join(dir,'campaign-report.txt.family-save'),'utf8')).TrailRun[E.scenario].Quests[E.storyquest].Variables;
+      const after=save()?.Quests?.[E.storyquest]?.Variables;
+      const facts=Object.keys(before).filter(k=>k.startsWith('StudioFact'));
+      need(/^fed /m.test(log) && /^save /m.test(log) && facts.length>=2 && after && facts.every(k=>after[k]===before[k]) && (E.resumeScene ? after.SearchCount!==before.SearchCount : after.SearchCount===before.SearchCount) && slots.every(k=>unpack(after[k])), 'reload retained facts and six pairs with expected story progress');
+      need(/^family hub day /m.test(log) && over && over[3]!=='nil' && +over[1]>=+over[3]+2, 'family menu continued for two days after reload or last scene');
+      if(!E.resumeScene){
+        need(!pages.length,'finished story did not repeat on reload');
+        continue;
+      }
+    } else if (E.familyhub) {
+      const days = new Set([...log.matchAll(/^family hub day (\d+) /gm)].map(m=>Number(m[1])));
+      need(pages.length>0 && pages.every(p=>days.has(p.day)), 'family hub following each scene on days '+[...days].join(', '));
+      const trace = path.join(dir,'campaign-report.txt.saves');
+      execFileSync(process.execPath,['work/choices-verify.mjs',expectFile.replace(/-expect\.txt$/,'.json'),trace],{stdio:'inherit'});
+      // Replay from the first native save after the final choice, before any subsequent morning.
+      const lines = fs.readFileSync(trace,'utf8').split(/\r?\n/);
+      const lastPick = lines.findLastIndex(line=>line.startsWith('pick '));
+      const checkpoint = lines.slice(lastPick+1).find(line=>line.startsWith('save '));
+      need(lastPick>=0 && !!checkpoint,'post-choice reload checkpoint');
+      if(checkpoint && !errors.length)fs.writeFileSync(path.join(dir,'campaign-report.txt.family-save'),checkpoint.slice(5));
+    }
     if (E.storynone) {
       // Controls (work/journey-server-test.mjs --keep): the same journey on quest S01_Winter, and the stock trail.
       need(!pages.length && over, 'control (' + E.storynone + '): no scene in ' + (over ? over[1] : '?') + ' days');
@@ -135,11 +171,11 @@ for (const phase of phaseList.split(',')) {
       const p = pages[i];
       if (!p) continue;
       if (w.towns !== '*') need(w.towns.split(',').includes(p.at), w.title + ' waits for its town (shown at ' + p.at + ')');
-      need(i === want.length - 1 || log.includes('story chose 1 in ' + w.title), w.title + ': first choice taken');
+      need(i === want.length - 1 || log.includes('story chose ' + (picks[w.title] || 1) + ' in ' + w.title), w.title + ': choice ' + (picks[w.title] || 1) + ' taken');
       // Whether the page's widgets were on screen is reported, not required: in the lab the travel
       // screen is sometimes hidden after the probe drives a town (WBP_Stage only), whatever the event
       // does; e.g. the same opening scene drew after a departure through the map and not after SetRoute.
-      const shown = log.match(new RegExp('^story chose 1 in ' + w.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\(page on screen (\\d+) ticks\\)$', 'm'));
+      const shown = log.match(new RegExp('^story chose \\d in ' + w.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\(page on screen (\\d+) ticks\\)$', 'm'));
       console.log('note ' + w.title + ': page on screen ' + (shown ? shown[1] : '?') + ' ticks' + (shown && +shown[1] === 0 ? ' (the lab had the travel screen hidden)' : ''));
     }
     const days = 'days ' + pages.map(p => p.day).join(',');
@@ -153,12 +189,14 @@ for (const phase of phaseList.split(',')) {
     if (E.storystock) {
       need(over && over[3] !== 'nil' && +over[1] >= +over[3] + 2, 'no scene repeats in the two days after the last one (day ' + over?.[3] + ' to ' + over?.[1] + ')');
       const kept = save()?.Quests?.[E.storyquest]?.Variables?.SearchCount;
-      need(kept === +E.storyend, 'the save holds the finished journey (' + E.storyquest + ' SearchCount ' + kept + ')');
+      if (E.storyend) need(kept === +E.storyend, 'the save holds the finished journey (' + E.storyquest + ' SearchCount ' + kept + ')');
     } else need(/^story done$/m.test(log) && /^reached finish/m.test(log), 'story run reached ' + E.finish);
   }
   if (phase === 'stock') {
     const start = (log.match(/^stock start.*$/m) || [''])[0];
     need(/ options (.*,)?Route01\(78\.0\)(,|$)/.test(start), 'default journey still offers the stock Independence road');
+    const sold = (log.match(/^stock shop (\d+) (.*)$/m) || ['', '0', '']);
+    need(+sold[1] > 0 && !/ZZStudio/.test(sold[2]), 'the first shop of the original trail sells its own ' + sold[1] + ' goods and nothing from the studio');
     // With a branch in the same pack (branchroads=), the default journey also offers the branch's own
     // entry road, and nothing else from the studio.
     const allowed = (E.branchroads || '').split(',').filter(Boolean), studio = [...start.matchAll(/(ZZStudio\w+)\(/g)].map(m => m[1]);

@@ -16,7 +16,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {compileBranch} from '../native-branch.mjs';
 import {compileNativeMap, MARKERS} from '../native-map.mjs';
-import {compileCampaign, DBFILE, CSV} from '../native-campaign.mjs';
+import {compileCampaign, DBFILE, CSV, EVENT_CSV} from '../native-campaign.mjs';
 import {compileCampaignAssets, LEG_VISUALS, SCENARIO_VISUALS} from '../native-campaign-assets.mjs';
 import {patchBaseLayout} from '../map-curves.mjs';
 import {readPackage, dataTableRows} from '../map-asset.mjs';
@@ -49,7 +49,7 @@ const campaigns = campaignFiles.map(f => {
   owned.push({name: project.title, file: f, files: [...camp.files, ...assets.files]});
   return {file: f, project, camp, assets};
 });
-const shared = new Set([DBFILE, CSV, ...[MARKERS, LEG_VISUALS, SCENARIO_VISUALS, BASE_LAYOUT].flatMap(t => [t + '.uasset', t + '.uexp'])]);
+const shared = new Set([DBFILE, CSV, EVENT_CSV, ...[MARKERS, LEG_VISUALS, SCENARIO_VISUALS, BASE_LAYOUT].flatMap(t => [t + '.uasset', t + '.uexp'])]);
 const all = [...new Set([branch.dbfile, branch.csv, ...owned.flatMap(o => o.files)])];
 
 const pack = path.join(trial, 'StudioCombined_P.pak');
@@ -73,6 +73,17 @@ campaigns.forEach((c, i) => {
 });
 
 // --- shared files hold every build's rows on top of the stock rows -----------------------------
+// The event texts: the stock file unchanged, then every campaign's pages with the same words as alone.
+{
+  const texts = dir => fs.readFileSync(path.join(dir, EVENT_CSV), 'utf8'), stock = texts(CACHE), both = texts(stage);
+  assert(both.startsWith(stock), 'stock event texts changed');
+  const own = t => t.slice(stock.length).split(/\r?\n/).filter(Boolean).map(l => l.replace(/,\d+,BASE,$/, '')); // without the order number
+  const all = own(both), orders = both.slice(stock.length).match(/,\d+,BASE,/g) || [];
+  assert.equal(new Set(orders).size, orders.length, 'an order number is used twice in the event texts');
+  let sum = 0;
+  for (const c of soloCampaigns) { const mine = own(texts(c.stage)); sum += mine.length; for (const l of mine) assert(all.includes(l), 'event text missing or changed: ' + l.slice(0, 90)); }
+  assert.equal(all.length, sum, 'event texts of nobody');
+}
 const stockDb = load(path.join(CACHE, DBFILE)), db = load(path.join(stage, DBFILE));
 for (const [t, rows] of Object.entries(stockDb)) {
   assert.deepEqual(Object.keys(db[t]).slice(0, Object.keys(rows).length), Object.keys(rows), 'stock order changed in ' + t);

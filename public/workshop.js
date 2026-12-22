@@ -3,6 +3,7 @@ const uid=()=>crypto.randomUUID(), $j=id=>document.getElementById(id);
 let projects=[],p,profile,staged,stagedCampaigns=[],tab='Overview',current,history=[],dirty=new Set();
 // What the story map compares edits with: the staged main journey, else each project as last saved.
 let stagedJourney=null;const savedCopies=new Map();
+let importing=false; // the "Story from a script" page is open (story-import.js)
 const sceneModes=a=>['daily','miles'].includes(a.mode);
 const ed=$j('journeyEditor'),list=$j('journeyList');
 function el(parent,tag,text,cls){
@@ -50,7 +51,7 @@ function normalize(a){
  }
  return a
 }
-function open(a){p=a;tab=sceneModes(a)?'Story map':'Overview';current=null;history=[];render()}
+function open(a){importing=false;p=a;tab=sceneModes(a)?'Story map':'Overview';current=null;history=[];render()}
 function create(sample=false){
  const a=normalize({id:uid(),title:sample?'The Bell at Ash Ford':'Untitled Journey',start:'Independence',destination:'Oregon City',story:[],trail:[],scenes:[]});
  if(sample){
@@ -74,7 +75,7 @@ function field(host,obj,k,title,opts){
  e.oninput=()=>{obj[k]=k==='morale'?Number(e.value):e.value;mark()};
  if(k==='stop')e.onchange=render;
  if(k==='title'||(k==='name'&&!p.trail.some(t=>t.store===obj)))e.onchange=()=>{
-  if(obj===p){ed.querySelector('h3').textContent=p.title;list.children[projects.indexOf(p)+5].textContent=p.title+' •'}
+  if(obj===p){ed.querySelector('h3').textContent=p.title;list.querySelectorAll('.journey-project')[projects.indexOf(p)].textContent=p.title+' •'}
   else{
    for(const option of ed.querySelectorAll('option'))if(option.value===obj.id)option.textContent=option.textContent.split(' · ')[0]+' · '+e.value;
    const card=e.closest('.sheet');
@@ -91,7 +92,7 @@ function controls(host,arr,r,i){
  button(host,'Duplicate',()=>{const copy=structuredClone(r);copy.id=uid();if(arr===p.trail)copy.x=Math.min(91,r.x+6);arr.splice(i+1,0,copy);mark();render()});
  button(host,'Remove',()=>{
  if(p.routes.some(e=>e.from===r.id||e.to===r.id))return showToast('Unlink roads first');
- if(p.scenes.some(s=>s.stop===r.id||s.beat===r.id||s.options.some(o=>o.to===r.id)))return showToast('Unlink this entry from scenes first');
+ if(p.scenes.some(s=>s.stop===r.id||s.beat===r.id||s.options.some(o=>sceneRules.targets(o).includes(r.id))))return showToast('Unlink this entry from scenes first');
  if(confirm('Remove this entry?')){arr.splice(i,1);mark();render()}
  })
 }
@@ -600,10 +601,12 @@ function render(){
  list.replaceChildren();ed.replaceChildren();
  button(list,'＋ Native branch',()=>{create();Object.assign(p,{mode:'branch',title:'New native branch',entryName:'Camp approach',exitName:'Fort approach',entryMiles:10,exitMiles:10});render()},'primary');
  button(list,'＋ Native campaign',()=>{create();Object.assign(p,campaignEditor.starter(uid));render()},'primary');
+ button(list,'＋ Story from a script',()=>{importing=true;render()},'primary');
  button(list,'＋ Independent trail',()=>{create();p.mode='independent';p.title='New independent trail';render()});
  button(list,'＋ Build a trail',()=>{create();p.mode='atlas';p.geometry={};p.title='New trail';render()});
  button(list,'＋ Playable example',()=>create(true));
  projects.forEach(a=>button(list,(a.id===staged||stagedCampaigns.includes(a.id)?'◆ ':'')+a.title+(dirty.has(a)?' •':''),()=>open(a),'journey-project'+(a===p?' active':'')));
+ if(importing)return storyImport(ed,{done:addImported,cancel:()=>{importing=false;render()}});
  if(!p)return;
  $j('saveJourneyBtn').textContent=dirty.has(p)?'Save Journey •':'Save Journey';
  el(ed,'h3',p.title);
@@ -640,7 +643,8 @@ function render(){
  else{
  el(card,'h2',s.title);el(card,'p',s.setup);
  if(!s.options.length)el(card,'p','The end');
- s.options.forEach(o=>button(card,o.label,()=>{history.push({id:s.id,morale:o.morale});current=o.to||'end';render()}))
+ // A choice with a chance offers both ways it can turn out.
+ s.options.forEach(o=>{const ways=sceneRules.outcomes(o);ways.forEach((w,i)=>button(card,o.label+(ways.length<2?'':i?' · it does not work':' · it works'),()=>{history.push({id:s.id,morale:w.morale});current=w.to||'end';render()}));const does=sceneRules.choiceText(o,p.facts,sceneRules.partyOf(p));if(does)el(card,'p',does)})
  }
  if(history.length)button(card,'Back',()=>{current=history.pop().id;render()});
  button(card,'Restart',()=>{history=[];current=null;render()});return
@@ -667,7 +671,7 @@ function render(){
  el(row,'span',s.options.map(o=>o.label+' → '+(o.to?arr.find(x=>x.id===o.to)?.title||'Missing':'End')).join('  /  ')||' → End')
  });
  }
- if(tab==='Scenes')el(h,'p','First scene opens the journey. Link up to four choices per scene. Morale affects the first living traveler.');
+ if(tab==='Scenes')el(h,'p','First scene opens the journey. Link up to four choices per scene. Morale affects the first living traveler. Money, items, luck and requirements are set in the Story map tab.');
  arr.forEach((r,i)=>{
  const card=sheet(h);el(card,'strong',(i+1)+' · '+(r.title||r.name||tab)+'  ');controls(card,arr,r,i);
  const f=fields(card);
@@ -691,6 +695,13 @@ function render(){
  button(h,'＋ Add '+({Trail:'stop',Scenes:'scene',Acts:'act'}[tab]),()=>{
  arr.push({id:uid(),...(tab==='Trail'?{name:'New stop',x:15+arr.length%6*14,y:35+arr.length%3*15}:{title:'Untitled',options:[]})});mark();render();ed.lastElementChild.lastElementChild.scrollIntoView({block:'nearest'})
  },'primary')
+}
+// A campaign read from a script: a project of its own, not saved until the owner saves it.
+function addImported(a){
+ const title=a.title;a.id=uid();
+ for(let n=2;projects.some(x=>x.title===a.title);n++)a.title=title+' ('+n+')';
+ projects.unshift(normalize(a));dirty.add(a);open(a);$j('journeyPanel').scrollTop=0;
+ showToast(a.title+' is ready. Press Save Journey to keep it.')
 }
 function copy(a){const b=normalize(structuredClone(a));b.id=uid();b.title+=' (copy)';projects.unshift(b);dirty.add(b);open(b)}
 async function save(action){

@@ -1,0 +1,213 @@
+# Findings: what is known, what is ruled out, what is still open
+
+Read this before you investigate anything about the game, the lab or the Studio. It is shared by Claude, Codex and any other AI on the project, so nobody has to repeat work that is already done.
+
+## Rules
+
+1. **Look here first.** If the answer is here, use it. If a theory is listed as ruled out, do not test it again unless you have new evidence.
+2. **Update it every time you settle something**, right or wrong, and push it then, not at the end of the session. A dead end is worth writing down.
+3. **Say how you know.** Every line has one of these marks:
+   - **GAME**: seen in the real game in the isolated lab.
+   - **FILES**: read from the game's own files. Not run.
+   - **SIM**: only compiled, simulated or tested offline.
+   - **OUT**: tested and wrong. Say what the test was.
+   - **OPEN**: not settled. Say what is known and what to try next.
+4. If a finding turns out to be wrong, correct the line and say so. Do not quietly delete it.
+
+Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMILY_PROGRESS.md. The plan is in [GAMEPLAN.md](GAMEPLAN.md).
+
+## Open questions
+
+1. **Solved on 2026-12-22 for the leaving page.** Leaving a town, the game waits and then asks for a road. The probe did neither, so the page never came.
+   - **FILES** The game's leaving events hide the HUD for `PostLocationHideHUDTime` = 65 real seconds, then ask for the road (`SelectRoute`), then show their page.
+   - **GAME** `SetEventContinue` during the wait and then `SetRoute` bring the page ("LEAVING HARBOR CITY", own text) after 63 ticks, about 9 seconds. Seen in both runs that tried it.
+   - **OPEN** Why the party's distance does not change during the walk (`walk=1`, 200 ticks). Waiting the full 65 seconds has not been tried.
+2. **Solved on 2026-12-22: cargo that no longer fits.** Lab story runs sometimes stand still for good after `E_WagonWearFallout`. The simulation says it is running, there is no breakdown and the event is over, but no miles pass. The unmodified trail does it too, so it is not our packs.
+   - **GAME** (Codex) Wear breaks a square of the wagon bed. If something lay on it, the game shows "Inventory Overflowed" and waits until the player repacks. A probe that never looks at the screen waits forever. After repacking, the same save drove on. See "Family and story regression" below. This is a normal pause of the game, not a fault, and a player sees it.
+   - **GAME** (Claude) The other half: with wear switched off, six picture tours in a row never stood still (the fourth drove 720 miles). The five before, with wear, all did. Switched off means the campaign's roads get `Region` `Tutorial`, which has no wear (`node work/native-campaign-lab.mjs --no-wear`). For picture tours only: weather, animals and hygiene change with the region too.
+   - **GAME** (Codex) The places demo, one of the campaigns that had stalled, was driven from Harbor City to its finish at mile 360 by repacking at 52 and 258 miles.
+   - Not recorded: where the cargo was in the five earlier stalls themselves.
+   - `work/test-campaign.ps1` now repacks by itself (`work/lab-cargo.lua`).
+   - Correction: this was marked solved on 2026-12-21 (by leaving the event page alone). Two runs stalled again afterwards, both at 114 miles, so that was not the whole cause.
+   - **OUT** A broken wagon: the event that breaks it (`E_WagonWearBreakdown`) has a title, and the save shows only the fallout's normal damage.
+   - **GAME** Cargo displaced by damage blocked two original trail runs. Check GetHasInventoryUnplaced on campaigns too before concluding that wear alone blocks travel.
+   - **GAME** Again on 2026-12-22, at 105 miles in the places demo, with the probe that touches nothing. So that alone does not cure it. At the stall `IsEventPaused` is true, `GetEventVisualState` is 1 and `HasPendingEvents` is false.
+   - **OUT** The paused event as the cause: `ResumeEvent` after 90 ticks changed nothing, and it still read as paused (one run, 218 miles).
+   - Five runs in a row stalled on 2026-12-22 (105, 218, 305, 349 and 413 miles). Two other runs the same morning, with shorter roads, did not.
+   - **OUT** The untitled event as the direct cause: the run that stalled at 413 miles was a picture tour with all events off (`GetEventsAllowed` false), and no event ran before it.
+   - Lead, not proven: the wear itself. The untitled event only comes when the wagon has taken wear, and longer journeys take more. Try next: the same long road with a wagon of quality 6 (`WagonQualities`: `WagonWearScale` 0, for example `Horse`). If that never stalls, wear is the cause, and picture tours can use such a wagon.
+   - **OUT** The probe options `places=1` and `clock=6` as the cause: the run that stalled at 349 miles had neither.
+   - **OUT** The paused event as a sign of the stall: `IsEventPaused` was false at 349 miles.
+3. **OPEN** On the original trail (`S_OregonTrail`) a lab run can hang right after a day change: the game goes to its event screen with an event waiting that never starts. Whether a player can meet this is not known. Nobody has tried it by hand.
+   - **GAME** While it hangs, `HasPendingEvents` is true, the event is not paused, and every local of the event is 0. Other mornings show the same state for a tick or two and then go on, so the state is normal and only staying in it is the fault.
+   - **GAME** The title reads "Reunited" then. That is only leftover text: no such event is running. Correction: this was first recorded as a random event of the Inventor quest that would not close. The Inventor's events have other titles, and the one event really called "Reunited" (`E_Breakdown_00_ReturnHelpChar`) belongs to a breakdown.
+   - **OUT** Our story pack as the cause: a pack that changes nothing hung in the same way on day 8. It is frequent: all four long runs of the choices pack on 2026-12-21 (days 5 to 7) and one of three runs of the empty pack. That is too few to say whether our pack makes it more likely.
+   - Not seen in the 1971 and 1852 campaigns. In the 1971 run, mornings without a scene passed in one tick.
+   - Which event is waiting is not proven. It comes straight after `DayChangeEnd`, so the morning event `E_StartDay` is the first suspect.
+   - **GAME** Seen in a campaign too, on 2026-12-22: at the end of a leg, with the "leg COMPLETED" map still open, the leaving event was waiting and never started. So the open map is a new suspect.
+   - **GAME** Seen in an imported story on 2026-12-22, one time in the first 35 days: the scene's page was up, its choice was taken, and nothing followed. The day had changed two miles after leaving a town. **OUT** The scene, its choice (4 hours pass) and the probe switching the simulation back on: the same save, loaded again, played the same scene and choice to the end with the same switch.
+   - **GAME** See the day 4 queue recovery below. Keep eventinfo=1 for evidence on other trails.
+
+## Family and story regression (Codex)
+
+- **GAME** The original trail played The suitcase, The clerk and Dice behind the barn on days 1, 2 and 4 with six active relationships. Each scene returned to the family hub. The clerk charged $20 because the suitcase was kept. All six encoded pairs and both StudioFact values shared ZZStudioFamily. No repeat through day 6 (124 miles). The probe advanced unrelated stock events, including EndEvent timeouts.
+- **GAME** Loading the day 3 Kansas River save in a fresh process retained both facts, story position and six pairs. The day 4 hub opened and mileage passed 104. A separate run hung there before reload.
+- **GAME** GetEventMenuOptions can report zero during a visible choice. The English button widgets distinguish the morning hub from the previous story result, whose scene number can still be set.
+- **OUT** Leaving the pending queue alone and calling NotifySpeechBubblesFinished did not release the day 4 queue at mile 104. Sim was disabled, events allowed, game unpaused. The same notification after wagon wear at mile 99 did not restart travel either (travel scale 4, route progress fixed at 21.13).
+- **GAME** Cargo recovery confirmed on two unmodified lab saves. Both had a Fiddle outside the wagon grid after damage. Reloading the mile 99 save without moving it stayed at 21.13 route progress. GetHasInventoryUnplaced reported true. DoesInventoryFit and MoveInventoryItem put the fiddle at (7,0), still count 1, and the game ran 53 more miles. The mile 98 save also recovered at (7,0), continued 94 miles and completed the three remaining scenes. Never discard displaced cargo. Only the disposable story driver does this.
+- **GAME** On the day 4 Kansas River replay, the queue had no active morning, no party local and no menu. After ten ticks, sim=false, paused=false, allowed=true. The driver called SetSimEnabled(true), the family hub opened and the game advanced to day 5. Passive reload also worked once, so the resume call alone is not proven necessary. A five-scene run advanced 143 miles through day 7.
+- **OPEN** This is lab evidence only. If a new stall occurs, inspect unplaced inventory, simulation state, queue and pause flags before ending events. Other causes and behavior in interactive play remain unverified.
+
+## Story pages and the morning event
+
+- **GAME** An event with a `Quest` runs only while that quest is active. The morning event `Trigger/E_StartDay` was given `S01_Winter`, which only Winter Migration starts, so scenes never played on other journeys. The fix is our own quest `ZZStudioStory` (`installStoryQuest`), or `ZZStudioFamily` when families are on. Control: the same pack with the quest put back shows no scene in 6 days.
+- **GAME** One story page per morning. The morning event sometimes skips a day around arriving in a town, so never count on a page on an exact date.
+- **GAME** A scene without choices must be a menu with one "Continue" option. As a `DisplayPage` it was never drawn. Caution: that was seen in session 6 with the old probe, which hid pages by itself (see Scenery), so a `DisplayPage` may work after all. Not tested again.
+- **GAME** The untitled event on the road is `E_WagonWearFallout` (worn wagon): a speech bubble, then a wait of 20 real seconds. See open question 2.
+
+- **FILES** A scene without choices always ends the story (`campaign-story.mjs`, `journeys.mjs`: its "Continue" saves "finished"). A card in the middle of a story needs at least one choice.
+- **FILES** A campaign is over the moment the party reaches its final town (the scenario event `native-campaign.mjs` writes tests only that). Scenes that have not played by then are lost, so endings belong on the last road.
+- **SIM** A scene at a town on one side of a fork still plays after the roads join again, for a party that took the other side (`downstream()` was run on such a fork). Do not put scenes in towns a player can pass by.
+- **FILES** Most miles a day, from the `Paces` table (hours x 2.3 mph): Steady 18, Strenuous 28, Gruelling 37. **GAME** 26 miles in one day at the stock trail's Strenuous pace. With one scene per morning, allow about 40 miles for each scene still to come.
+- **FILES** How long the game's own event pages are, counted over its menu events: half are under 161 letters, nine in ten under 295, and the longest is 479. The longest option button is 64 letters. The Studio lets a result page run to 600. The story scripts keep to 480, 480 and 64. How a full 480-letter page looks on screen has not been checked.
+
+## What a choice can do
+
+- **GAME** Money, items, stats, remembered facts, wagon damage, hours, luck, skill checks, "depends on" and result pages all work, both ways where there are two ways.
+- **GAME** A choice whose requirement is not met is greyed out, and the game refuses it even when it is pressed through the API.
+- **GAME** Remembered facts are quest variables (`StudioFact…`). They and the person who left survive a save and a load in a fresh process.
+- **GAME** Someone who leaves is `AbandonState: "Away"` in the save and is **not** in `GroupAbandoned`. Store who left in a quest variable, as the game's own breakdown event does, or they cannot be brought back.
+- **GAME** A choice can name who leaves and who comes back, in a campaign with a fixed party. Seen on 2026-12-22 (`work/who-leaves-lab.mjs`): three people away at once, back in another order than they left, one from the middle first, also after a save and a load in a fresh process.
+  - Without a name, the one who left last comes back (**GAME**, same run), and a random traveler other than the leader leaves (**FILES**, `scene-effects.mjs`).
+  - **GAME** Sending away somebody who is away already, or bringing back somebody who is not away, does nothing. The rest of the choice still happens.
+  - **SIM** Somebody who died is not sent away and does not come back. If the leader died, the next one alive leads, and that person does not leave even when a choice names them, so somebody is always left to drive. Somebody who is away for the game's own breakdown event is left to that event.
+- **FILES** Chance of passing a skill check by stat, 0 to 6: 10, 33, 50, 67, 83, 95 and 100% (`SkillCheckChances`). An easy check counts as 2 points more and a hard one as 2 less (`SkillCheckDifficultyShifts`). A traveler starts with the `StatSettings` default plus what the class and the two traits add (`ClassStatModifiers`, `TraitStatModifiers`). The Studio's play-through uses these tables.
+- **GAME** In events the travelers in places 1, 2, 3 and 4 of the party are the numbers **1, 2, 4 and 8**, 0 is nobody, and a group is their sum. So 3 is not the third traveler but the first two together.
+  - Correction: this line said "numbered from 1", which is only right for the first two. It was found because a pack that sent away 2, 3 and 4 made the second and the *third* one leave, and the fourth stayed.
+  - In `scene-effects.mjs` the place becomes the number in `travelerNumber`. The offline test counts the same way now, and fails with the wrong numbers.
+- **GAME** Moods and health hold fractions. Compare them with "at least" or "less than", never "exactly".
+- **SIM** Choices hidden instead of greyed out, wagon repair, the item variants of a requirement, and remembered facts in one build with the family quest.
+
+## Years and party size
+
+- **GAME** A campaign can start in 1971 with two travellers and be played to its finish.
+- **FILES** The game's roads, shops and town events end in the year 2000 or earlier. Campaigns starting in 1890 or later get their copied rows extended to 9999.
+- **GAME** Empty places in the party are `NotPresent`. `GetCharacterCount` still answers 4, as it does for the game's own small parties.
+- **GAME** The game hands out class items to empty places too: a party of Duke and one Banker started with $150 of banker money instead of $50. Fixed: an empty place has a character type of its own with `AddCharacterItems` 0, as in all of the game's own small parties. Seen again after the fix: $50.
+- **SIM** Years after 2000, and parties of one or three.
+
+## Story scripts
+
+- **SIM** All ten scripts in `docs/stories` can be read into campaign projects (`story-import.mjs`) and pass everything the Studio checks before staging. None of these campaigns has run in the game.
+- **FILES** A script does not say who is a man and who is a woman, and nothing in the game's tables can fill that in. The import gives everybody a man's portrait and says so.
+- **SIM** Road scenery from a script is kept with the road (`route.scenery`), but nothing builds from it yet. See Scenery.
+
+### The road under a story (from the lab run of Fear and Loathing, 2026-12-22)
+
+- **GAME** The wagon makes 18.4 miles a day at the Steady pace (2.3 mph from 9:00 to 17:00). 1300 miles are about 71 days, with some 30 scenes on them.
+- **GAME** Everybody eats 4 pounds a day at the ration "Filling". Travelers who are `NotPresent` do not eat.
+- **SIM** Four scripts cannot pay for the food their journey takes: Beavis and Butt-Head, Jay and Silent Bob, The Last Full Tank and The Long Way North. The import now says for every script how long the journey takes, how much is eaten and what that costs ("Food for the road"). The scripts themselves are not changed yet.
+- **GAME** Wear breaks about two places of the wagon every five to six days (`WagonWear` grows 3.6 a day, the limit is 20). What lay there is pushed out and has to be packed again.
+- **FILES** The sail wagon has 7 x 6 places, and its mast blocks 6 of them in the middle (value 3 in `WagonDamage`). 1 and 2 are broken places. Two sacks of flour, water, a 2 x 2 item and the small things nearly fill it.
+- **GAME** An item given by a scene that does not fit opens the same "Inventory Overflowed" page. It can be packed by hand.
+- **GAME** For probes: `UseWagonRepairItem(place in the bag, x, y)` repairs one place with one piece of a Toolbox. `GetWagonDamage({})` answers with one number per place, row by row. `SetLocationShopEnter()` opens the shop of a town the party is in, then `ShopAddItem` and `ShopCheckout` work as in the first shop.
+- **OUT** `InventoryAutoPack` and its neighbours: names in the program file, but not functions a probe can call.
+
+## Scenery
+
+- **FILES** A road's look is `Routes.DepartureVisualLink` and `ArrivalVisualLink`, a row of `DT_RouteTableData` (trail tiles, background, horizon, hunting ground). A town's look is `LocationVisuals.VisualLink`, a row of `DT_LocationTableData` (one level). The game has 39 road looks and 63 town looks, one of each a test row. All are listed with plain names in `scenery.mjs`.
+- **GAME, FILES** Two looks are empty, and the wagon hangs in the sky: the road `HotDesert` (its row has no ground, background or horizon) and the town `FortWallaWalla` (its level file is 2 KB, Fort Boise's is 95 KB). Nothing in the game uses them. The Studio no longer offers them. A story that names one gets `Desert` or the usual town.
+- **GAME** All other 37 road looks and 61 town looks were photographed on 2026-12-22, and each shows a complete landscape. That includes six the game never uses itself: the roads `TruckeeRiver`, `NorthTrail` and `TruckeeMeadows`, and the towns `S_Treaty_LakotaVillage` and `ThreeIslandCrossingDry` / `Wet` (those two look the same).
+- **GAME** A campaign's own towns and roads can wear these looks. Seen on 2026-12-22 in one story (`work/places-demo.json`), at the right time and place: towns `CT_LakeTahoe`, `CT_SuttersMill` and `CT_CityOfRocks`, roads `CaliforniaForest` and `Desert`. In a second journey also `ConiferousForestSnow`.
+- **GAME** Not every town and road meet at the same height. Out of City of Rocks onto `Desert`, a piece of the town hung in the sky behind the wagon for a while. The game never joins those two itself; it uses 61 pairs of town and road looks (`Routes.Start` with `DepartureVisualLink`). Which other pairs do this is not known.
+- **FILES** The rest of a landscape does not come with the look. It is set by other fields of the road's row: `Region` (weather, animals, wear, hygiene), `EventTagGroup` (which chance events can come), `FishingEnvironment`, `FishingFishGroup`, `IllnessGroup`. `scenery.mjs` sets them together, with the values of the game's own roads in such country.
+- **GAME** Campaigns used to copy Fort Kearny's arrival and leaving pages, so every town greeted the party with "ENTERING FORT KEARNY". Each town now has its own events (`E_<town>_Arrive`, `_Leave`). The arrival page was seen with the town's own name and text.
+- **FILES** Fort Kearny's arrival also let the player heal one traveler. Only 4 of the game's 55 arrivals do. It is now a choice per town (`heal`). **GAME** The page asking who should get well was seen, with the living travelers as buttons. That the chosen one gets better was not checked; the steps are the ones of the game's own page.
+- **GAME** A `DisplayPage` with a Continue button is drawn (the arrival pages are one). So the older note that a scene without choices was never drawn as a `DisplayPage` was probably the old probe.
+- **GAME** The picture runs behind the journey at the probe's 10x speed (`SetSimTravelScale`): the game says the wagon is in the next town while the screen still shows the last one. **Never judge a look from a frame taken at 10x.** `places=1` and `tour=1` in the expect file travel at the game's own speed.
+  - The next town only comes into the picture through its arrival event, which waits (`MoveToModelPercent`) while the wagon walks up to it for more than 20 seconds. `SetEventModelTravelProgress(1.0)` skips that walk, and then the wagon stands on the old road with the new town floating ahead of it. An ox hanging in the air in a frame is this, not a bad look.
+  - To save time, speed up the whole game (`GameplayStatics:SetGlobalTimeDilation`, `clock=N` in the expect file), not the travel.
+- **GAME** A road's own look starts late. On an 80-mile desert road out of City of Rocks the picture still showed the town's surroundings after 64 miles, and desert at the end. The game's own roads are 21 to 999 miles, half of them under 80. So a road shorter than about 80 miles may never show its look.
+- **GAME** Weather can be set by a scene: `SetSkyConfig` and `SetWeatherConfig` before its page. Heavy rain was on the scene's page, on the road after it and in the next town the same day. The pairs in `WEATHER` (`public/scene-rules.mjs`) are the game's own.
+  - **GAME** Clear to see on the page after 11 seconds, on a prairie road: thunderstorm, blizzard, snow (at strength 3; at strength 2 only a few faint flakes), mist, and the dream sky (a dark sun in a yellow haze). Overcast is slight.
+  - **GAME** Not visible on the page, neither after 11 nor after 30 seconds: dust in the air, heat, rainbow. Also nothing after 11 seconds: shooting stars, northern lights.
+  - **GAME** The dust storm is only a slight warm haze, after 11 and after 30 seconds. It does not look like a storm.
+  - **GAME** `Rain_Stage2` ("Light rain") shows no rain but a faint rainbow, in both tests. The profile called `Rainbow` shows none.
+  - **OUT** The lab's graphics settings as the reason: all quality levels are at 3 or 4.
+  - **FILES** Each weather is an effect object (`VFX/WeatherFX/BP_…`, listed in `DT_WeatherConfig`) with its own sequence. Dust and heavy rain are built the same way, so it is not known why dust is so weak. The game's own dust event lets 30 seconds pass on the road before its page.
+  - **FILES** Shooting stars and northern lights are only used by the game at night: in camp, and in the Meteorite quest, for one hour. Story scenes play in the morning, so they are the wrong place for these two.
+  - **OPEN** Whether dust and heat show better on the road than behind a page. Try next: a road frame on the day of such a scene.
+- **FILES** The picture filters (`DT_VisualFilters`: black and white, old paper, painted, green screen, poster) are a setting of the player's profile. No event can set one, so story files alone cannot limit a filter to one story.
+- **FILES** No event sets the clock. Time of day comes from the start hour and from "hours pass" (`AddTime`).
+- **FILES** The fog tables (`DT_RouteFog`, `DT_LocationFog`) are keyed by those same scenery names, not by road or town ids. New roads and towns need no fog rows of their own.
+- **GAME** World drawing can be switched off as a whole: `BPFL_UI_Menu_Functions.SetGameRendering`, which calls the engine's `SetEnableWorldRendering`. Read it with `GameplayStatics:GetEnableWorldRendering`. The shop, map, party, contracts, hunting and pause screens use it.
+- **GAME** **Solved: story pages over black instead of scenery, in campaigns only.** It was the lab probe, not the campaign.
+  - Cause: the opening shop switches world drawing off at the end of its opening animation, about 12 ticks after it appears, and on again when it closes. The probe checked out at once, so "off" came after "on" and stayed for the whole run. The road screen never opened either.
+  - Fix: the probe waits until drawing is off (the shop is really open) before `ShopCheckout()`. The same pack then shows scenery behind every page. The probe now logs "world not drawn behind …" if it happens again.
+  - A player has to click the checkout button on the open shop, so this should not happen in a normal game. That part is reasoned, not tested by hand.
+  - **OUT** The picture of the scene (neither page had one), the fog tables, the Fort Kearny scenery (the original journey from Fort Kearny draws it), the trail tiles, sky and camera (the same in both runs), 10x travel speed (still black at normal speed).
+  - Correction: the shop was first marked ruled out, because waiting 12 ticks changed nothing. 12 ticks is exactly how long the animation takes. When a test is about timing, wait for the state, not for a number of ticks.
+- **GAME** **Solved: a story page after a town was never on screen, or sat on blank paper** (scene 3 of the 1852 demo, open since session 6). It was the lab probe, not the story.
+  - Cause: arriving in a town can play a paper transition (`BP_TransitionLoader`). It starts about 16 ticks after arriving and takes up to 95. The probe left after 1 tick, and the transition then stayed over the road with the travel screen hidden.
+  - `BP_TransitionLoader.State`: 10 = none, 1 to 4 = arriving, 9 = resting in the town, 5, 7 or 8 = leaving.
+  - Fix: the probe leaves a town only when the state has rested at 9 or 10 for 8 ticks, and never before 30 ticks. All three scenes are then drawn over scenery, and the run reaches its finish.
+  - **OUT** No shop in the town before it, holding the simulation after departure, a minimum distance past the town, the last road into the finish, a slow start out of town, waiting 19 seconds on the page, cutting short the walk out of town (still cut short in the run that works).
+- **FILES** The end of a leg opens `WBP_Leg_Complete_Menu` ("<leg> COMPLETED!" over the leg's map). It stays until its Continue button is pressed. The probe presses it since 2026-12-22.
+- **FILES** `WBP_Pause_Menu` is not only a pause screen. It is also the "Choose your route" screen. It holds the Map, Party, Inventory and Journal tabs.
+
+## Items
+
+Compiler: `own-items.mjs`. Rules shared with the editor: `public/item-rules.mjs`. Lab story: `work/items-demo.json`, checked with `work/items-verify.mjs`.
+
+- **GAME** A new item needs no program code, only rows and pictures. A made-up item was sold in the story's first shop with its own picture, text and price, bought, carried, used, given and taken by scenes, asked for by a choice, and written into the game's save. Seen on 2026-12-22.
+- **FILES** The rows: `Items` (price in cents, stack, shape, a number of its own called GUID), `ItemUses` (what using it changes and which event runs), `ShopItems` (one per shop, key `Shop#Item`), `ScenarioInventoryItems` (starting supplies). Texts are in `ST_Database.csv`: name, `_Plural`, `Desc_`, `UseTitle_`, `UseDesc_`. Pictures are a row of `DT_ItemVisuals` (bag picture, outline, glow, message icon, sounds).
+- **GAME** Numbers (GUIDs) far above the game's own are accepted. The game's own end at 60, ours start at 1000, made from the campaign's id so they stay the same in every build.
+- **FILES** Shapes are named rows by columns: `Box2x1` is two high and one wide. One square of the bag is 84 pixels. The icon in the messages is 76 x 76.
+- **GAME** Using an item: the game takes one from the bag by itself, and the item's event only does the effect. An event can raise and lower several stats and also write a fact that the story remembers (`SetQuestValue` on the story quest). In another run the traveler drank the tonic on day 1, and a choice on day 3 that depends on it led to the page for that ("The tonic makes the road very wide.").
+- **GAME** The game's own messages name the item and show its icon: "-1 Mystery tonic", "Lou Health -1", "+1 Lucky coin".
+- **GAME** A shop sells whole stacks for whole dollars, rounded to the nearest: price x stack x the shop's percentage. Checked on 15 goods at 110 percent, for example 14.85 became 15 and 26.40 became 26.
+- **GAME** An own item of type `Food` is eaten like any other food. 30 pieces of jerky from the starting supplies were gone by the third morning, before the flour was touched. One piece counts as one pound.
+- **GAME** Own items survive a fresh start of the game from its own save, and can be used after it.
+- **GAME** With such a pack installed, the first shop of the original trail sells its own 12 goods and nothing of ours.
+- **GAME** The wagon view shows own items with their pictures, own or borrowed, in the size they were given (one square, and two high), with the number in the stack.
+- **SIM** Traders: every own item is listed in `TradeExcludedItemElements` for all trade groups, unless its maker allows trading. No trade was opened in the lab.
+- **SIM** An item that was built once and then removed from the story keeps a plain row called "Old item", because a save can still hold it.
+- For probes: `GetShopItems()` and `GetItem(id).Name` answer with the name on the screen, not with the row's key. `UseItemID(item, traveler)`, `GetCanCharacterUseItem(item, traveler, {})`, `GetCharacterStat(traveler, stat number, false)`, `GetShopItemStackCost(item)`.
+- **OUT** Opening the bag from the road for a picture by calling `WBP_PartyStats`, `InventoryButton`: the call goes through and nothing opens (two runs). The shop's "View wagon" shows the same bag: `WBP_Shop_Menu`, `CheckoutButton`, event 3, function name `CheckoutButtonNew` (`press=` in `work/campaign-sim.lua`).
+- **OUT** Our items as the cause of a crash in the shop on 2026-12-22 (exit code 3, no report). The probe had called a button's function without the button: `WBP_Shop_Menu` has `QueueButton`, but its function is still named after `QueueButtonNew`. With the right button there is no crash, with own items or with the game's.
+
+## Maps and artwork
+
+- **GAME** Loose packages under `/Game/Studio/Map/` load from the mod pak through a soft path. No asset registry entry is needed.
+- **GAME** Offsets of inline texture data in a cooked `Texture2D` are absolute file positions. Move them when the header changes length, or the game crashes.
+- **GAME** `FWidgetTransform` is in `/Script/UMG`, not SlateCore. Importing it from SlateCore crashes the game.
+- **GAME** A journey card with a picture needs `AnimationClass` set to None, or the animated scene is drawn over it.
+
+- **FILES** The game has no `_01` portrait for Adventurers, only `_02`, and its own cards use that one. The Studio asked for `_01` and refused to stage any campaign with an Adventurer. Fixed on 2026-12-22 (`partyIcons`). Every other class except the one below has `_01`.
+- **OPEN** A campaign with a Mountain Man cannot be staged: "No stock portrait for a male MountainMan". The class is `MountainMan` in the game's tables, but its portraits are called `Mountaineer`. **FILES**, not fixed. Try next: map the name in `partyIcons` (`native-campaign-assets.mjs`) and check the card in the lab.
+
+## The lab and its probe
+
+- **GAME** Lua struct ids (`GetLocation()`, `LegLocationID`) resolve to the wrong row. Read names from widget text or from the save.
+- **GAME** With `-nullrhi` the event text is placeholder text and `GetEventMenuOptions` answers 0. Use `-Offscreen` to judge how a page looks.
+- **GAME** Offscreen frames carry transparency: the world part has alpha 0. In an ordinary viewer that looks white or see-through. Drop the alpha channel before judging a frame.
+- **GAME** A `RegisterHook` callback can fire in the middle of another call and break the probe's `log()` ("bad self", "attempt to index a function value"). Poll from the tick for anything that is called often.
+- **GAME** A lab run that ends with exit 1 has not passed, even when `choices-verify` agrees with the saves so far. Look for the reason in the log: too little time, an event that never starts (open question 3), or a Lua error of the probe ("error …main.lua:…"). A Lua error looks like a stall from outside.
+- **GAME** Several original journeys share a start date, so the probe can launch the wrong one. Use `nthmatch=N` in the expect file and check the roads it offers.
+- **GAME** Lab saves carry over between runs of the same campaign id. Build a fresh id for party tests.
+- **SIM** `work/morning-browser.cjs` fails without readings from a running family lab session. `work/check.mjs` needs a folder argument. Neither is a fault in the code.
+
+
+## Offscreen checkpoint replays (Codex, 2026-12-22)
+
+- **GAME** The mile 99 checkpoint displays Inventory Overflowed with a Repack decision. It is a normal pause, invisible to a simulation-only runner. The offscreen replay selected Repack, moved the fiddle to (7,0), closed the inventory and reached 108 miles. A subsequent native save confirmed the fiddle and six relationships. Do not bypass this player decision in a shipped mod.
+- **GAME** The Fishing Hole buttons are compacted. A visual slot can differ from its simulation index. SelectOption on the live widget handled Craft some bait, Reconsider and Leave. At Lost Wagon the timed Miss text is not a reliable choice. Stabilize the wagon was selectable.
+- **GAME** The original trail replay handled Berry Full, An Unfortunate Soul, the morning hub and Graze with normal events enabled. The former queue stall did not recur in that replay. Campaign stalls on different routes still need independent evidence. Log GetHasInventoryUnplaced and the inventory positions before attributing them to wear.
+- **GAME** Windows reported a game audio session despite -nosound. The helper verified mute for the launched process and releases it after exit. See CLAUDE_PROGRESS.md for the runner and options.
+
+## Custom campaign pauses (2026-12-22)
+
+- **GAME** Every Mile Different, Harbor City to Gas Stop. At 52.90 miles a newly damaged cell displaced a trail map to (-7,-2). With no pending event and simulation disabled, the renderer showed Inventory Overflowed. From the same pre-damage save, Repack put the map at (2,2). All three maps were aboard at 55.20. The wagon passed Gas Stop and reached mile 120. A separate replay starting on the damaged save also resumed.
+- **GAME** Damage at mile 105 left the cargo aboard. A replay from that save passed Dry Lake and mile 218, reaching 230 with stock encounters. On the next replay Rocky Road at 258 set the unplaced flag while its own Continue was on screen. Waiting exclusively for the inventory popup deadlocks the runner. Continuing the dialog and selecting Ray allowed the event to finish, then Repack restored two stacks. The next native save retained 39 ammo and three maps. Travel continued through Radio Hill.
+- **OPEN** Historical pauses without UI or cargo traces cannot all be assigned this cause. Check the actual widget, item positions, pause state and current event before changing terrain or road lengths. Test automation only. Preserve player control in shipped content.
+- **GAME** Dust Devil at 317 still showed Ray during the search. The day changed and the result dialog appeared after the old 110-tick cutoff. A single selection and a longer wait allowed travel through A Hare Out of Place and triggered ARRIVING AT NEON CITY at 360. This is the simulation event title, not proof of the victory screen.

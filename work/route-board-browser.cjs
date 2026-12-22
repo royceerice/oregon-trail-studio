@@ -11,15 +11,15 @@ process.chdir(path.join(__dirname,'..'));
 fs.mkdirSync('work/trial',{recursive:true});
 const root=fs.mkdtempSync(path.resolve('work/trial/route-ui-'));
 console.log(root);
-const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'3498',GAME_DIR:root,STUDIO_WORKSPACE:path.join(root,'workspace')},stdio:['ignore','pipe','inherit']});
+const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:process.env.STUDIO_TEST_PORT||'3498',GAME_DIR:root,STUDIO_WORKSPACE:path.join(root,'workspace')},stdio:['ignore','pipe','inherit']});
 (async()=>{
 let b;
 try{
-await new Promise(r=>server.stdout.once('data',r));
+await new Promise((r,no)=>{server.stdout.once('data',r);server.once('exit',()=>no(Error('The test server did not start. Is its port in use?')))});
 b=await chromium.launch({channel:'chrome',headless:true});
 const t=await b.newPage({viewport:{width:1700,height:1000}});t.setDefaultTimeout(8000);
 t.on('pageerror',e=>{console.error('PAGE',e.message);process.exitCode=1});t.on('dialog',d=>d.accept());
-await t.goto('http://localhost:3498');
+await t.goto('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'');
 await t.getByText(/Story, Trail & Scene Workshop/).first().click();
 await t.getByText('＋ Native campaign',{exact:true}).click();
 const flow=t.locator('.rb-wrap');

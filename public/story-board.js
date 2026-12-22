@@ -56,6 +56,7 @@ const css=document.createElement('style');css.textContent=`
 .sb-node.dragging{opacity:.85;z-index:5;cursor:grabbing}
 .sb-head{display:flex;gap:6px;align-items:center;padding:7px 9px 6px 10px;font-weight:700;font-size:13px;cursor:grab;touch-action:none;border-bottom:1px solid #3a3226}
 .sb-head span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-num{flex:none;font-size:10px;font-weight:400;color:var(--muted)}
 .sb-tag{flex:none;font-size:9px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:99px;color:#0e0d0b;text-transform:uppercase}
 .sb-tag.start{background:#4caf73}.sb-tag.new{background:#5ea3f8}.sb-tag.edited{background:#b589ff}.sb-tag.warn{background:#ef6f6c}
 .sb-where{padding:5px 10px 0;color:#e8c98f;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -107,10 +108,10 @@ function h(parent,tag,cls,text){
 function btn(parent,text,fn,cls){const b=h(parent,'button',cls,text);b.type='button';b.onclick=fn;return b}
 const placed=s=>s.board&&Number.isFinite(s.board.x)&&Number.isFinite(s.board.y);
 // Card height before it is drawn, for arranging: title, place, three lines of text, one row per choice.
-const estimate=s=>98+27*Math.max(1,s.options.length)+(s.options.length<4?28:0);
+const estimate=s=>98+27*Math.max(1,s.options.length)+s.options.reduce((n,o)=>n+(o.chance?27:0)+(sceneRules.choiceText(o)?32:0),0)+(s.options.length<4?28:0);
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 // What reaches the game from a scene (compileJourney): place, title, narration and choices.
-const shown=(s,a)=>({place:a.trail.find(l=>l.id===s.stop)?.name||s.location||'',title:s.title||'',text:s.setup||'',options:s.options.map(o=>({label:o.label,to:o.to||'',morale:o.morale||0}))});
+const shown=(s,a)=>({weather:s.weather||'',place:a.trail.find(l=>l.id===s.stop)?.name||s.location||'',title:s.title||'',text:s.setup||'',options:s.options.map(o=>({label:o.label,to:o.to||'',morale:o.morale||0,hint:sceneRules.choiceText(o,a.facts,sceneRules.partyOf(a)),more:JSON.stringify([o.effects||[],o.result||'',o.chance||null,o.needs||[],!!o.hide])}))});
 
 document.addEventListener('keydown',e=>{
  const m=state.mounted;
@@ -120,8 +121,16 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Escape')m.escape();
 });
 
-return function storyBoard(host,ui){
- const {p,uid}=ui;
+// A traveler was taken out of the party (campaign-editor.js): the choices that name travelers follow, and so
+// do the copies Undo goes back to, or an undo would name somebody else.
+storyBoard.personRemoved=(p,place)=>{
+ sceneRules.personRemoved(p.scenes,place);
+ const stack=state.undo.get(p.id)||[];
+ stack.forEach((v,i)=>{const x=JSON.parse(v);sceneRules.personRemoved(x.scenes,place);stack[i]=JSON.stringify(x)});
+};
+return storyBoard;
+function storyBoard(host,ui){
+ const {p,uid}=ui,R=window.sceneRules;
  const camp=p.mode==='campaign';
  const acts=camp?(p.legs||[]).map((l,i)=>({id:l.id,leg:l,title:l.name||'Leg '+(i+1),trigger:'',summary:''})):p.story;
  const laneIndex=s=>{const i=acts.findIndex(a=>a.id===s.beat);return i<0?acts.length:i};
@@ -132,11 +141,11 @@ return function storyBoard(host,ui){
  const change=s=>!old?'':!old.has(s.id)?'new':same(shown(s,p),shown(old.get(s.id),before.project))?'':'edited';
  if(state.sel&&state.sel.pid!==p.id)state.sel=null;
  const stack=state.undo.get(p.id)||state.undo.set(p.id,[]).get(p.id);
- function snapshot(){stack.push(JSON.stringify({story:p.story,scenes:p.scenes}));if(stack.length>60)stack.shift()}
+ function snapshot(){stack.push(JSON.stringify({story:p.story,scenes:p.scenes,facts:p.facts}));if(stack.length>60)stack.shift()}
  function changed(){ui.mark();drawBoard();drawInspector()}
  function undo(){
   const v=stack.pop();if(!v)return ui.toast('Nothing to undo');
-  const {story,scenes}=JSON.parse(v);p.story.splice(0,p.story.length,...story);p.scenes.splice(0,p.scenes.length,...scenes);
+  const {story,scenes,facts}=JSON.parse(v);if(facts)p.facts=facts;else delete p.facts;p.story.splice(0,p.story.length,...story);p.scenes.splice(0,p.scenes.length,...scenes);
   if(state.sel?.kind==='scene'&&!scene(state.sel.id)||state.sel?.kind==='act'&&!acts.some(a=>a.id===state.sel.id))state.sel=null;
   changed();
  }
@@ -145,7 +154,7 @@ return function storyBoard(host,ui){
  function depths(){
   const d=new Map(),queue=[];
   if(p.scenes[0]){d.set(p.scenes[0].id,0);queue.push(p.scenes[0])}
-  while(queue.length){const s=queue.shift();for(const o of s.options){const t=scene(o.to);if(t&&!d.has(t.id)){d.set(t.id,d.get(s.id)+1);queue.push(t)}}}
+  while(queue.length){const s=queue.shift();for(const o of s.options)for(const to of R.targets(o)){const t=scene(to);if(t&&!d.has(t.id)){d.set(t.id,d.get(s.id)+1);queue.push(t)}}}
   const last=Math.max(0,...d.values())+1;
   for(const s of p.scenes)if(!d.has(s.id))d.set(s.id,last);
   return d;
@@ -182,14 +191,14 @@ return function storyBoard(host,ui){
   const out=new Map(),add=(s,m)=>{if(!out.has(s.id))out.set(s.id,[]);out.get(s.id).push(m)};
   for(const s of p.scenes){
    if(!s.setup?.trim())add(s,'Write what happens in this scene.');
-   if(s.options.some(o=>!o.label?.trim()))add(s,'Give every choice a label.');
-   if(s.options.some(o=>o.to&&!scene(o.to)))add(s,'A choice leads to a scene that was deleted.');
+   for(const m of R.sceneProblems(s,p.facts||[],R.partyOf(p),R.storyItems(p)))add(s,m);
+   if(s.options.some(o=>R.targets(o).some(to=>to&&!scene(to))))add(s,'A choice leads to a scene that was deleted.');
   }
-  const seen=new Set(),visit=s=>{if(!s||seen.has(s.id))return;seen.add(s.id);for(const o of s.options)if(o.to)visit(scene(o.to))};
+  const seen=new Set(),visit=s=>{if(!s||seen.has(s.id))return;seen.add(s.id);for(const o of s.options)for(const to of R.targets(o))if(to)visit(scene(to))};
   visit(p.scenes[0]);
   for(const s of p.scenes)if(!seen.has(s.id))add(s,'No choice leads here from the opening scene.');
   const done=new Set();
-  for(let i=0;i<p.scenes.length;i++)for(const s of p.scenes)if(!s.options.length||s.options.some(o=>!o.to||done.has(o.to)))done.add(s.id);
+  for(let i=0;i<p.scenes.length;i++)for(const s of p.scenes)if(!s.options.length||s.options.some(o=>R.targets(o).some(to=>!to||done.has(to))))done.add(s.id);
   for(const s of p.scenes)if(seen.has(s.id)&&!done.has(s.id))add(s,'These scenes loop forever. Give one choice a way out.');
   return out;
  }
@@ -219,6 +228,7 @@ return function storyBoard(host,ui){
  btn(bar,'Arrange',()=>{snapshot();arrange(new Set(p.scenes));changed()}).title='Lay out every scene by how far it is from the opening scene';
  btn(bar,'↶ Undo',undo).title='Ctrl+Z';
  h(bar,'span','sb-gap');
+ if(camp&&p.scenes.length)btn(bar,'▶ Play',()=>{if(state.play===p.id)return stopPlay();state.play=p.id;startPlay()},'primary').title='Play the story from its opening scene';
  const status=h(bar,'button','sb-status');status.type='button';
  btn(bar,'−',()=>zoom(state.zoom/1.2)).title='Zoom out';
  const zl=h(bar,'span','sb-zoom');
@@ -226,6 +236,7 @@ return function storyBoard(host,ui){
  btn(bar,state.wide?'⇤ Show projects':'⤢ Wide',()=>{state.wide=!state.wide;ui.render()}).title='Hide the project list to give the map more room';
  btn(bar,'Fit',()=>{const w=sizer.dataset.w,hh=sizer.dataset.h;zoom(Math.min(1,(scroller.clientWidth-20)/w,(scroller.clientHeight-20)/hh))});
  const grid=host.closest('.journey-grid');grid?.classList.toggle('sb-wide',!!state.wide);grid?.parentElement.classList.toggle('sb-wide',!!state.wide);
+ const stage=h(root,'div');stage.hidden=true; // the play-through (story-play.js), campaigns only
  const places=h(root,'div','sb-places');
  const main=h(root,'div','sb-main');
  const scroller=h(main,'div','sb-scroll');scroller.tabIndex=0;
@@ -235,7 +246,7 @@ return function storyBoard(host,ui){
  h(scroller,'div','sb-hint','Drag a choice’s dot to a scene to link it · drop it on empty space for a new scene · double-click to add a scene');
  const insp=h(main,'aside','sb-insp');
  const svgNS='http://www.w3.org/2000/svg';
- let edges,laneList=[],nodeEls=new Map(),issues=new Map();
+ let edges,laneList=[],nodeEls=new Map(),issues=new Map(),player=null,playingAt=null;
  const saved=state.scroll.get(p.id);
  scroller.onscroll=()=>state.scroll.set(p.id,[scroller.scrollLeft,scroller.scrollTop]);
 
@@ -247,6 +258,15 @@ return function storyBoard(host,ui){
   const n=nodeEls.get(s.id);if(!n)return;
   const x=n.offsetLeft*state.zoom,y=n.offsetTop*state.zoom;
   if(x<scroller.scrollLeft||x+NODE_W*state.zoom>scroller.scrollLeft+scroller.clientWidth||y<scroller.scrollTop||y>scroller.scrollTop+scroller.clientHeight-80)scroller.scrollTo({left:x-60,top:y-60,behavior:'smooth'});
+ }
+ // Playing: the scene on screen is marked on the board, and edits show up in the play at once.
+ function startPlay(){stage.hidden=false;player=storyPlay(stage,{p,show:markPlaying,close:stopPlay})}
+ function stopPlay(){state.play=null;player=playingAt=null;stage.replaceChildren();stage.hidden=true;markPlaying(null)}
+ function markPlaying(s){
+  for(const n of board.querySelectorAll('.sb-node.playing'))n.classList.remove('playing');
+  if(!s)return;
+  nodeEls.get(s.id)?.classList.add('playing');
+  if(s.id!==playingAt){playingAt=s.id;reveal(s)}
  }
  function drawPlaces(){
   places.replaceChildren();h(places,'span',null,camp?'Towns · drop a scene on one to hold it until the party gets there:':'Places · drop a scene on one to set where it happens:');
@@ -286,6 +306,7 @@ return function storyBoard(host,ui){
    nodeEls.set(s.id,n);
    h(n,'div','sb-in');
    const head=h(n,'div','sb-head');head.title='Drag to move · drop on a place above to set where it happens';
+   if(s.number)h(head,'small','sb-num',s.number).title='The scene’s number in the script';
    h(head,'span',null,s.title||'Untitled scene');
    if(i===0)h(head,'b','sb-tag start','Opening');
    if(what)h(head,'b','sb-tag '+what,what);
@@ -299,6 +320,13 @@ return function storyBoard(host,ui){
     h(row,'span',null,o.label||'(no label)');
     const dot=h(row,'i','sb-dot'+(!o.to?' end':o.morale>0?' up':o.morale<0?' down':''));dot.dataset.k=k;
     dot.title=o.to?'Leads to '+(scene(o.to)?.title||'?')+' · drag to relink':'Ends the journey · drag to a scene to link';
+    if(o.chance){
+     const other=h(n,'div','sb-port fail'),to=o.chance.to;
+     h(other,'span',null,(o.chance.kind==='if'?'otherwise':'if it fails'));
+     const d=h(other,'i','sb-dot'+(to?'':' end'));d.dataset.k=k;d.dataset.other='1';
+     d.title=to?'Then leads to '+(scene(to)?.title||'?')+' · drag to relink':'Then ends the journey · drag to a scene to link';
+    }
+    const does=R.choiceText(o,p.facts,R.partyOf(p),R.storyItems(p));if(does)h(n,'div','sb-does',does);
    });
    if(!s.options.length)h(n,'div','sb-port ends','No choices · the journey ends');
    if(s.options.length<4)btn(n,'＋ Choice',()=>{snapshot();s.options.push({label:'Continue',to:'',morale:0});state.sel={pid:p.id,kind:'scene',id:s.id};changed()},'sb-more');
@@ -313,7 +341,7 @@ return function storyBoard(host,ui){
   status.className='sb-status '+(p.scenes.length&&!bad?'ok':'bad');
   status.textContent=!p.scenes.length?'Add a scene to begin':bad?'⚠ '+bad+' problem'+(bad>1?'s':'')+' · show':'✓ Ready to stage';
   status.onclick=()=>{const first=p.scenes.find(s=>issues.has(s.id));if(first){select({kind:'scene',id:first.id});reveal(first)}};
-  drawPlaces();
+  drawPlaces();player?.draw();
  }
  // Edge geometry in board coordinates (offsets are unscaled by the zoom transform).
  function at(e){let x=0,y=0;for(let n=e;n&&n!==board;n=n.offsetParent){x+=n.offsetLeft;y+=n.offsetTop}return {x,y}}
@@ -325,7 +353,7 @@ return function storyBoard(host,ui){
   for(const s of p.scenes){
    const n=nodeEls.get(s.id);if(!n)continue;
    [...n.querySelectorAll('.sb-dot')].forEach(dot=>{
-    const o=s.options[dot.dataset.k],a=at(dot);a.x+=8;a.y+=8;
+    const choice=s.options[dot.dataset.k],o=dot.dataset.other?{to:choice.chance.to,morale:-1}:choice,a=at(dot);a.x+=8;a.y+=8;
     const hot=sel&&(sel===s.id||sel===o.to);
     const color=hot?3:o.morale>0?1:o.morale<0?2:0,stroke=['#c9b48f','#5fd07f','#ef6f6c','#d98a36'][color];
     if(!o.to){
@@ -399,13 +427,13 @@ return function storyBoard(host,ui){
    const t=under(m,'.sb-node');flag('drop',t);flag('drop',under(m,'.sb-end'));
   },u=>{
    scroller.classList.remove('linking');temp.remove();flag('drop',null);flag('drop',null);
-   const o=s.options[k],t=under(u,'.sb-node');
+   const o=dot.dataset.other?s.options[k].chance:s.options[k],t=under(u,'.sb-node');
    if(under(u,'.sb-end')){snapshot();o.to='';return changed()}
    if(t){if(t.dataset.id===o.to)return drawEdges();snapshot();o.to=t.dataset.id;state.sel={pid:p.id,kind:'scene',id:s.id};return changed()}
    if(!under(u,'.sb-board')){return drawEdges()}
    const pt=toBoard(u),lane=laneAt(pt.x);
    snapshot();const created=newScene(lane,pt.x-lane.x,pt.y-HEAD-14);if(!created)return drawEdges();
-   created.title=o.label&&o.label!=='Continue'?o.label:'New scene';o.to=created.id;
+   created.title=o.label&&o.label!=='Continue'?o.label:o.kind?s.options[k].label+', it fails':'New scene';o.to=created.id;
    state.sel={pid:p.id,kind:'scene',id:created.id};changed();insp.querySelector('textarea')?.focus();
   });
  }
@@ -431,6 +459,7 @@ return function storyBoard(host,ui){
   h(insp,'p',null,acts.length+' act'+(acts.length===1?'':'s')+' · '+p.scenes.length+' scene'+(p.scenes.length===1?'':'s')+' · '+p.trail.length+' place'+(p.trail.length===1?'':'s'));
   h(insp,'h5',null,'How to build the story');
   for(const t of [camp?'Acts are the campaign’s legs. Click a leg’s title to rename it; drag scenes between legs. Add or join legs in Journey flow.':'Acts are chapters. Click an act’s title to rename it; drag scenes between acts.','Each choice has a dot on the right edge of its scene. Drag the dot onto another scene to link them, or onto empty space to create the next scene.','The opening scene (green) plays first. Every other scene needs a path to it.',(camp?'Drop a scene on a town above to hold it until the party reaches that town or a town after it. Scenes with no town play on the next morning. One scene plays per morning, only in this campaign.':'Drop a scene on a place above to set where it happens.')+(p.mode==='miles'?' In branching-by-mileage, a scene waits until the party reaches that place’s mile.':''),'Click a scene to edit it and see it on the game’s morning screen, before and after your edits.'])h(insp,'p',null,'• '+t);
+  choicePanel.facts(insp,{p,uid,snapshot,refresh:()=>{ui.mark();drawBoard()},redraw:changed});
   if(before)h(insp,'p',null,'Cards marked NEW or EDITED differ from the '+before.label+'.');
  }
  function actInspector(a){
@@ -476,6 +505,7 @@ return function storyBoard(host,ui){
   input(insp,camp?'Town (waits until the party gets there)':'Place',s.stop||'',v=>{s.stop=v;if(v)s.location='';drawInspector();refresh()},'select',[['',camp?'Any town':'Any place'],...p.trail.map((l,k)=>[l.id,(k+1)+' · '+(l.name||'Stop')+(p.mode==='miles'?' · mile '+milesTo(k):'')])]);
   if(!s.stop)input(insp,'Place name shown in game (optional)',s.location,v=>{s.location=v;refresh()});
   input(insp,'What happens (narration and dialogue)',s.setup,v=>{s.setup=v;refresh()},'long');
+  input(insp,'Sky and weather (lasts about a day)',s.weather||'',v=>{snapshot();if(v)s.weather=v;else delete s.weather;refresh()},'select',[['','As it is'],...Object.entries(R.WEATHER).filter(([k,w])=>!w[3]||k===s.weather).map(([k,w])=>[k,w[0]+(w[3]?' (does not show)':'')])]);
   h(insp,'h5',null,'Choices ('+s.options.length+'/4)');
   if(!s.options.length)h(insp,'p',null,'No choices: the game shows the text, then the journey ends.');
   s.options.forEach((o,k)=>{
@@ -483,20 +513,21 @@ return function storyBoard(host,ui){
    input(box,'Choice '+(k+1),o.label,v=>{o.label=v;refresh()});
    const row=h(box,'div','sb-choice-row');
    const to=h(row,'select');to.add(new Option('Ends the journey',''));
-   for(const t of p.scenes)to.add(new Option('→ '+(p.scenes.indexOf(t)+1)+' · '+(t.title||'Untitled'),t.id));
+   for(const t of p.scenes)to.add(new Option('→ '+(t.number||p.scenes.indexOf(t)+1)+' · '+(t.title||'Untitled'),t.id));
    to.value=o.to||'';to.onchange=()=>{snapshot();o.to=to.value;refresh()};to.style.flex='1';
    const seg=h(row,'span','sb-seg');seg.title='Morale of the first living traveler';
    for(const m of [-2,-1,0,1,2])btn(seg,(m>0?'+':'')+m,()=>{snapshot();o.morale=m;drawInspector();refresh()},o.morale===m?'on':'');
    btn(row,'✕',()=>{snapshot();s.options.splice(k,1);drawInspector();refresh()}).title='Remove choice';
+   choicePanel(box,{p,s,o,k,uid,links:p.scenes.map((t,j)=>[t.id,(t.number||j+1)+' · '+(t.title||'Untitled')]),snapshot,refresh,redraw:()=>{drawInspector();refresh()}});
   });
   const row=h(insp,'div','sb-row');
   if(s.options.length<4)btn(row,'＋ Choice',()=>{snapshot();s.options.push({label:'Continue',to:'',morale:0});drawInspector();refresh()});
   if(i>0)btn(row,'Make opening scene',()=>{snapshot();p.scenes.splice(i,1);p.scenes.unshift(s);changed()});
-  btn(row,'Duplicate',()=>{snapshot();const c=structuredClone(s);c.id=uid();c.title=(s.title||'Scene')+' (copy)';c.board={x:s.board.x+24,y:s.board.y+24};p.scenes.splice(i+1,0,c);state.sel={pid:p.id,kind:'scene',id:c.id};changed()});
+  btn(row,'Duplicate',()=>{snapshot();const c=structuredClone(s);c.id=uid();delete c.number;c.title=(s.title||'Scene')+' (copy)';c.board={x:s.board.x+24,y:s.board.y+24};p.scenes.splice(i+1,0,c);state.sel={pid:p.id,kind:'scene',id:c.id};changed()});
   btn(row,'Delete',()=>remove(s));
   h(insp,'h5',null,'In game · the morning screen');
   const preview=h(insp,'div');
-  h(insp,'p',null,'Drawn from a capture of the game’s morning event. The date, food and money show your party’s values; morale changes are not shown in game.');
+  h(insp,'p',null,'Drawn from a capture of the game’s morning event. The date, food and money show your party’s values; what a choice does is noted here for you and not shown in game.');
   function schedulePreview(){clearTimeout(previewTimer);previewTimer=setTimeout(drawPreview,180)}
   function drawPreview(){
    preview.replaceChildren();
@@ -509,7 +540,7 @@ return function storyBoard(host,ui){
     const parts=!was?['new scene']:[['place','Place'],['title','Title'],['text','Narration']].filter(([k])=>was[k]!==now[k]).map(([,t])=>t.toLowerCase());
     if(was){
      const n=Math.max(was.options.length,now.options.length);
-     for(let k=0;k<n;k++){const x=was.options[k],y=now.options[k];if(!x)parts.push('choice '+(k+1)+' added');else if(!y)parts.push('choice '+(k+1)+' removed');else if(!same(x,y))parts.push('choice '+(k+1)+(x.label!==y.label?' label':'')+(x.to!==y.to?' link':'')+(x.morale!==y.morale?' morale':''))}
+     for(let k=0;k<n;k++){const x=was.options[k],y=now.options[k];if(!x)parts.push('choice '+(k+1)+' added');else if(!y)parts.push('choice '+(k+1)+' removed');else if(!same(x,y))parts.push('choice '+(k+1)+(x.label!==y.label?' label':'')+(x.to!==y.to?' link':'')+(x.morale!==y.morale?' morale':'')+(x.more!==y.more?' effects':''))}
     }
     h(diff,'b',null,parts.length?'Changed: ':'No changes');if(parts.length)diff.append(parts.join(', '));
     diff.append(' · compared with the '+before.label);
@@ -518,15 +549,15 @@ return function storyBoard(host,ui){
   drawPreview();
  }
  function remove(s){
-  const into=p.scenes.filter(t=>t.options.some(o=>o.to===s.id));
+  const into=p.scenes.filter(t=>t.options.some(o=>R.targets(o).includes(s.id)));
   if(!confirm('Delete “'+(s.title||'this scene')+'”?'+(into.length?' '+into.length+' choice'+(into.length>1?'s':'')+' leading here will end the journey instead.':'')))return;
   snapshot();
-  for(const t of into)for(const o of t.options)if(o.to===s.id)o.to='';
+  for(const t of into)for(const o of t.options)R.relink(o,s.id,'');
   p.scenes.splice(p.scenes.indexOf(s),1);state.sel=null;changed();
  }
  // Keyboard: one listener for whichever board is on screen.
  state.mounted={root,undo,remove:()=>{const s=state.sel?.kind==='scene'&&scene(state.sel.id);if(s)remove(s);return !!s},escape:()=>select(null)};
- drawBoard();drawInspector();
+ drawBoard();drawInspector();if(camp&&state.play===p.id&&p.scenes.length)startPlay();
  if(saved)requestAnimationFrame(()=>{scroller.scrollLeft=saved[0];scroller.scrollTop=saved[1]});
  return root;
 };

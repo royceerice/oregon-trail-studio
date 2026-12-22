@@ -1,0 +1,491 @@
+{
+ "id": "who-leaves-demo",
+ "mode": "campaign",
+ "title": "Seven O’Clock",
+ "description": "A lab demo of naming who leaves and who comes back: a family of four in 1973. Everybody goes, and they come back in another order.",
+ "campaign": {
+  "start": "lobby",
+  "finish": "home",
+  "store": "lobby",
+  "year": 1973,
+  "month": "March",
+  "day": 21,
+  "hour": 8,
+  "money": 600,
+  "oxen": 4,
+  "wagon": "MurphyTypeWagon",
+  "pace": "Steady",
+  "ration": "Filling",
+  "difficulty": "Easy",
+  "supplies": [
+   {
+    "item": "Flour",
+    "count": 200
+   },
+   {
+    "item": "ItemAmmo",
+    "count": 40
+   },
+   {
+    "item": "ItemClothes",
+    "count": 6
+   }
+  ],
+  "party": [
+   {
+    "name": "Clark",
+    "gender": "M",
+    "class": "Banker",
+    "trait1": "Optimistic",
+    "trait2": "Heroic"
+   },
+   {
+    "name": "Ellen",
+    "gender": "F",
+    "class": "Missionary",
+    "trait1": "Kind",
+    "trait2": "Refined"
+   },
+   {
+    "name": "Rusty",
+    "gender": "M",
+    "class": "Farmer",
+    "trait1": "Wily",
+    "trait2": "Funny"
+   },
+   {
+    "name": "Audrey",
+    "gender": "F",
+    "class": "Musician",
+    "trait1": "Charming",
+    "trait2": "Pessimistic"
+   }
+  ],
+  "objective": "Get everybody back for dinner.",
+  "success": "Four plates on the table."
+ },
+ "legs": [
+  {
+   "id": "strip",
+   "name": "The Strip",
+   "end": "fountain",
+   "map": {
+    "base": "LegS01",
+    "towns": {}
+   }
+  },
+  {
+   "id": "back",
+   "name": "The Way Back",
+   "end": "home",
+   "map": {
+    "base": "LegS05",
+    "towns": {}
+   }
+  }
+ ],
+ "trail": [
+  {
+   "id": "lobby",
+   "name": "Hotel Lobby",
+   "arrival": "Four people and one clock.",
+   "store": {
+    "type": "copy",
+    "percent": 100
+   }
+  },
+  {
+   "id": "fountain",
+   "name": "The Fountain",
+   "arrival": "Everybody said they would meet here.",
+   "store": {
+    "type": "none"
+   }
+  },
+  {
+   "id": "diner",
+   "name": "All-Night Diner",
+   "arrival": "The coffee has been on since Tuesday.",
+   "store": {
+    "type": "none"
+   }
+  },
+  {
+   "id": "home",
+   "name": "Home",
+   "arrival": "The porch light is on.",
+   "store": {
+    "type": "none"
+   }
+  }
+ ],
+ "routes": [
+  {
+   "id": "r1",
+   "from": "lobby",
+   "to": "fountain",
+   "miles": 90,
+   "road": "Neon Mile"
+  },
+  {
+   "id": "r2",
+   "from": "fountain",
+   "to": "diner",
+   "miles": 80,
+   "road": "Service Road"
+  },
+  {
+   "id": "r3",
+   "from": "diner",
+   "to": "home",
+   "miles": 110,
+   "road": "The Long Way"
+  }
+ ],
+ "story": [],
+ "facts": [
+  {
+   "id": "dinner",
+   "name": "Dinner"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "split",
+   "title": "Seven o’clock",
+   "setup": "Ellen, Rusty and Audrey each have a plan for today. None of the plans is the same plan.",
+   "beat": "strip",
+   "options": [
+    {
+     "label": "Let all three go",
+     "to": "twice",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "leave",
+       "person": 2
+      },
+      {
+       "kind": "leave",
+       "person": 3
+      },
+      {
+       "kind": "leave",
+       "person": 4
+      },
+      {
+       "kind": "fact",
+       "fact": "dinner",
+       "op": "add",
+       "value": 1
+      }
+     ],
+     "result": "Three doors, three directions. You have the whole day and nobody in it."
+    },
+    {
+     "label": "Only Rusty and one more",
+     "to": "twice",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "leave",
+       "person": 3
+      },
+      {
+       "kind": "leave"
+      }
+     ],
+     "result": "Two of them are gone before you finish the sentence."
+    },
+    {
+     "label": "One more, and then Rusty",
+     "to": "twice",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "leave"
+      },
+      {
+       "kind": "leave",
+       "person": 3
+      }
+     ],
+     "result": "You count heads. You count them again."
+    }
+   ]
+  },
+  {
+   "id": "twice",
+   "title": "Still gone",
+   "setup": "It is morning. You tell Rusty he can go, in case he is listening.",
+   "beat": "strip",
+   "options": [
+    {
+     "label": "Say it to the empty bed",
+     "to": "middle",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "leave",
+       "person": 3
+      },
+      {
+       "kind": "money",
+       "value": -5
+      }
+     ],
+     "result": "Nobody answers. You leave five dollars on the pillow."
+    },
+    {
+     "label": "Toss a coin",
+     "to": "middle",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "return"
+      }
+     ],
+     "result": "Heads. A key turns in the door.",
+     "chance": {
+      "kind": "luck",
+      "percent": 50,
+      "to": "middle",
+      "effects": [
+       {
+        "kind": "leave",
+        "person": 2
+       }
+      ],
+      "result": "Tails. Ellen’s side of the bed is cold."
+     }
+    }
+   ]
+  },
+  {
+   "id": "middle",
+   "title": "Rusty first",
+   "setup": "Rusty is on a bench, asleep on a winning ticket.",
+   "beat": "strip",
+   "options": [
+    {
+     "label": "Wake Rusty",
+     "to": "last",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "return",
+       "person": 3
+      },
+      {
+       "kind": "fact",
+       "fact": "dinner",
+       "op": "add",
+       "value": 1
+      }
+     ],
+     "result": "He says he was never lost. He has your shoes on."
+    },
+    {
+     "label": "Wake Rusty and call Audrey",
+     "to": "last",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "return",
+       "person": 4
+      },
+      {
+       "kind": "return",
+       "person": 3
+      }
+     ],
+     "result": "They arrive together and do not explain it."
+    }
+   ]
+  },
+  {
+   "id": "last",
+   "title": "Whoever left last",
+   "setup": "Somebody you know is waving from a taxi.",
+   "beat": "strip",
+   "options": [
+    {
+     "label": "Wave back",
+     "to": "again",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "return"
+      }
+     ],
+     "result": "The taxi stops. So does your heart, for a second."
+    },
+    {
+     "label": "Rusty takes the taxi",
+     "to": "again",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "leave",
+       "person": 3
+      }
+     ],
+     "result": "He waves back at you through the rear window."
+    }
+   ]
+  },
+  {
+   "id": "again",
+   "title": "One more bet",
+   "setup": "Rusty has remembered a machine that owes him money.",
+   "beat": "back",
+   "options": [
+    {
+     "label": "Let Rusty go again",
+     "to": "ellen",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "leave",
+       "person": 3
+      }
+     ],
+     "result": "He runs. He never runs."
+    },
+    {
+     "label": "Go after him yourself",
+     "to": "ellen",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "time",
+       "value": 1
+      }
+     ],
+     "result": "An hour later you are both back, without the money."
+    }
+   ]
+  },
+  {
+   "id": "ellen",
+   "title": "The song",
+   "setup": "Ellen is at the piano, singing to nobody.",
+   "beat": "back",
+   "options": [
+    {
+     "label": "Sing along",
+     "to": "table",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "return",
+       "person": 2
+      }
+     ],
+     "result": "She moves over on the bench."
+    },
+    {
+     "label": "Try the high part",
+     "to": "table",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "return",
+       "person": 2
+      }
+     ],
+     "result": "It is not good. She laughs until she has to sit down.",
+     "chance": {
+      "kind": "skill",
+      "stat": "Wit",
+      "who": "random",
+      "difficulty": "Default",
+      "to": "table",
+      "effects": [
+       {
+        "kind": "return",
+        "person": 3
+       }
+      ],
+      "result": "Rusty comes to make it stop."
+     }
+    }
+   ]
+  },
+  {
+   "id": "table",
+   "title": "A table for four",
+   "setup": "The waiter asks how many.",
+   "beat": "back",
+   "options": [
+    {
+     "label": "Four",
+     "to": "plates",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "return",
+       "person": 3
+      },
+      {
+       "kind": "return",
+       "person": 3
+      },
+      {
+       "kind": "fact",
+       "fact": "dinner",
+       "op": "set",
+       "value": 4
+      }
+     ],
+     "result": "You save a chair. Rusty falls into it.",
+     "chance": {
+      "kind": "if",
+      "need": {
+       "kind": "party",
+       "op": "below",
+       "value": 4
+      },
+      "to": "plates",
+      "effects": [
+       {
+        "kind": "fact",
+        "fact": "dinner",
+        "op": "set",
+        "value": 4
+       }
+      ],
+      "result": "He looks at the chairs and nods."
+     }
+    },
+    {
+     "label": "Fetch everybody",
+     "to": "plates",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "return",
+       "person": 2
+      },
+      {
+       "kind": "return",
+       "person": 3
+      },
+      {
+       "kind": "return",
+       "person": 4
+      }
+     ],
+     "result": "It takes an hour and two apologies."
+    }
+   ]
+  },
+  {
+   "id": "plates",
+   "title": "Dinner",
+   "setup": "The food comes, and for a while nobody says anything.",
+   "beat": "back",
+   "options": []
+  }
+ ]
+}

@@ -32,6 +32,8 @@ import assert from 'node:assert/strict';
 import {validate} from './journeys.mjs';
 import {journeySlot, storageQuest} from './save-state.mjs';
 import {UNIVERSAL_EVENT_TAGS} from './relationships.mjs';
+import {choiceCompiler, weatherNodes, FACT} from './scene-effects.mjs';
+import {USE_EVENT} from './own-items.mjs';
 
 export const EVENT = 'TheOregonTrail/Content/Events/Trigger/E_StartDay.json';
 export const DBFILE = 'TheOregonTrail/Content/DB/GameDB.json';
@@ -54,6 +56,46 @@ export function downstream(project, town) {
     if (!seen.has(r.to)) { seen.add(r.to); towns.push(r.to); }
   }
   return {towns, roads};
+}
+
+// Appends rows to tables of GameDB.json's text; no row is changed or reordered.
+function appendRows(raw, original, added) {
+  for (const [table, rows] of Object.entries(added)) {
+    const head = '\n  "' + table + '" : {', i = raw.indexOf(head), end = raw.indexOf('\n  }', i);
+    assert(i >= 0 && i === raw.lastIndexOf(head) && end > i, 'GameDB.json has no single ' + table + ' table.');
+    for (const key in rows) assert(!Object.hasOwn(original[table], key), 'GameDB.json already has ' + table + ' ' + key + '.');
+    raw = raw.slice(0, end) + ',\n' + JSON.stringify(rows).slice(1, -1) + raw.slice(end);
+  }
+  const check = JSON.parse(raw);
+  for (const [table, rows] of Object.entries(added)) {
+    assert.deepEqual(check[table], {...original[table], ...rows});
+    assert.deepEqual(Object.keys(check[table]).slice(0, Object.keys(original[table]).length), Object.keys(original[table]));
+  }
+  return raw;
+}
+
+// Things stories remember (scene-effects.mjs) are variables of the morning event's quest, whichever
+// that is by now (the story quest or the family quest). Run last, after both are installed. Returns
+// how many were added.
+export function registerFacts(root) {
+  const daily = path.join(root, EVENT);
+  if (!fs.existsSync(daily)) return 0;
+  const sd = JSON.parse(fs.readFileSync(daily, 'utf8')), used = new Set();
+  JSON.stringify(sd.Nodes, (k, v) => { if (typeof v === 'string' && FACT.test(v)) used.add(v); return v; });
+  // Using a story's own item can be remembered too (own-items.mjs). Those events are not part of the
+  // quest, so they name it, and only now is it known which quest that is.
+  const dir = path.join(root, path.dirname(DBFILE), '..', 'Events'), uses = [];
+  for (const f of fs.readdirSync(dir).filter(f => USE_EVENT.test(f))) {
+    const text = fs.readFileSync(path.join(dir, f), 'utf8'), found = [...text.matchAll(/"(StudioFact[0-9a-f]{12})"/g)].map(m => m[1]);
+    if (found.length) { for (const v of found) used.add(v); uses.push([path.join(dir, f), text]); }
+  }
+  if (!used.size) return 0;
+  const file = path.join(root, DBFILE);
+  assert(sd.Quest !== storageQuest && fs.existsSync(file), 'Remembered facts need the story quest.');
+  for (const [f, text] of uses) fs.writeFileSync(f, text.split(JSON.stringify(storageQuest)).join(JSON.stringify(sd.Quest)));
+  const raw = fs.readFileSync(file, 'utf8');
+  fs.writeFileSync(file, appendRows(raw, JSON.parse(raw), {QuestVariables: Object.fromEntries([...used].sort().map(v => [sd.Quest + '#' + v, {}]))}));
+  return used.size;
 }
 
 // The morning event as a quest of its own. An event with a Quest runs only while that quest is
@@ -83,17 +125,7 @@ export function installStoryQuest(root, cache) {
     QuestStartEvents: {[STORY_QUEST + '#Trigger/E_StartDay']: {}},
     QuestVariables: Object.fromEntries(names.map(k => [STORY_QUEST + '#' + k, {}])),
   };
-  for (const [table, rows] of Object.entries(added)) {
-    const head = '\n  "' + table + '" : {', i = raw.indexOf(head), end = raw.indexOf('\n  }', i);
-    assert(i >= 0 && i === raw.lastIndexOf(head) && end > i, 'GameDB.json has no single ' + table + ' table.');
-    for (const key in rows) assert(!Object.hasOwn(original[table], key), 'GameDB.json already has ' + table + ' ' + key + '.');
-    raw = raw.slice(0, end) + ',\n' + JSON.stringify(rows).slice(1, -1) + raw.slice(end);
-  }
-  const check = JSON.parse(raw);
-  for (const [table, rows] of Object.entries(added)) {
-    assert.deepEqual(check[table], {...original[table], ...rows});
-    assert.deepEqual(Object.keys(check[table]).slice(0, Object.keys(original[table]).length), Object.keys(original[table]));
-  }
+  raw = appendRows(raw, original, added);
   sd.Quest = STORY_QUEST;
   const start = 'EnableQuestEvent#18001';
   assert(!sd.Nodes[start], 'Event node conflict ' + start);
@@ -151,17 +183,14 @@ export function compileCampaignStory(project, stage, cache, camp) {
     return any([...towns.map(t => ['IsLocationCurrent', loc(t)]), ...roads.map(r => ['IsRoute', road(r.id)])]);
   };
   // In this campaign's runs the morning ends after its scenes.
+  const advance = (to, then) => node('SetQuestVariable', {QuestVariable: journeySlot, SetDataFunc: to ? states.get(to) : stateFor('finished'), ...(then ? {Next: then} : {})});
+  const option = choiceCompiler({project, sd, node, str, advance, resume: {}, items: camp.items});
   let next = {};
   for (const s of [...scenes].reverse()) {
-    const advance = to => node('SetQuestVariable', {QuestVariable: journeySlot, SetDataFunc: to ? states.get(to) : stateFor('finished')});
     const Text = str([town(s.stop)?.name || s.location, s.title, s.setup].filter(Boolean).join('\n'));
-    const page = s.options.length ? node('MenuSelect', {Text, MenuOptions: s.options.map(o => {
-      let NextNode = advance(o.to);
-      if (o.morale) NextNode = node('SetStat', {Character: '$Char1', Stat: 'Morale', Value: o.morale, Type: 'Add', Next: NextNode});
-      return {EditorPosition: [0, 0], Text: str(o.label), NextNode};
-    })}) : node('MenuSelect', {Text, MenuOptions: [{EditorPosition: [0, 0], Text: str('Continue'), NextNode: advance('')}]});
+    const page = s.options.length ? node('MenuSelect', {Text, MenuOptions: s.options.map((o, k) => option(o, scenes.indexOf(s) + 1, k))}) : node('MenuSelect', {Text, MenuOptions: [{EditorPosition: [0, 0], Text: str('Continue'), NextNode: advance('')}]});
     const state = ['Equal', ['GetQuestValue', storageQuest, journeySlot], states.get(s.id)];
-    const mark = node('SetLocal', {VariableName: 'StudioCampaignScene', Value: scenes.indexOf(s) + 1, Next: page});
+    const mark = node('SetLocal', {VariableName: 'StudioCampaignScene', Value: scenes.indexOf(s) + 1, Next: weatherNodes(s, node, page)});
     next = {Next: node('IfElse', {Condition: s.stop ? ['And', state, reached(s.stop)] : state, SuccessNext: mark, ...next})};
   }
   const sw = node('IfElse', {Condition: ['IsScenarioType', camp.scenario], SuccessNext: next.Next, ...(gate.SuccessNext ? {Next: gate.SuccessNext} : {})});

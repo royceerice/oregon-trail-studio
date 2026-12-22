@@ -27,8 +27,8 @@ const stock = load(path.join('cache/extracted', DB));
 fs.mkdirSync('work/trial', {recursive: true});
 const root = fs.mkdtempSync(path.resolve('work/trial/journey-'));
 const mods = path.join(root, 'TheOregonTrail/Content/Paks/~mods');
-const server = spawn(process.execPath, ['server.mjs'], {env: {...process.env, PORT: '3498', GAME_DIR: root, STUDIO_WORKSPACE: path.join(root, 'workspace')}, stdio: ['ignore', 'pipe', 'inherit']});
-const api = async (p, body) => (await fetch('http://localhost:3498' + p, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})).json();
+const server = spawn(process.execPath, ['server.mjs'], {env: {...process.env, PORT:process.env.STUDIO_TEST_PORT||'3498', GAME_DIR: root, STUDIO_WORKSPACE: path.join(root, 'workspace')}, stdio: ['ignore', 'pipe', 'inherit']});
+const api = async (p, body) => (await fetch('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'' + p, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})).json();
 const stage = async p => { const r = await api('/api/studio-projects', {story: [], scenes: [], ...p, profile: 'Default', action: 'stage'}); assert(r.ok, r.error); return r; };
 const unpack = (pak, dir) => { fs.mkdirSync(path.dirname(dir), {recursive: true}); execFileSync('tools/repak.exe', ['unpack', '-q', '--output', dir, pak]); return dir; };
 const texts = dir => new Map([...fs.readFileSync(path.join(dir, TABLE), 'utf8').matchAll(/^((?:Journey|Trail|Camp)\w+),"((?:[^"]|"")*)",,,,,,/gm)].map(m => [m[1], m[2].replace(/""/g, '"')]));
@@ -94,7 +94,7 @@ function morning(sd, strings, save, {route = 'Route01', miles = 0, scenario = 'S
 const expectFile = (name, lines) => fs.writeFileSync(path.join(root, name + '-expect.txt'), Object.entries({scenario: 'S_OregonTrail', towns: '', legs: '', storystock: 1, storyquest: QUEST, ...lines}).map(([k, v]) => k + '=' + v).join('\n') + '\n');
 
 try {
-  await new Promise(r => server.stdout.once('data', r));
+  await new Promise((r, no) => { server.stdout.once('data', r); server.once('exit', () => no(Error('The test server did not start. Is its port in use?'))); });
   fs.mkdirSync(mods, {recursive: true});
   const demo = load('work/journey-demo.json');
   const build = async (name, project) => {

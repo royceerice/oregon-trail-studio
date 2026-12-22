@@ -113,7 +113,8 @@ function morning({place='',title='',text='',options=[],date='',food='',money='',
   const list=options.length?options:[{label:'Continue',page:true}];
   list.slice(0,6).forEach((o,i)=>{
    const b=put(s,'gs-btn'+(i===0?' focus':''),o.label||' ',{left:SLOTS[i][0]+'px',top:SLOTS[i][1]+'px'});
-   if(hints&&o.morale){const m=document.createElement('small');m.textContent=(o.morale>0?'+':'')+o.morale+' morale';b.append(m)}
+   const hint=[o.morale?(o.morale>0?'+':'')+o.morale+' morale':'',o.hint].filter(Boolean).join(' · ');
+   if(hints&&hint){const m=document.createElement('small');m.textContent=hint.length>44?hint.slice(0,43)+'…':hint;b.append(m)}
   });
  });
 }

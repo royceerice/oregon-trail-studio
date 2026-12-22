@@ -21,9 +21,9 @@ const keep = process.argv.includes('--keep');
 fs.mkdirSync('work/trial', {recursive: true});
 const root = fs.mkdtempSync(path.resolve('work/trial/combined-'));
 console.log(root);
-const server = spawn(process.execPath, ['server.mjs'], {env: {...process.env, PORT: '3498', GAME_DIR: root, STUDIO_WORKSPACE: path.join(root, 'workspace')}, stdio: ['ignore', 'pipe', 'inherit']});
+const server = spawn(process.execPath, ['server.mjs'], {env: {...process.env, PORT:process.env.STUDIO_TEST_PORT||'3498', GAME_DIR: root, STUDIO_WORKSPACE: path.join(root, 'workspace')}, stdio: ['ignore', 'pipe', 'inherit']});
 const api = async (p, body, method = body ? 'POST' : 'GET') => {
-  const res = await fetch('http://localhost:3498' + p, {method, headers: {'Content-Type': 'application/json'}, body: body && JSON.stringify(body)});
+  const res = await fetch('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'' + p, {method, headers: {'Content-Type': 'application/json'}, body: body && JSON.stringify(body)});
   return {status: res.status, json: await res.json()};
 };
 const load = f => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -32,7 +32,7 @@ const rows = (dir, rel) => dataTableRows(readPackage(path.join(dir, rel + '.uass
 const DT = 'TheOregonTrail/Content/DataTables/';
 const unpack = (pak, dir) => { fs.rmSync(dir, {recursive: true, force: true}); execFileSync('tools/repak.exe', ['unpack', '-q', '--output', dir, pak]); return dir; };
 try {
-  await new Promise(r => server.stdout.once('data', r));
+  await new Promise((r, no) => { server.stdout.once('data', r); server.once('exit', () => no(Error('The test server did not start. Is its port in use?'))); });
   const mods = path.join(root, 'TheOregonTrail/Content/Paks/~mods'); fs.mkdirSync(mods, {recursive: true});
   const base = path.join(root, 'workspace/profiles/Default');
 

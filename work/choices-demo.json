@@ -1,0 +1,47 @@
+{
+ "id": "choices-demo",
+ "title": "The Suitcase",
+ "mode": "daily",
+ "description": "Test journey for choices that matter: every kind of effect, luck, a skill check, a test of a remembered fact, costs and requirements.",
+ "story": [],
+ "trail": [],
+ "facts": [{"id": "kept", "name": "Kept the suitcase"}, {"id": "nerve", "name": "Nerve"}],
+ "scenes": [
+  {"id": "case", "title": "The suitcase", "location": "Roadside", "setup": "A brown suitcase lies in the ditch. It is not locked.", "options": [
+   {"label": "Take it", "to": "clerk", "morale": 1, "effects": [{"kind": "money", "value": 50}, {"kind": "item", "item": "Fiddle", "value": 1}, {"kind": "fact", "fact": "kept", "op": "set", "value": 1}, {"kind": "fact", "fact": "nerve", "op": "add", "value": 3}], "result": "Inside are fifty dollars and somebody's fiddle."},
+   {"label": "Leave it", "to": "clerk", "morale": 0}
+  ]},
+  {"id": "clerk", "title": "The clerk", "location": "Front desk", "setup": "The clerk studies you. A room is thirty dollars, unless you look like people with luggage.", "options": [
+   {"label": "Ask for a room", "to": "dice", "morale": 0, "chance": {"kind": "if", "need": {"kind": "fact", "fact": "kept", "op": "atLeast", "value": 1}, "to": "dice", "effects": [{"kind": "money", "value": -30}], "result": "He takes thirty dollars without a smile."}, "effects": [{"kind": "money", "value": -20}, {"kind": "fact", "fact": "nerve", "op": "add", "value": -1}], "result": "He sees the suitcase and asks for twenty."},
+   {"label": "Sleep outside", "to": "dice", "morale": -1}
+  ]},
+  {"id": "dice", "title": "Dice behind the barn", "location": "Barn", "setup": "Three men and a lantern. Ten dollars a throw.", "options": [
+   {"label": "Throw the dice", "to": "patrol", "morale": 0, "effects": [{"kind": "money", "value": 20}], "result": "Seven. Twenty dollars.", "chance": {"kind": "luck", "percent": 50, "to": "patrol", "effects": [{"kind": "money", "value": -10}], "result": "Snake eyes. Ten dollars gone."}},
+   {"label": "Walk away", "to": "patrol", "morale": 0},
+   {"label": "Bet the thousand", "to": "patrol", "morale": 0, "needs": [{"kind": "money", "op": "atLeast", "value": 1000}], "result": "They stop laughing."}
+  ]},
+  {"id": "patrol", "title": "The patrol", "location": "Checkpoint", "setup": "A rider holds up a hand and asks about the suitcase.", "options": [
+   {"label": "Talk your way past", "to": "fiddle", "morale": 0, "effects": [{"kind": "item", "item": "ItemRazor", "value": 2}], "result": "He laughs, and hands over two razors for the road.", "chance": {"kind": "skill", "stat": "Wit", "who": "best", "difficulty": "Default", "to": "fiddle", "effects": [{"kind": "stat", "stat": "Composure", "who": "party", "value": -1}], "result": "He does not laugh. Everyone sweats."}},
+   {"label": "Say nothing", "to": "fiddle", "morale": 0}
+  ]},
+  {"id": "fiddle", "title": "A buyer for the fiddle", "location": "Market", "setup": "A woman recognises the fiddle and offers fifteen dollars.", "options": [
+   {"label": "Say it is not for sale", "to": "storm", "morale": 0, "effects": [{"kind": "stat", "stat": "Loyalty", "who": "random", "value": 1}]},
+   {"label": "Sell it", "to": "storm", "morale": 0, "effects": [{"kind": "item", "item": "Fiddle", "value": -1}, {"kind": "money", "value": 15}]}
+  ]},
+  {"id": "storm", "title": "Dust", "location": "Open country", "setup": "The horizon turns brown.", "options": [
+   {"label": "Drive on through it", "to": "gone", "morale": 0, "effects": [{"kind": "wagon", "value": -2}, {"kind": "stat", "stat": "Attitude", "who": "leader", "value": -1}, {"kind": "time", "value": 3}], "result": "Three hours later there is a road again."},
+   {"label": "Wait", "to": "gone", "morale": 0, "effects": [{"kind": "time", "value": 6}]}
+  ]},
+  {"id": "gone", "title": "An empty blanket", "location": "Camp", "setup": "One of you is not here this morning.", "options": [
+   {"label": "Go on without them", "to": "back", "morale": 0, "effects": [{"kind": "leave"}]},
+   {"label": "It was a joke", "to": "back", "morale": 0}
+  ]},
+  {"id": "back", "title": "A figure on the road", "location": "Crossroads", "setup": "Somebody is waving at you from a fence.", "options": [
+   {"label": "Stop for them", "to": "robbed", "morale": 1, "effects": [{"kind": "return"}], "result": "They climb in without a word.", "chance": {"kind": "if", "need": {"kind": "party", "op": "below", "value": 4}, "to": "robbed", "effects": [], "result": "It is only a scarecrow in a coat."}},
+   {"label": "Keep driving", "to": "robbed", "morale": -1}
+  ]},
+  {"id": "robbed", "title": "The owner", "location": "Last bridge", "setup": "The man on the bridge wants his suitcase, and everything else.", "options": [
+   {"label": "Hand it over", "to": "", "morale": 0, "effects": [{"kind": "money", "value": -9999, "upTo": true}, {"kind": "item", "item": "ItemRazor", "value": -1, "upTo": true}, {"kind": "fact", "fact": "kept", "op": "set", "value": 0}, {"kind": "fact", "fact": "nerve", "op": "add", "value": 10}], "result": "He tips his hat. The road is quiet."}
+  ]}
+ ]
+}

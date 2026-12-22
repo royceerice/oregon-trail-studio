@@ -6,7 +6,7 @@ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'35
 (async()=>{
 let b;
 try{
-await new Promise(r=>server.stdout.once('data',r));
+await new Promise((r,no)=>{server.stdout.once('data',r);server.once('exit',()=>no(Error('The test server did not start. Is its port in use?')))});
 b=await chromium.launch({channel:'chrome',headless:true});
 let t=await b.newPage();t.setDefaultTimeout(4500);
 t.on('pageerror',e=>console.log('PAGE',e.message));t.on('dialog',d=>d.accept());
