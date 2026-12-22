@@ -81,7 +81,7 @@ These come from how the Studio and the game work today. Keep to them when you ch
 | Scenes in a random order | Long Way North | After step 1 |
 | **A new traveler name halfway** | Long Way North | **Not in the plan yet.** The text can carry the names |
 | **Jumping the calendar by years** | Blow | **Not in the plan yet.** The text can say the year |
-| **Reading a script into the Studio.** Nobody wants to type in 295 scenes by hand | All eight | **Not in the plan yet.** The check described below already turned each script into a project, so it can be done |
+| Reading a script into the Studio | All eight | **Done** on 2026-12-22. See [Starting a story in the Studio](#starting-a-story-in-the-studio) |
 | A lab run after the year 2000 | EuroTrip, Last Full Tank | Only simulated so far |
 | A lab run with a party of one or three | Long Way North, Blow | Only simulated so far |
 
@@ -91,15 +91,32 @@ Choosing who leaves matters most: Vegas Vacation is about who is missing, so it 
 
 ## Starting a story in the Studio
 
-1. Create a campaign and fill in the Setup table.
-2. Add the towns, roads and chapters from the Route table. Chapters are the Studio's legs.
-3. Add everything under Remembered to the story's list of things to remember.
-4. Add the scenes in order, then link the arrows.
-5. Play it in the Story map before building.
+1. Open **Story, Trail & Scene Workshop** and press **＋ Story from a script**.
+2. Press **Make a campaign** next to a story. For a script of your own, press **Choose a script file…**.
+3. Read the notes at the top. They say what the script could not settle: who leaves is picked by chance, which portraits to check, which minigames were left out.
+4. Press **Go to the Story map**, then **▶ Play**, and play the story there.
+5. Press **Save Journey** to keep it.
+
+It is now a normal campaign. Changing it does not change the script, and picking the script again makes a second campaign. So change a script before you import it, or change the campaign after.
+
+**If a script has a mistake,** nothing is imported and you get a list like this: *Scene 3.1 (line 287), choice "Hug them. Tell them seven o'clock": I do not understand "Ellen goes".* Fix the lines in a text editor, save the file and pick it again.
+
+**What the import cannot take from a script:**
+
+| Part | What you get |
+|---|---|
+| "Ellen leaves", "Ellen returns" | A random traveler leaves, and the last one who left comes back. The notes list the scenes |
+| Men and women | Everybody gets a man's portrait. Change it under Party, or write "woman" after the person's traits in the script |
+| Minigames | The choice works as written, with luck, a check or a plain result |
+| New items | The existing item the script names in its item table |
+| Road scenery | Remembered with the road, but every road still looks the same until step 2 of the game plan |
+| Shops | Normal shops at normal prices |
 
 ## How these were checked
 
 On 2026-12-21 every script was turned into a campaign project by a throwaway tool and passed the Studio's own checks (`campaignLegs`, `compileCampaign`, `compileCampaignStory`). Each story was then played 20,000 times with random choices: nobody got stuck, and every choice came up with both of its results. It was also played 2,000 times for each ending, choosing whatever helps to reach it, and every ending can be reached.
+
+On 2026-12-22 the same eight went through the Studio's own import. They pass every check the Studio makes before staging, and a test (`work/story-import-test.mjs`) repeats this for all eight. One of them, Vegas Vacation, was also imported, played to an ending, saved, staged and built through the Studio's page in a browser.
 
 Each script was also read through once for scenes that mention something the player may not have done. Some will have been missed.
 

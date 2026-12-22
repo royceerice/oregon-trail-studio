@@ -50,7 +50,8 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** A choice whose requirement is not met is greyed out, and the game refuses it even when it is pressed through the API.
 - **GAME** Remembered facts are quest variables (`StudioFact…`). They and the person who left survive a save and a load in a fresh process.
 - **GAME** Someone who leaves is `AbandonState: "Away"` in the save and is **not** in `GroupAbandoned`. Store who left in a quest variable, as the game's own breakdown event does, or they cannot be brought back.
-- **FILES** "Someone leaves" picks a random traveler other than the leader, and "someone comes back" brings the last one who left (`scene-effects.mjs`). A story cannot name the person yet.
+- **FILES** "Someone leaves" picks a random traveler other than the leader, and "someone comes back" brings the last one who left (`scene-effects.mjs`). A story cannot name the person yet. In a party of two it is always the same person, so there a script can name them.
+- **FILES** Chance of passing a skill check by stat, 0 to 6: 10, 33, 50, 67, 83, 95 and 100% (`SkillCheckChances`). An easy check counts as 2 points more and a hard one as 2 less (`SkillCheckDifficultyShifts`). A traveler starts with the `StatSettings` default plus what the class and the two traits add (`ClassStatModifiers`, `TraitStatModifiers`). The Studio's play-through uses these tables.
 - **GAME** Travellers are numbered from 1. 0 means nobody.
 - **GAME** Moods and health hold fractions. Compare them with "at least" or "less than", never "exactly".
 - **SIM** Choices hidden instead of greyed out, wagon repair, the item variants of a requirement, and remembered facts in one build with the family quest.
@@ -61,6 +62,12 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **FILES** The game's roads, shops and town events end in the year 2000 or earlier. Campaigns starting in 1890 or later get their copied rows extended to 9999.
 - **GAME** Empty places in the party are `NotPresent`. `GetCharacterCount` still answers 4, as it does for the game's own small parties.
 - **SIM** Years after 2000, and parties of one or three.
+
+## Story scripts
+
+- **SIM** All eight scripts in `docs/stories` can be read into campaign projects (`story-import.mjs`) and pass everything the Studio checks before staging. None of these campaigns has run in the game.
+- **FILES** A script does not say who is a man and who is a woman, and nothing in the game's tables can fill that in. The import gives everybody a man's portrait and says so.
+- **SIM** Road scenery from a script is kept with the road (`route.scenery`), but nothing builds from it yet. See Scenery.
 
 ## Scenery
 
@@ -86,6 +93,9 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** Offsets of inline texture data in a cooked `Texture2D` are absolute file positions. Move them when the header changes length, or the game crashes.
 - **GAME** `FWidgetTransform` is in `/Script/UMG`, not SlateCore. Importing it from SlateCore crashes the game.
 - **GAME** A journey card with a picture needs `AnimationClass` set to None, or the animated scene is drawn over it.
+
+- **FILES** The game has no `_01` portrait for Adventurers, only `_02`, and its own cards use that one. The Studio asked for `_01` and refused to stage any campaign with an Adventurer. Fixed on 2026-12-22 (`partyIcons`). Every other class except the one below has `_01`.
+- **OPEN** A campaign with a Mountain Man cannot be staged: "No stock portrait for a male MountainMan". The class is `MountainMan` in the game's tables, but its portraits are called `Mountaineer`. **FILES**, not fixed. Try next: map the name in `partyIcons` (`native-campaign-assets.mjs`) and check the card in the lab.
 
 ## The lab and its probe
 

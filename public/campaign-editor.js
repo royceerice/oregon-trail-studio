@@ -153,6 +153,8 @@ function editor(host,ui){
   for(const [id,pin] of Object.entries(m.towns))if(pin.auto&&!members.includes(id)&&!pin.marker&&!pin.art&&!pin.bend)delete m.towns[id];
  }
 
+ // Made from a story script: what to know about it (story-import.js), until the owner hides it.
+ storyImport.notes(host,{p:a,mark,render,goStory:()=>host.querySelector('[data-section="Story"]')?.scrollIntoView({behavior:'smooth'})});
  const status=sheet(host);
  el(status,'h3','Native campaign');
  el(status,'p','A journey of its own in Journeys → Travel, with its own towns, roads, shops, leg maps, start and save. Original journeys are unchanged.');
@@ -216,7 +218,7 @@ function editor(host,ui){
  // Story scenes on the morning screen, in this campaign's runs only (story-board.js, campaign-story.mjs).
  a.story??=[];a.scenes??=[];
  const tale=sheet(host);tale.dataset.section='Story';
- el(tale,'h3','Story');
+ el(tale,'h3','Story map');
  el(tale,'p','Optional. Scenes play on the morning screen during this campaign, one per morning, following the choices players make. The acts are the legs; a scene placed at a town waits until the party gets there.');
  if(!a.scenes.length)button(tale,'＋ Start a story',()=>{a.scenes.push({id:ui.uid(),title:'Breaking camp',setup:'Write what the party sees this morning.',beat:a.legs[0]?.id||'',stop:'',location:'',options:[{label:'Set out',to:'',morale:0}]});mark();render()},'primary');
  else storyBoard(tale,{p:a,uid:ui.uid,mark,render,toast:ui.toast||(m=>console.log(m)),before:ui.before,goTab:t=>host.querySelector('[data-section="'+t+'"]')?.scrollIntoView({behavior:'smooth'})});

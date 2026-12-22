@@ -5,6 +5,7 @@ import {compileBranch} from './native-branch.mjs';
 import {compileCampaign,campaignCatalog} from './native-campaign.mjs';
 import {compileCampaignStory,installStoryQuest,registerFacts} from './campaign-story.mjs';
 import {campaignPreview} from './campaign-preview.mjs';
+import {importStory,listScripts} from './story-import.mjs';
 import {journeyMenu} from './journey-menu.mjs';
 import {labRender} from './lab-render.mjs';
 import {compileCampaignAssets,campaignArtCatalog,validateCampaignArt,checkPinSpacing} from './native-campaign-assets.mjs';
@@ -37,6 +38,7 @@ const MOD_PAK_NAME = 'OregonTrailCustomCharacters_P.pak';
 const REPAK_EXE = path.join(__dirname, 'tools', 'repak.exe');
 const CACHE_DIR = path.join(__dirname, 'cache', 'extracted');
 const WORKSPACE_DIR = process.env.STUDIO_WORKSPACE || path.join(__dirname, 'workspace');
+const SCRIPTS_DIR = path.join(__dirname, 'docs', 'stories');
 const PROFILES_DIR = path.join(WORKSPACE_DIR, 'profiles');
 const ACTIVE_PROFILE_FILE = path.join(WORKSPACE_DIR, 'active_profile.txt');
 
@@ -916,6 +918,15 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res,200,{ok:true,legs:camp.legs.map(l=>({id:l.id,name:l.name||'',start:l.start,end:l.end,members:l.members,roads:l.routes.map(r=>r.id)}))});
       }catch(e){return sendJson(res,200,{ok:false,error:e.message})}
     }
+    // Story scripts (story-import.mjs): the ones that come with the Studio, and reading one into a campaign
+    // project. Nothing is saved here; the page adds the project as an unsaved draft.
+    if(pathname==='/api/story-scripts'&&req.method==='GET')return sendJson(res,200,{scripts:listScripts(SCRIPTS_DIR)});
+    if(pathname==='/api/story-import'&&req.method==='POST'){
+      const {file,name,text}=JSON.parse((await readBody(req)).toString('utf8'));
+      if(file&&!listScripts(SCRIPTS_DIR).some(s=>s.file===file))return sendJson(res,404,{error:'There is no script '+file+'.'});
+      const script=file?fs.readFileSync(path.join(SCRIPTS_DIR,file),'utf8'):String(text||'');
+      return sendJson(res,200,importStory(script,{cache:CACHE_DIR,file:file||String(name||''),check:p=>checkCampaign({...normalizeStudioProject(p),id:p.id})}));
+    }
     // "In game" previews for the campaign editor (public/game-screens.js): the stock Journeys -> Travel
     // list, and a disposable real compile of a campaign's leg maps and card (campaign-preview.mjs).
     if(pathname==='/api/journey-menu'&&req.method==='GET'){
@@ -1016,7 +1027,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200,{'Content-Type':'font/ttf','Cache-Control':'public, max-age=86400'});
       return res.end(fs.readFileSync(local));
     }
-    if(pathname==='/workshop.js'||pathname==='/routes.js'||pathname==='/campaign-editor.js'||pathname==='/story-board.js'||pathname==='/game-screens.js'||pathname==='/route-board.js'||pathname==='/choice-panel.js'){
+    if(pathname==='/workshop.js'||pathname==='/routes.js'||pathname==='/campaign-editor.js'||pathname==='/story-board.js'||pathname==='/game-screens.js'||pathname==='/route-board.js'||pathname==='/choice-panel.js'||pathname==='/story-play.js'||pathname==='/story-import.js'){
       res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});
       return res.end(fs.readFileSync(path.join(__dirname,'public',pathname.slice(1))));
     }

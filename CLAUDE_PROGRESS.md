@@ -617,3 +617,40 @@ No code changed. Every file in [docs/stories/](docs/stories/README.md) was rewri
 - Changed on purpose since the outlines: Blow lost its flying minigame (it made the smuggling the fun part), the EuroTrip duel is now standing still, its ship leaves from a harbor instead of an airport, and its name for sharing is "Dear Max".
 - **Still missing for these stories:** a way to read a script into the Studio, and choosing which traveler leaves or comes back.
 - The page lengths of the game's own events are in [docs/FINDINGS.md](docs/FINDINGS.md).
+
+## Session 12: reading a story script into the Studio (Claude, 2026-12-22)
+
+The eight scripts in [docs/stories/](docs/stories/README.md) no longer have to be typed in by hand. In the workshop, **＋ Story from a script** lists them, and one press makes a campaign: setup, party, remembered facts, towns, roads, miles, chapters and every scene with its choices, both outcomes, result pages and arrows. A script file of the owner's own works too.
+
+- **Notes stay with the campaign** until the owner hides them. They say what the script could not settle: which scenes send away or bring back a person (picked by chance, see below), portraits to check, minigames left out, stand-ins for new items, and scenes the player can miss.
+- **A script with mistakes is not imported.** All mistakes are listed at once, with the scene number, the line and the choice, and what was probably meant.
+- **▶ Play in the Story map is new, for every campaign.** The story plays on the game's morning screen, starting with the campaign's money, items and party. Choices the player cannot take are greyed out with the reason, luck and checks are rolled with the game's own odds, and "See it go the other way" shows the other result. Back and Restart work, and edits made while playing show at once. Travel, food, illness and shops are not played.
+
+**Files**
+
+| File | What |
+|---|---|
+| `story-import.mjs` (new) | Reads a script, makes the project, writes the mistakes and notes. No page or server code in it |
+| `public/story-import.js` (new) | The page with the list of scripts, and the notes at the top of a campaign |
+| `public/story-play.js` (new) | The play-through |
+| `public/scene-rules.mjs` | Now also holds the model of what a choice does and who may choose it. It was in `work/choice-model.mjs`, which uses it from here, so the play-through and the lab's check of the saves share one model |
+| `native-campaign.mjs` | The catalog also gives starting stats and check odds |
+| `native-campaign-assets.mjs` | Adventurers have a portrait again: five of the eight stories could not be staged without this |
+| `public/story-board.js`, `public/campaign-editor.js`, `public/workshop.js` | Play button, script numbers on the cards, the notes, the import button. Renaming a journey updates the right button in the list |
+| `work/story-import-test.mjs`, `work/story-import-browser.cjs` (new) | Tests, see below |
+
+**Shared files changed, for Codex:** `server.mjs` (`GET /api/story-scripts`, `POST /api/story-import`, two more served files) and `public/index.html` (two script tags). No change to pack generation, quests or events.
+
+**Tests passed (offline and in a browser, nothing in the game)**
+
+- `story-import-test`: all eight scripts. Scene and choice counts match the index, `campaignLegs`, `compileCampaign`, `compileCampaignStory` and the staging checks pass, every text is in the built text table, 3,000 random plays of each never get stuck, and every ending is reached. Also 27 broken scripts, each with a readable message.
+- `story-import-browser`: a broken script is refused on the page. Vegas Vacation is imported, opened in the Story map, played to an ending, saved, reloaded, staged and built.
+- Unchanged and still passing: `scene-effects-test`, `journey-server-test`, `campaign-server-test`, `combined-server-test`, `story-board-browser`, `campaign-story-browser`, `campaign-browser`, `route-board-browser`, `branch-browser`, `event-browser`.
+
+**Limits**
+
+- **Who leaves is still picked by chance.** "Ellen leaves" becomes the existing random effect, on purpose. This matters in Vegas Vacation, Blow and The Last Full Tank. In Salt and Silver there are only two people, so it is always the right one.
+- Road scenery is kept but not built (step 2 of the gameplan). Shops are standard, apart from the prices EuroTrip names. The sail wagon stands in for every vehicle.
+- A Mountain Man in the party still stops staging. No script has one. See [docs/FINDINGS.md](docs/FINDINGS.md).
+
+**Next:** choosing which traveler leaves and comes back, then a first lab run of an imported story.

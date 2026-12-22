@@ -1,0 +1,140 @@
+// Browser regression for "Story from a script" and playing a story in the Story map (public/story-import.js,
+// public/story-play.js, story-import.mjs). Starts a disposable server on port 3497 (GAME_DIR and
+// STUDIO_WORKSPACE in a fresh work/trial folder, never the live install or a real profile), refuses a broken
+// script with its scene number, imports Vegas Vacation from the list, plays it to an ending, saves, reloads,
+// stages and builds it. Also reads all eight scripts through the server's own campaign check.
+//   node work/story-import-browser.cjs [folder for screenshots]
+const {chromium}=require('C:/Users/royce/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const {spawn,execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),assert=require('assert');
+process.chdir(path.join(__dirname,'..'));
+fs.mkdirSync('work/trial',{recursive:true});
+const root=fs.mkdtempSync(path.resolve('work/trial/import-ui-')),shots=process.argv[2],PORT='3497',home='http://localhost:'+PORT;
+const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT,GAME_DIR:root,STUDIO_WORKSPACE:path.join(root,'workspace')},stdio:['ignore','pipe','inherit']});
+(async()=>{
+let b;
+try{
+await new Promise(r=>server.stdout.once('data',r));
+b=await chromium.launch({channel:'chrome',headless:true});
+const t=await b.newPage({viewport:{width:1600,height:1000}});t.setDefaultTimeout(10000);
+t.on('pageerror',e=>{console.error('PAGE',e.message);process.exitCode=1});t.on('dialog',d=>d.accept());
+const shot=async(name,l)=>{if(shots)await (l||t).screenshot({path:path.join(shots,name+'.png')})};
+const workshop=async()=>{await t.goto(home);await t.getByText(/Story, Trail & Scene Workshop/).first().click()};
+
+// All eight through the server, with the check that staging uses (art, pins and scenes).
+const {scripts}=await (await t.request.get(home+'/api/story-scripts')).json();
+assert.equal(scripts.length,8);
+await Promise.all(scripts.map(async s=>{
+ const r=await (await t.request.post(home+'/api/story-import',{data:{file:s.file}})).json();
+ assert(r.ok,s.file+': '+r.problems.join('\n'));assert.equal(r.project.scenes.length,s.scenes);
+}));
+assert.equal((await t.request.post(home+'/api/story-import',{data:{file:'../../server.mjs'}})).status(),404,'only listed scripts are read');
+console.log('server reads and checks all',scripts.length,'scripts');
+
+await workshop();
+await t.getByText('＋ Story from a script',{exact:true}).click();
+const page=t.locator('[data-section="Import"]');
+await page.locator('.si-row').first().waitFor();
+assert.equal(await page.locator('.si-row').count(),8);
+await shot('1-pick');
+const projects=()=>t.locator('#journeyList .journey-project').allInnerTexts();
+const before=await projects();
+
+// A script with two mistakes: both are listed, with their scenes, and nothing is added.
+const vegas=fs.readFileSync('docs/stories/vegas-vacation.md','utf8');
+const first=vegas.match(/^\*\*1\.1 .+\*\* · (.+)$/m)[1];
+fs.writeFileSync(path.join(root,'mine.md'),vegas.replace('** · '+first,'** · Nowhere').replace(/^(\*\*3\.1 [^]*?\n- \*\*[^\n]*?)Ellen leaves/m,'$1Ellen goes'));
+await page.locator('input[type=file]').setInputFiles(path.join(root,'mine.md'));
+await page.getByText('mine.md cannot be used yet. 2 things need fixing:').waitFor();
+const wrong=await page.locator('.si-problems li').allInnerTexts();
+assert.match(wrong[0],/^Scene 1\.1 \(line \d+\): “Nowhere” is not a town/);assert.match(wrong[1],/^Scene 3\.1 \(line \d+\), choice .*“Ellen goes”/);
+assert.deepEqual(await projects(),before,'nothing added');
+await shot('2-broken');
+console.log('broken script refused:\n  '+wrong.join('\n  '));
+
+// The real one becomes a campaign, with the warning about who leaves on top.
+await page.getByRole('button',{name:'Make a campaign from Vegas Vacation'}).click();
+const notes=t.locator('[data-section="Import notes"]');await notes.waitFor();
+const warn=notes.locator('.si-note.warning');
+assert.equal(await warn.count(),1);
+assert.deepEqual((await warn.locator('li').allInnerTexts()).map(x=>x.split(' ')[0]),['3.1','4.3','4.4']);
+assert.equal((await projects()).length,before.length+1);
+await t.waitForFunction(()=>document.querySelector('p[data-ok]')?.dataset.ok==='yes');
+await shot('3-notes');
+const story=t.locator('[data-section="Story"]');
+await notes.getByText('Go to the Story map').click();
+assert.equal(await story.locator('.sb-node').count(),33);
+assert.match(await story.locator('.sb-status').innerText(),/Ready to stage/);
+assert.equal((await story.locator('.sb-lane-head small').allInnerTexts()).length,6,'five legs and the empty column');
+assert.equal(await story.locator('.sb-node .sb-num').first().innerText(),'1.1');
+console.log('imported: 33 scenes in the Story map, warning for scenes 3.1, 4.3, 4.4');
+
+// Play it: the first choice that is open, to an ending.
+await story.getByText('▶ Play',{exact:true}).click();
+const play=story.locator('[data-section="Play"]');
+await play.locator('.gs-btn').first().waitFor();
+await shot('4-play',play);
+const money=()=>play.locator('dd').evaluateAll(es=>es.map(e=>e.textContent).find(x=>x.startsWith('$')));
+assert.equal(await money(),'$950','$900 from the script and $50 a Banker brings');
+assert.equal(await play.locator('.sp-bar b').innerText(),'Scene 1 of this play · 1.1');
+assert.equal(await story.locator('.sb-node.playing .sb-num').innerText(),'1.1');
+let scenes=1,results=0,flipped=0,greyed=0,away='';
+for(let n=0;n<120;n++){
+ const title=await play.locator('.sp-bar b').innerText();
+ if(title==='The end')break;
+ const text=await play.locator('.gs-text').innerText(),after=title==='After the choice';
+ assert(text.trim(),'an empty page');
+ if(after)results++;else{scenes++;greyed+=await play.locator('.gs-btn.off').count()}
+ {const now=(await play.locator('.sp-state s').allInnerTexts()).join();if(now.length>away.length)away=now}
+ // Luck and checks can be looked at both ways, once.
+ const flip=play.getByText('See it go the other way');
+ if(after&&!flipped&&await flip.count()){
+  await flip.click();const other=await play.locator('.gs-text').innerText();assert.notEqual(other,text,'the other result');
+  await flip.click();assert.equal(await play.locator('.gs-text').innerText(),text);flipped++;await shot('5-result',play);
+ }
+ // Back and forward again comes to the same page.
+ if(n===6){await play.getByText('← Back').click();assert.notEqual(await play.locator('.gs-text').innerText(),text);await play.getByText('Restart').click();scenes=1;results=0;continue}
+ await play.locator('.gs-btn:not(.off)').first().click();
+}
+assert.equal(await play.locator('.sp-bar b').innerText(),'The end');
+assert.match(await play.locator('.gs-note').innerText(),/The lawn needs cutting/);
+assert(scenes>20&&results>15&&flipped===1,JSON.stringify({scenes,results,flipped}));
+assert(away.split(',').length===3,'the three who left are crossed out: '+away);
+await shot('6-end',play);
+console.log('played to an ending:',scenes-1,'scenes,',results,'result pages, away for a while:',away+',',greyed,'greyed-out choices seen');
+
+// An edit while playing shows at once.
+await play.getByText('Restart').click();
+await story.locator('.sb-node').first().locator('.sb-text').click();
+await story.locator('.sb-insp').getByLabel('What happens').fill('A new opening line.');
+assert.match(await play.locator('.gs-text').innerText(),/A new opening line\./);
+await play.getByText('✕ Close').click();assert.equal(await play.count(),0);assert.equal(await story.locator('.sb-node.playing').count(),0);
+
+// Saved, reloaded: the campaign and its notes are still there. Hiding them is saved too.
+const posted=()=>t.waitForResponse(r=>r.url().endsWith('/api/studio-projects')&&r.request().method()==='POST').then(r=>r.json());
+{const r=posted();await t.getByText('Save draft',{exact:true}).click();assert((await r).ok)}
+await workshop();
+await t.locator('.journey-project',{hasText:'Vegas Vacation'}).click();await notes.waitFor();
+assert.equal(await warn.count(),1,'the warning survives a save');
+await notes.getByText('Hide these notes').click();assert.equal(await notes.count(),0);
+// The same script again is another campaign.
+await t.getByText('＋ Story from a script',{exact:true}).click();
+await page.getByRole('button',{name:'Make a campaign from Vegas Vacation'}).click();await notes.waitFor();
+assert((await projects()).some(x=>x.includes('Vegas Vacation (2)')));
+
+// Staged and built: every scene's text is in the pack.
+{const r=posted();await t.getByText('Stage campaign',{exact:true}).click();const s=await r;assert(s.ok,s.error);assert(s.project.routes.every(x=>x.scenery),'road scenery is kept')}
+fs.mkdirSync(path.join(root,'TheOregonTrail/Content/Paks/~mods'),{recursive:true});
+const out=await (await t.request.post(home+'/api/build-mod')).json();assert(out.ok,out.error);
+assert.equal(out.nativeMap.campaigns[0].scenes,33);assert.equal(out.nativeMap.campaigns[0].legs.length,5);
+execFileSync('tools/repak.exe',['unpack','-q','--output',path.join(root,'unpacked'),out.outPak]);
+const csv=fs.readFileSync(path.join(root,'unpacked/TheOregonTrail/Content/StringTables/Events/ST_Events.csv'),'utf8').replaceAll('""','"');
+const staged=JSON.parse(fs.readFileSync(path.join(root,'workspace/profiles/Default/active-campaigns.json'),'utf8'))[0];
+for(const s of staged.scenes)assert(csv.includes(s.setup),s.number);
+console.log('saved, reloaded, staged and built with all 33 scenes');
+console.log('story import browser test passed');
+}catch(e){console.error(e);process.exitCode=1}
+finally{
+ await b?.close();server.kill();
+ await new Promise(r=>server.exitCode!==null?r():server.once('exit',r));fs.rmSync(root,{recursive:true,force:true,maxRetries:5,retryDelay:200});
+}
+})();

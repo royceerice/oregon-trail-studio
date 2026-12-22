@@ -151,4 +151,71 @@ export function choiceText(o,facts=[]){
  if(o.chance?.effects?.length)parts.push('else '+o.chance.effects.map(e=>effectText(e,facts)).join(', '));
  return parts.join(' · ');
 }
-if(typeof window!=='undefined')window.sceneRules={STATS,SKILLS,WHO,TESTED,DIFFICULTY,ITEMS,LIMITS,EFFECT_KINDS,NEED_KINDS,newEffect,newNeed,newChance,outcomes,targets,relink,costs,gates,needProblem,choiceProblems,sceneProblems,factProblems,effectText,needText,chanceText,choiceText};
+// ---- play -----------------------------------------------------------------------------------------
+// What choices do to a party, worked out from the project alone: the Story map's play-through
+// (story-play.js) and the tests, which compare it with the compiled event and with the game's own saves.
+// world: {money, items, facts, wagon (parts damaged), hours, chars:[{stat:number}], left:[who is away]}
+const present=w=>w.chars.map((_,i)=>i).filter(i=>!w.left.includes(i));
+export const world=({money=400,party=4,items={},stat=3,chars}={})=>({money,items:{...items},facts:{},wagon:0,hours:0,left:[],
+ chars:chars?chars.map(c=>({...c})):Array.from({length:party},()=>new Proxy({},{get:(t,k)=>t[k]??stat}))});
+export function meets(n,w){
+ const v=n.kind==='money'?w.money:n.kind==='item'?w.items[n.item]||0:n.kind==='stat'?w.chars[0][n.stat]:n.kind==='party'?w.chars.length-w.left.length:w.facts[n.fact]||0;
+ return n.op==='atLeast'?v>=n.value:n.op==='below'?v<n.value:v===n.value;
+}
+export const allowed=(o,w)=>gates(o).every(n=>meets(n,w));
+// Applies one outcome and returns the next scene. who, gone: the travelers picked at random (gone is one
+// traveler, or a list when several leave at once).
+export function apply(o,failed,w,{who=0,gone=null}={}){
+ const out=outcomes(o)[failed?1:0],clamp=v=>Math.max(0,Math.min(6,v)),going=[gone].flat();
+ const stat=(i,k,v)=>{w.chars[i][k]=clamp(w.chars[i][k]+v)};
+ if(out.morale)stat(0,'Morale',out.morale);
+ for(const e of out.effects){
+  if(e.kind==='money')w.money=Math.max(0,w.money+e.value);
+  if(e.kind==='item')w.items[e.item]=Math.max(0,(w.items[e.item]||0)+e.value);
+  if(e.kind==='fact')w.facts[e.fact]=(e.op==='add'?w.facts[e.fact]||0:0)+e.value;
+  if(e.kind==='wagon')w.wagon=Math.max(0,w.wagon-e.value);
+  if(e.kind==='time')w.hours+=e.value;
+  if(e.kind==='stat')for(const i of e.who==='party'?present(w):[e.who==='random'?who:0])stat(i,e.stat,e.value);
+  if(e.kind==='leave'&&w.chars.length-w.left.length>1)w.left.push(going.length>1?going.shift():going[0]);
+  if(e.kind==='return')w.left.pop(); // the last one to leave comes back first
+ }
+ return out.to;
+}
+// What a campaign's party starts with, for world(). game: campaignCatalog(cache).play, from the game's own
+// tables: each stat's first value, what class and traits add to it, and what a class brings along.
+export function playStart(p,game){
+ const c=p.campaign||{},party=c.party?.length?c.party:[{},{},{},{}],items={};let money=+c.money||0;
+ for(const s of c.supplies||[])items[s.item]=(items[s.item]||0)+(+s.count||0);
+ for(const m of party)for(const [k,n] of Object.entries(game?.items||{})){const [cls,item]=k.split('#');if(cls!==m.class)continue;if(item==='Money')money+=n;else items[item]=(items[item]||0)+n}
+ const chars=party.map(m=>Object.fromEntries(Object.keys(STATS).map(k=>[k,Math.max(0,Math.min(6,[m.class,m.trait1,m.trait2].reduce((n,x)=>n+(game?.modifiers?.[x+'#'+k]||0),game?.stats?.[k]??3)))])));
+ return {money,items,chars};
+}
+// Rolls the dice for a choice. odds: {chances:[chance at stat 0..6], shifts:{'Wit#Hard':2}} from the
+// game's own tables (campaignCatalog); without them a check is even.
+export function roll(o,w,odds,rand=Math.random){
+ const c=o.chance,here=present(w),pick=list=>list[Math.floor(rand()*list.length)],away=here.slice(1);
+ for(let i=away.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[away[i],away[j]]=[away[j],away[i]]}
+ const step={failed:false,who:pick(here),gone:away.length>1?away:away[0]??null};
+ if(c?.kind==='luck')step.failed=rand()*100>=c.percent;
+ else if(c?.kind==='if')step.failed=!meets(c.need,w);
+ else if(c){
+  const tested=c.who==='leader'?0:c.who==='random'?step.who:here.reduce((m,i)=>w.chars[i][c.stat]>w.chars[m][c.stat]?i:m);
+  const level=Math.floor(w.chars[tested][c.stat]-(odds?.shifts?.[c.stat+'#'+c.difficulty]||0));
+  step.failed=rand()>=(odds?.chances?.[Math.max(0,Math.min(6,level))]??.5);
+ }
+ return step;
+}
+// Plays a story from its opening scene along steps [{choice, failed, who, gone}], stopping where a step
+// is no longer possible (the story was edited). Returns {world, scene (null after the end), done:[{scene,
+// option, step}]}.
+export function playStory(p,steps,start){
+ const w=world(start),done=[];let scene=p.scenes[0]||null;
+ for(const step of steps){
+  const option=scene?.options[step.choice];
+  if(!option||!allowed(option,w)||step.failed&&!option.chance)break;
+  const to=apply(option,step.failed,w,step);
+  done.push({scene,option,step});scene=p.scenes.find(s=>s.id===to)||null;
+ }
+ return {world:w,scene,done};
+}
+if(typeof window!=='undefined')window.sceneRules={STATS,SKILLS,WHO,TESTED,DIFFICULTY,ITEMS,LIMITS,EFFECT_KINDS,NEED_KINDS,newEffect,newNeed,newChance,outcomes,targets,relink,costs,gates,needProblem,choiceProblems,sceneProblems,factProblems,effectText,needText,chanceText,choiceText,allowed,playStart,roll,playStory};

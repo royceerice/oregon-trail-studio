@@ -322,5 +322,13 @@ export function campaignCatalog(cache) {
     // Items each class brings on top of the campaign's money and supplies (ClassItems), e.g. Banker: $50.
     classItems: Object.fromEntries(classes.map(cl => [cl, Object.entries(db.ClassItems).filter(([k]) => k.split('#')[0] === cl).map(([k, v]) => k.endsWith('#Money') ? '$' + v.Amount : v.Amount + ' ' + label(k.split('#')[1])).join(', ')])),
     shopItems: Object.keys(db.ShopItems).filter(k => k.startsWith('StoreFortKearny#')).map(k => k.split('#')[1]),
+    // For the Story map's play-through: what travelers start with, and how likely a skill check is.
+    play: {
+      stats: Object.fromEntries(Object.entries(db.StatSettings).map(([k, v]) => [k, v.DefaultValue])),
+      modifiers: Object.fromEntries(['ClassStatModifiers', 'TraitStatModifiers'].flatMap(t => Object.entries(db[t]).map(([k, v]) => [k, v.Amount]))),
+      items: Object.fromEntries(Object.entries(db.ClassItems).map(([k, v]) => [k, v.Amount])),
+      chances: [0, 1, 2, 3, 4, 5, 6].map(n => db.SkillCheckChances[n].Chance),
+      shifts: Object.fromEntries(Object.entries(db.SkillCheckDifficultyShifts).map(([k, v]) => [k, v.Shift])),
+    },
   };
 }
