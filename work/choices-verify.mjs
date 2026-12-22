@@ -4,7 +4,7 @@
 // Works for a campaign's own project file too (work/modern-demo.json).
 import fs from 'node:fs';
 import {slots,unpack} from '../family-state.mjs';
-import {STATS, outcomes, choiceText, partyOf} from '../public/scene-rules.mjs';
+import {STATS, outcomes, choiceText, needText, partyOf} from '../public/scene-rules.mjs';
 import {factVariable, AWAY} from '../scene-effects.mjs';
 import {decodePage} from './choice-model.mjs';
 const [spec, file] = process.argv.slice(2), parsed = JSON.parse(fs.readFileSync(spec, 'utf8')), project = parsed.project ?? parsed;
@@ -19,6 +19,8 @@ const away = run => run.Characters.filter(c => c.AbandonState && c.AbandonState 
 // the party. In the list a traveler is 1, 2, 4 or 8 (travelerNumber in scene-effects.mjs).
 const list = run => AWAY.map(a => vars(run)[factVariable(project.id, a)] || 0).filter(Boolean).map(n => Math.log2(n) + 1);
 const gone = run => run.Characters.map((c, i) => c.AbandonState && c.AbandonState !== 'NotPresent' ? i + 1 : 0).filter(Boolean);
+// How a traveler is in the game's save, asked the way a choice asks: alive, dead or here (alive and not away).
+const person = (run, n) => { const c = run.Characters[n.person - 1], dead = !stat(c, 'Health') || !!c.DeathStatChange; return n.state === 'dead' ? dead : !dead && (n.state === 'alive' || !c.AbandonState); };
 const names = (run, l) => l.map(i => run.Characters[i - 1].Name).join(', ') || 'nobody';
 const steps = []; let last = null;
 for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
@@ -34,6 +36,8 @@ for (const [i, s] of steps.entries()) {
   console.log(`\n${scene.title} (day ${s.day}): ${o ? o.label : 'Continue'}${o?.chance ? failed ? ' - fails' : ' - works' : ''}   [${o ? choiceText(o, project.facts, partyOf(project)) : ''}]`);
   if (!o) { need(!scene.options.length && !s.result, 'the last page has only Continue'); continue; }
   if (o.chance?.kind === 'if' && o.chance.need.kind === 'party' && s.before) { const n = s.before.Characters.filter(c => !c.AbandonState).length; need(failed === !(o.chance.need.op === 'below' ? n < o.chance.need.value : n >= o.chance.need.value), 'party of ' + n + ' counted right'); }
+  if (o.chance?.kind === 'if' && o.chance.need.kind === 'person' && s.before) need(failed === !person(s.before, o.chance.need), needText(o.chance.need, project.facts, [], partyOf(project)) + ': ' + (failed ? 'no' : 'yes'));
+  for (const n of (o.needs || []).filter(n => n.kind === 'person')) if (s.before) need(person(s.before, n), 'the choice was open, ' + needText(n, project.facts, [], partyOf(project)));
   const out = outcomes(o)[+failed], after = s.saves.at(-1), before = s.before;
   need(!!out.result === !!s.result && (!s.result || s.result.choice === s.pick), out.result ? 'the text after the choice was shown' : 'no text after this choice');
   if (!before || !after) { console.log('note no save on both sides'); continue; }

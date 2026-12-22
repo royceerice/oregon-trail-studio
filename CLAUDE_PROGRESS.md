@@ -888,7 +888,7 @@ The second imported story, and the first to reach Home in one unbroken run. The 
 - **Two faults in the lab probe, not fixed:** `picks=` loses a scene title with a colon in it ("Meanwhile: dinner for two" took choice 1 instead of 3, the only failure the runner reported), and it looks after traveler 1 nearly always.
 - **Not run:** the endings "Four cars" and "Quiet car", and the story with the medicine and clothes that are being added.
 
-## Session 17: stories that notice a death (Claude, 2026-12-22)
+## Session 18: stories that notice a death (Claude, 2026-12-22)
 
 **Built.** A traveler of a fixed party can have a scene for when they have died (`party[i].death`), and choices can ask whether somebody is alive, dead or with the party. In the Story map: "If a traveler dies" in the panel of the story, a tag on the card, and a "dies" button in the play-through. In scripts: the Setup row "If someone dies" and conditions like "(needs Gonzo alive)". 25 new scenes in nine scripts, and medicine in all ten. Fear and Loathing and Salt and Silver start with 18 tools instead of 21 to make room.
 
@@ -896,14 +896,15 @@ The second imported story, and the first to reach Home in one unbroken run. The 
 
 **Passed:** scene-effects-test, story-import-test, campaign-server-test, journey-server-test, combined-server-test, own-items-test, story-import-browser, story-board-browser, campaign-story-browser.
 
-**NOT checked in the game.** No lab run was made, the lab was in use. Two packs are built for it (ignored by git, in the oregon-trail-claude folder):
+**Seen in the game (isolated lab):** Gonzo's scene, from a save after his death (to Home) and from a save of the evening before it (cut off by the time limit after the next town). Then `work/deaths-demo.json` with `work/deaths-lab.mjs`: Ellen away, Rusty dead, Clark and Ellen dead. All three reached Home and every choice matches the saves.
 
-1. `work/campaign-trial-ayasxs`: Fear and Loathing with the same project id as `work/campaign-trial-NqMojv`. Go on from `NqMojv/motel.save` (Gonzo died on day 52): "For the deceased" (scene 38) has to come the next morning and end the story. Then from a save of day 51 in `NqMojv/saves2.txt`, for a death that happens during the run.
-2. `work/campaign-trial-RCwSks`: work/deaths-demo.json, for alive, dead and here while somebody is away.
+**The lab found a fault that no offline test could:** `IsCharacterAlive` says no about somebody who is away, so a death scene came when somebody had only left. That would have ended Vegas Vacation, Blow, Salt and Silver and The Last Full Tank too early. Fixed, and the offline test now fails with the old way of asking.
 
-To go on from a save: write its JSON to `native-lab/campaign-report.txt.save` and put `loadsave=1` in the expect file. Look for `before-campaign.pack` and a running game first.
+**Also:** more clothes, because dirt brings the dysentery that kills people (found by the Vegas Vacation session). Four stories had none. Salt and Silver starts with 15 tools instead of 21 to make room for medicine and clothes. Two faults of the test player are fixed (`work/campaign-sim.lua`): picks for scenes with a colon in the title, and it now treats the weakest traveler first instead of the first one.
 
-**Next:** the lab check above, then the minigames (gameplan step 4).
+**Not done:** none of the ten stories has been played with the new medicine and clothes, so whether fewer people die is not known. Of the 25 death scenes only Gonzo's has been on screen.
+
+**Next:** the minigames (gameplan step 4).
 
 ## Codex handoff – silent offscreen replay
 

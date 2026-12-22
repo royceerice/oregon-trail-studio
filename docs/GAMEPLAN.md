@@ -79,7 +79,7 @@ Fear and Loathing is the suggested test story. It is short, it is mostly one car
 
 **Status:** met on 2026-12-22 (CLAUDE_PROGRESS.md, session 15). The editor is the page "Items of this story" of a campaign, and [new items] in a story script become real ones. Not seen in the game yet: a trade, and the question shown when a player uses an item by hand.
 
-**Since then:** Fear and Loathing, the test story, has been played in the lab from its first scene to an ending (2026-12-22, CLAUDE_PROGRESS.md, session 16). Found on the way: a story did not notice when a companion died, and no story gave medicine. Both are built now (session 17) and still have to be checked in the lab.
+**Since then:** Fear and Loathing, the test story, has been played in the lab from its first scene to an ending (2026-12-22, CLAUDE_PROGRESS.md, session 16). Found on the way: a story did not notice when a companion died, and no story gave medicine. Both are built, and the first is checked in the lab (session 18).
 
 ### Step 4. Minigames
 Three kinds, easiest first:

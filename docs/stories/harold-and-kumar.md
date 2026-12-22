@@ -11,7 +11,7 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | June 2004. Years after 2000 have only been simulated, so this one needs an early lab run |
 | **Party** | Harold (leader): Banker, Neat, Paranoid. Kumar: Physician, Slack, Brilliant |
 | **Vehicle** | Harold's car, until it is gone. Then on foot, a tow truck, an ox and a hang glider. Until those exist: the sail wagon |
-| **Start with** | $48, 250 Hardtack (as crackers), 175 Flour (one sack), Coffee, [The binder], 15 Toolbox (Harold packed it), 3 Medicine (Kumar packed it and will not say why) |
+| **Start with** | $48, 250 Hardtack (as crackers), 175 Flour (one sack), Coffee, [The binder], 15 Toolbox (Harold packed it), 3 Medicine (Kumar packed it and will not say why), 6 Clothes (Harold ironed them) |
 | **If someone dies** | Kumar → 5.9a, Harold → 5.9b |
 | **Goal text** | Get to Cherry Hill before six in the morning. |
 | **Final text** | Hoboken, in full daylight. The couch is still warm. |

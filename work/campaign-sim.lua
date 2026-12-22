@@ -537,7 +537,7 @@ local function sceneryDump(gm)
  end
 end
 local picks={}
-for t,k in (expect.picks or ""):gmatch("([^;:]+):(%d+)") do picks[t]=tonumber(k)-1 end
+for t,k in (expect.picks or ""):gmatch("([^;]+):(%d+)") do picks[t]=tonumber(k)-1 end
 -- expect eventinfo=1: what is running when an event that is not a story page comes up: its quest, whether it
 -- is paused, and a few of its locals. All of them 0 with pending=true means that no event has started yet.
 local eventAges={[1]=1,[2]=1,[3]=1,[5]=1,[10]=1,[20]=1,[39]=1,[41]=1,[80]=1,[200]=1,[398]=1}
@@ -937,13 +937,16 @@ function items.nurse(gm)
  for _,m in ipairs({{"Medicine",8,3,"health"},{"Clothes",10,1,"hygiene"}}) do
   for _,o in ipairs(gm:GetInventoryItems()) do local id=o:get().Item
    if items.name(id,gm)==m[1] then
+    -- The one who needs it most, as a player would choose.
+    local who,low
     for c=0,gm:GetCharacterCount()-1 do
      local ok,v=pcall(function() return gm:GetCharacterStat(c,m[2],false) end)
      local can=false;pcall(function() can=gm:GetCanCharacterUseItem(id,c,{}) end)
-     if ok and can and tonumber(v) and v<=m[3] and (items.nursed or -99)<n-60 then
-      items.nursed=n;gm:UseItemID(id,c)
-      log(string.format("day %d: %s for traveler %d, %s %s -> %s",gm:GetDaysTotal(),m[1],c+1,m[4],tostring(v),tostring(gm:GetCharacterStat(c,m[2],false))));return true
-     end
+     if ok and can and tonumber(v) and v<=m[3] and (not low or v<low) then who,low=c,v end
+    end
+    if who and (items.nursed or -99)<n-60 then
+     items.nursed=n;gm:UseItemID(id,who)
+     log(string.format("day %d: %s for traveler %d, %s %s -> %s",gm:GetDaysTotal(),m[1],who+1,m[4],tostring(low),tostring(gm:GetCharacterStat(who,m[2],false))));return true
     end
     break
    end

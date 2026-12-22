@@ -11,7 +11,7 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | August 1996 |
 | **Party** | Butt-Head (leader): Adventurer, DimWitted, Slack. Beavis: Prospector, DimWitted, Pugnacious |
 | **Vehicle** | On foot, tour bus, the trunk of a car. Until those exist: the sail wagon |
-| **Start with** | $3, 200 Corn (as nachos), 18 Toolbox (from shop class), 3 Medicine (from the school nurse) |
+| **Start with** | $3, 200 Corn (as nachos), 18 Toolbox (from shop class), 3 Medicine (from the school nurse), 6 Clothes (from the lost and found) |
 | **If someone dies** | Beavis → 5.9a, Butt-Head → 5.9b |
 | **Goal text** | Find the TV. |
 | **Final text** | The couch is where you left it. |

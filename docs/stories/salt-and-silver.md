@@ -13,13 +13,13 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | October 1998 |
 | **Party** | Cole Harlan (leader): Trapper, Heroic, Funny. Wyatt Harlan: Missionary, Brilliant, Paranoid |
 | **Vehicle** | Black classic car. Until cars exist: the sail wagon |
-| **Start with** | $180, Ammunition, Coffee, Knife, Flour (as salt), 18 Toolbox (in Dad's trunk), 3 Medicine (Dad kept it with the salt) |
+| **Start with** | $180, Ammunition, Coffee, Knife, Flour (as salt), 15 Toolbox (in Dad's trunk), 3 Medicine (Dad kept it with the salt), 6 Clothes |
 | **If someone dies** | Wyatt → 6.9a, Cole → 6.9b |
 | **Goal text** | Find Dad. Help whoever is on the way. |
 | **Final text** | The road is empty and the tank is full. Somewhere, a phone starts to ring. |
 | **What makes it different** | Each town is a case. Clues decide what you can do at the end of it, and there is nearly always a way that is not the gun |
 
-**Tools.** The wagon wears out as it goes: some 18 to 29 of its 36 places break on the way, and what lay there has to go somewhere else. Without repairs the food soon has no room, even when there is money for it. So the party starts with 18 pieces of a toolbox, the odd ones from Dad's garage. Each one mends one place. It was 21 until the medicine came, which needs the room of three.
+**Tools.** The wagon wears out as it goes: some 18 to 29 of its 36 places break on the way, and what lay there has to go somewhere else. Without repairs the food soon has no room, even when there is money for it. So the party starts with 15 pieces of a toolbox, the odd ones from Dad's garage. Each one mends one place. It was 21 until the medicine and the clothes came. Each of them needs the room of three.
 
 ## The heart of it
 

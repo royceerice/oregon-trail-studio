@@ -24,13 +24,15 @@ export const AWAY = ['#away1', '#away2', '#away3']; // three can be away from a 
 // The game's number for the traveler in place 1, 2, 3, 4 of the party is 1, 2, 4, 8, and a group is their
 // sum: seen in the lab, where 4 sent away the third one and 3 was nobody. 0 is nobody.
 export const travelerNumber = place => 1 << (place - 1);
-// How a traveler is, asked of the game: IsCharacterAlive as its own events do. The event's variable that holds
-// their number starts with it, because the game asks about variables, never about a bare number.
+// How a traveler is, asked of the game: whether they are in its group of the dead, as its river crossings do. Not
+// with IsCharacterAlive: that says no about somebody who is only away (docs/FINDINGS.md). The event's variable that
+// holds their number starts with it, because the game's events ask about variables, never about a bare number.
 export function personIs(sd, person, state) {
   const name = 'StudioPerson' + person, who = '$' + name;
   sd.Locals = {...sd.Locals, [name]: travelerNumber(person)};
   if (state === 'here') return ['Greater', ['CountGroup', PARTY], ['CountGroup', ['GroupSubtract', PARTY, who]]];
-  return state === 'dead' ? ['Not', ['IsCharacterAlive', who]] : ['IsCharacterAlive', who];
+  const dead = ['Greater', ['CountGroup', ['GroupIntersect', ['GroupDead'], who]], 0];
+  return state === 'dead' ? dead : ['Not', dead];
 }
 const COMPARE = {atLeast: 'GreaterOrEqual', below: 'Less', is: 'Equal'};
 

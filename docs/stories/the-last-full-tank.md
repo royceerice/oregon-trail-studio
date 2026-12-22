@@ -13,7 +13,7 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | 2087. Years after 2000 have only been simulated, so this one needs an early lab run |
 | **Party** | Wren (leader): Carpenter, Heroic, Pessimistic. Tick: Prospector, Wily, Messy. Mother Oda: Physician, Religious, Kind. Boone: Trapper, Athletic, Pugnacious |
 | **Vehicle** | One armored car, called the Widow. Until it exists: the sail wagon, which honestly fits |
-| **Start with** | $0, Water, Ammunition, 12 Toolbox, 300 Hardtack, 3 Medicine (Oda's own) |
+| **Start with** | $0, Water, Ammunition, 12 Toolbox, 300 Hardtack, 3 Medicine (Oda's own), 8 Clothes (clean rags) |
 | **If someone dies** | Tick → 5.9a, Mother Oda → 5.9b, Boone → 5.9c, Wren → 5.9d |
 | **Goal text** | Find the crew. Find the green. |
 | **Final text** | You switch the engine off. For the first time in years, you can hear water. |

@@ -426,7 +426,7 @@ A crossroads, and one lamp, and a dog. The driver has to turn off here for the g
 There's a machine in the wall of the bank, and it changes money. Jamie puts in a dollar and eighty-three cents, to see how it works. It thinks it over. Somewhere in there a decimal point falls down, and it starts to give you crowns. It doesn't stop. Jamie's holding out his shirt. "This is wrong," Jamie's saying, "this is a *mistake*, we've got to..." There's a castle. There are fountains. There's a hotel with a man outside in white gloves, and he bows.
 - **Go dancing.** Morale +1, Stamina −1 → 4.3a
   - It's under a church, or next to one. Everyone in the place can dance, and they aren't a bit surprised by you. "Americans?" says a girl with a tray. "You look like you fell off a truck." "We *did*," says Cooper.
-- **Best hotel. Best dinner. Four baths.** Health +2, Morale +2 → 4.3b
+- **Best hotel. Best dinner. Four baths.** Health +2, Morale +2, Hygiene +3 → 4.3b
   - Jamie's in the bath for three hours. You can hear him singing in there, from the diaphragm. When you come down in your robes there's a table laid for twelve, and an old man at the head of it, with a chain round his neck.
 - **Find the bank manager. Give it all back.** *Honest* +2, *Postcards* +1 → 4.4
   - He lives over the bank. He comes down in his pajamas. He counts it, and he looks at you, and he calls up the stairs, and then there are eleven people in the kitchen, and there's cake. "It does that *every* June," says the bank manager. "You are the first who came to say so."

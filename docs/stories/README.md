@@ -2,7 +2,7 @@
 
 One full script for each of the ten stories in the [game plan](../GAMEPLAN.md#the-ten-stories). A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
 
-Played in the game so far (isolated lab): Fear and Loathing, one way through it with 30 of the 37 scenes it had then. The scenes for a death came later and have not run in the game. The other nine have only been read into the Studio and checked there.
+Played in the game so far (isolated lab): Fear and Loathing, one way through it with 30 of the 37 scenes it had then. Of the scenes for a death, which came later, Gonzo's has run too. The other nine have only been read into the Studio and checked there.
 
 ## The ten, in suggested build order
 
@@ -73,6 +73,8 @@ These come from how the Studio and the game work today. Keep to them when you ch
 9. **Short pages.** A page (town, title and text) is at most 480 letters, a result page 480, and a button 64. The game's own longest pages are that long.
 10. **The text cannot know what the player did earlier,** unless the choice tests for it with "If" or "needs". So a scene everybody reaches must not mention something that only some players saw.
 11. **Feed them.** Everybody eats 4 pounds a day, and a day is 18 miles, so two people need about 600 pounds on the way. Either the party can pay for that (flour is $16 for 100 pounds, and a scene that takes the money away takes the food too), or the scenes hand it out, like *+150 Foodstuffs*. Then put it in a place that every player comes through, and in every choice there. The import works out the worst way through and says "Not enough food for the road" if somebody would go hungry. It does not look at room. The wagon has 36 places, and 100 pounds of Foodstuffs take 4 of them, as many as 200 of Meat. Some 15 to 25 places break in 70 days, so give every party 12 to 24 Toolbox at the start: more for a long journey, fewer where the wagon starts nearly full. Hardtack takes the least room, because it fits into any single place. One piece mends one place.
+12. **Keep them clean, and give them medicine.** A dirty traveler gets dysentery, and that is what people die of. In both stories played in the lab so far, somebody did. Hygiene starts at 6 and is used up after some 50 days. One of Clothes gives 3 back, so give every party 2 or 3 for each person at the start. Ten share one stack. Medicine (3 pieces to a stack) gives a weak traveler health back. Each stack takes 2 places, so do not add more than the food can spare.
+13. **Somebody can die on any day.** Give every traveler a scene for it, in the Setup row "If someone dies". The rest of the story talks to them as if they were there, so the easiest way is to let that scene end the story. It plays the same morning the game says who has died, wherever the party is. So it must not say where they are, what it was, or anything that only some players saw.
 
 ## What the stories need from the Studio
 

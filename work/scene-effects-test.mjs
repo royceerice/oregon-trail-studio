@@ -44,7 +44,10 @@ function play(sd, strings, w, save, {scenario = 'S_OregonTrail', pick, rand, log
       case 'CountItem': return a === 'Money' ? w.money * 100 : w.items[a] || 0;
       case 'GetCharacterStat': return w.chars[who(ev(b))][a];
       case 'GroupAlive': return party();
-      case 'IsCharacterAlive': return !w.dead.includes(who(ev(a)));
+      // As the lab showed: somebody who is away is not alive for IsCharacterAlive.
+      case 'IsCharacterAlive': return !!(ev(a) & party());
+      case 'GroupDead': return w.dead.reduce((n, i) => n | 1 << i, 0);
+      case 'GroupIntersect': return ev(a) & ev(b);
       case 'GroupSubtract': return ev(a) & ~ev(b);
       case 'CountGroup': return members(ev(a)).length;
       case 'SelectCharacterIndexFromGroup': return members(ev(b))[a] || 0;
