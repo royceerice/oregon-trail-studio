@@ -19,6 +19,8 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 ## Open questions
 
 1. **OPEN** In the lab the party stands still during the walk out of a town (`walk=1`, 200 ticks, distance unchanged), so the probe skips it. What the walk is waiting for is not known.
+   - **FILES** Likely answer: the game's leaving events hide the HUD for `PostLocationHideHUDTime` = 65 real seconds before they ask for the road and show their page. 200 ticks are only 30 seconds. Not yet tried: waiting the full 65.
+   - **GAME** With events on, a leaving event starts as soon as the party departs and then sits there (visual state 2, simulation on, nothing pending) for at least 22 seconds.
 2. **OPEN** Lab story runs sometimes stand still for good after `E_WagonWearFallout`. The simulation says it is running, there is no breakdown and the event is over, but no miles pass. The unmodified trail does it too, so it is not our packs.
    - Correction: this was marked solved on 2026-12-21 (by leaving the event page alone). Two runs stalled again afterwards, both at 114 miles, so that was not the whole cause.
    - **OUT** A broken wagon: the event that breaks it (`E_WagonWearBreakdown`) has a title, and the save shows only the fallout's normal damage.
@@ -73,11 +75,12 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 ## Scenery
 
 - **FILES** A road's look is `Routes.DepartureVisualLink` and `ArrivalVisualLink`, a row of `DT_RouteTableData` (trail tiles, background, horizon, hunting ground). A town's look is `LocationVisuals.VisualLink`, a row of `DT_LocationTableData` (one level). The game has 39 road looks and 63 town looks, one of each a test row. All are listed with plain names in `scenery.mjs`.
-- **GAME** A campaign's own towns and roads can wear these looks. Seen on 2026-12-22 in one journey, at the right time and place: towns `CT_CityOfRocks` and `CT_LakeTahoe`, roads `Desert` and `ConiferousForestSnow`.
+- **GAME** A campaign's own towns and roads can wear these looks. Seen on 2026-12-22 in one story (`work/places-demo.json`), at the right time and place: towns `CT_LakeTahoe`, `CT_SuttersMill` and `CT_CityOfRocks`, roads `CaliforniaForest` and `Desert`. In a second journey also `ConiferousForestSnow`.
 - **GAME** Not every town and road meet at the same height. Out of City of Rocks onto `Desert`, a piece of the town hung in the sky behind the wagon for a while. The game never joins those two itself; it uses 61 pairs of town and road looks (`Routes.Start` with `DepartureVisualLink`). Which other pairs do this is not known.
 - **FILES** The rest of a landscape does not come with the look. It is set by other fields of the road's row: `Region` (weather, animals, wear, hygiene), `EventTagGroup` (which chance events can come), `FishingEnvironment`, `FishingFishGroup`, `IllnessGroup`. `scenery.mjs` sets them together, with the values of the game's own roads in such country.
 - **GAME** Campaigns used to copy Fort Kearny's arrival and leaving pages, so every town greeted the party with "ENTERING FORT KEARNY". Each town now has its own events (`E_<town>_Arrive`, `_Leave`). The arrival page was seen with the town's own name and text.
-- **FILES** Fort Kearny's arrival also let the player heal one traveler. Only 4 of the game's 55 arrivals do. It is now a choice per town (`heal`).
+- **FILES** Fort Kearny's arrival also let the player heal one traveler. Only 4 of the game's 55 arrivals do. It is now a choice per town (`heal`). **GAME** The page asking who should get well was seen, with the living travelers as buttons. That the chosen one gets better was not checked; the steps are the ones of the game's own page.
+- **GAME** A `DisplayPage` with a Continue button is drawn (the arrival pages are one). So the older note that a scene without choices was never drawn as a `DisplayPage` was probably the old probe.
 - **GAME** The picture runs behind the journey at the probe's 10x speed (`SetSimTravelScale`): the game says the wagon is in the next town while the screen still shows the last one. **Never judge a look from a frame taken at 10x.** `places=1` and `tour=1` in the expect file travel at the game's own speed.
   - The next town only comes into the picture through its arrival event, which waits (`MoveToModelPercent`) while the wagon walks up to it for more than 20 seconds. `SetEventModelTravelProgress(1.0)` skips that walk, and then the wagon stands on the old road with the new town floating ahead of it. An ox hanging in the air in a frame is this, not a bad look.
   - To save time, speed up the whole game (`GameplayStatics:SetGlobalTimeDilation`, `clock=N` in the expect file), not the travel.
@@ -98,6 +101,7 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
   - `BP_TransitionLoader.State`: 10 = none, 1 to 4 = arriving, 9 = resting in the town, 5, 7 or 8 = leaving.
   - Fix: the probe leaves a town only when the state has rested at 9 or 10 for 8 ticks, and never before 30 ticks. All three scenes are then drawn over scenery, and the run reaches its finish.
   - **OUT** No shop in the town before it, holding the simulation after departure, a minimum distance past the town, the last road into the finish, a slow start out of town, waiting 19 seconds on the page, cutting short the walk out of town (still cut short in the run that works).
+- **FILES** The end of a leg opens `WBP_Leg_Complete_Menu` ("<leg> COMPLETED!" over the leg's map). It stays until its Continue button is pressed. The probe presses it since 2026-12-22.
 - **FILES** `WBP_Pause_Menu` is not only a pause screen. It is also the "Choose your route" screen. It holds the Map, Party, Inventory and Journal tabs.
 
 ## Maps and artwork

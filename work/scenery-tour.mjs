@@ -4,7 +4,7 @@
 //   node work/scenery-tour.mjs Desert CT_LakeTahoe ...   these looks (again)
 //   options: --batch N (towns in one lab run, default 8)   --list (what is missing)   --keep (leave the trial folder)
 //            --miles N (length of the roads)   --steps 0.25,0.5 (where along a road to take frames; the last one counts)
-//            --clock N (how much faster the game's clock runs between frames, default 4)
+//            --clock N (how much faster the game's clock runs between frames, default 6)
 //
 // One lab run at a time: do not start this while another lab test runs. Each batch is a campaign without maps
 // or story whose towns and roads each have another look. The probe (work/campaign-sim.lua, tour=1) takes a frame
@@ -19,7 +19,7 @@ process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 
 const args = process.argv.slice(2), opt = n => args.includes('--' + n);
 const value = (n, usual) => args.includes('--' + n) ? args[args.indexOf('--' + n) + 1] : usual;
-const size = +value('batch', 8), miles = +value('miles', 80), steps = value('steps', '0.8'), clock = +value('clock', 4);
+const size = +value('batch', 8), miles = +value('miles', 90), steps = value('steps', '0.88'), clock = +value('clock', 6);
 const named = args.filter((a, i) => !a.startsWith('--') && !/^--(batch|miles|steps|clock)$/.test(args[i - 1] || ''));
 const out = 'cache/scenery', file = (kind, id) => path.join(out, kind + '-' + id + '.jpg');
 fs.mkdirSync(out, {recursive: true});
@@ -31,8 +31,15 @@ if (opt('list')) { console.log(towns.join(' ') + '\n' + roads.join(' ')); proces
 if (!roads.length && !towns.length) process.exit();
 
 // A chain of towns: the first ones wear the wanted town looks, the roads between them the wanted road looks.
-const some = towns.slice(0, size), way = roads.slice(0, size);
-const n = Math.max(some.length, way.length);
+// A road leaves a town the game itself joins it to, where there is one: other pairs may meet at different heights.
+const db = JSON.parse(fs.readFileSync('cache/extracted/TheOregonTrail/Content/DB/GameDB.json', 'utf8'));
+const lookOf = new Map(Object.entries(db.LocationVisuals).map(([k, v]) => [k.split('#')[0], v.VisualLink]));
+const joined = new Set(Object.values(db.Routes).map(r => lookOf.get(r.Start) + '>' + r.DepartureVisualLink));
+const T = new Set(towns), W = new Set(roads), chain = [];
+for (const road of roads) { const t = [...T].find(t => joined.has(t + '>' + road)); if (t) { chain.push([t, road]); T.delete(t); W.delete(road); } }
+for (const [t, w] of [[...T], [...W]].reduce((a, b) => Array.from({length: Math.max(a.length, b.length)}, (_, i) => [a[i], b[i]]))) chain.push([t, w]);
+chain.length = Math.min(chain.length, size);
+const some = chain.map(c => c[0]), way = chain.map(c => c[1]), n = chain.length;
 const trail = Array.from({length: n + 1}, (_, i) => ({id: 't' + i, name: 'Stop ' + (i + 1), arrival: '', store: {type: 'none'}, scenery: some[i] || 'FortKearnyClearing', x: 5 + i * 90 / n, y: 50}));
 const routes = Array.from({length: n}, (_, i) => ({id: 'r' + i, from: 't' + i, to: 't' + (i + 1), miles, road: 'Road ' + (i + 1), ...(way[i] ? {scenery: way[i]} : {})}));
 const project = {
@@ -77,7 +84,7 @@ if (jobs.length) {
   fs.writeFileSync(path.join(built.trial, 'jpg.txt'), jobs.map(j => j.join('|')).join('\n') + '\n');
   execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(built.trial, 'jpg.ps1'), path.join(built.trial, 'jpg.txt')]);
 }
-const missed = [...some.map(id => ['town', id]), ...way.map(id => ['road', id])].filter(([k, id]) => !jobs.some(j => j[1] === path.resolve(file(k, id))));
+const missed = [...some.map(id => ['town', id]), ...way.map(id => ['road', id])].filter(([k, id]) => id && !jobs.some(j => j[1] === path.resolve(file(k, id))));
 console.log(`${jobs.length} pictures in ${Math.round((Date.now() - t0) / 1000)} s` + (missed.length ? '; not taken: ' + missed.map(m => m.join(' ')).join(', ') : ''));
 for (const m of log.match(/^(FAIL|error).*$/gm) || []) console.log(m);
 if (missed.length || opt('keep')) console.log('trial folder kept: ' + built.trial);

@@ -604,7 +604,8 @@ local function storyEvent(gm)
   log("page not on screen; in viewport: "..table.concat(l,","))
  end
  -- (once the page has been on screen a while: a frame taken during the fade-in is black)
- local settled=story.shown==20 or (story.shown<20 and story.age==150)
+ -- expect linger=N: N ticks on screen first (weather takes a while to build up)
+ local settled=story.shown==tonumber(expect.linger or "20") or (story.shown<20 and story.age==150)
  if title and render and settled and not story.shot then
   StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):ExecuteConsoleCommand(gm,FString("Shot ShowUI"),GS:GetPlayerController(gm,0))
   log("requested frame story "..title);story.shot=story.age
@@ -636,7 +637,14 @@ local function storyEvent(gm)
    -- The leaving event waits (TryMoving) for the party to walk out of town, which stands still in the lab
    -- (docs/FINDINGS.md, open question 1): skip the walk, then the event asks for the road and shows its page.
    if t:find("^LEAVING ") then
-    -- A player's departure starts the simulation; without it the event stays at TryMoving.
+    -- The game's leaving events hide the HUD for 65 real seconds (PostLocationHideHUDTime) while the party walks
+    -- out, then ask for the road (SelectRoute), then show the page. Continue cuts the wait short.
+    if story.place==0 and story.age>=20 and story.age%5==0 then gm:SetEventContinue() end
+    if story.place==0 and story.age==60 then
+     local pick=nil
+     for _,o in ipairs(gm:GetRouteOptions()) do local r=db:GetRoute(o:get(),gm);if r.Distance<9999 and (not pick or r.Name:ToString()==expect.prefer) then pick=o:get();placeRoad={r.Name:ToString(),r.Distance,gm:GetMilesTraveled()} end end
+     if pick then gm:SetRoute(pick);log(t.." chose "..placeRoad[1]) else log(t.." has no road to choose") end
+    end
     if story.place==0 and story.age%10==5 then
      local l={}
      for _,f in ipairs({"IsSimEnabled","IsEventPaused","GetEventVisualState","GetGameState","HasPendingEvents"}) do local ok,v=pcall(function() return gm[f](gm) end);table.insert(l,f.."="..tostring(ok and v)) end
@@ -811,6 +819,17 @@ local function drive(gm)
   -- the middle of it leaves the paper over the road, with the travel screen and every page after it hidden.
   if mode=="story" then
    gameClock(gm,1.0,"town")
+   -- The end of a leg opens "<leg> COMPLETED!" (WBP_Leg_Complete_Menu) and waits for its Continue button.
+   -- Leaving town behind it left the next event waiting for ever (docs/FINDINGS.md, open question 3).
+   local done;pcall(function() for _,m in ipairs(FindAllOf("WBP_Leg_Complete_Menu_C") or {}) do if m:IsValid() and m:IsInViewport() and m:IsVisible() then done=m end end end)
+   if done then
+    travelLog.legDone=(travelLog.legDone or 0)+1
+    if travelLog.legDone%30==20 then
+     local ok,e=pcall(function() done:BndEvt__ContinueButton_1_K2Node_ComponentBoundEvent_1_OnClicked__DelegateSignature(done.ContinueButton) end)
+     log("leg completed screen at "..loc..", pressed Continue "..tostring(ok)..(ok and "" or " "..tostring(e)))
+    end
+    if travelLog.legDone<200 then return end
+   end
    travelLog.townWait=(travelLog.townWait or 0)+1
    local ts=transitionState()
    travelLog.townStill=(ts=="9" or ts=="10" or ts=="none") and (travelLog.townStill or 0)+1 or 0
@@ -826,7 +845,7 @@ local function drive(gm)
    travelLog.townWait=0;travelLog.townStill=0
   end
   -- expect places=1 keeps events on, or the town's leaving page would never come.
-  gm:SetEventsAllowed(expect.places~=nil);gm:SetTravelEventsAllowed(false)
+  gm:SetEventsAllowed(expect.places~=nil);gm:SetTravelEventsAllowed(false);placeRoad=nil
   travelLog.roadShot=nil;travelLog.chosen=false;travelLog.walk=0;travelLog.out=0;travelLog.settle=0;travelLog.walked=false;gm:SetDepartLocation()
  elseif state==5 and not travelLog.chosen then
   travelLog.chosen=true
@@ -881,6 +900,7 @@ local function drive(gm)
   -- Story phase: events on, so the morning event runs; random travel events stay off (a breakdown
   -- would stop the wagon, and they are not part of the story).
   gm:SetEventsAllowed(mode=="story" and not expect.tour);gm:SetTravelEventsAllowed(false)
+  if placeRoad then travelLog.road,travelLog.roadLength,travelLog.roadFrom=placeRoad[1],placeRoad[2],placeRoad[3];placeRoad=nil end
   if not travelLog.noBreakdowns then travelLog.noBreakdowns=true;log("breakdowns off "..tostring(pcall(function() gm:SetBreakdownsAllowed(false) end))) end
   -- Normal speed into the save town (expect saveroads=): at 10x a fast tick can skip the arrival step,
   -- which is where the game saves.

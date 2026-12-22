@@ -11,7 +11,10 @@
 //           needs that much, unless upTo:true (take what they have)
 //         {kind:'stat', stat, who:'leader'|'party'|'random', value}
 //         {kind:'time', value} hours, {kind:'wagon', value} parts damaged (<0) or repaired
-//         {kind:'leave'} someone other than the leader goes, {kind:'return'} someone who left is back
+//         {kind:'leave'} someone other than the leader goes, {kind:'return'} the last who left is back;
+//           with person:2..4, a place in the campaign's fixed party (1 is the leader, as the game numbers
+//           travelers), that one goes or comes back. Nothing happens when a person who should leave is
+//           dead, already away or leading the party by now, or one who should return is not away.
 //         {kind:'fact', fact, op:'set'|'add', value}
 // need:   {kind:'money'|'item'|'stat'|'party'|'fact', ..., op:'atLeast'|'below'|'is', value}
 // Facts are the project's own remembered numbers, p.facts=[{id,name}], 0 until something sets them.
@@ -26,10 +29,11 @@ export const ITEMS={Flour:'Flour',Meat:'Meat',ItemFoodstuffs:'Foodstuffs',ItemHa
 // E_Loc_OregonCity_Pre). An empty name gives back the usual sky or ends the weather.
 export const WEATHER={
  clear:['Clears up','',''],cloudy:['Overcast','Rain_Stage1',''],drizzle:['Light rain','Rain_Stage2','Rain_Stage2'],rain:['Heavy rain','Rain_Stage3','Rain_Stage3'],storm:['Thunderstorm','Rain_Stage4','Rain_Stage4'],
- dust:['Dust in the air','','Dust_Stage2'],duststorm:['Dust storm','','Dust_Stage3'],heat:['Shimmering heat','Summer','HeatHaze'],snow:['Snow','Snow_Stage2','Snow_Stage2'],blizzard:['Blizzard','Snow_Stage4','Snow_Stage4'],
+ dust:['Dust in the air','','Dust_Stage2'],duststorm:['Dust storm','','Dust_Stage3'],heat:['Shimmering heat','Summer','HeatHaze'],snow:['Snow','Snow_Stage3','Snow_Stage3'],blizzard:['Blizzard','Snow_Stage4','Snow_Stage4'],
  mist:['Mist','Mist',''],rainbow:['Rainbow','Summer','Rainbow'],stars:['Shooting stars','','Shooting_Stars'],aurora:['Northern lights','','Aurora'],dream:['Dream sky','DreamSky','DreamSky']};
 export const LIMITS={money:9999,item:999,stat:6,time:12,wagon:10,fact:1000,effects:8,needs:4,facts:60,result:600};
 export const EFFECT_KINDS={money:'Money',item:'Item',stat:'Health, mood or skill',fact:'Remember something',time:'Time passes',wagon:'Wagon damage or repair',leave:'Someone leaves',return:'Someone comes back'};
+export const ANYONE={leave:'anyone but the leader',return:'whoever left last'}; // without a person
 export const NEED_KINDS={money:'Money',item:'Item',stat:'Leader’s stat',party:'Party size',fact:'Something remembered'};
 
 export const newEffect=(kind,facts=[])=>({money:{kind,value:-10},item:{kind,item:'ItemCoffee',value:1},stat:{kind,stat:'Health',who:'leader',value:-1},time:{kind,value:2},wagon:{kind,value:-2},leave:{kind},return:{kind},fact:{kind,fact:facts[0]?.id||'',op:'set',value:1}})[kind];
@@ -56,7 +60,23 @@ export const gates=o=>[...(o.needs||[]),...costs(o)];
 
 const whole=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
 const factOk=(id,facts)=>facts.some(f=>f.id===id);
-function effectProblem(e,facts){
+// The travelers a story can name: a campaign's fixed party. Otherwise the player makes the party.
+export const partyOf=p=>p?.mode==='campaign'&&p.campaign?.party||[];
+export const personName=(person,party=[])=>party[person-1]?.name||'traveler '+person;
+function personProblem(e,party){
+ if(e.person==null)return '';
+ const what=e.kind==='leave'?'leaves':'comes back';
+ if(!party.length)return 'Only a campaign with a fixed party can say who '+what+'. Give it one under Party, or let the choice pick “'+ANYONE[e.kind]+'”.';
+ if(e.person===1)return 'The leader ('+personName(1,party)+') can never leave. Choose somebody else who '+what+'.';
+ return whole(e.person,2,party.length)?'':'Choose who '+what+': that person is no longer in the party.';
+}
+// A traveler was taken out of the party: those after them move up a place, and choices that named them
+// name nobody (0), which sceneProblems reports until the owner picks somebody else.
+export function personRemoved(scenes,place){
+ for(const s of scenes||[])for(const o of s.options)for(const x of outcomes(o))for(const e of x.effects)
+  if(e.person===place)e.person=0;else if(e.person>place)e.person--;
+}
+function effectProblem(e,facts,party){
  const L=LIMITS;
  switch(e?.kind){
   case 'money':return whole(e.value,-L.money,L.money)&&e.value?'':'Money changes are 1 to '+L.money+' whole dollars.';
@@ -64,7 +84,7 @@ function effectProblem(e,facts){
   case 'stat':return !Object.hasOwn(STATS,e.stat)||!Object.hasOwn(WHO,e.who)?'Choose a stat and who it is for.':whole(e.value,-L.stat,L.stat)&&e.value?'':'Stat changes are 1 to '+L.stat+'.';
   case 'time':return whole(e.value,1,L.time)?'':'Let 1 to '+L.time+' hours pass.';
   case 'wagon':return whole(e.value,-L.wagon,L.wagon)&&e.value?'':'Wagon changes are 1 to '+L.wagon+' parts.';
-  case 'leave':case 'return':return '';
+  case 'leave':case 'return':return personProblem(e,party);
   case 'fact':return !factOk(e.fact,facts)?'Choose what to remember.':(e.op==='set'||e.op==='add')&&whole(e.value,-L.fact,L.fact)?'':'Remembered numbers are -'+L.fact+' to '+L.fact+'.';
   default:return 'Unknown effect.';
  }
@@ -82,13 +102,13 @@ export function needProblem(n,facts=[]){
  }
 }
 // Everything wrong with one choice, except where its links lead (the callers check those).
-export function choiceProblems(o,facts=[]){
+export function choiceProblems(o,facts=[],party=[]){
  const out=[],L=LIMITS;
  if(!o.label?.trim())out.push('Give every choice a label.');
  if(!whole(o.morale??0,-2,2))out.push('Morale is -2 to 2.');
  for(const x of outcomes(o)){
   if(!Array.isArray(x.effects)||x.effects.length>L.effects)out.push('Use at most '+L.effects+' effects per outcome.');
-  else for(const e of x.effects){const m=effectProblem(e,facts);if(m)out.push(m)}
+  else for(const e of x.effects){const m=effectProblem(e,facts,party);if(m)out.push(m)}
   if(typeof x.result!=='string'||x.result.length>L.result)out.push('Keep the text after a choice under '+L.result+' letters.');
  }
  if(o.needs!=null&&(!Array.isArray(o.needs)||o.needs.length>L.needs))out.push('Use at most '+L.needs+' requirements.');
@@ -103,8 +123,8 @@ export function choiceProblems(o,facts=[]){
  return [...new Set(out)];
 }
 // The same for a whole scene: with every choice locked the player would be stuck.
-export function sceneProblems(s,facts=[]){
- const out=s.options.flatMap(o=>choiceProblems(o,facts));
+export function sceneProblems(s,facts=[],party=[]){
+ const out=s.options.flatMap(o=>choiceProblems(o,facts,party));
  if(s.weather&&!Object.hasOwn(WEATHER,s.weather))out.push('Choose the weather from the list.');
  if(s.options.length&&s.options.every(o=>gates(o).length))out.push('Every choice needs something. Leave one open to everyone, or let a cost take “what they have”.');
  return [...new Set(out)];
@@ -123,15 +143,15 @@ export function factProblems(facts){
 // ---- words ----------------------------------------------------------------------------------------
 const sign=v=>(v>0?'+':'−')+Math.abs(v);
 const factName=(id,facts)=>facts.find(f=>f.id===id)?.name||'?';
-export function effectText(e,facts=[]){
+export function effectText(e,facts=[],party=[]){
  switch(e.kind){
   case 'money':return (e.value>0?'+':'−')+'$'+Math.abs(e.value)+(e.upTo&&e.value<0?' (or all they have)':'');
   case 'item':return sign(e.value)+' '+(ITEMS[e.item]||'?')+(e.upTo&&e.value<0?' (or all they have)':'');
   case 'stat':return sign(e.value)+' '+(STATS[e.stat]||'?')+(e.who==='leader'?'':', '+WHO[e.who]);
   case 'time':return e.value+' hour'+(e.value===1?'':'s')+' pass';
   case 'wagon':return (e.value<0?'damages ':'repairs ')+Math.abs(e.value)+' wagon part'+(Math.abs(e.value)===1?'':'s');
-  case 'leave':return 'someone leaves';
-  case 'return':return 'someone comes back';
+  case 'leave':return (e.person==null?'someone':e.person?personName(e.person,party):'?')+' leaves';
+  case 'return':return (e.person==null?'someone':e.person?personName(e.person,party):'?')+' comes back';
   case 'fact':return factName(e.fact,facts)+(e.op==='add'?' '+sign(e.value):' = '+e.value);
  }
  return '?';
@@ -151,12 +171,12 @@ export function chanceText(c,facts=[]){
  return c.kind==='luck'?c.percent+'% luck':c.kind==='skill'?c.stat+' check, '+(DIFFICULTY[c.difficulty]||'?')+', '+(TESTED[c.who]||'?'):'if '+needText(c.need,facts);
 }
 // One short line for cards and previews: what a player should know about a choice.
-export function choiceText(o,facts=[]){
+export function choiceText(o,facts=[],party=[]){
  const parts=[];
  if(o.needs?.length)parts.push('needs '+o.needs.map(n=>needText(n,facts)).join(' and '));
  if(o.chance)parts.push(chanceText(o.chance,facts));
- if(o.effects?.length)parts.push(o.effects.map(e=>effectText(e,facts)).join(', '));
- if(o.chance?.effects?.length)parts.push('else '+o.chance.effects.map(e=>effectText(e,facts)).join(', '));
+ if(o.effects?.length)parts.push(o.effects.map(e=>effectText(e,facts,party)).join(', '));
+ if(o.chance?.effects?.length)parts.push('else '+o.chance.effects.map(e=>effectText(e,facts,party)).join(', '));
  return parts.join(' · ');
 }
 // ---- play -----------------------------------------------------------------------------------------
@@ -184,8 +204,13 @@ export function apply(o,failed,w,{who=0,gone=null}={}){
   if(e.kind==='wagon')w.wagon=Math.max(0,w.wagon-e.value);
   if(e.kind==='time')w.hours+=e.value;
   if(e.kind==='stat')for(const i of e.who==='party'?present(w):[e.who==='random'?who:0])stat(i,e.stat,e.value);
-  if(e.kind==='leave'&&w.chars.length-w.left.length>1)w.left.push(going.length>1?going.shift():going[0]);
-  if(e.kind==='return')w.left.pop(); // the last one to leave comes back first
+  if(e.kind==='leave'&&e.person!=null){if(e.person>1&&e.person<=w.chars.length&&!w.left.includes(e.person-1))w.left.push(e.person-1)}
+  else if(e.kind==='leave'&&w.chars.length-w.left.length>1){
+   while(going.length>1&&w.left.includes(going[0]))going.shift(); // somebody this choice named went first
+   w.left.push(going.length>1?going.shift():going[0]);
+  }
+  if(e.kind==='return'&&e.person!=null)w.left=w.left.filter(i=>i!==e.person-1);
+  else if(e.kind==='return')w.left.pop(); // the last one to leave comes back first
  }
  return out.to;
 }
@@ -226,4 +251,4 @@ export function playStory(p,steps,start){
  }
  return {world:w,scene,done};
 }
-if(typeof window!=='undefined')window.sceneRules={WEATHER,STATS,SKILLS,WHO,TESTED,DIFFICULTY,ITEMS,LIMITS,EFFECT_KINDS,NEED_KINDS,newEffect,newNeed,newChance,outcomes,targets,relink,costs,gates,needProblem,choiceProblems,sceneProblems,factProblems,effectText,needText,chanceText,choiceText,allowed,playStart,roll,playStory};
+if(typeof window!=='undefined')window.sceneRules={WEATHER,STATS,SKILLS,WHO,TESTED,DIFFICULTY,ITEMS,LIMITS,EFFECT_KINDS,NEED_KINDS,ANYONE,partyOf,personName,personRemoved,newEffect,newNeed,newChance,outcomes,targets,relink,costs,gates,needProblem,choiceProblems,sceneProblems,factProblems,effectText,needText,chanceText,choiceText,allowed,playStart,roll,playStory};
