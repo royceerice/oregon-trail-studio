@@ -1,5 +1,13 @@
 # Claude progress: native graphical maps
 
+## What the owner wants (2026-12-21, read this first)
+
+"I want to make sure that I can make my own stories or recreate stories in the same Oregon Trail kind of style but with its own changes for each story like theme, items, addons, minigames, etc."
+
+Stories to recreate: Blow, Fear and Loathing in Las Vegas, National Lampoon's Vegas Vacation, Beavis and Butt-Head travel America, and EuroTrip.
+
+The plan, its order and who does what are in [docs/GAMEPLAN.md](docs/GAMEPLAN.md). **Next up: step 1, choices that matter.**
+
 The assignment was custom town markers, road geometry, backgrounds, and the animated wagon following
 user-designed roads on the in-game leg map, built on the native branch system.
 
@@ -520,3 +528,22 @@ Session 6 remains the campaign baseline. Keep the missing rendered third scene a
 - Some lab story runs stall mid-road after an event without a title. The unmodified trail does it too, so it is not the journeys. The probe now leaves such events alone for 100 ticks. No run has stalled since (9 runs), but none met such an event either, so that is not proven. A rerun gets past it.
 
 **Running tests from a worktree.** `cache`, `tools`, `workspace` and the lab are not in git. Here `cache/extracted` is hard links to the main checkout's (`cp -al`, no extra space), and `tools` and `workspace/profiles/Default` are copies. `work/test-campaign.ps1` finds the main checkout's `work/native-lab` by itself; there is one lab, so one run at a time over all worktrees.
+
+## Session 8: the owner's goals and the gameplan (Claude, 2026-12-21)
+
+No code changed. Pull request 1 (classic journey fix, into develop) is open. New: `docs/GAMEPLAN.md`.
+
+**Looked up in the game's files for the plan (read only, nothing run in the game):**
+- Every campaign road copies `Route04` and every town copies `FortKearny`. The game has 39 road sceneries and 63 town scenes to choose from.
+- Campaign years are limited to 1800–1899 by our compiler. The game's own roads and shops end in 2000, so later stories need their own end dates.
+- A fixed party must have exactly four travelers. An `Absent` status exists that may allow fewer.
+- Scene choices only write morale. The game's events also have steps for items, money, stats, time, illness, vehicle damage, people leaving and returning, skill checks and random numbers.
+- Hunting, fishing and rafting are single event steps that return their results, so scenes may be able to start them.
+- Items, characters, vehicles, props and hunting targets are database rows plus picture tables that `map-asset.mjs` can read. Animation fields still come back as raw bytes.
+
+**Next, in order**
+1. Merge pull request 1 into develop.
+2. Find out why the third campaign demo scene is not drawn.
+3. Choice effects, luck, checks and remembered facts (`campaign-story.mjs`, `public/story-board.js`, new lab checks).
+4. Modern years and parties of one to four.
+5. Start the Fear and Loathing test story with placeholder art.
