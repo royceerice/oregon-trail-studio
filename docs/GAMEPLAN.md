@@ -19,7 +19,7 @@ Stories to recreate:
 9. Jay and Silent Bob (added 2026-12-22; taken to mean *Jay and Silent Bob Strike Back*, 2001)
 10. Harold & Kumar (added 2026-12-22; taken to mean *Harold & Kumar Go to White Castle*, 2004)
 
-The next eight movie references are planned only. See the [story index](stories/README.md#planned-stories) for possible gameplay ideas.
+The next eight movie references have [original script drafts](stories/README.md#additional-scripts) with new characters and plots.
 
 11. We're the Millers (2013)
 12. Dumb and Dumber (1994)

@@ -20,7 +20,7 @@ const cache = 'cache/extracted', folder = 'docs/stories', PLAYS = 3000, only = p
 const read = f => fs.readFileSync(path.join(folder, f), 'utf8');
 const files = fs.readdirSync(folder).filter(f => f.endsWith('.md') && f !== 'README.md');
 if (!only) {
-  assert.equal(files.length, 10);
+  assert.equal(files.length, 18);
   const parts = [...files, 'broken'], failed = [];
   await Promise.all(Array.from({length: Math.max(1, Math.min(4, os.availableParallelism() >> 1))}, async () => {
     for (let part; (part = parts.shift());) await new Promise(done => {
@@ -38,8 +38,9 @@ const root = fs.mkdtempSync(path.resolve('work/trial/import-'));
 // The index promises how many chapters, scenes and choices each script has.
 const index = new Map([...read('README.md').matchAll(/^\| \d+ \| \[[^\]]+\]\(([^)]+)\).*?\| (\d+) \| (\d+) \| (\d+) \|/gm)].map(m => [m[1], m.slice(2, 5).map(Number)]));
 // The same dice in every run.
+const additional = new Set([...read('README.md').split('## Additional scripts')[1].split('## How to read')[0].matchAll(/\]\(([^)]+\.md)\)/g)].map(m => m[1]));
 let seed = 1971;
-const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const rand = () => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return seed / 2147483648; };
 
 try {
   assert.deepEqual([...index.keys()].sort(), [...files].sort(), 'every script is in the index');
@@ -87,6 +88,7 @@ try {
     // Played with random choices: always to an ending, and never stuck. An ending that chance does not find
     // is then aimed at, by taking whatever moves the remembered numbers its choices ask for.
     const byId = new Map(p.scenes.map(s => [s.id, s])), seen = new Set(), ends = new Map(); let most = 0, kept = [];
+    const covered = new Set(), failures = new Set();
     const play = goal => {
       const w = R.world(R.playStart(p, game)), steps = []; let s = p.scenes[0];
       const worth = o => R.targets(o).includes(goal?.id) ? 99 : rand() * .9 + (goal ? R.outcomes(o).flatMap(x => x.effects).filter(e => e.kind === 'fact') : []).reduce((n, e) => {
@@ -96,6 +98,7 @@ try {
       while (s.options.length) {
         const open = s.options.filter(o => R.allowed(o, w)); assert(open.length, file + ': stuck in ' + s.number);
         const o = open.map(o => [o, worth(o)]).sort((a, b) => b[1] - a[1])[0][0], step = {choice: s.options.indexOf(o), ...R.roll(o, w, game, rand)};
+        (step.failed ? failures : covered).add(o);
         const left = [...w.left], from = s;
         steps.push(step); s = byId.get(R.apply(o, step.failed, w, step)); assert(s, file + ' stops without an ending'); seen.add(s.id);
         // Nobody is sent away twice or brought back from nowhere: what the script says always happens.
@@ -118,6 +121,12 @@ try {
     }
     assert.deepEqual(p.scenes.slice(1).filter(s => !seen.has(s.id)).map(s => s.number), [], file + ': scenes never reached');
     assert.equal(ends.size, endings.length);
+    if (additional.has(file)) {
+      assert.equal(additional.size, 8);
+      const missed = p.scenes.flatMap(s => s.options.filter(o => !covered.has(o) ||
+        (R.outcomes(o).length > 1 && !failures.has(o))).map(o => s.number + ' ' + o.label));
+      assert.deepEqual(missed, [], file + ': choice outcomes never reached');
+    }
     assert.equal(moved.size, new Set(p.scenes.flatMap(s => s.options.flatMap(moves)).map(e => e.kind + e.person)).size, file + ': everybody named has left and come back in the plays');
     console.log(`${file}: ${count.join(' / ')} chapters, scenes, choices · ${moving} times somebody named leaves or comes back · ${PLAYS} plays, up to ${most} scenes, all ${ends.size} endings${rare.length ? ' (' + rare.map(s => s.title).join(', ') + ' only when aimed at)' : ''}`);
   }

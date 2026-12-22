@@ -1,6 +1,6 @@
 # Story scripts
 
-The plan covers 18 stories. There is one full draft for each of the first ten stories in the [game plan](../GAMEPLAN.md#the-ten-stories). A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
+There is one draft for each of the 18 stories in the [game plan](../GAMEPLAN.md#the-ten-stories). A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
 
 ## The ten, in suggested build order
 
@@ -21,20 +21,20 @@ Scenes include the endings: five in every story. Together that is 363 scenes, 96
 
 The three "style" stories are original, with their own names and worlds.
 
-## Planned stories
+## Additional scripts
 
-These eight selections have no scripts yet and are excluded from the totals above. The gameplay ideas are suggestions.
+These eight original road stories use the selected films as references. Each has five endings. The counts above cover only the first ten.
 
-| # | Movie reference | Possible gameplay |
-|---|---|---|
-| 11 | We're the Millers (2013) | Keep a cover story consistent as trust changes inside the RV. |
-| 12 | Dumb and Dumber (1994) | Choose between saving money and taking absurd detours on the way to Aspen. |
-| 13 | The Hangover (2009) | Reconstruct a missing night in Vegas by following clues in any order. |
-| 14 | Pineapple Express (2008) | Balance friendship and pursuit as safe places become risky. |
-| 15 | Rat Race (2001) | Race rival teams whose positions change while the party rests or takes shortcuts. |
-| 16 | Cheech & Chong's Up in Smoke (1978) | Keep a battered vehicle running while dealing with roadside misunderstandings. |
-| 17 | Road Trip (2000) | Beat a delivery deadline with limited cash and unreliable transportation. |
-| 18 | Paul (2011) | Choose who can be trusted with a secret passenger on a desert road trip. |
+| # | Story | Chapters | Scenes | Choices | Movie reference |
+|---|---|---|---|---|---|
+| 11 | [Next of Kin for Hire](next-of-kin.md) | 5 | 31 | 64 | We're the Millers |
+| 12 | [This Side Uphill](uphill-delivery.md) | 5 | 31 | 64 | Dumb and Dumber |
+| 13 | [Lost Property at Noon](lost-property.md) | 5 | 31 | 64 | The Hangover |
+| 14 | [Dead Air Buddies](dead-air.md) | 5 | 31 | 64 | Pineapple Express |
+| 15 | [Photo Finish](photo-finish.md) | 5 | 31 | 64 | Rat Race |
+| 16 | [High Fidelity Mufflers](high-fidelity.md) | 5 | 31 | 64 | Cheech & Chong's Up in Smoke |
+| 17 | [Rush Copy](rush-copy.md) | 5 | 31 | 64 | Road Trip |
+| 18 | [Please Hold for Earth](please-hold.md) | 5 | 31 | 64 | Paul |
 
 ## How to read a script
 
@@ -131,6 +131,8 @@ It is now a normal campaign. Changing it does not change the script, and picking
 
 ## How these were checked
 
+Stories 11–18 add 248 scenes, 512 choices and 40 endings. Each has a side story that begins in 1.4. See Remembered for the steps to finish it. The importer test compiles each script and checks coverage of the new choices, including both outcomes of the Composure check and the final risk choice. A 3,000-play simulation for each of the 18 drafts passed. This tests Studio rules and compilation. Native gameplay remains untested for the new drafts.
+
 On 2026-12-21 the first eight scripts were each turned into a campaign project by a throwaway tool and passed the Studio's own checks (`campaignLegs`, `compileCampaign`, `compileCampaignStory`). Each story was then played 20,000 times with random choices: nobody got stuck, and every choice came up with both of its results. It was also played 2,000 times for each ending, choosing whatever helps to reach it, and every ending can be reached.
 
 On 2026-12-22 the same eight went through the Studio's own import. They pass every check the Studio makes before staging, and a test (`work/story-import-test.mjs`) repeats this for every script in this folder. One of them, Vegas Vacation, was also imported, played to an ending, saved, staged and built through the Studio's page in a browser.
@@ -139,11 +141,11 @@ Jay and Silent Bob and Harold & Kumar were written later that day, straight for 
 
 Each script was also read through once for scenes that mention something the player may not have done. Some will have been missed.
 
-**None of it has run in the game.**
+The tests described here are offline.
 
 The hardest endings to find are *A full table* in Salt and Silver, which needs all three monsters spared, *The road south* in The Long Way North, and *Thirty each* in Harold & Kumar, which needs you to say no to almost everybody who offers you food. They are meant to be the reward for a second play.
 
-The film plots were checked against their Wikipedia summaries. The dialogue is new.
+For the original batch, the film plots were checked against their Wikipedia summaries. The dialogue is new.
 
 ## Before sharing
 
