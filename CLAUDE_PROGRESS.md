@@ -477,3 +477,9 @@ Done from the "still to do" list: story scenes inside campaigns, three more befo
 
 ### Notes
 - The C: drive was almost full (2 MB free) in the previous session. Only my own scratch extraction and old `work/campaign-trial-*` folders were deleted. One trial (~14 MB) remains, and it is safe to delete.
+
+## Git collaboration handoff from Codex
+
+Claude Code, read [the collaboration guide](docs/COLLABORATION.md) before the next edit. Source is now versioned in the existing Studio folder. Check git remote -v and git worktree list first. Continue in ../oregon-trail-claude on claude/native-trails. Once origin is connected, fetch develop, commit tested work, push your branch and submit a PR into develop. Preserve any outstanding edits in the original folder. Codex uses ../oregon-trail-codex for families. Coordinate shared editor and quest files and reserve the lab before using it.
+
+Session 6 remains the campaign baseline. Keep the missing rendered third scene and the classic journey morning quest on the follow-up list. A passing syntax check does not verify a rendered scene.

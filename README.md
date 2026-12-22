@@ -1,0 +1,15 @@
+# Oregon Trail Studio
+
+Private development workspace for the Windows mod editor, native campaigns, stories and family events.
+
+On the configured PC, run **launch.bat** from the original folder. Git tracks source in place. Use [the collaboration guide](docs/COLLABORATION.md) before editing.
+
+## Development notes
+
+- [Studio and campaign handoff](CLAUDE_HANDOFF.md) and [campaign progress](CLAUDE_PROGRESS.md)
+- [Families and relationships](FAMILY_PROGRESS.md) and [design](DESIGN_OUTLINE.md)
+- [Original architecture and engine rules](README_HANDOFF.md)
+
+A fresh checkout needs local setup. Game assets, extracted cache, repak and its dependencies, UE4SS, lab environments, personal profiles, saves and packaged builds stay local. Back up personal projects separately. Some lab scripts reference the original Windows paths. Review paths before running them in another checkout.
+
+GitHub Actions checks JavaScript syntax. Run native and offscreen tests separately on a configured Windows machine.
