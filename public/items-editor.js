@@ -18,7 +18,7 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 .it-pic.cells{background-image:linear-gradient(#fff3 1px,transparent 1px),linear-gradient(90deg,#fff3 1px,transparent 1px);border:1px solid #fff3}
 .it-slot{width:52px;height:52px;display:flex;align-items:center;justify-content:center;flex:none}
 .it-towns label{display:flex;align-items:center;gap:8px;margin:4px 0}.it-towns input[type=number]{width:70px}
-.it-card .check{display:block;margin:4px 0}.it-wrong{color:#ffb37a;margin:0 0 10px}
+.it-card .check,.it-towns label{font-size:13px}.it-card .check{display:block;margin:4px 0}.it-wrong{color:#ffb37a;margin:0 0 10px}
 `}));
 
 function canvasOf(art){
@@ -133,11 +133,11 @@ return (host,{p,ui,catalog})=>{
   for(const t of shops){
    const l=el(list,'label'),k=el(l,'input'),at=()=>it.shops.find(s=>s.town===t.id);k.type='checkbox';k.checked=!!at();k.dataset.town=t.id;l.append(t.name);
    const n=el(l,'input');n.type='number';n.min=1;n.max=I.ITEM_LIMITS.shop;n.value=at()?.count??3;n.hidden=!at();n.setAttribute('aria-label','Stacks in '+t.name);
-   const unit=el(l,'span','stacks');unit.hidden=!at();
-   k.onchange=()=>{if(k.checked)it.shops.push({town:t.id,count:+n.value||1});else it.shops=it.shops.filter(s=>s.town!==t.id);n.hidden=unit.hidden=!k.checked;mark();redo()};
+   const unit=el(l,'span');updates.push(()=>{const s=at();unit.hidden=!s;if(s)unit.textContent=(s.count===1?'stack':'stacks')+(it.stack>1?' of '+it.stack:'')+', $'+I.stackPrice(it,t.store)+(s.count===1?'':' each')});
+   k.onchange=()=>{if(k.checked)it.shops.push({town:t.id,count:+n.value||1});else it.shops=it.shops.filter(s=>s.town!==t.id);n.hidden=!k.checked;mark();redo()};
    n.oninput=()=>{const s=at();if(s)s.count=Number(n.value);mark();redo()};
   }
-  el(list,'small','Shops sell whole stacks. The price is changed by the shop’s own percentage.');
+  el(list,'small','Shops sell whole stacks, for whole dollars. The price includes the shop’s own percentage.');
 
   // Using it.
   el(c,'h5','Using it from the bag');

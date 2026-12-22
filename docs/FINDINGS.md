@@ -22,10 +22,11 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
    - **FILES** The game's leaving events hide the HUD for `PostLocationHideHUDTime` = 65 real seconds, then ask for the road (`SelectRoute`), then show their page.
    - **GAME** `SetEventContinue` during the wait and then `SetRoute` bring the page ("LEAVING HARBOR CITY", own text) after 63 ticks, about 9 seconds. Seen in both runs that tried it.
    - **OPEN** Why the party's distance does not change during the walk (`walk=1`, 200 ticks). Waiting the full 65 seconds has not been tried.
-2. **Most likely solved on 2026-12-22: cargo that no longer fits.** Lab story runs sometimes stand still for good after `E_WagonWearFallout`. The simulation says it is running, there is no breakdown and the event is over, but no miles pass. The unmodified trail does it too, so it is not our packs.
+2. **Solved on 2026-12-22: cargo that no longer fits.** Lab story runs sometimes stand still for good after `E_WagonWearFallout`. The simulation says it is running, there is no breakdown and the event is over, but no miles pass. The unmodified trail does it too, so it is not our packs.
    - **GAME** (Codex) Wear breaks a square of the wagon bed. If something lay on it, the game shows "Inventory Overflowed" and waits until the player repacks. A probe that never looks at the screen waits forever. After repacking, the same save drove on. See "Family and story regression" below. This is a normal pause of the game, not a fault, and a player sees it.
    - **GAME** (Claude) The other half: with wear switched off, six picture tours in a row never stood still (the fourth drove 720 miles). The five before, with wear, all did. Switched off means the campaign's roads get `Region` `Tutorial`, which has no wear (`node work/native-campaign-lab.mjs --no-wear`). For picture tours only: weather, animals and hygiene change with the region too.
-   - Not proven: that each of those five earlier stalls was this. None of them recorded where the cargo was.
+   - **GAME** (Codex) The places demo, one of the campaigns that had stalled, was driven from Harbor City to its finish at mile 360 by repacking at 52 and 258 miles.
+   - Not recorded: where the cargo was in the five earlier stalls themselves.
    - `work/test-campaign.ps1` now repacks by itself (`work/lab-cargo.lua`).
    - Correction: this was marked solved on 2026-12-21 (by leaving the event page alone). Two runs stalled again afterwards, both at 114 miles, so that was not the whole cause.
    - **OUT** A broken wagon: the event that breaks it (`E_WagonWearBreakdown`) has a title, and the save shows only the fallout's normal damage.
@@ -140,6 +141,27 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
   - **OUT** No shop in the town before it, holding the simulation after departure, a minimum distance past the town, the last road into the finish, a slow start out of town, waiting 19 seconds on the page, cutting short the walk out of town (still cut short in the run that works).
 - **FILES** The end of a leg opens `WBP_Leg_Complete_Menu` ("<leg> COMPLETED!" over the leg's map). It stays until its Continue button is pressed. The probe presses it since 2026-12-22.
 - **FILES** `WBP_Pause_Menu` is not only a pause screen. It is also the "Choose your route" screen. It holds the Map, Party, Inventory and Journal tabs.
+
+## Items
+
+Compiler: `own-items.mjs`. Rules shared with the editor: `public/item-rules.mjs`. Lab story: `work/items-demo.json`, checked with `work/items-verify.mjs`.
+
+- **GAME** A new item needs no program code, only rows and pictures. A made-up item was sold in the story's first shop with its own picture, text and price, bought, carried, used, given and taken by scenes, asked for by a choice, and written into the game's save. Seen on 2026-12-22.
+- **FILES** The rows: `Items` (price in cents, stack, shape, a number of its own called GUID), `ItemUses` (what using it changes and which event runs), `ShopItems` (one per shop, key `Shop#Item`), `ScenarioInventoryItems` (starting supplies). Texts are in `ST_Database.csv`: name, `_Plural`, `Desc_`, `UseTitle_`, `UseDesc_`. Pictures are a row of `DT_ItemVisuals` (bag picture, outline, glow, message icon, sounds).
+- **GAME** Numbers (GUIDs) far above the game's own are accepted. The game's own end at 60, ours start at 1000, made from the campaign's id so they stay the same in every build.
+- **FILES** Shapes are named rows by columns: `Box2x1` is two high and one wide. One square of the bag is 84 pixels. The icon in the messages is 76 x 76.
+- **GAME** Using an item: the game takes one from the bag by itself, and the item's event only does the effect. An event can raise and lower several stats and also write a fact that the story remembers (`SetQuestValue` on the story quest). In another run the traveler drank the tonic on day 1, and a choice on day 3 that depends on it led to the page for that ("The tonic makes the road very wide.").
+- **GAME** The game's own messages name the item and show its icon: "-1 Mystery tonic", "Lou Health -1", "+1 Lucky coin".
+- **GAME** A shop sells whole stacks for whole dollars, rounded to the nearest: price x stack x the shop's percentage. Checked on 15 goods at 110 percent, for example 14.85 became 15 and 26.40 became 26.
+- **GAME** An own item of type `Food` is eaten like any other food. 30 pieces of jerky from the starting supplies were gone by the third morning, before the flour was touched. One piece counts as one pound.
+- **GAME** Own items survive a fresh start of the game from its own save, and can be used after it.
+- **GAME** With such a pack installed, the first shop of the original trail sells its own 12 goods and nothing of ours.
+- **GAME** The wagon view shows own items with their pictures, own or borrowed, in the size they were given (one square, and two high), with the number in the stack.
+- **SIM** Traders: every own item is listed in `TradeExcludedItemElements` for all trade groups, unless its maker allows trading. No trade was opened in the lab.
+- **SIM** An item that was built once and then removed from the story keeps a plain row called "Old item", because a save can still hold it.
+- For probes: `GetShopItems()` and `GetItem(id).Name` answer with the name on the screen, not with the row's key. `UseItemID(item, traveler)`, `GetCanCharacterUseItem(item, traveler, {})`, `GetCharacterStat(traveler, stat number, false)`, `GetShopItemStackCost(item)`.
+- **OUT** Opening the bag from the road for a picture by calling `WBP_PartyStats`, `InventoryButton`: the call goes through and nothing opens (two runs). The shop's "View wagon" shows the same bag: `WBP_Shop_Menu`, `CheckoutButton`, event 3, function name `CheckoutButtonNew` (`press=` in `work/campaign-sim.lua`).
+- **OUT** Our items as the cause of a crash in the shop on 2026-12-22 (exit code 3, no report). The probe had called a button's function without the button: `WBP_Shop_Menu` has `QueueButton`, but its function is still named after `QueueButtonNew`. With the right button there is no crash, with own items or with the game's.
 
 ## Maps and artwork
 

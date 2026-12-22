@@ -38,9 +38,9 @@ So the Studio has to make whole new journeys, not only change the Oregon Trail. 
 | Own journey, card, map, towns, roads, legs, shops | Working | |
 | Own start date, money, supplies, party | Working. Years 1800–2100, one to four travelers | The game's own random road events end in 2000, so later stories need their own |
 | Story scenes with choices | Working: money, items, stats, hours, wagon damage, people leaving and coming back, luck, skill checks, requirements and remembered facts | Scenes in a random order. Illness as an effect |
-| Scenery | Working: each town and road takes one of the game's own looks (62 for towns, 38 for roads). Towns have their own pages for arriving and leaving. Scenes can bring weather | The owner's own backdrop for a town. A picture filter cannot be limited to one story by story files |
+| Scenery | Working: each town and road takes one of the game's own looks (61 for towns, 37 for roads). Towns have their own pages for arriving and leaving. Scenes can bring weather | The owner's own backdrop for a town. A picture filter cannot be limited to one story by story files |
 | Vehicle | The game's own wagons | Room for a car or bus: the game's horse, sail wagon and railroad wagons are ordinary vehicle entries, and the sail wagon needs no oxen |
-| Items | The game's 51 items | Room for it: an item is one entry, one picture, a price, a bag shape and an optional "use" effect |
+| Items | The game's 51 items, and a story's own: name, text, picture, price, stack, room in the bag, which shops sell it, what using it does | An item the player opens and reads, such as a notebook |
 | People | The game's characters | Room for it: a character is one entry with portraits and walking pictures. The walking pictures are the most work |
 | Minigames | None in stories | Room for it: scenes in the original game start hunting, fishing and rafting, and can roll random numbers |
 | Music | The game's own | A scene can switch between the game's tracks. Adding a new song is not proven |
@@ -69,13 +69,15 @@ Fear and Loathing is the suggested test story. It is short, it is mostly one car
 
 **Done when** one story shows two different towns and two different roads in rendered frames.
 
-**Status:** met on 2026-12-22 (CLAUDE_PROGRESS.md, session 13). A story cannot have its own picture filter or set the clock: story files alone cannot do either ([FINDINGS.md](FINDINGS.md), Scenery). Left over: preview pictures for most of the looks, a real dust storm or heat on a scene's page, and the owner's own backdrop for a town (marked "later" above).
+**Status:** met on 2026-12-22 (CLAUDE_PROGRESS.md, session 13). A story cannot have its own picture filter or set the clock: story files alone cannot do either ([FINDINGS.md](FINDINGS.md), Scenery). Every look has a preview picture since the same day. Left over: a real dust storm or heat on a scene's page, and the owner's own backdrop for a town (marked "later" above).
 
 ### Step 3. Items
 - An item editor: name, description, picture, price, size in the bag, stack size, and what it does when used.
 - Sell items in the story's shops, give or take them in scenes, and keep them out of other journeys' shops and trades.
 
 **Done when** a made-up item is bought, used and saved in the lab, and the original trail's shops are unchanged.
+
+**Status:** met on 2026-12-22 (CLAUDE_PROGRESS.md, session 15). The editor is the page "Items of this story" of a campaign, and [new items] in a story script become real ones. Not seen in the game yet: a trade, and the question shown when a player uses an item by hand.
 
 ### Step 4. Minigames
 Three kinds, easiest first:

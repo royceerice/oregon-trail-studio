@@ -75,7 +75,7 @@ These come from how the Studio and the game work today. Keep to them when you ch
 | Scenery for each town and road | All eight. The roads look the way their scripts say. Towns look like Fort Kearny until you pick a look for them in the Studio | **Done** on 2026-12-22 (step 2) |
 | A car, bus or plane | All eight. The sail wagon needs no oxen and can stand in, but has not been tried in a campaign | Step 5 |
 | Words other than "wagon" | All eight | Step 6 |
-| New items | Fear and Loathing, EuroTrip, Salt and Silver, Last Full Tank, Long Way North | Step 3 |
+| New items | Fear and Loathing, EuroTrip, Salt and Silver, Last Full Tank, Long Way North | **Done** on 2026-12-22 (step 3). A script's [new items] become real ones |
 | Choosing who leaves and who comes back | Vegas Vacation, Blow, Last Full Tank | **Done** on 2026-12-22. A choice names the traveler, in a script and in the Studio |
 | Hunting started from a scene | Salt and Silver, later Last Full Tank | Step 4 |
 | Scenes in a random order | Long Way North | After step 1 |

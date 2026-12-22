@@ -57,6 +57,7 @@ await n().locator('[data-shape]').selectOption('Box1x1');await n().locator('[dat
 await n().locator('.it-towns label',{hasText:'Gas Stop'}).locator('input[type=checkbox]').check();
 await n().locator('.it-towns label',{hasText:'Gas Stop'}).locator('input[type=number]').fill('2');
 assert.equal(await n().locator('.it-towns label').count(),2,'a town without a shop is not offered');
+assert.match(await n().locator('.it-towns label',{hasText:'Gas Stop'}).innerText(),/stacks of 12, \$18 each/,'the price with the shop\'s percentage');
 // what it does, and what the story remembers
 await n().locator('[data-use]').selectOption('party');
 await n().getByText('＋ Another change').click();

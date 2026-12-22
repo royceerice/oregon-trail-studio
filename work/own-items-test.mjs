@@ -128,5 +128,8 @@ try {
   }
   for (const [s, [, w, h]] of Object.entries(I.SHAPES)) assert.deepEqual(cells(s), [w, h], s);
   console.log('messages, words and the', Object.keys(shown).length, 'game pictures: ok', JSON.stringify(shown.ItemCoffee));
+  // Shop prices, as the game showed them at 100 and 110 percent (docs/FINDINGS.md, Items).
+  for (const [price, stack, percent, dollars] of [[4.5, 3, 100, 14], [12, 2, 100, 24], [0.35, 40, 100, 14], [4.5, 3, 110, 15], [12, 2, 110, 26], [0.35, 40, 110, 15]])
+    assert.equal(I.stackPrice({price, stack}, {percent}), dollars, stack + ' at $' + price + ', ' + percent + '%');
   console.log('own items: all checks passed');
 } finally { fs.rmSync(root, {recursive: true, force: true}); }

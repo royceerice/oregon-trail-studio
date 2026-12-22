@@ -78,6 +78,8 @@ export function itemUses(p,id){
  }
  return at;
 }
+// What a shop asks for one stack. The game sells whole stacks for whole dollars.
+export const stackPrice=(it,store)=>Math.round(+(it.price*it.stack*(store?.percent??110)/100).toFixed(6));
 // What using it does, in words. The caller gives the names of stats and facts.
 export function useText(u,{stats={},facts=[]}={}){
  if(!u)return 'It has no use of its own.';
@@ -85,4 +87,4 @@ export function useText(u,{stats={},facts=[]}={}){
  if(u.fact)parts.push('remembers '+(facts.find(f=>f.id===u.fact.fact)?.name||'?')+(u.fact.op==='add'?' '+sign(u.fact.value):' = '+u.fact.value));
  return parts.join(', ')+' for '+(USERS[u.who]||'?');
 }
-if(typeof window!=='undefined')window.itemRules={SHAPES,SQUARE,KINDS,USERS,ITEM_LIMITS,isOwn,ownItems,artSize,newItem,newUse,itemProblems,itemUses,useText};
+if(typeof window!=='undefined')window.itemRules={SHAPES,SQUARE,KINDS,USERS,ITEM_LIMITS,isOwn,ownItems,artSize,newItem,newUse,itemProblems,itemUses,stackPrice,useText};

@@ -657,7 +657,7 @@ The eight scripts in [docs/stories/](docs/stories/README.md) no longer have to b
 
 ## Session 13: places (Claude, 2026-12-22)
 
-Step 2 of the gameplan. Every road and every town of a campaign can have its own look, taken from the game's own 38 road looks and 62 town looks. Towns greet the party with their own name and words. Scenes can bring weather.
+Step 2 of the gameplan. Every road and every town of a campaign can have its own look, taken from the game's own 37 road looks and 61 town looks. Towns greet the party with their own name and words. Scenes can bring weather.
 
 **In the Studio**
 
@@ -706,7 +706,7 @@ Step 2 of the gameplan. Every road and every town of a campaign can have its own
 
 **Limits**
 
-- **Preview pictures: 12 of 100 looks.** The others say "No picture yet". `node work/scenery-tour.mjs` takes the missing ones, eight towns and eight roads per run if the wagon does not stall. The pictures are in this folder's `cache/scenery`; another checkout needs its own.
+- **Preview pictures: all of them since later the same day** (37 roads, 61 towns). Two looks turned out to be empty and are gone from the list: the road `HotDesert` and the town `FortWallaWalla`. `node work/scenery-tour.mjs` takes missing pictures, eight towns and eight roads per run, about four minutes. The pictures are in this folder's `cache/scenery`; another checkout needs its own.
 - **Roads under about 80 miles may never show their look.** The picture changes late on the road. The Studio says so next to the button.
 - **Some towns and roads do not meet at the same height.** City of Rocks onto the desert road left a piece of the town hanging in the sky for a while.
 - **No real dust storm on a scene's page.** The game's strongest dust is only a slight warm haze there. Dust in the air, heat, rainbow, shooting stars and northern lights do not show at all, so the menu no longer offers them. Stories that already use one keep it and still build. Two choices are renamed after what they really show: "Light rain" is now "Faint rainbow" and "Dust storm" is "Dusty haze".
@@ -716,9 +716,9 @@ Step 2 of the gameplan. Every road and every town of a campaign can have its own
 
 **Tests that fail, both from before this step:** `place-test.cjs` clicks buttons the redesigned editor no longer has. `atlas-browser.cjs` expects a Default profile without the family quest.
 
-**No lab run of this step reached its finish.** One run of the demo ended during the third scene's day when its time was up. The next one, all three weather tests and the picture tour stalled on the road, at 105, 218, 305, 349 and 413 miles. That is open question 2 in the findings, which now has a lead: wear on the wagon. It also happens without our mods, but five in a row is more than before.
+**No lab run of this step reached its finish.** One run of the demo ended during the third scene's day when its time was up. The next one, all three weather tests and the picture tour stalled on the road, at 105, 218, 305, 349 and 413 miles. That was open question 2 in the findings. **Answered since:** wear breaks a square of the wagon, the thing on it no longer fits, and the game waits for the player to repack. The lab's probe never looked. Codex drove the same demo to its finish by repacking. A player sees the message and can go on.
 
-**Next:** the missing preview pictures, then step 3 of the gameplan, items.
+**Next:** step 3 of the gameplan, items (session 15).
 
 ## Session 14: naming who leaves and who comes back (Claude, 2026-12-22)
 
@@ -770,6 +770,75 @@ A choice can say **Ellen leaves** and **Ellen comes back** instead of leaving it
 
 **Next:** a first lab run of an imported story, Vegas Vacation.
 
+
+## Session 15: items (Claude, 2026-12-22)
+
+Step 3 of the gameplan. A story can have its own things: a road flare, a bottle of tonic, a fake badge. Each has a name, a text, a picture, a price, a stack and a size in the bag. Shops of the story sell them, scenes give, take and ask for them, and using one changes how the travelers feel and can be remembered by the story.
+
+**In the Studio**
+
+- A campaign has a new page, **Items of this story**. "＋ Item" makes one. The picture is one of the game's 46 item pictures or the owner's own (PNG, JPEG or WebP), fitted into the room it takes in the bag.
+- **Sold in** lists the towns that have a shop, with the number of stacks and the price the player will see there.
+- **Using it** works for one traveler or for everyone, raises or lowers stats, and can add to something the story remembers.
+- Own items appear in the starting supplies and in every item list of the Story map, marked "this story".
+- An item that is still used somewhere cannot be removed. The Studio says where it is used.
+- **Story scripts:** a [New item] in a script becomes a real item, with the price, the text and the look from the script's table. Before, a script had to make do with one of the game's own.
+
+**Seen in the game (isolated lab, never the live install)**
+
+`work/items-demo.json` has five items. These are from the game's own saves and pictures.
+
+| What | Result |
+|---|---|
+| Shop | Flare, tonic and jerky on the counter with picture, text and price. The flare has its own picture, the other two borrow one from the game. "Out of stock" after the last stack |
+| Buying | 3 flares for $14 and 2 bottles for $24, $462 left of $500 |
+| Starting supplies | 30 jerky in the bag from the first day, and eaten as food |
+| Using | The tonic, for one traveler: Lou's health 6 to 5, morale 4 to 6 (the maximum), nobody else changed. The flare, for everyone: Ray's morale 4 to 6, Lou already at 6. One less in the bag each time |
+| Scenes | One gives the lucky coin, one takes a flare, one asks for the coin |
+| Remembered | The save counts one bottle of tonic. In another run the traveler drank the tonic on day 1, and a choice on day 3 that depends on it led to the page for that ("The tonic makes the road very wide."). |
+| Messages | "-1 Mystery tonic", "Lou Health -1", "+1 Lucky coin", each with its own icon |
+| The bag | The wagon view shows own items with their pictures, own or borrowed, in the size they were given (one square, and two high), with the number in the stack. |
+| Fresh start of the game from its save | A new process loaded the save: 1 flare, 1 tonic, 1 coin, as saved. Another flare was used and the journey reached its finish |
+| The original trail with the same pack | Its first shop sells its own 12 goods and nothing of ours |
+
+**Only built or simulated, not seen in the game**
+
+- That traders never ask for an own item. It is on the game's list of things they do not ask for, but no trade was opened.
+- The question and text shown when the player uses an item from the bag by hand. The lab used it directly.
+- The sizes other than one square and two high.
+- No imported story with its items has run in the game yet.
+
+**Files**
+
+| File | What |
+|---|---|
+| `own-items.mjs` (new) | The compiler: rows, texts, use events, pictures |
+| `public/item-rules.mjs` (new) | The rules and messages the editor and the compiler share |
+| `public/items-editor.js` (new) | The Items page |
+| `native-campaign.mjs`, `native-campaign-assets.mjs`, `campaign-story.mjs`, `scene-effects.mjs`, `public/scene-rules.mjs`, `journeys.mjs`, `server.mjs` | Own items in shops, supplies, scenes and pictures |
+| `story-import.mjs` | [New items] of a script |
+| `scenery.mjs` | Two empty looks taken off the list |
+| `work/items-demo.json`, `work/own-items-test.mjs`, `work/items-browser.cjs`, `work/items-verify.mjs` (new) | Demo, tests, and the check of a lab run |
+| `work/native-campaign-lab.mjs`, `work/campaign-sim.lua` | `--buy` and `--use`: the probe shops and uses items. `--no-wear` for picture tours |
+
+**Run it again:**
+
+```powershell
+node work/native-campaign-lab.mjs work/items-demo.json --no-wear --buy=own-flare:1,own-tonic:1 --use=1:own-tonic:2,3:own-flare:0
+```
+
+It prints a folder. Then `work/test-campaign.ps1` with that pack and `-Phases story,stock`, and `node work/items-verify.mjs <folder>`. The folder's `reload-expect.txt` is for the second run, from the save, checked with `--reload`.
+
+**Tests passed:** `own-items-test`, `scene-effects-test`, `story-import-test`, `map-asset-test`, `atlas-test`, `test-family`, `replay-report-test`, `campaign-server-test`, `combined-server-test`, `journey-server-test`, and in a browser `items`, `places`, `campaign`, `campaign-story`, `story-board`, `story-import`, `route-board`, `branch` and `event`. Older failures, unchanged: `place-test.cjs`, `atlas-browser.cjs`.
+
+**Two mistakes found on the way**
+
+- Browser tests whose server could not start ended without an error and without having checked anything. They now fail and say so.
+- Ending a lab game from outside left the lab's own pack replaced, because the file was still locked. The runner now waits and tries again.
+
+**Merged:** Codex's branch `codex/relationships` up to 6715660 (silent runs, replay from a save, repacking).
+
+**Next:** a first lab run of an imported story, then step 4 of the gameplan, minigames.
 
 ## Codex handoff – silent offscreen replay
 
