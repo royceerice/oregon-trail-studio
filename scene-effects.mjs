@@ -11,7 +11,7 @@
 // renaming or reordering them keeps saves. registerFacts (campaign-story.mjs) adds them to the quest.
 import {createHash} from 'node:crypto';
 import {storageQuest} from './save-state.mjs';
-import {gates,outcomes} from './public/scene-rules.mjs';
+import {gates,outcomes,WEATHER} from './public/scene-rules.mjs';
 
 export const FACT = /^StudioFact[0-9a-f]{12}$/;
 export const factVariable = (project, fact) => 'StudioFact' + createHash('sha256').update(project + '\0' + fact).digest('hex').slice(0, 12);
@@ -22,6 +22,15 @@ const all = list => list.length === 1 ? list[0] : ['And', all(list.slice(0, list
 const PARTY = ['GroupAlive'];
 export const AWAY = ['#away1', '#away2', '#away3']; // three can be away from a party of four
 const COMPARE = {atLeast: 'GreaterOrEqual', below: 'Less', is: 'Equal'};
+
+// The sky and weather a scene brings (scene.weather), set just before its page. They last a day unless
+// another scene or the game's own weather changes them. Returns the node to go to first.
+export function weatherNodes(scene, node, page) {
+  if (!scene.weather) return page;
+  const [, sky, weather] = WEATHER[scene.weather];
+  const lasts = Profile => Profile ? {Profile, DurationHours: 24} : {};
+  return node('SetSkyConfig', {...lasts(sky), TransitionDuration: 20, Next: node('SetWeatherConfig', {...lasts(weather), Next: page})});
+}
 
 // project: {id}; sd: the event; node(type, data) and str(text) add a node or a text and return its id;
 // advance(to, next) adds the node that saves the next scene; resume: {Next} after the scene, or {}.

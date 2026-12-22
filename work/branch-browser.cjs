@@ -2,7 +2,7 @@ const {chromium}=require('C:/Users/royce/.cache/codex-runtimes/codex-primary-run
 const {spawn,execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),assert=require('assert');
 const root=fs.mkdtempSync(path.resolve('work/trial/test-'));
 console.log(root);
-const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'3498',GAME_DIR:root,STUDIO_WORKSPACE:path.join(root,'workspace')},stdio:['ignore','pipe','inherit']});
+const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:process.env.STUDIO_TEST_PORT||'3498',GAME_DIR:root,STUDIO_WORKSPACE:path.join(root,'workspace')},stdio:['ignore','pipe','inherit']});
 (async()=>{
 let b;
 try{
@@ -13,7 +13,7 @@ t.on('pageerror',e=>{console.error('PAGE',e.message);process.exitCode=1});t.on('
 
 
 if(process.argv.includes('--default'))fs.cpSync('workspace/profiles/Default',path.join(root,'workspace/profiles/Default'),{recursive:true});
-await t.goto('http://localhost:3498');
+await t.goto('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'');
 await t.getByText(/Story, Trail & Scene Workshop/).first().click();
 
 
@@ -49,11 +49,11 @@ await t.mouse.move(k0.x+k0.width/2,k0.y+k0.height/2);await t.mouse.down();
 await t.mouse.move(k0.x+k0.width/2,k0.y+k0.height/2-r1.height*.12,{steps:5});await t.mouse.up();
 const k1=await knob.boundingBox();
 assert(Math.abs(k0.y-k1.y-r1.height*.12)<3,'Bend handle lost pointer capture');
-const texture=await t.request.get('http://localhost:3498/api/texture?path=TheOregonTrail/Content/UI/Map/Backgrounds/T_Map_LegS01_Background');
+const texture=await t.request.get('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'/api/texture?path=TheOregonTrail/Content/UI/Map/Backgrounds/T_Map_LegS01_Background');
 assert(texture.ok(),String(texture.status()));
 await t.getByLabel(/Leg 1 background/).setInputFiles({name:'test.png',mimeType:'image/png',buffer:await texture.body()});
 await t.getByText('Restore game background').waitFor();
-const pinArt=await t.request.get('http://localhost:3498/api/texture?path=TheOregonTrail/Content/UI/Map/Map_Atlas_01/T_Map_Location_FortKearny');
+const pinArt=await t.request.get('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'/api/texture?path=TheOregonTrail/Content/UI/Map/Map_Atlas_01/T_Map_Location_FortKearny');
 assert(pinArt.ok(),String(pinArt.status()));
 await t.getByLabel(/Custom marker image/).first().setInputFiles({name:'pin.png',mimeType:'image/png',buffer:await pinArt.body()});
 await t.getByText('Remove image').waitFor();
@@ -69,7 +69,7 @@ const cedarArt=native.towns[reply.project.trail[0].id].art;
 assert.deepEqual([cedarArt.width,cedarArt.height],[256,174]);
 assert.equal(Buffer.from(cedarArt.pixels,'base64').length,256*174*4);
 const mods=path.join(root,'TheOregonTrail/Content/Paks/~mods');fs.mkdirSync(mods,{recursive:true});
-const build=async()=>await (await t.request.post('http://localhost:3498/api/build-mod')).json();
+const build=async()=>await (await t.request.post('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'/api/build-mod')).json();
 const out=await build();assert(out.ok,out.error);
 execFileSync('tools/repak.exe',['unpack','--output',path.join(root,'unpacked'),out.outPak]);
 const db=require(root+'/unpacked/TheOregonTrail/Content/DB/GameDB.json');

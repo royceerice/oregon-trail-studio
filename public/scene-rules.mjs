@@ -21,6 +21,13 @@ export const WHO={leader:'the leader',party:'everyone',random:'a random traveler
 export const TESTED={leader:'the leader',best:'whoever is best at it',random:'a random traveler'};
 export const DIFFICULTY={Easy:'easy',Default:'normal',Hard:'hard'};
 export const ITEMS={Flour:'Flour',Meat:'Meat',ItemFoodstuffs:'Foodstuffs',ItemHardtack:'Hardtack',ItemCorn:'Corn',ItemFish:'Fish',ItemCoffee:'Coffee',ItemWater:'Water',ItemAmmo:'Ammunition',ItemClothes:'Clothes',ItemBlanket:'Blanket',ItemMedLarge:'Medicine',ItemMedHerbal:'Herbal medicine',ItemToolbox:'Toolbox',ItemWheelGrease:'Wheel grease',WagonWheel:'Wagon wheel',ItemWagonAxle:'Wagon axle',WagonTongue:'Wagon tongue',ItemGunRifle:'Rifle',ItemGunRevolver:'Revolver',ItemKnife:'Knife',ItemRazor:'Razor',ItemRod:'Fishing rod',ItemBait:'Bait',ItemTrap:'Trap',ItemFishTrap:'Fish trap',ItemPeltLarge:'Pelt',ItemGoldNugget:'Gold nugget',ItemHarmonica:'Harmonica',Fiddle:'Fiddle',Banjo:'Banjo',Guitar:'Guitar',Accordion:'Accordion',ItemGuidebook:'Guidebook',ItemBookHymms:'Hymn book',ItemTrailMap:'Trail map',ItemSafe:'Safe',ItemGrandfatherClock:'Grandfather clock',ItemNitro:'Nitroglycerin'};
+// Weather a scene can bring (scene.weather): [name, the game's sky, the game's weather]. The pairs are those
+// the game's own events set together (E_Weather_Rain_01, _Storm_01, _Dust_01, E_Way_Camp_Cook, E_Capture_6,
+// E_Loc_OregonCity_Pre). An empty name gives back the usual sky or ends the weather.
+export const WEATHER={
+ clear:['Clears up','',''],cloudy:['Overcast','Rain_Stage1',''],drizzle:['Light rain','Rain_Stage2','Rain_Stage2'],rain:['Heavy rain','Rain_Stage3','Rain_Stage3'],storm:['Thunderstorm','Rain_Stage4','Rain_Stage4'],
+ dust:['Dust in the air','','Dust_Stage2'],duststorm:['Dust storm','','Dust_Stage3'],heat:['Shimmering heat','Summer','HeatHaze'],snow:['Snow','Snow_Stage2','Snow_Stage2'],blizzard:['Blizzard','Snow_Stage4','Snow_Stage4'],
+ mist:['Mist','Mist',''],rainbow:['Rainbow','Summer','Rainbow'],stars:['Shooting stars','','Shooting_Stars'],aurora:['Northern lights','','Aurora'],dream:['Dream sky','DreamSky','DreamSky']};
 export const LIMITS={money:9999,item:999,stat:6,time:12,wagon:10,fact:1000,effects:8,needs:4,facts:60,result:600};
 export const EFFECT_KINDS={money:'Money',item:'Item',stat:'Health, mood or skill',fact:'Remember something',time:'Time passes',wagon:'Wagon damage or repair',leave:'Someone leaves',return:'Someone comes back'};
 export const NEED_KINDS={money:'Money',item:'Item',stat:'Leader’s stat',party:'Party size',fact:'Something remembered'};
@@ -98,6 +105,7 @@ export function choiceProblems(o,facts=[]){
 // The same for a whole scene: with every choice locked the player would be stuck.
 export function sceneProblems(s,facts=[]){
  const out=s.options.flatMap(o=>choiceProblems(o,facts));
+ if(s.weather&&!Object.hasOwn(WEATHER,s.weather))out.push('Choose the weather from the list.');
  if(s.options.length&&s.options.every(o=>gates(o).length))out.push('Every choice needs something. Leave one open to everyone, or let a cost take “what they have”.');
  return [...new Set(out)];
 }
@@ -218,4 +226,4 @@ export function playStory(p,steps,start){
  }
  return {world:w,scene,done};
 }
-if(typeof window!=='undefined')window.sceneRules={STATS,SKILLS,WHO,TESTED,DIFFICULTY,ITEMS,LIMITS,EFFECT_KINDS,NEED_KINDS,newEffect,newNeed,newChance,outcomes,targets,relink,costs,gates,needProblem,choiceProblems,sceneProblems,factProblems,effectText,needText,chanceText,choiceText,allowed,playStart,roll,playStory};
+if(typeof window!=='undefined')window.sceneRules={WEATHER,STATS,SKILLS,WHO,TESTED,DIFFICULTY,ITEMS,LIMITS,EFFECT_KINDS,NEED_KINDS,newEffect,newNeed,newChance,outcomes,targets,relink,costs,gates,needProblem,choiceProblems,sceneProblems,factProblems,effectText,needText,chanceText,choiceText,allowed,playStart,roll,playStory};

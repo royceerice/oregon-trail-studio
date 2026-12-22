@@ -3,6 +3,7 @@ import {markerArt} from './map-marker.mjs';
 import {BASE_LAYOUT} from './map-curves.mjs';
 import {compileBranch} from './native-branch.mjs';
 import {compileCampaign,campaignCatalog} from './native-campaign.mjs';
+import {ROADS,TOWNS} from './scenery.mjs';
 import {compileCampaignStory,installStoryQuest,registerFacts} from './campaign-story.mjs';
 import {campaignPreview} from './campaign-preview.mjs';
 import {importStory,listScripts} from './story-import.mjs';
@@ -37,6 +38,7 @@ const MODS_DIR = path.join(GAME_DIR, 'TheOregonTrail', 'Content', 'Paks', '~mods
 const MOD_PAK_NAME = 'OregonTrailCustomCharacters_P.pak';
 const REPAK_EXE = path.join(__dirname, 'tools', 'repak.exe');
 const CACHE_DIR = path.join(__dirname, 'cache', 'extracted');
+const SCENERY_DIR = path.join(__dirname, 'cache', 'scenery');
 const WORKSPACE_DIR = process.env.STUDIO_WORKSPACE || path.join(__dirname, 'workspace');
 const SCRIPTS_DIR = path.join(__dirname, 'docs', 'stories');
 const PROFILES_DIR = path.join(WORKSPACE_DIR, 'profiles');
@@ -908,7 +910,17 @@ const server = http.createServer(async (req, res) => {
     if(pathname==='/api/native-map'&&req.method==='GET')return sendJson(res,200,mapEditorData(CACHE_DIR,PAK_PATH));
     if(pathname==='/api/campaign-catalog'&&req.method==='GET'){
       const info=mapEditorData(CACHE_DIR,PAK_PATH);
-      return sendJson(res,200,{...campaignCatalog(CACHE_DIR),...campaignArtCatalog(CACHE_DIR,PAK_PATH),markers:info.markers,node:{canvas:info.canvas,depart:info.custom.WagonDepartPoint,arrive:info.custom.WagonArrivePoint,half:info.half}});
+      const pictures=fs.existsSync(SCENERY_DIR)?fs.readdirSync(SCENERY_DIR).filter(f=>f.endsWith('.jpg')).map(f=>f.slice(0,-4)):[];
+      return sendJson(res,200,{...campaignCatalog(CACHE_DIR),pictures,...campaignArtCatalog(CACHE_DIR,PAK_PATH),markers:info.markers,node:{canvas:info.canvas,depart:info.custom.WagonDepartPoint,arrive:info.custom.WagonArrivePoint,half:info.half}});
+    }
+    // Pictures of road and town looks, taken in the lab (work/scenery-tour.mjs). They stay on this computer.
+    if(pathname==='/api/scenery'&&req.method==='GET'){
+      const kind=url.searchParams.get('kind'),id=url.searchParams.get('id');
+      const list=kind==='road'?ROADS:kind==='town'?TOWNS:null;
+      const file=list&&Object.hasOwn(list,id)?path.join(SCENERY_DIR,kind+'-'+id+'.jpg'):null;
+      if(!file||!fs.existsSync(file))return sendJson(res,404,{error:'No picture of this look yet.'});
+      res.writeHead(200,{'Content-Type':'image/jpeg','Cache-Control':'no-cache'});
+      return res.end(fs.readFileSync(file));
     }
     if(pathname==='/api/campaign-check'&&req.method==='POST'){
       // Dry run of the campaign compiler: leg membership, or the first problem found.

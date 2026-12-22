@@ -11,13 +11,14 @@
 //
 // What the Studio cannot do yet is imported as the nearest thing it can, and said in a note: a named
 // person who leaves or returns is a random traveler, a new item is its stand-in, a minigame code is
-// left out, the vehicle is the sail wagon. Road scenery is kept as route.scenery, which nothing builds
-// from yet. scene.number is the script's own number, for the Story map and for messages.
+// left out, the vehicle is the sail wagon. "Road looks like" becomes route.scenery (scenery.mjs); the scripts
+// say nothing about towns, so those keep the look of Fort Kearny. scene.number is the script's own number, for the Story map and for messages.
 import fs from 'node:fs';
 import path from 'node:path';
 import {compileCampaign, campaignLegs, DBFILE, MONTHS, YEARS} from './native-campaign.mjs';
 import {compileCampaignStory} from './campaign-story.mjs';
 import {validate} from './journeys.mjs';
+import {ROADS} from './scenery.mjs';
 import * as R from './public/scene-rules.mjs';
 
 // What the scripts keep to, counted over the game's own pages (docs/FINDINGS.md). Longer is allowed.
@@ -162,7 +163,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
 
   // --- route -------------------------------------------------------------------------------------
   const route = section('Route'), roads = [], towns = [], townId = new Map();
-  const sceneries = [...new Set(Object.values(db.Routes).flatMap(r => [r.ArrivalVisualLink, r.DepartureVisualLink]))].filter(x => x && !/^[ST]_/.test(x)).sort();
+  const sceneries = Object.keys(ROADS).sort();
   for (const {line, cells} of rows(route)) {
     const [chapter, from, to, miles, scenery] = cells, at = `Route (line ${line}): `;
     if (cells.length !== 5 || !chapter || !from || !to) { say(at + 'each row needs a chapter, from, to, miles and what the road looks like.'); continue; }
@@ -337,7 +338,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
   if (minigames.length) note('info', 'Minigames are left out', 'These choices work as written, with luck, a check or a plain result.', minigames);
   note('info', 'Set for you', 'You can change all of this below.', [
     'The vehicle is the sail wagon, which needs no oxen.',
-    'The road scenery is kept with each road, but the Studio cannot build it yet, so every road looks like prairie.',
+    'Each road looks the way the script says. Every town looks like Fort Kearny until you choose a look for it under Towns.',
     !month && 'The script names no month, so the journey starts in June.',
     guessed.length && 'The script gives no amounts to start with, so the party gets ' + guessed.join(', ') + '.',
     prices.size && 'Shop prices: ' + [...prices].map(([t, n]) => towns.find(x => x.id === t).name + ' ' + n + '%').join(', ') + '.',

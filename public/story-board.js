@@ -111,7 +111,7 @@ const placed=s=>s.board&&Number.isFinite(s.board.x)&&Number.isFinite(s.board.y);
 const estimate=s=>98+27*Math.max(1,s.options.length)+s.options.reduce((n,o)=>n+(o.chance?27:0)+(sceneRules.choiceText(o)?32:0),0)+(s.options.length<4?28:0);
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 // What reaches the game from a scene (compileJourney): place, title, narration and choices.
-const shown=(s,a)=>({place:a.trail.find(l=>l.id===s.stop)?.name||s.location||'',title:s.title||'',text:s.setup||'',options:s.options.map(o=>({label:o.label,to:o.to||'',morale:o.morale||0,hint:sceneRules.choiceText(o,a.facts),more:JSON.stringify([o.effects||[],o.result||'',o.chance||null,o.needs||[],!!o.hide])}))});
+const shown=(s,a)=>({weather:s.weather||'',place:a.trail.find(l=>l.id===s.stop)?.name||s.location||'',title:s.title||'',text:s.setup||'',options:s.options.map(o=>({label:o.label,to:o.to||'',morale:o.morale||0,hint:sceneRules.choiceText(o,a.facts),more:JSON.stringify([o.effects||[],o.result||'',o.chance||null,o.needs||[],!!o.hide])}))});
 
 document.addEventListener('keydown',e=>{
  const m=state.mounted;
@@ -497,6 +497,7 @@ return function storyBoard(host,ui){
   input(insp,camp?'Town (waits until the party gets there)':'Place',s.stop||'',v=>{s.stop=v;if(v)s.location='';drawInspector();refresh()},'select',[['',camp?'Any town':'Any place'],...p.trail.map((l,k)=>[l.id,(k+1)+' · '+(l.name||'Stop')+(p.mode==='miles'?' · mile '+milesTo(k):'')])]);
   if(!s.stop)input(insp,'Place name shown in game (optional)',s.location,v=>{s.location=v;refresh()});
   input(insp,'What happens (narration and dialogue)',s.setup,v=>{s.setup=v;refresh()},'long');
+  input(insp,'Sky and weather (lasts about a day)',s.weather||'',v=>{snapshot();if(v)s.weather=v;else delete s.weather;refresh()},'select',[['','As it is'],...Object.entries(R.WEATHER).map(([k,[name]])=>[k,name])]);
   h(insp,'h5',null,'Choices ('+s.options.length+'/4)');
   if(!s.options.length)h(insp,'p',null,'No choices: the game shows the text, then the journey ends.');
   s.options.forEach((o,k)=>{

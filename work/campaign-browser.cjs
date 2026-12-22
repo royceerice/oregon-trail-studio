@@ -10,7 +10,7 @@ process.chdir(path.join(__dirname,'..'));
 fs.mkdirSync('work/trial',{recursive:true});
 const root=fs.mkdtempSync(path.resolve('work/trial/campaign-ui-'));
 console.log(root);
-const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'3498',GAME_DIR:root,STUDIO_WORKSPACE:path.join(root,'workspace')},stdio:['ignore','pipe','inherit']});
+const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:process.env.STUDIO_TEST_PORT||'3498',GAME_DIR:root,STUDIO_WORKSPACE:path.join(root,'workspace')},stdio:['ignore','pipe','inherit']});
 (async()=>{
 let b;
 try{
@@ -18,7 +18,7 @@ await new Promise(r=>server.stdout.once('data',r));
 b=await chromium.launch({channel:'chrome',headless:true});
 const t=await b.newPage({viewport:{width:1400,height:1000}});t.setDefaultTimeout(8000);
 t.on('pageerror',e=>{console.error('PAGE',e.message);process.exitCode=1});t.on('dialog',d=>d.accept());
-await t.goto('http://localhost:3498');
+await t.goto('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'');
 await t.getByText(/Story, Trail & Scene Workshop/).first().click();
 const click=x=>t.getByText(x,{exact:true}).click();
 const ready=async()=>{await t.getByText(/^Ready to stage\./).waitFor();};
@@ -27,7 +27,7 @@ const label=(x,n=0)=>t.getByLabel(x,{exact:true}).nth(n);
 const pick=(x,n=0)=>t.getByLabel(new RegExp('^'+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-z])')).nth(n);
 // Text fields redraw the editor when they lose focus, so leave each one with Tab.
 const type=async(x,value,n=0)=>{await label(x,n).fill(String(value));await label(x,n).press('Tab');};
-const png=async p=>({name:path.basename(p)+'.png',mimeType:'image/png',buffer:await (await t.request.get('http://localhost:3498/api/texture?path='+p)).body()});
+const png=async p=>({name:path.basename(p)+'.png',mimeType:'image/png',buffer:await (await t.request.get('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'/api/texture?path='+p)).body()});
 
 await click('＋ Native campaign');
 await ready();
@@ -130,7 +130,7 @@ assert(!p.legs[0].map.towns[id('Hawk Rest')],'leg 1 keeps no automatic pin for a
 console.log('editor staged',p.title,'with',p.trail.length,'towns,',p.routes.length,'roads,',p.legs.length,'legs');
 
 const mods=path.join(root,'TheOregonTrail/Content/Paks/~mods');fs.mkdirSync(mods,{recursive:true});
-const out=await (await t.request.post('http://localhost:3498/api/build-mod')).json();
+const out=await (await t.request.post('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'/api/build-mod')).json();
 assert(out.ok,out.error);
 const unpacked=path.join(root,'unpacked');
 execFileSync('tools/repak.exe',['unpack','-q','--output',unpacked,out.outPak]);
@@ -163,7 +163,7 @@ console.log('editor build matches the lab compiler for',built.length,'files');
 // restaging the campaign keeps the branch staged, and one build holds both.
 const {demoMapOptions}=await import('./lab-expect.mjs');
 const branch={...JSON.parse(fs.readFileSync('workspace/profiles/Default/studio-projects/ash-ford-independent.json','utf8')),id:'ui-branch-test',title:'Ash Ford Branch',mode:'branch',nativeMap:demoMapOptions(),story:[],scenes:[],profile:'Default',action:'stage'};
-const api=async(u,body)=>{const r=await fetch('http://localhost:3498'+u,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const j=await r.json();assert(r.ok,j.error);return j};
+const api=async(u,body)=>{const r=await fetch('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+''+u,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const j=await r.json();assert(r.ok,j.error);return j};
 const both=await api('/api/studio-projects',branch);
 assert.deepEqual([both.staged,both.campaigns],['ui-branch-test',[p.id]]);
 await t.reload();await t.getByText(/Story, Trail & Scene Workshop/).first().click();

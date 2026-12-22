@@ -64,6 +64,52 @@ function upload(host,ui,title,read){
  input.type='file';input.accept='image/png,image/jpeg,image/webp';
  input.onchange=async()=>{const file=input.files[0];if(!file)return;try{await read(file)}catch(e){showToast(e.message||'Could not read the image.')}};
 }
+// How a road or town looks (scenery.mjs): a button with the look's picture, which opens all looks in groups.
+// Pictures are frames from the lab (/api/scenery); a look without one shows its name only.
+function lookPicker(host,obj,kind,ui,done){
+ const {el}=ui,C=catalog.scenery,list=kind==='road'?C.roads:C.towns,usual=kind==='road'?C.road:C.town;
+ const picture=(h,id)=>{
+  const p=el(h,'span',null,'look-pic');
+  if(catalog.pictures.includes(kind+'-'+id)){const im=el(p,'img');im.loading='lazy';im.alt='';im.src='/api/scenery?kind='+kind+'&id='+encodeURIComponent(id)}
+  else el(p,'span','No picture yet','look-none');
+  return p
+ };
+ const now=list.find(x=>x.id===(obj.scenery||usual))||{id:obj.scenery,name:obj.scenery+' (unknown)'};
+ const b=el(host,'button',null,'look');b.type='button';b.dataset.look=kind;
+ picture(b,now.id);const t=el(b,'span');el(t,'small','Looks like');el(t,'strong',now.name);
+ b.onclick=()=>{
+  const d=el(document.body,'dialog',null,'looks'),top=el(d,'div',null,'looks-top');
+  el(top,'h3',kind==='road'?'What does this road look like?':'What does '+(obj.name||'this town')+' look like?');
+  const x=el(top,'button','Close');x.type='button';x.onclick=()=>d.close();
+  el(d,'p',kind==='road'?'The land also decides the animals, fish, illness and chance events on this road.':'A new look keeps the services of a fort. The people of Fort Kearny only stay in Fort Kearny.');
+  for(const g of [...new Set(list.map(l=>l.group))]){
+   el(d,'h4',g);const grid=el(d,'div',null,'looks-grid');
+   for(const l of list.filter(l=>l.group===g)){
+    const c=el(grid,'button',null,'look-card'+(l.id===now.id?' on':''));c.type='button';c.dataset.id=l.id;
+    picture(c,l.id);el(c,'span',l.name);
+    c.onclick=()=>{if(l.id===usual)delete obj.scenery;else obj.scenery=l.id;d.close();done()};
+   }
+  }
+  d.onclick=e=>{if(e.target===d)d.close()};
+  d.onclose=()=>d.remove();
+  d.showModal();d.querySelector('.look-card.on')?.scrollIntoView({block:'center'});
+ };
+ return b
+}
+const css=document.createElement('style');css.textContent=`
+.look{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 12px 6px 6px!important;margin:8px 0 4px!important}
+.look strong,.look small{display:block}.look small{opacity:.7;font-weight:400}
+.road-row{margin-bottom:14px}.road-row .look{display:inline-flex;vertical-align:middle;margin-right:10px!important}
+.look-pic{display:flex;align-items:center;justify-content:center;width:128px;aspect-ratio:16/10;overflow:hidden;border-radius:6px;background:#0003;flex:none}
+.look-pic img{width:100%;height:100%;object-fit:cover;display:block}.look-none{font-size:11px;opacity:.6;font-weight:400}
+.looks{width:min(1040px,94vw);max-height:88vh;overflow:auto;border:1px solid var(--line,#555);border-radius:12px;padding:0 20px 20px;background:var(--panel,#1b1713);color:inherit}
+.looks::backdrop{background:#000a}
+.looks-top{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;background:inherit;padding:14px 0 6px;z-index:1}.looks-top h3{margin:0}
+.looks h4{margin:16px 0 8px}.looks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.look-card{display:flex;flex-direction:column;justify-content:flex-start;padding:6px!important;margin:0!important;text-align:left}.look-card .look-pic{width:100%;margin-bottom:6px}
+.look-card.on{outline:2px solid var(--accent)}
+`;document.head.append(css);
+
 // The check runs often, so it leaves out pictures (they are checked when staging).
 function withoutPictures(a){
  const b=structuredClone({...a,campaign:{...a.campaign,cardArt:undefined}});
@@ -309,11 +355,15 @@ function editor(host,ui){
 
  const ts=sheet(host);
  el(ts,'h3','Towns');
- el(ts,'p','New towns use Fort Kearny scenery, events and services. Names appear on the leg maps and arrival screens.');
+ el(ts,'p','Every town has its own look and its own pages for arriving and leaving. Names appear on the leg maps and arrival screens. A town without its own look has the scenery and people of Fort Kearny.');
  towns.forEach((t,i)=>{
   const box=sheet(ts),row=fields(box);
   field(row,t,'name','Town '+(i+1));
-  field(row,t,'arrival','Arrival text','long');
+  field(row,t,'arrival','Arriving: what the party sees','long');
+  field(row,t,'leaving','Leaving: what the party sees (optional)','long');
+  lookPicker(box,t,'town',ui,()=>{mark();render()});
+  const heal=el(box,'label',null,'check'),tick=el(heal,'input');tick.type='checkbox';tick.checked=!!t.heal;heal.append(' One traveler can get well on arrival, as in the game’s forts');
+  tick.onchange=()=>{if(tick.checked)t.heal=true;else delete t.heal;mark()};
   ui.storeEditor(box,t);
   el(box,'small','ID '+t.id).style.overflowWrap='anywhere';
   button(box,'Remove town',()=>{
@@ -326,14 +376,15 @@ function editor(host,ui){
 
  const rs=sheet(host);
  el(rs,'h3','Roads');
- el(rs,'p','One-way roads. A town with several roads lets the player choose on the map. Every town must lead on to the end of its leg.');
+ el(rs,'p','One-way roads. A town with several roads lets the player choose on the map. Every town must lead on to the end of its leg. A road first shows the land around the town behind it, so give it 80 miles or more to show its own look.');
  a.routes.forEach((r,i)=>{
-  const row=fields(rs);
+  const road=el(rs,'div',null,'road-row'),row=fields(road);
   field(row,r,'from','From',townOpts).onchange=render;
   field(row,r,'to','To',townOpts).onchange=render;
   field(row,r,'miles','Miles');
   field(row,r,'road','Road name');
-  button(row,'Remove road',()=>{a.routes.splice(i,1);mark();render()});
+  lookPicker(road,r,'road',ui,()=>{mark();render()});
+  button(road,'Remove road',()=>{a.routes.splice(i,1);mark();render()});
  });
  button(rs,'＋ Road',()=>{a.routes.push({id:ui.uid(),from:towns[0]?.id||'',to:towns.at(-1)?.id||'',miles:10,road:'Trail'});mark();render()});
 

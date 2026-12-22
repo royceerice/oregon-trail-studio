@@ -36,7 +36,7 @@ So the Studio has to make whole new journeys, not only change the Oregon Trail. 
 | Own journey, card, map, towns, roads, legs, shops | Working | |
 | Own start date, money, supplies, party | Working. Years 1800–2100, one to four travelers | The game's own random road events end in 2000, so later stories need their own |
 | Story scenes with choices | Working: money, items, stats, hours, wagon damage, people leaving and coming back, luck, skill checks, requirements and remembered facts | Scenes in a random order. Illness as an effect |
-| Scenery | Every town looks like Fort Kearny, every road is prairie | Room for it: the game has 63 town scenes and 39 road sceneries to choose from |
+| Scenery | Working: each town and road takes one of the game's own looks (62 for towns, 38 for roads). Towns have their own pages for arriving and leaving. Scenes can bring weather | The owner's own backdrop for a town. A picture filter cannot be limited to one story by story files |
 | Vehicle | The game's own wagons | Room for a car or bus: the game's horse, sail wagon and railroad wagons are ordinary vehicle entries, and the sail wagon needs no oxen |
 | Items | The game's 51 items | Room for it: an item is one entry, one picture, a price, a bag shape and an optional "use" effect |
 | People | The game's characters | Room for it: a character is one entry with portraits and walking pictures. The walking pictures are the most work |

@@ -72,7 +72,7 @@ These come from how the Studio and the game work today. Keep to them when you ch
 | Need | Stories | Game plan |
 |---|---|---|
 | Table games: several rounds on one page | All eight | Step 4 |
-| Scenery for each town and road | All eight. Road sceneries are already picked from the game's own | Step 2 |
+| Scenery for each town and road | All eight. The roads look the way their scripts say. Towns look like Fort Kearny until you pick a look for them in the Studio | **Done** on 2026-12-22 (step 2) |
 | A car, bus or plane | All eight. The sail wagon needs no oxen and can stand in, but has not been tried in a campaign | Step 5 |
 | Words other than "wagon" | All eight | Step 6 |
 | New items | Fear and Loathing, EuroTrip, Salt and Silver, Last Full Tank, Long Way North | Step 3 |
@@ -109,7 +109,9 @@ It is now a normal campaign. Changing it does not change the script, and picking
 | Men and women | Everybody gets a man's portrait. Change it under Party, or write "woman" after the person's traits in the script |
 | Minigames | The choice works as written, with luck, a check or a plain result |
 | New items | The existing item the script names in its item table |
-| Road scenery | Remembered with the road, but every road still looks the same until step 2 of the game plan |
+| Road scenery | Each road looks the way the script says |
+| Town scenery | Scripts do not say it. Towns look like Fort Kearny until you pick a look under **Towns** |
+| Weather | Scripts do not say it. Pick it per scene in the Story map |
 | Shops | Normal shops at normal prices |
 
 ## How these were checked

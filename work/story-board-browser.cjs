@@ -11,7 +11,7 @@ process.chdir(path.join(__dirname,'..'));
 fs.mkdirSync('work/trial',{recursive:true});
 const root=fs.mkdtempSync(path.resolve('work/trial/story-ui-'));
 console.log(root);
-const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'3498',GAME_DIR:root,STUDIO_WORKSPACE:path.join(root,'workspace')},stdio:['ignore','pipe','inherit']});
+const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:process.env.STUDIO_TEST_PORT||'3498',GAME_DIR:root,STUDIO_WORKSPACE:path.join(root,'workspace')},stdio:['ignore','pipe','inherit']});
 (async()=>{
 let b;
 try{
@@ -20,7 +20,7 @@ fs.mkdirSync(path.join(root,'TheOregonTrail/Content/Paks/~mods'),{recursive:true
 b=await chromium.launch({channel:'chrome',headless:true});
 const t=await b.newPage({viewport:{width:1700,height:1000}});t.setDefaultTimeout(8000);
 t.on('pageerror',e=>{console.error('PAGE',e.message);process.exitCode=1});t.on('dialog',d=>d.accept());
-await t.goto('http://localhost:3498');
+await t.goto('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'');
 await t.getByText(/Story, Trail & Scene Workshop/).first().click();
 await t.getByText('＋ Playable example',{exact:true}).click();
 
@@ -155,7 +155,7 @@ await t.getByRole('button',{name:'Overview',exact:true}).click();
 const staged=t.waitForResponse(r=>r.url().endsWith('/api/studio-projects')&&r.request().method()==='POST');
 await t.getByText('Save & stage for build').click();
 const reply=await (await staged).json();assert(reply.ok,reply.error);
-const list=await (await fetch('http://localhost:3498/api/studio-projects')).json();
+const list=await (await fetch('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'/api/studio-projects')).json();
 const p=list.stagedJourney;
 assert.equal(p.title,'The Bell at Ash Ford');
 assert.deepEqual(p.story.map(a=>a.title),['A signal','The crossing']);
@@ -176,7 +176,7 @@ await t.getByRole('button',{name:'Story map',exact:true}).click();
 await node('Three rings').locator('.sb-text').click();
 await t.locator('.sb-insp .gs-diff',{hasText:'No changes · compared with the staged build'}).waitFor();
 assert.equal(await t.locator('.sb-tag.edited,.sb-tag.new').count(),0);
-const built=await (await fetch('http://localhost:3498/api/build-mod',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();
+const built=await (await fetch('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'/api/build-mod',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();
 assert(built.ok,built.error);
 const out=path.join(root,'unpacked');execFileSync('tools/repak.exe',['unpack','-q','--output',out,built.outPak]);
 const csv=fs.readFileSync(path.join(out,'TheOregonTrail/Content/StringTables/Events/ST_Events.csv'),'utf8');
@@ -186,7 +186,7 @@ for(const text of ['The rope hangs slack. The bell rings a fourth time.','The fe
 console.log('staged and built:',built.size,'bytes; compiled event has the edited scenes');
 
 // The game fonts are served from the install (cached).
-const font=await fetch('http://localhost:3498/api/game-font?name=Exo2');
+const font=await fetch('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'/api/game-font?name=Exo2');
 assert.equal(font.headers.get('content-type'),'font/ttf');
 if(process.argv.includes('--keep'))await t.screenshot({path:path.join(root,'story-map.png')});
 console.log('story map browser test passed');

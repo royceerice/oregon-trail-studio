@@ -1,0 +1,337 @@
+{
+ "id": "studio-places-demo",
+ "mode": "campaign",
+ "title": "Every Mile Different",
+ "description": "A lab demo of a modern story: two friends, 1971, one road through the desert.",
+ "campaign": {
+  "start": "willow",
+  "finish": "silver",
+  "year": 1971,
+  "month": "March",
+  "day": 21,
+  "hour": 8,
+  "money": 950,
+  "supplies": [
+   {
+    "item": "Flour",
+    "count": 120
+   },
+   {
+    "item": "ItemAmmo",
+    "count": 40
+   },
+   {
+    "item": "ItemClothes",
+    "count": 4
+   }
+  ],
+  "wagon": "MurphyTypeWagon",
+  "oxen": 4,
+  "pace": "Steady",
+  "ration": "Filling",
+  "difficulty": "Easy",
+  "store": "willow",
+  "party": [
+   {
+    "name": "Ray",
+    "gender": "M",
+    "class": "Banker",
+    "trait1": "Wily",
+    "trait2": "Brilliant"
+   },
+   {
+    "name": "Lou",
+    "gender": "F",
+    "class": "Guide",
+    "trait1": "Funny",
+    "trait2": "Heroic"
+   }
+  ],
+  "objective": "Reach Neon City.",
+  "success": "The lights of Neon City.",
+  "card": "S_Main_Journey_SnakeRiver",
+  "cardArt": "demo"
+ },
+ "legs": [
+  {
+   "id": "prairie",
+   "name": "City Limits",
+   "end": "redrock",
+   "map": {
+    "towns": {
+     "willow": {
+      "x": 84,
+      "y": 30
+     },
+     "cedar": {
+      "x": 62,
+      "y": 22,
+      "bend": {
+       "x": 74,
+       "y": 12
+      },
+      "art": "demo"
+     },
+     "fox": {
+      "x": 60,
+      "y": 52,
+      "marker": "Leg1_KansasRiverCrossing"
+     },
+     "redrock": {
+      "x": 20,
+      "y": 40
+     }
+    }
+   }
+  },
+  {
+   "id": "mountains",
+   "name": "The Desert",
+   "end": "silver",
+   "map": {
+    "towns": {
+     "redrock": {
+      "x": 80,
+      "y": 60
+     },
+     "pine": {
+      "x": 50,
+      "y": 30,
+      "marker": "Leg1_AlcoveSprings"
+     },
+     "silver": {
+      "x": 18,
+      "y": 52,
+      "bend": {
+       "x": 30,
+       "y": 25
+      }
+     }
+    },
+    "base": "LegS05"
+   }
+  }
+ ],
+ "trail": [
+  {
+   "id": "willow",
+   "name": "Harbor City",
+   "arrival": "The last town with an ocean.",
+   "store": {
+    "type": "copy",
+    "percent": 100,
+    "name": "Highway Supplies"
+   },
+   "scenery": "CT_LakeTahoe"
+  },
+  {
+   "id": "cedar",
+   "name": "Gas Stop",
+   "arrival": "Two pumps and a soda machine.",
+   "store": {
+    "type": "none"
+   },
+   "scenery": "CT_SuttersMill",
+   "leaving": "The soda machine hums until you cannot hear it any more."
+  },
+  {
+   "id": "fox",
+   "name": "Mirage Motel",
+   "arrival": "Every room faces the highway.",
+   "store": {
+    "type": "custom",
+    "percent": 120,
+    "stock": [
+     {
+      "item": "Flour",
+      "count": 5
+     },
+     {
+      "item": "ItemCoffee",
+      "count": 3
+     }
+    ]
+   },
+   "scenery": "JulesburgTradingPost"
+  },
+  {
+   "id": "redrock",
+   "name": "Dry Lake",
+   "arrival": "Where the city road meets the desert.",
+   "store": {
+    "type": "copy",
+    "percent": 130
+   },
+   "scenery": "CT_CityOfRocks",
+   "heal": true
+  },
+  {
+   "id": "pine",
+   "name": "Radio Hill",
+   "arrival": "One tower, one station.",
+   "store": {
+    "type": "none"
+   },
+   "scenery": "S01_Start"
+  },
+  {
+   "id": "silver",
+   "name": "Neon City",
+   "arrival": "You see the lights an hour before you arrive.",
+   "store": {
+    "type": "copy",
+    "percent": 150
+   },
+   "scenery": "OregonCity"
+  }
+ ],
+ "routes": [
+  {
+   "id": "r1",
+   "from": "willow",
+   "to": "cedar",
+   "miles": 90,
+   "road": "Coast Highway",
+   "scenery": "CaliforniaForest"
+  },
+  {
+   "id": "r2",
+   "from": "willow",
+   "to": "fox",
+   "miles": 90,
+   "road": "Motel Road",
+   "scenery": "PrairiesHills"
+  },
+  {
+   "id": "r3",
+   "from": "cedar",
+   "to": "redrock",
+   "miles": 90,
+   "road": "Old Route",
+   "scenery": "Desert"
+  },
+  {
+   "id": "r4",
+   "from": "fox",
+   "to": "redrock",
+   "miles": 90,
+   "road": "Desert Highway",
+   "scenery": "40MileDesert"
+  },
+  {
+   "id": "r5",
+   "from": "redrock",
+   "to": "pine",
+   "miles": 90,
+   "road": "Salt Flat Road",
+   "scenery": "ConiferousForestSnow"
+  },
+  {
+   "id": "r6",
+   "from": "pine",
+   "to": "silver",
+   "miles": 90,
+   "road": "Tower Road",
+   "scenery": "CarlinCanyonAscent"
+  }
+ ],
+ "facts": [
+  {
+   "id": "nerve",
+   "name": "Nerve"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "rental",
+   "title": "The rental counter",
+   "setup": "The clerk slides the keys across and asks for a deposit.",
+   "beat": "prairie",
+   "options": [
+    {
+     "label": "Pay the deposit",
+     "to": "argue",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "money",
+       "value": -50
+      },
+      {
+       "kind": "fact",
+       "fact": "nerve",
+       "op": "add",
+       "value": 2
+      }
+     ],
+     "result": "Fifty dollars. The keys are warm."
+    },
+    {
+     "label": "Talk him down",
+     "to": "argue",
+     "morale": 1
+    }
+   ],
+   "weather": "rain"
+  },
+  {
+   "id": "argue",
+   "title": "An argument at the motel",
+   "setup": "Lou has had enough of this road and starts packing.",
+   "beat": "prairie",
+   "options": [
+    {
+     "label": "Let Lou go",
+     "to": "found",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "leave"
+      }
+     ],
+     "result": "The door closes. The car is quiet."
+    },
+    {
+     "label": "Apologise",
+     "to": "found",
+     "morale": 0
+    }
+   ],
+   "weather": "snow"
+  },
+  {
+   "id": "found",
+   "title": "A familiar hat",
+   "setup": "Someone is hitchhiking under the sign, in a hat you know.",
+   "beat": "mountains",
+   "stop": "redrock",
+   "options": [
+    {
+     "label": "Pull over",
+     "to": "lights",
+     "morale": 1,
+     "effects": [
+      {
+       "kind": "return"
+      }
+     ],
+     "result": "Nobody says sorry. Nobody has to."
+    },
+    {
+     "label": "Drive past",
+     "to": "lights",
+     "morale": -1
+    }
+   ],
+   "weather": "duststorm"
+  },
+  {
+   "id": "lights",
+   "title": "Lights ahead",
+   "setup": "The whole horizon is on.",
+   "beat": "mountains",
+   "options": [],
+   "weather": "stars"
+  }
+ ]
+}

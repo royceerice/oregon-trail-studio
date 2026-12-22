@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import {createHash} from 'crypto';
 import {UNIVERSAL_EVENT_TAGS} from './relationships.mjs';
-import {choiceCompiler} from './scene-effects.mjs';
+import {choiceCompiler,weatherNodes} from './scene-effects.mjs';
 import {factProblems,sceneProblems,targets} from './public/scene-rules.mjs';
 
 export function selected(base){
@@ -89,7 +89,7 @@ export function compileJourney(p,root,cache){
     const leg=p.trail.find(l=>l.id===s.stop);
     const Text=str([leg?.name||s.location,s.title,s.setup].filter(Boolean).join('\n'));
     const page=s.options.length?node('MenuSelect',{Text,MenuOptions:s.options.map((o,k)=>option(o,p.scenes.indexOf(s)+1,k))}):node('MenuSelect',{Text,MenuOptions:[{EditorPosition:[0,0],Text:str('Continue'),NextNode:advance('',resume.Next)}]});
-    const mark=node('SetLocal',{VariableName:'StudioCampaignScene',Value:p.scenes.indexOf(s)+1,Next:page});
+    const mark=node('SetLocal',{VariableName:'StudioCampaignScene',Value:p.scenes.indexOf(s)+1,Next:weatherNodes(s,node,page)});
     const state=['Equal',['GetQuestValue',storageQuest,variable],states.get(s.id)];
     const Condition=timed?['And',state,trigger(miles.get(s.stop)||0)]:p.mode==='routes'?['And',state,['IsScenarioType','S_OregonTrail']]:state;
     next={Next:node('IfElse',{Condition,SuccessNext:mark,...next})};

@@ -19,15 +19,19 @@
 //              objective, success}
 //   legs: [{id, name, end, map:{towns:{id:{x,y,marker,art,bend}}, base, pixels, roadStyle}}]
 //         leg 1 starts at campaign.start, leg n+1 at leg n's end; the last leg ends at finish.
-//   trail: [{id, name, arrival, store:{type,name,percent,stock}}]
-//   routes: [{id, from, to, miles, road}]
+//   trail: [{id, name, arrival, leaving, heal, scenery, store:{type,name,percent,stock}}]
+//   routes: [{id, from, to, miles, road, scenery}]
+//         scenery names one of the game's own looks (scenery.mjs). arrival and leaving are the pages shown
+//         when the party comes and goes; heal lets the player heal one traveler on arrival.
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {roadRow, townLook, arrivalEvent, leavingEvent, sceneryCatalog} from './scenery.mjs';
 
 export const DBFILE = 'TheOregonTrail/Content/DB/GameDB.json';
 export const CSV = 'TheOregonTrail/Content/StringTables/Game/ST_Database.csv';
+export const EVENT_CSV = 'TheOregonTrail/Content/StringTables/Events/ST_Events.csv';
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 // The stock towns, shops and roads the campaign copies end in 1900 or 2000. A campaign that starts late
 // (or could run past 1900) gets its own copies extended to LAST_YEAR; stock rows are not touched.
@@ -141,6 +145,15 @@ export function compileCampaign(project, stage, cache, ledger) {
     return id;
   };
   const copy = (t, from, to) => { for (const [k, v] of Object.entries(stock[t])) if (k.split('#').includes(from)) put(t, k.split('#').map(p => p === from ? to : p).join('#'), {...v}); };
+  // Pages of the campaign's own events (arriving, leaving) go to ST_Events.csv, as plain keys.
+  let pages = fs.readFileSync(path.join(stage && fs.existsSync(path.join(stage, EVENT_CSV)) ? stage : cache, EVENT_CSV), 'utf8');
+  const pageOrder = Math.max(190001, ...pages.split(/\r?\n/).slice(1).map(l => +l.split(',').at(-3)).filter(Number.isSafeInteger).map(n => n + 1));
+  const pageRows = [], events = new Map();
+  const page = (id, s) => {
+    assert(!pages.includes('\n' + id + ','), 'String exists ' + id);
+    pageRows.push(id + ',"' + String(s).replaceAll('"', '""') + '",,,,,,' + (pageOrder + pageRows.length) + ',BASE,');
+    return id;
+  };
   const names = (project.trail || []).map(t => t.name);
   for (const t of project.trail) assert(typeof t.name === 'string' && t.name.trim() && t.name.length <= 40, 'Every town needs a name up to 40 characters.');
   assert.equal(new Set(names).size, names.length, 'Town names must be unique.');
@@ -174,8 +187,18 @@ export function compileCampaign(project, stage, cache, ledger) {
       if (t.id === c.store) for (const [k, v] of Object.entries(stock.ShopStarterKitsShops)) if (k.startsWith('StoreFortKearny#')) put('ShopStarterKitsShops', shop + '#' + k.split('#')[1], {...v});
     }
     put('Locations', id, {...stock.Locations.FortKearny, UniqueID: uid + number('Town', t.id), Shop: enabled ? shop : 'None'});
-    for (const table of ['LocationEvents', 'LocationNPCs']) copy(table, 'FortKearny', id);
-    for (const year of [0, 1848]) put('LocationVisuals', id + '#' + year, {...stock.LocationVisuals['FortKearny#' + year], DisplayName: id, DisplayTitleName: id + 'Title', LocationDescription: id + 'Desc'});
+    // How it looks and who is there (scenery.mjs). Without a look: Fort Kearny and its people.
+    const look = townLook(stock, t.scenery, t.name);
+    if (look) { label(id + 'Talk', 'People are going about their business.'); for (const [k, v] of Object.entries(look.people)) put('LocationNPCs', k.replace('#', '#' + id + '#'), v); }
+    else copy('LocationNPCs', 'FortKearny', id);
+    for (const year of [0, 1848]) put('LocationVisuals', id + '#' + year, {...stock.LocationVisuals['FortKearny#' + year], DisplayName: id, DisplayTitleName: id + 'Title', LocationDescription: id + 'Desc', ...(look ? {...look.visual, TalkDescription: id + 'Talk'} : {})});
+    // Its own pages for arriving and leaving. The game's name the place they were written for ("ENTERING
+    // FORT KEARNY"), so only the rest event is copied.
+    for (const [k, v] of Object.entries(stock.LocationEvents)) { const [at, event, type, from] = k.split('#'); if (at === 'FortKearny' && type !== 'Pre' && type !== 'Post') put('LocationEvents', [id, event, type, from].join('#'), {...v}); }
+    for (const field of ['arrival', 'leaving']) assert(String(t[field] || '').length <= 600, t.name + ': the ' + field + ' text can have up to 600 letters.');
+    const own = (type, name, json) => { put('GeneratedEventScripts', name, {}); put('LocationEvents', [id, name, type, 1800].join('#'), {EndYear: LAST_YEAR}); events.set('TheOregonTrail/Content/Events/' + name + '.json', JSON.stringify(json, null, 2)); };
+    own('Pre', 'E_' + id + '_Arrive', arrivalEvent({title: page('E_' + id + '_ArriveTitle', 'ARRIVING AT ' + t.name.toUpperCase()), text: page('E_' + id + '_ArriveText', t.arrival?.trim() || t.name + ' comes into view ahead of the wagon.'), heal: t.heal ? page('E_' + id + '_Heal', 'There is time for one of you to get well. Who should it be?') : null}));
+    own('Post', 'E_' + id + '_Leave', leavingEvent({title: page('E_' + id + '_LeaveTitle', 'LEAVING ' + t.name.toUpperCase()), text: page('E_' + id + '_LeaveText', t.leaving?.trim() || t.name + ' falls away behind the wagon.')}));
   }
   // --- legs and roads ----------------------------------------------------------------------
   const legKeys = legs.map(l => key('Leg', l.id));
@@ -188,7 +211,7 @@ export function compileCampaign(project, stage, cache, ledger) {
     for (const r of leg.routes) {
       const id = key('Road', ['road', r.id, r.from, r.to]);
       routeIds.set(r.id, id);
-      put('Routes', id, {...stock.Routes.Route04, Start: ids.get(r.from), End: ids.get(r.to), Distance: +r.miles});
+      put('Routes', id, {...stock.Routes.Route04, ...roadRow(r.scenery, r.road || 'Road'), Start: ids.get(r.from), End: ids.get(r.to), Distance: +r.miles});
       put('RouteWaypointMaps', id + '#Map_0_00_Default#None', {});
       label(id, r.road || 'Trail');
     }
@@ -296,9 +319,12 @@ export function compileCampaign(project, stage, cache, ledger) {
   // A staged table already ends with its own line break (and the blank line the first compile added).
   assert(!chained || text.endsWith('\r\n'), 'Staged ST_Database.csv must end with a line break.');
   const csvText = text + (chained ? '' : '\r\n') + strings.join('\r\n') + '\r\n';
-  if (stage) for (const [f, contents] of [[DBFILE, raw], [CSV, csvText], [eventFile, eventJson]]) {
+  events.set(eventFile, eventJson);
+  pages += (pages.endsWith('\n') ? '' : '\r\n') + pageRows.join('\r\n') + '\r\n';
+  // ST_Events.csv may already be staged by a journey, a trail's events or the family pack.
+  if (stage) for (const [f, contents] of [[DBFILE, raw], [CSV, csvText], [EVENT_CSV, pages], ...events]) {
     const dest = path.join(stage, f);
-    assert(f !== eventFile ? fs.existsSync(dest) === chained : !fs.existsSync(dest), 'Campaign conflicts with staged ' + f);
+    if (f !== EVENT_CSV) assert(events.has(f) ? !fs.existsSync(dest) : fs.existsSync(dest) === chained, 'Campaign conflicts with staged ' + f);
     fs.mkdirSync(path.dirname(dest), {recursive: true}); fs.writeFileSync(dest, contents);
   }
   const commit = () => {
@@ -306,7 +332,7 @@ export function compileCampaign(project, stage, cache, ledger) {
     fs.writeFileSync(registry + '.tmp', JSON.stringify(known, null, 2));
     fs.renameSync(registry + '.tmp', registry);
   };
-  return {chained, scenario, visual, legs: legs.map((l, i) => ({...l, key: legKeys[i], startKey: ids.get(l.start), endKey: ids.get(l.end)})), ids, routeIds, finale, out, added, dbfile: DBFILE, csv: CSV, files: [DBFILE, CSV, eventFile], event: eventName, commit};
+  return {chained, scenario, visual, legs: legs.map((l, i) => ({...l, key: legKeys[i], startKey: ids.get(l.start), endKey: ids.get(l.end)})), ids, routeIds, finale, out, added, dbfile: DBFILE, csv: CSV, files: [DBFILE, CSV, EVENT_CSV, ...events.keys()], event: eventName, commit};
 }
 
 // Choices the Studio editor offers, read from the same stock tables compileCampaign validates against.
@@ -321,6 +347,7 @@ export function campaignCatalog(cache) {
     months: MONTHS, years: YEARS, paces: PACES, rations: RATIONS, difficulties: DIFFICULTIES,
     // Items each class brings on top of the campaign's money and supplies (ClassItems), e.g. Banker: $50.
     classItems: Object.fromEntries(classes.map(cl => [cl, Object.entries(db.ClassItems).filter(([k]) => k.split('#')[0] === cl).map(([k, v]) => k.endsWith('#Money') ? '$' + v.Amount : v.Amount + ' ' + label(k.split('#')[1])).join(', ')])),
+    scenery: sceneryCatalog(),
     shopItems: Object.keys(db.ShopItems).filter(k => k.startsWith('StoreFortKearny#')).map(k => k.split('#')[1]),
     // For the Story map's play-through: what travelers start with, and how likely a skill check is.
     play: {
