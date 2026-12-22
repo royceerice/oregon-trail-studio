@@ -22,6 +22,7 @@ import {compileCampaignStory} from './campaign-story.mjs';
 import {validate} from './journeys.mjs';
 import {ROADS} from './scenery.mjs';
 import * as R from './public/scene-rules.mjs';
+import {GAMES, isGame, newGame, gameText, ANIMALS} from './public/table-games.mjs';
 
 // What the scripts keep to, counted over the game's own pages (docs/FINDINGS.md). Longer is allowed.
 export const PAGE = 480, BUTTON = 64;
@@ -88,6 +89,13 @@ export function listScripts(folder) {
     const s = readScript(fs.readFileSync(path.join(folder, file), 'utf8'));
     return {file, title: s.title || file, scenes: s.scenes.length, choices: s.scenes.reduce((n, x) => n + x.options.length, 0)};
   }).filter(s => s.scenes);
+}
+
+// "hunt Grizzly bear, snow, no meat" as the settings of a hunt, or null.
+function hunted(code) {
+  const m = code?.match(/^hunt ([A-Za-z ]+?)(?:, (desert|forest|prairie|snow))?(, no meat)?$/i); if (!m) return null;
+  const word = m[1].replace(/ /g, '').toLowerCase(), place = {desert: 'Desert', forest: 'Forest', prairie: 'Prairies', snow: 'Snow'}[m[2]?.toLowerCase()] || '';
+  return {...newGame('hunt'), animal: Object.keys(ANIMALS).find(k => k.toLowerCase() === word) || m[1], place, keep: !m[3]};
 }
 
 export function importStory(text, {cache, file = '', id = '', check} = {}) {
@@ -221,7 +229,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
       if (person && scene) party[person - 1].death = sceneId(m[2]);
     }
   }
-  const minigames = [], silent = [], long = [];
+  const minigames = [], playable = [], silent = [], long = [];
   const nextMain = i => scenes.slice(i + 1).find(s => !/[a-z]$/.test(s.number))?.number;
   const signed = x => +x.replace(/[−–-]/, '-').replace('+', '');
   const stats = Object.keys(R.STATS), SIGNED = '([+−–-]\\d+)';
@@ -277,7 +285,12 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
       const m = o.text.match(/^[-*] \*\*(.+?)\*\*(?!\*)\s*(?:\(needs (.+?)\))?\s*(?:`([^`]*)`)?\s*(.*)$/);
       if (!m) { say(`Scene ${s.number} (line ${o.line}): I cannot read this choice: ${quote(o.text)} Write what the player picks between two pairs of stars, like: - **Go on.** Morale +1`); return null; }
       const label = plain(m[1]).replace(/(?<!\.)\.$/, ''), here = `Scene ${s.number} (line ${o.line}), choice ${quote(label)}: `;
-      if (m[3] != null) minigames.push(`${s.number} ${s.title}: ${m[3]}`);
+      // A minigame the Studio has, in the place of plain luck: `slots` Luck 35%: … for what the script gives, or
+      // `slots $5` Ahead: … when the machine itself takes and pays the money. `hunt Coyote, snow` Hit: … is the
+      // game's own hunting. Others are left out, with a note.
+      const hunt = hunted(m[3]);
+      const code = m[3]?.match(/^([\w-]+)(?: \$(\d+))?$/), known = code && isGame(code[1]) && (GAMES[code[1]].luck && /^Luck \d+%:/.test(m[4]) || GAMES[code[1]].paid && /^Ahead:/.test(m[4]));
+      if (m[3] != null) (known || hunt ? playable : minigames).push(`${s.number} ${s.title}: ${hunt ? gameText(hunt).replace(/^H/, 'h') : known ? GAMES[code[1]].name.toLowerCase() + (code[2] ? ', $' + code[2] + ' ' + GAMES[code[1]].round : '') : m[3]}`);
       if (label.length > BUTTON) long.push(`${s.number} ${s.title}: the button ${quote(label)} is ${label.length} letters`);
       if (/^\(needs\b/.test(m[4])) say(here + 'the part in brackets after "needs" has no closing bracket.');
       // One way it turns out: its effects, where it leads, and the page after it.
@@ -293,21 +306,29 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
       };
       const out = {label, morale: 0};
       if (m[2]) out.needs = m[2].split(/,\s*/).map(n => need(n.trim(), here)).filter(Boolean);
+      const priced = 'a minigame for money names its price and says "Ahead", like: `slots $5` Ahead: Morale +1; otherwise Morale −1. One without a price has luck: `slots` Luck 35%: … The Studio has: ' + Object.keys(GAMES).filter(k => GAMES[k].paid).join(', ') + '.';
+      if (hunt && !ANIMALS[hunt.animal]) say(`${here}${quote(hunt.animal)} is not an animal to hunt.${closest(hunt.animal, Object.keys(ANIMALS))} There are ${Object.keys(ANIMALS).join(', ')}.`);
+      if (!hunt !== !/^Hit:.*; otherwise/.test(m[4])) say(here + 'a hunt names its animal and says "Hit" and "otherwise", like: `hunt Deer` Hit: Morale +1; otherwise Morale −1. It can also say where and what for: `hunt Coyote, snow, no meat`.');
       const results = o.results.map(r => { const x = r.text.match(/^(Works|If so|Fails|If not):\s*(.*)$/); return {line: r.line, good: x ? /^(Works|If so)$/.test(x[1]) : null, text: x ? x[2] : r.text}; });
-      const c = m[4].match(/^(?:Luck (\d+)%|(\w+) check(?: \((easy|hard)\))?|If (.+?)): ?(.*?); otherwise(?: (.*))?$/);
+      const c = m[4].match(/^(?:Luck (\d+)%|(\w+) check(?: \((easy|hard)\))?|If (.+?)|(Ahead)|(Hit)): ?(.*?); otherwise(?: (.*))?$/);
       if (c) {
         if (results.some(r => r.good == null)) say(here + 'it can turn out two ways, so its results start with "Works:" and "Fails:" (or "If so:" and "If not:").');
         else if (results.length > 2 || results.filter(r => r.good).length > 1 || results.filter(r => !r.good).length > 1) say(here + 'it has the same kind of result twice.');
-        Object.assign(out, way(c[5], results.find(r => r.good)));
+        Object.assign(out, way(c[7], results.find(r => r.good)));
         let chance;
-        if (c[1]) chance = {kind: 'luck', percent: +c[1]};
+        if (c[5] ? !known || !code[2] : code?.[2]) say(here + priced);
+        if (c[6]) chance = {kind: 'game', ...hunt};
+        else if (known && (c[1] || c[5])) chance = {kind: 'game', game: code[1], stake: +code[2] || 0, percent: +c[1] || 50};
+        else if (c[1] || c[5]) chance = {kind: 'luck', percent: +c[1] || 50};
         else if (c[2]) {
           if (!R.SKILLS.includes(c[2])) say(`${here}${quote(c[2])} cannot be checked.${closest(c[2], R.SKILLS)} A check can use ${R.SKILLS.join(', ')}.`);
           chance = {kind: 'skill', stat: c[2], who: 'best', difficulty: c[3] ? c[3][0].toUpperCase() + c[3].slice(1) : 'Default'};
         } else chance = {kind: 'if', need: need(c[4], here)};
-        out.chance = {...chance, ...way(c[6] || '', results.find(r => r.good === false))};
+        out.chance = {...chance, ...way(c[8] || '', results.find(r => r.good === false))};
       } else {
-        if (/\botherwise\b|\bcheck\b|\bLuck \d|^If /.test(m[4])) { say(here + `I cannot read ${quote(m[4])} Something that can turn out two ways is written like: Luck 40%: +$80; otherwise −$20. Instead of "Luck 40%" it can say "Wit check" or "If *Haze* at least 3".`); return null; }
+        if (/^Ahead\b/.test(m[4]) || code?.[2]) say(here + priced);
+        else if (hunt || /^Hit\b/.test(m[4])) {} // said above
+        else if (/\botherwise\b|\bcheck\b|\bLuck \d|^If /.test(m[4])) { say(here + `I cannot read ${quote(m[4])} Something that can turn out two ways is written like: Luck 40%: +$80; otherwise −$20. Instead of "Luck 40%" it can say "Wit check" or "If *Haze* at least 3".`); return null; }
         if (results.length > 1) say(here + 'it has more than one result, but nothing that decides between them (luck, a check or "If").');
         else if (results.some(r => r.good != null)) say(here + 'its result starts with "Works:" or "Fails:", but nothing decides between them (luck, a check or "If").');
         Object.assign(out, way(m[4], results[0]));
@@ -397,6 +418,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
   if (days) note('info', price > purse ? 'Not enough food for the road' : 'Food for the road', `At the normal pace this journey takes about ${days} days. ${alone ? 'One traveler eats' : party.length + ' travelers eat'} about ${about(eaten)} pounds of food on the way${all.some(e => e.kind === 'leave') ? ' (less while somebody is away)' : ''} and ${alone ? 'starts' : 'start'} with ${packed || 'none'}. `
     + (!short ? (gifts ? 'The scenes hand out the rest, whichever way the story goes.' : 'That is enough.') : `${gifts && short < eaten - packed ? 'With what the scenes hand out, about ' + Math.ceil(short / 10) * 10 + ' pounds are still missing. That costs' : 'The rest costs'} about $${price} in the shops, and the journey starts with $${purse}.`)
     + (price > purse ? ' Add food or money at the start, or let the story hand some out on the way.' : ''));
+  if (playable.length) note('info', 'Minigames', 'These choices are played for, with the game’s own pages. Try them in the play-through of the Story map.', playable);
   if (minigames.length) note('info', 'Minigames are left out', 'These choices work as written, with luck, a check or a plain result.', minigames);
   note('info', 'Set for you', 'You can change all of this below.', [
     'The vehicle is the sail wagon, which needs no oxen.',

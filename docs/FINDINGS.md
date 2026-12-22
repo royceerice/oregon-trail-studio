@@ -65,6 +65,29 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** On the day 4 Kansas River replay, the queue had no active morning, no party local and no menu. After ten ticks, sim=false, paused=false, allowed=true. The driver called SetSimEnabled(true), the family hub opened and the game advanced to day 5. Passive reload also worked once, so the resume call alone is not proven necessary. A five-scene run advanced 143 miles through day 7.
 - **OPEN** This is lab evidence only. If a new stall occurs, inspect unplaced inventory, simulation state, queue and pause flags before ending events. Other causes and behavior in interactive play remain unverified.
 
+## Families and somebody who is away (2026-12-22)
+
+- **The family code does not treat somebody who is away as dead.** Nothing had to be changed. It never asks "is this one dead?". It only asks "can this one take part?", and for that the no of `IsCharacterAlive` is right for the dead and for the away.
+- **GAME** Seen with `work/family-away-lab.mjs`, the second of four away from the first morning on. In the saves only the pairs 1-3, 1-4 and 3-4 have their numbers, each its own. The pairs 1-2, 2-3 and 2-4 get theirs on the morning the second one is back. The family menu offers exactly the same pairs: three while the second one is away, all six from the morning they are back. The other places below are checked offline only.
+- **SIM** `work/test-family.mjs` asks all 41 parties of two to four with at least two here and the others away or dead: which pairs can be chosen, the family tree, the affair, the talk on the way, an activity, the guidebook and who mourns whom. Also whether a third person who is away makes peace or counts as the other suitor.
+- The eight places that ask with `IsCharacterAlive`, and why no is right for somebody who is away:
+
+  | Place | What it decides |
+  | --- | --- |
+  | `family-life.mjs`, `alive(p)` | Whether a pair can be chosen, gets its daily good and bad effects and its first numbers, can spend a night by itself, or counts as the other suitor. Both have to be there. |
+  | `family-life.mjs`, `calm` | Whether a calm third person can make peace. Not from far away. |
+  | `relationships.mjs`, family tree | Whether somebody's page can be opened. It leads on to choosing a pair, so it stays closed until they are back. |
+  | `relationships.mjs`, secret affair | All three have to be there. |
+  | `relationships.mjs`, talk on the way | Both have to be there. |
+  | `relationships.mjs`, guidebook | Who reads it. Somebody who is away cannot. |
+  | `relationships.mjs`, activities | Which two hunt, fish or camp together. Both have to be there. |
+  | `relationships.mjs`, a death | Who stands at the grave. Somebody who is away does not, and does not mourn later either. |
+
+- **Do not put the story code's question (`GroupDead`) here.** Then somebody who is away would be offered for a talk and would mourn at a grave they never saw. The test fails with it.
+- **The places in the party depend on `GroupAbandoned`.** The family code counts them off from `GroupAlive`, `GroupDead` and `GroupAbandoned` together. Without the third, everybody behind the one who is away would move up a place and get the wrong family. The test fails without it.
+- **GAME** For probes: `work/campaign-sim.lua` knows the family menu by the numbers of pair 1-2 (`LifePair0`). If one of these two is away from the first morning on, there are none, and it ends the morning event as a stranger. `work/family-away-lab.mjs` looks for another pair in its copy.
+- **OUT** Giving every place its fixed number (1, 2, 4, 8) and a new question for "is here". It was built and taken out again: it rested on the wrong line about `GroupAbandoned`, and the lab showed that the old counting is right.
+
 ## Story pages and the morning event
 
 - **GAME** An event with a `Quest` runs only while that quest is active. The morning event `Trigger/E_StartDay` was given `S01_Winter`, which only Winter Migration starts, so scenes never played on other journeys. The fix is our own quest `ZZStudioStory` (`installStoryQuest`), or `ZZStudioFamily` when families are on. Control: the same pack with the quest put back shows no scene in 6 days.
@@ -83,8 +106,9 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** Money, items, stats, remembered facts, wagon damage, hours, luck, skill checks, "depends on" and result pages all work, both ways where there are two ways.
 - **GAME** A choice whose requirement is not met is greyed out, and the game refuses it even when it is pressed through the API.
 - **GAME** Remembered facts are quest variables (`StudioFact…`). They and the person who left survive a save and a load in a fresh process.
-- **GAME** Someone who leaves is `AbandonState: "Away"` in the save and is **not** in `GroupAbandoned`. Store who left in a quest variable, as the game's own breakdown event does, or they cannot be brought back.
-- **GAME** **`IsCharacterAlive` says no about somebody who is only "Away".** The first version asked with it, and Ellen's death scene came the morning after she walked ahead. Ask for `CountGroup(GroupIntersect(GroupDead, who)) > 0` instead, as the game's river crossings do. The offline test had the same wrong idea, now it knows better. **OPEN** `family-life.mjs` and `relationships.mjs` still ask with `IsCharacterAlive`, so there somebody who is away may count as dead. Not looked into.
+- **GAME** Someone who leaves is `AbandonState: "Away"` in the save. In the events after that they are in `GroupAbandoned`, and not in `GroupAlive` or `GroupDead`. Seen on 2026-12-22 with the second of four away: 2, 13 and 0 (`work/family-away-lab.mjs`).
+  - Correction: this line said they are **not** in `GroupAbandoned`. **OPEN** Why an earlier test could not bring somebody back with that group. Until that is known, store who left in a quest variable, as the game's own breakdown event does.
+- **GAME** **`IsCharacterAlive` says no about somebody who is only "Away".** The first version asked with it, and Ellen's death scene came the morning after she walked ahead. Ask for `CountGroup(GroupIntersect(GroupDead, who)) > 0` instead, as the game's river crossings do. The offline test had the same wrong idea, now it knows better. The family code asks with `IsCharacterAlive` too, and there it is right: see "Families and somebody who is away".
 - **GAME** A dead traveler in a save: `Stats.Health[0]` is 0 and `DeathStatChange` names the cause. Writing these two into a save is enough to make somebody dead in a test.
 - **GAME** A save made in the first town, loaded in a fresh process: the wagon was already 78 miles on when the travel screen came, and days 1 to 4 had no morning event, so the story began on day 5 or 6. Seen in all four such runs. Nothing was lost, only late. A new game and saves made on the road do not do this. **OPEN** Whether the probe causes it or a player who loads such a save sees it too.
 - **GAME** A choice can name who leaves and who comes back, in a campaign with a fixed party. Seen on 2026-12-22 (`work/who-leaves-lab.mjs`): three people away at once, back in another order than they left, one from the middle first, also after a save and a load in a fresh process.
@@ -97,6 +121,27 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
   - In `scene-effects.mjs` the place becomes the number in `travelerNumber`. The offline test counts the same way now, and fails with the wrong numbers.
 - **GAME** Moods and health hold fractions. Compare them with "at least" or "less than", never "exactly".
 - **SIM** Choices hidden instead of greyed out, wagon repair, the item variants of a requirement, and remembered facts in one build with the family quest.
+
+## Minigames
+
+- **GAME** A slot machine made of the morning event's own pages works: 80 paid pulls in one lab run (40 at $5, 40 at $100, 2026-12-22). After every pull the money on screen, the dice and the totals agreed. The game shows its own "+$25" and "−$5" beside the page. Rules: `public/table-games.mjs`. Compiler: `minigame` in `scene-effects.mjs`. Lab: `work/games-lab.mjs`.
+- **GAME** Pages of an event may lead back to earlier pages, here 40 times in a row. The original game does it too (gold digging, fishing), so there is no need to write every round out.
+- **GAME** Numbers can stand in a page's text: `"Text": ["Key", ["Num0", value]]` with `{Num0}` in the string table. The value may be a local or a sum.
+- **GAME** Money in `SetInventory` is counted in cents. `["Money", ["Sub", 0, 500]]` takes $5.
+- **GAME** Blackjack and the big wheel work on the same engine (trials 6vK43b and EA3nW8, 2026-12-22). Eleven hands of blackjack at $10: won, lost, too many and a draw, each with the right money. Thirteen spins of the wheel at $20 and two free ones.
+- **SIM** Paid back out of a dollar: slot machine 92 cents, blackjack 93 (for somebody who draws up to 15), wheel 89 (92 on the numbers 1 and 5, 81 on the 20). Without a price a game wins as often as the script's luck says. Blackjack is only played for money.
+- **GAME** A button that needs money the player no longer has is greyed out, and "Walk away" stays open. Seen at the $100 machine with $35 left and at the $20 wheel with $5 left.
+- **GAME** The probe cannot read the sentence of an event page. Its text widgets give only buttons, money and "Lorem ipsum". Judge the words in frames (`-Offscreen`).
+- **OUT** A dark round shape over the scenery is not in the game. The frames of the lab are PNG files with an alpha channel, and a viewer that respects it shows event pages through a half-closed wipe. Drop the alpha channel before putting frames on a sheet.
+- **FILES** A hunt is the node `HuntingMinigame` with `PrimaryAnimalType` (Deer, Bison, Coyote, Rabbit, GrizzlyBear, Moose, BlackBear, Elk, Pronghorn, Raccoon, Fox, Squirrel, Beaver), two spawn rates (Few, Average) and the locals that receive meat and pelts. The one in E_Way_Camp_Rest also sets `Weather`, `HuntTime`, `Location` and `TimeOfDay`. The game shows an empty page (`DisplayBlankPage`) before it.
+- **GAME** A hunt can start from a story choice and come back with its result (trial B7g9u6, 2026-12-22): scene, controls page, 30 seconds of hunting, "Hunt complete!", then the story's own page. One animal gave 30 pounds of meat and a pelt, three gave 70 pounds and three pelts (trial P8kUvE), all of it was in the wagon, and the choice counted as "works". A hunt without a shot and one that only missed came back as "otherwise". The four hunting grounds can be chosen: snow and prairie were seen. Compiler: `hunt` in `scene-effects.mjs`. Demo: `work/hunt-demo.json`.
+- **GAME** The hunt itself uses up the ammunition (40 bullets in one hunt of non-stop firing). With none left the choice of the next hunt is greyed out. In the wagon the item `ItemAmmo` is called "Bullets".
+- **FILES** Meat one person can carry: Stamina × `Hunt_FoodPerStamina` (25), at least `Hunt_FoodMin` (50). The game's own events do this sum themselves, the minigame does not. Hunting grounds: `DesertHuntingArena`, `ForestHuntingArena`, `PrairiesHuntingArena`, `SnowHuntingArena`. Without a `Location` the hunt is where the road is.
+- **OUT** `TimeOfDay` of a hunt does nothing one can see. Snow hunts at 22, 0 and 12 hours all had `AppliedTimeOfDay` 9 in `BP_TimeOfDay_C` and looked the same (trial VR1GS8). So the Studio does not offer hunts by night.
+- **OPEN** Each hunting ground takes its light from its own row in `DataTables/DT_TimeOfDay_Configs` (`Hunting_Snow`, `Hunting_Forest`, `Hunting_Prairies`, `Hunting_Desert`). A story could bring its own row with another hour. That would be for all its hunts on that ground. Not tried.
+- **GAME** Playing a hunt from the probe: press `ContinueButton` of `WBP_Hunting_Controls_Popup_C` (handler `ConfirmButton`, event 1), wait for `SecondsRemaining` of `BP_HuntingMinigame_C` to fall, call `FireGun`, and press `ContinueButton` of `WBP_Hunting_Menu_C` (event 0) when the time is up. `FireGun` before the controls page is answered does nothing.
+- **OUT** The probe cannot turn or move the hunter, neither with `SetMoveDirection` nor by writing `InputMoveDir` (probably the keys overwrite both every frame). The hunter stands still, fires to the left, and still hits what runs past.
+- **OPEN** `OTGameMode:GetDisplayPageData` returns a struct (and `bOutAnimateTalk`). It may hold the words of the page on screen. Not called yet. The probe calls it with `pagedata=1` in the expect file.
 
 ## Years and party size
 
@@ -240,6 +285,7 @@ Compiler: `own-items.mjs`. Rules shared with the editor: `public/item-rules.mjs`
 - **GAME** Offscreen frames carry transparency: the world part has alpha 0. In an ordinary viewer that looks white or see-through. Drop the alpha channel before judging a frame.
 - **GAME** A `RegisterHook` callback can fire in the middle of another call and break the probe's `log()` ("bad self", "attempt to index a function value"). Poll from the tick for anything that is called often.
 - **GAME** A lab run that ends with exit 1 has not passed, even when `choices-verify` agrees with the saves so far. Look for the reason in the log: too little time, an event that never starts (open question 3), or a Lua error of the probe ("error …main.lua:…"). A Lua error looks like a stall from outside.
+- **OPEN** `campaign-server-test` and `combined-server-test` sometimes stop with ECONNRESET when several tests run at once, and pass alone. Seen three times. Probably Node closes idle connections after 5 seconds while a long build holds the server up. Not proven. Run at most two server tests at once.
 - **GAME** Several original journeys share a start date, so the probe can launch the wrong one. Use `nthmatch=N` in the expect file and check the roads it offers.
 - **GAME** Lab saves carry over between runs of the same campaign id. Build a fresh id for party tests.
 - **SIM** `work/morning-browser.cjs` fails without readings from a running family lab session. `work/check.mjs` needs a folder argument. Neither is a fault in the code.

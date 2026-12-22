@@ -12,6 +12,7 @@
 --           With expect storystock=1 (classic journeys, work/journey-server-test.mjs --keep) it plays
 --           the default Oregon Trail instead, and stops two days after the last expected scene or on
 --           day storydays=
+--           rounds=N  rounds the probe plays in a minigame for money before it walks away (5)
 --           picks=Title:2;...  takes another choice than the first on those scenes. Pages, choices and
 --           every save the game makes go to campaign-report.txt.saves in order (choices-verify.mjs).
 -- The expected campaign facts come from campaign-report.txt.expect (written by the runner).
@@ -622,6 +623,123 @@ function stuckReport(gm,why)
  log("stuck report text "..eventText():sub(1,500))
  if render then placeShot(gm,"stuck "..why) end
 end
+-- A hunt that a choice starts (scene-effects.mjs, hunt): the probe turns to the nearest animal and fires.
+-- The functions of a class and of what it is made from, with their parameters, and its variables.
+function story.names(cls)
+ local l={}
+ for _=1,4 do
+  if not cls or not cls:IsValid() then break end
+  local name=cls:GetFName():ToString()
+  if name=="Actor" or name=="Object" or name=="UserWidget" then break end
+  pcall(function() cls:ForEachFunction(function(f)
+   local s=f:GetFName():ToString()
+   if s:find("^Execute") or s:find("^Inp") then return end
+   local p={}
+   pcall(function() f:ForEachProperty(function(x) local q=x:GetFName():ToString();if not q:find("^CallFunc") and not q:find("^K2Node") and not q:find("^Temp") then table.insert(p,q..":"..x:GetClass():GetFName():ToString()) end end) end)
+   table.insert(l,name.."."..s.."("..table.concat(p,",")..")")
+  end) end)
+  pcall(function() cls:ForEachProperty(function(x) table.insert(l,name.."."..x:GetFName():ToString()) end) end)
+  local up=nil;pcall(function() up=cls:GetSuperStruct() end);cls=up
+ end
+ return table.concat(l," ")
+end
+-- expect huntlook=1: what the sky of a hunt is set to, and only a few seconds of it
+function story.sky()
+ for _,class in ipairs({"BP_TimeOfDay_C","BP_Weather_C"}) do
+  for _,o in ipairs(FindAllOf(class) or {}) do
+   local l,c={},o:GetClass()
+   for _=1,2 do
+    pcall(function() c:ForEachProperty(function(p)
+     local k,t=p:GetFName():ToString(),p:GetClass():GetFName():ToString()
+     if t=="FloatProperty" or t=="BoolProperty" or t=="IntProperty" or t=="NameProperty" or t=="ByteProperty" then pcall(function() local v=o[k];table.insert(l,k.."="..(t=="NameProperty" and v:ToString() or tostring(v))) end) else table.insert(l,k..":"..t:gsub("Property","")) end
+    end) end)
+    local up=nil;pcall(function() up=c:GetSuperStruct() end);c=up;if not c or not c:IsValid() then break end
+   end
+   log("sky "..o:GetFName():ToString().." "..table.concat(l," "):sub(1,3500))
+  end
+ end
+end
+function story.hunting(gm,scene)
+ local H=story.hunt
+ if not H or H.scene~=scene or H.day~=gm:GetDaysTotal() then
+  story.hunts=(story.hunts or 0)+1
+  -- expect huntshots=99,0: how often to fire in the first hunt, the second …; without it, all the time
+  local n=0;for x in (expect.huntshots or ""):gmatch("%d+") do n=n+1;if n==story.hunts then H=tonumber(x) end end
+  H={scene=scene,day=gm:GetDaysTotal(),ticks=0,shots=0,most=type(H)=="number" and H or 999,began=os.time()};story.hunt=H
+  log("hunt begins in "..(storyTitles[scene%100000%5000] or "?").." day "..H.day)
+  trace("hunt "..scene.." begins day "..H.day.." bag "..items.bag(gm))
+  gameClock(gm,1.0,"hunt")
+ end
+ H.ticks=H.ticks+1
+ if H.ticks>1600 then stuckReport(gm,"hunt");fail("the hunt does not end");return end
+ local m,w=FindFirstOf("BP_HuntingMinigame_C"),FindFirstOf("WBP_Hunting_Menu_C")
+ if not m or not m:IsValid() then if H.ticks%40==0 then log("hunt: not loaded after "..H.ticks.." ticks") end return end
+ local seen=false;pcall(function() seen=w:IsValid() and w:IsVisible() end)
+ if not H.listed then
+  H.listed=true
+  if expect.huntnames then log("hunt names "..story.names(m:GetClass()):sub(1,14000)) end
+ end
+ local left="?";pcall(function() left=tostring(m.SecondsRemaining) end)
+ local clock=tonumber(left) or 0
+ -- The game explains the controls first and waits for a button; then it counts down.
+ if not H.from and H.ticks%20==0 then
+  for _,p in ipairs(FindAllOf("WBP_Hunting_Controls_Popup_C") or {}) do if p:IsValid() and p:IsVisible() then items.press("WBP_Hunting_Controls_Popup_C","ContinueButton",1,"ConfirmButton");break end end
+ end
+ if not H.from and H.clock and clock<H.clock then H.from=H.ticks;log("hunt runs from tick "..H.ticks..", clock "..left) end
+ H.clock=clock
+ -- When the time is up a page counts the meat and waits for a button.
+ if H.from and clock<=0 then
+  H.done=(H.done or 0)+1
+  if H.done==12 and render then placeShot(gm,"hunt result") end
+  if H.done>=24 and H.done%12==0 then items.press("WBP_Hunting_Menu_C","ContinueButton",0) end
+  return
+ end
+ local all={}
+ for _,a in ipairs(FindAllOf("BP_HuntingActor_C") or {}) do pcall(function() if a:IsValid() then local p=a:K2_GetActorLocation();local hp=1;pcall(function() hp=tonumber(tostring(a.Health)) or 1 end);table.insert(all,{a=a,x=p.X,y=p.Y,hp=hp,name=a:GetFName():ToString()}) end end) end
+ if #all>0 and not H.hunter then
+  H.hunter=all[1].name
+  if expect.huntnames then log("hunt actor names "..story.names(all[1].a:GetClass()):sub(1,9000)) end
+ end
+ if H.ticks%20==1 then
+  local l={};for _,x in ipairs(all) do table.insert(l,string.format("%s %.0f,%.0f health %s",x.name:match("%d+$") or x.name,x.x,x.y,tostring(x.hp))) end
+  log("hunt tick "..H.ticks.." menu "..tostring(seen).." left "..left.." shots "..H.shots.." actors "..table.concat(l," | "))
+ end
+ if render and (H.ticks==30 or H.from and (H.ticks-H.from==20 or H.ticks-H.from==70 or H.ticks-H.from==130)) then placeShot(gm,"hunt") end
+ if not H.from then return end
+ if expect.huntlook and H.ticks-H.from==24 then story.sky() end
+ if expect.huntlook and H.ticks-H.from==30 then local ok,e=pcall(function() m.SecondsRemaining=1 end);log("hunt cut short "..tostring(ok).." "..tostring(e)) end
+ local me=nil;for _,x in ipairs(all) do if x.name==H.hunter then me=x end end
+ if not me then return end
+ local best,far=nil,nil
+ for _,x in ipairs(all) do if x~=me and x.hp>0 then local d=(x.x-me.x)^2+(x.y-me.y)^2;if not far or d<far then best,far=x,d end end end
+ if not best then return end
+ local d=math.sqrt(far);if d<1 then return end
+ -- InputMoveDir is what the keys set. Its Y may count the other way: turn it round when the hunter goes away from the animal.
+ if H.toY and H.wasY and math.abs(me.y-H.wasY)>5 and (me.y-H.wasY)*H.toY<0 and not H.flipped then H.flipped=true;log("hunt: Y counts the other way") end
+ H.wasY=me.y;H.toY=(best.y-me.y)/d
+ local ok,e=pcall(function() local v=m.InputMoveDir;v.X=(best.x-me.x)/d;v.Y=H.flipped and -H.toY or H.toY end)
+ if not ok and not H.badMove then H.badMove=true;log("hunt: cannot turn: "..tostring(e)) end
+ if H.ticks%3==0 and H.shots<H.most then
+  local ok2,e2=pcall(function() m:FireGun() end)
+  if ok2 then H.shots=H.shots+1 elseif not H.badFire then H.badFire=true;log("hunt: cannot fire: "..tostring(e2)) end
+ end
+end
+function story.hunted(gm)
+ local H=story.hunt;H.over=true
+ local v={};for _,k in ipairs({"Meat","Pelts","Limit"}) do v[k]=0;pcall(function() v[k]=gm:GetEventVariable(FName("StudioGame"..k)) end) end
+ -- StudioGameMeat is what they carry home; the pelts tell a cut from a whole catch.
+ local s="meat "..v.Meat.." pelts "..v.Pelts.." carried "..v.Meat.." seconds "..(os.time()-H.began).." shots "..H.shots
+ log("hunt over: "..s);trace("hunt "..H.scene.." ends "..s.." bag "..items.bag(gm))
+end
+-- Which button to press on a page of a table game (public/table-games.mjs): stay on 16, bet on each number in turn,
+-- and walk away after expect rounds=N pages.
+function story.gamePick(gm,game,text)
+ local over=game>tonumber(expect.rounds or "5")
+ if text:find("Stay",1,true) then return gm:GetEventVariable(FName("StudioGameYou"))>15 and 1 or 0 end
+ if text:find(" on 20",1,true) then return over and 3 or game%3 end
+ if text:find("Number 20",1,true) then return game%3 end
+ return over and 1 or 0
+end
 local function storyEvent(gm)
  local menu=#gm:GetEventMenuOptions()
  local text=eventText()
@@ -640,7 +758,11 @@ local function storyEvent(gm)
   end
   scene=0
  end
- local title=scene>0 and (storyTitles[scene] or ("scene "..scene)) or nil
+ if scene>=1000000000 then return story.hunting(gm,scene) end
+ if scene>0 and story.hunt and not story.hunt.over then story.hunted(gm) end
+ -- A page of a minigame (scene-effects.mjs, minigame): the first digits count its pages, the rest is its choice.
+ local game=scene>=100000 and scene//100000 or nil
+ local title=scene>0 and (storyTitles[scene] or (game and "page "..game.." of the game in "..(storyTitles[scene%100000%5000] or "?")) or ("scene "..scene)) or nil
  -- Two other events can come on one day: each time the game enters the event state counts as one.
  local key=(title or "other"..(story.visit or 0)).."#"..scene.."#"..gm:GetDaysTotal()
  if key~=story.key then
@@ -648,9 +770,19 @@ local function storyEvent(gm)
   story.key=key;story.waiting=0;story.age=0;story.shown=0;story.shot=nil;story.late=nil
   if title then
    story.count=story.count+1
+   -- Does the game tell what a page says? (docs/FINDINGS.md, Minigames)
+   if expect.pagedata and not story.asked then
+    story.asked=true
+    local ok,d=pcall(function() return gm:GetDisplayPageData() end);log("page data "..tostring(ok).." "..type(d).." "..tostring(d))
+    pcall(function() d:GetClass():ForEachProperty(function(x) log("page data field "..x:GetFName():ToString()) end) end)
+    for _,k in ipairs({"Text","Title","Body","Description","DisplayText","PageText","Message","Options"}) do pcall(function() local v=d[k];if v~=nil then log("page data "..k.." = "..tostring(v).." "..(pcall(function() return v:ToString() end) and v:ToString() or "")) end end) end
+   end
    log(string.format("story page %d %s at %s day %d options %d text %s",story.count,title,locName(gm),gm:GetDaysTotal(),menu,text:gsub("[\r\n]+"," | "):sub(1,400)))
    local wagon="?";pcall(function() wagon=gm:GetWagonDamagePercent() end)
-   trace(string.format("page %d day %d money %d party %d wagon %s options %d",scene,gm:GetDaysTotal(),gm:GetMoneyAmount(),gm:GetCharacterCount(),tostring(wagon),menu))
+   if game then
+    local v={};for _,k in ipairs({"Roll","In","Out","Luck","Good","Pulls","You","Dealer","Bet","Stop"}) do pcall(function() table.insert(v,k.." "..tostring(gm:GetEventVariable(FName("StudioGame"..k)))) end) end
+    trace(string.format("game %d money %d %s",scene,gm:GetMoneyAmount(),table.concat(v," ")))
+   else trace(string.format("page %d day %d money %d party %d wagon %s options %d",scene,gm:GetDaysTotal(),gm:GetMoneyAmount(),gm:GetCharacterCount(),tostring(wagon),menu)) end
    if scene<10000 then story.scenes=(story.scenes or 0)+1 end
    log("story page miles "..(gm:GetMilesTraveled()-(story.startMiles or 0)))
    log("story page seconds "..(os.time()-began))
@@ -663,7 +795,9 @@ local function storyEvent(gm)
  if title and story.chosen[key] and not expect.storystock then
   local since=story.age-(story.chosenAge or story.age)
   if since>=20 and since%20==0 then
-   if since==20 then local ok,e=pcall(stuckReport,gm,"choice not taken in "..title);if not ok then log("stuck report failed: "..tostring(e)) end end
+   -- In a minigame a choice can be closed (no money for another round): then the next one, down to leaving.
+   if game then story.choice=(story.choice+1)%4
+   elseif since==20 then local ok,e=pcall(stuckReport,gm,"choice not taken in "..title);if not ok then log("stuck report failed: "..tostring(e)) end end
    log("choice "..((story.choice or 0)+1).." in "..title.." not taken after "..since.." ticks, pressing it again")
    story.again=(story.again or 0)+1;gm:SetMenuOption(story.choice or 0)
   end
@@ -703,18 +837,18 @@ local function storyEvent(gm)
  -- (once the page has been on screen a while: a frame taken during the fade-in is black)
  -- expect linger=N: N ticks on screen first (weather takes a while to build up)
  local settled=story.shown==tonumber(expect.linger or "20") or (story.shown<20 and story.age==150)
- if title and render and settled and not story.shot then
+ if title and render and settled and not story.shot and (game or 0)<=6 then
   StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):ExecuteConsoleCommand(gm,FString("Shot ShowUI"),GS:GetPlayerController(gm,0))
   log("requested frame story "..title);story.shot=story.age
   if expect.scenery then log("world drawn "..worldDrawn(gm)) end
  end
  if title and story.age==5 and worldDrawn(gm)=="false" then log("world not drawn behind "..title.." (a menu is still open)") end
  if title and expect.scenery and story.age==5 and not story.dumped then story.dumped=true;sceneryDump(gm) end
- if title and story.age<(render and (story.shot or 999)+6 or 6) then return end
+ if title and story.age<(render and (game or 0)<=6 and (story.shot or 999)+6 or 6) then return end
  -- The travel screen can still be coming back after a town: wait (up to 6 s) until the page is there.
  if title and story.shown==0 and story.age<40 then return end
  if title and story.shown>0 and story.age>8 and not story.late and not render then story.late=true;log("page came on screen after "..(story.age-1).." ticks") end
- if title and not story.chosen[key] then story.chosen[key]=true;story.chosenAge=story.age;local k=picks[title] or 0;story.choice=k;gm:SetMenuOption(k);trace("pick "..scene.." "..k);log("story chose "..(k+1).." in "..title.." (page on screen "..story.shown.." ticks)");story.shot=nil;return end
+ if title and not story.chosen[key] then story.chosen[key]=true;story.chosenAge=story.age;local k=picks[title] or (game and story.gamePick(gm,game,text)) or 0;story.choice=k;if game then trace("gametext "..scene.." "..text:gsub("[\r\n]+"," | ")) end;gm:SetMenuOption(k);if not game then trace("pick "..scene.." "..k) end;log("story chose "..(k+1).." in "..title.." (page on screen "..story.shown.." ticks)");story.shot=nil;return end
  -- An event without a title is left alone: it is the game's worn wagon (Trigger/E_WagonWearFallout), a
  -- speech bubble and then a wait of 20 real seconds in which the wagon stands. Continuing or ending it
  -- during that wait leaves the wagon standing for good, on the unmodified trail too.
@@ -1401,7 +1535,7 @@ local function scan()
  if not launched then
   if mode=="play" then log("travel reached from START JOURNEY") end
   launched=n
-  for _,f in ipairs({"GetLocation","GetLocationVisuals","GetCurrentLeg","IsCurrentLocationEndOfLeg","GetScenario","GetLegData","GetDateTime","GetCharacterData","GetInfoForCurrentLeg"}) do params("/Script/TOTSimulation.OTGameMode:"..f) end
+  for _,f in ipairs({"GetLocation","GetLocationVisuals","GetCurrentLeg","IsCurrentLocationEndOfLeg","GetScenario","GetLegData","GetDateTime","GetCharacterData","GetInfoForCurrentLeg","GetDisplayPageData"}) do params("/Script/TOTSimulation.OTGameMode:"..f) end
   -- expect describe=Name,...: what these functions of the game take.
   for f in (expect.describe or ""):gmatch("[%w_]+") do params("/Script/TOTSimulation.OTGameMode:"..f) end
   log("travel launched")

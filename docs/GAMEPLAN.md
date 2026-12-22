@@ -42,7 +42,7 @@ So the Studio has to make whole new journeys, not only change the Oregon Trail. 
 | Vehicle | The game's own wagons | Room for a car or bus: the game's horse, sail wagon and railroad wagons are ordinary vehicle entries, and the sail wagon needs no oxen |
 | Items | The game's 51 items, and a story's own: name, text, picture, price, stack, room in the bag, which shops sell it, what using it does | An item the player opens and reads, such as a notebook |
 | People | The game's characters | Room for it: a character is one entry with portraits and walking pictures. The walking pictures are the most work |
-| Minigames | None in stories | Room for it: scenes in the original game start hunting, fishing and rafting, and can roll random numbers |
+| Minigames | Slot machine, blackjack and big wheel, for money or for what the story gives. The game's hunting, started from a choice | Room for more: scenes in the original game also start fishing and rafting |
 | Music | The game's own | A scene can switch between the game's tracks. Adding a new song is not proven |
 | Overall look | The game's own | Room for it: the game has six picture filters, such as black and white, retro green and old paper |
 | Add-ons | Family relationships, for the whole game | Switching them on per story |
@@ -88,6 +88,10 @@ Three kinds, easiest first:
 3. **Brand-new action games,** such as a car chase. These need real game code made in Unreal Editor 4.27, so they are a separate experiment and nothing else waits for them.
 
 **Done when** a slot machine takes and pays money correctly over many spins, and a hunting game starts from a story scene and returns to the story with its result.
+
+**Status (2026-12-22): done.** A minigame is a new way for a choice to turn out, next to luck and skill checks, in the editor, the play-through, the scripts and the game (CLAUDE_PROGRESS.md, session 19). Built and played in the lab: the slot machine (over 90 paid pulls), blackjack, the big wheel, and the game's own hunting started from a scene, with a chosen animal and place.
+
+**Still open in this step:** keno, the bored dealer's odd games and finding your way through the dam (Vegas Vacation), fishing and rafting from a scene, and hunting targets with the story's own pictures, or by night.
 
 ### Step 5. People and vehicles
 - Portraits first, then walking pictures, then a vehicle with its own art, storage and no oxen.
@@ -149,9 +153,9 @@ What has been tested, ruled out or left open is in [FINDINGS.md](FINDINGS.md). T
 - Years: a campaign that starts in 1890 or later gets its copied rows (`Routes`, `Shops`, `ShopItems`, `RouteWaypoints`, NPCs, town events) extended to 9999. Rows that a later period replaces keep their end.
 - Party: empty places are `ScenarioCharacters` entries with the status `NotPresent`, as in the game's own journeys for two or three.
 - Scene effects: what a choice can do is defined once in `public/scene-rules.mjs` (used by the editor and the compilers) and turned into event steps by `scene-effects.mjs`. To add a kind of effect, add it to both, to `work/choice-model.mjs` and to `work/choices-demo.json`. `SetStatus` (illness) is not used yet.
-- People who are "Away" are not in `GroupAbandoned`. Remember them in a quest variable, as the game's breakdown event does.
+- People who are "Away" are in `GroupAbandoned` (corrected on 2026-12-22, see FINDINGS.md). Still remember them in a quest variable, as the game's breakdown event does: bringing them back from that group did not work in an earlier test.
 - Moods and health move in fractions during a journey, so compare them with "at least", never "exactly".
-- Minigame nodes: `HuntingMinigame` (primary animal, spawn rates, meat and pelts returned in locals), `FishingMinigame` (score and meat returned) and `RaftBegin` (raft, collisions and score returned). Nobody has started one from our scenes yet.
+- Minigame nodes: `HuntingMinigame` (primary animal, spawn rates, meat and pelts returned in locals), `FishingMinigame` (score and meat returned) and `RaftBegin` (raft, collisions and score returned). Hunting works from our scenes (`hunt` in `scene-effects.mjs`), the other two are not tried.
 - Items: `Items` + `ItemUses` + a `DT_ItemVisuals` row (icon, outline, glow, pick-up and drop sound). The bag shape comes from `ItemShapes`. Trades are limited by `TradeExcludedItemElements`.
 - Characters and vehicles: `DT_CharacterVisuals`, `DT_WagonVisuals` and `Wagons` (`WindWagon` has `Oxen: 0`). Hunting targets: `HuntingAnimals` + `DT_HuntingActorVisuals`.
 - `map-asset.mjs` read all of the tables above except that the animation fields come back as raw bytes, so step 5 needs a parser for them first.

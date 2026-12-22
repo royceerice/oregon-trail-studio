@@ -26,6 +26,9 @@
 !/work/modern-demo.json
 !/work/who-leaves-demo.json
 !/work/deaths-demo.json
+!/work/games-demo.json
+!/work/hunt-demo.json
+!/work/games-lab.mjs
 !/work/deaths-lab.mjs
 !/work/wagon-room.mjs
 !/work/food-room.mjs

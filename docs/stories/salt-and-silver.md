@@ -363,7 +363,7 @@ The priest has chained himself to the furnace. He's a young man, and he's shakin
 
 **3.3 The moon goes down** · Logging Camp
 She's fast. She's all elbows and teeth, and she's got one new boot on. She's run as far away from everyone as she could get. Now you're in the way. Behind you is a bunkhouse with thirty men in it. Hannah Boyd looks at you, and there's somebody in there, a long way down, banging on the glass. The moon has got forty minutes left. You've got one good shot.
-- **Silver. Steady hand. Do it.** (needs *Clues* at least 2) `hunt` Shooting check: *Saved* +2, Morale −2; otherwise *Saved* +1, Health −1, Morale −1
+- **Silver. Steady hand. Do it.** (needs *Clues* at least 2) `hunt Coyote, snow, no meat` Hit: *Saved* +2, Morale −2; otherwise *Saved* +1, Health −1, Morale −1
   - Works: It's one shot, and it's clean. In the snow there's a girl in one boot. The dog comes out of the trees and lies down next to her. Nobody says thank you. You can't get the word *scholarship* out of your head.
   - Fails: It takes you both down the hill. It's Wyatt who does it in the end, and he's never done one before. He doesn't let you take the shovel.
 - **The chain. A tree. Till sunrise.** (needs *Clues* at least 3) *Mercy* +1, *Saved* +2, Stamina −2, *Bond* +1
@@ -569,7 +569,7 @@ Wyatt drives now. He can't reach the pedals properly, but he hasn't moved your s
 |---|---|---|
 | `research` | Four headlines. Find the two that belong to the same case | Table game made from scenes |
 | `pool` | Aim, soft or hard, three shots. You can lose on purpose first to raise the bet | Table game made from scenes |
-| `hunt` | The game's hunting at night with one target, started from a scene | The game's hunting with a new coat |
+| `hunt` | The game's hunting at night with one target, started from a scene. Built for 3.3, by daylight, with a coyote standing in for the target. 2.4 and 5.3 still work as written | The game's hunting with a new coat |
 
 ## New things and pictures
 

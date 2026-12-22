@@ -123,7 +123,7 @@ for (const phase of phaseList.split(',')) {
     const pages = [...log.matchAll(/^story page (\d+) (.+) day (\d+) options (\d+) text (.*)$/gm)].map(m => {
       const t = want.map(w => w.title).filter(t => m[2].startsWith(t + ' at ')).sort((a, b) => b.length - a.length)[0] ?? m[2].slice(0, m[2].lastIndexOf(' at '));
       return {title: t, at: m[2].slice(t.length + 4), day: +m[3], options: +m[4], text: m[5]};
-    }).filter(p => !/^scene \d{5}$/.test(p.title)); // the pages shown after a choice (choices-verify.mjs)
+    }).filter(p => !/^(scene \d{5}|page \d+ of the game in .*)$/.test(p.title)); // pages of a minigame and the pages after a choice (choices-verify.mjs)
     const picks = Object.fromEntries((E.picks || '').split(';').filter(Boolean).map(x => [x.slice(0, x.lastIndexOf(':')), x.slice(x.lastIndexOf(':') + 1)]));
     const over = log.match(/^story over on day (\d+) after (\d+) miles, last scene day (\S+)$/m);
     const save = () => JSON.parse(fs.readFileSync(path.join(dir, 'campaign-report.txt.lastsave'), 'utf8')).TrailRun?.[E.scenario];

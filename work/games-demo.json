@@ -1,0 +1,462 @@
+{
+ "id": "games-demo",
+ "mode": "campaign",
+ "title": "The One-Armed Bandit",
+ "description": "Test campaign for minigames: a slot machine for money and one for the prize the story gives.",
+ "campaign": {
+  "start": "lobby",
+  "finish": "home",
+  "store": "lobby",
+  "year": 1973,
+  "month": "March",
+  "day": 21,
+  "hour": 8,
+  "money": 400,
+  "oxen": 4,
+  "wagon": "MurphyTypeWagon",
+  "pace": "Steady",
+  "ration": "Filling",
+  "difficulty": "Easy",
+  "supplies": [
+   {
+    "item": "Flour",
+    "count": 200
+   },
+   {
+    "item": "ItemAmmo",
+    "count": 40
+   },
+   {
+    "item": "ItemClothes",
+    "count": 6
+   }
+  ],
+  "party": [
+   {
+    "name": "Clark",
+    "gender": "M",
+    "class": "Banker",
+    "trait1": "Optimistic",
+    "trait2": "Heroic"
+   },
+   {
+    "name": "Ellen",
+    "gender": "F",
+    "class": "Missionary",
+    "trait1": "Kind",
+    "trait2": "Refined"
+   },
+   {
+    "name": "Rusty",
+    "gender": "M",
+    "class": "Farmer",
+    "trait1": "Wily",
+    "trait2": "Funny"
+   },
+   {
+    "name": "Audrey",
+    "gender": "F",
+    "class": "Musician",
+    "trait1": "Charming",
+    "trait2": "Pessimistic"
+   }
+  ],
+  "objective": "Get everybody back for dinner.",
+  "success": "Four plates on the table."
+ },
+ "legs": [
+  {
+   "id": "strip",
+   "name": "The Strip",
+   "end": "fountain",
+   "map": {
+    "base": "LegS01",
+    "towns": {}
+   }
+  },
+  {
+   "id": "back",
+   "name": "The Way Back",
+   "end": "home",
+   "map": {
+    "base": "LegS05",
+    "towns": {}
+   }
+  }
+ ],
+ "trail": [
+  {
+   "id": "lobby",
+   "name": "Hotel Lobby",
+   "arrival": "Four people and one clock.",
+   "store": {
+    "type": "copy",
+    "percent": 100
+   }
+  },
+  {
+   "id": "fountain",
+   "name": "The Fountain",
+   "arrival": "Everybody said they would meet here.",
+   "store": {
+    "type": "none"
+   }
+  },
+  {
+   "id": "diner",
+   "name": "All-Night Diner",
+   "arrival": "The coffee has been on since Tuesday.",
+   "store": {
+    "type": "none"
+   }
+  },
+  {
+   "id": "home",
+   "name": "Home",
+   "arrival": "The porch light is on.",
+   "store": {
+    "type": "none"
+   }
+  }
+ ],
+ "routes": [
+  {
+   "id": "r1",
+   "from": "lobby",
+   "to": "fountain",
+   "miles": 90,
+   "road": "Neon Mile"
+  },
+  {
+   "id": "r2",
+   "from": "fountain",
+   "to": "diner",
+   "miles": 80,
+   "road": "Service Road"
+  },
+  {
+   "id": "r3",
+   "from": "diner",
+   "to": "home",
+   "miles": 110,
+   "road": "The Long Way"
+  }
+ ],
+ "story": [],
+ "facts": [
+  {
+   "id": "ahead",
+   "name": "Ahead"
+  },
+  {
+   "id": "behind",
+   "name": "Behind"
+  },
+  {
+   "id": "prize",
+   "name": "Prize"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "bandit",
+   "title": "The one-armed bandit",
+   "setup": "It stands by the door and it hums. Five dollars a pull.",
+   "beat": "",
+   "stop": "",
+   "location": "",
+   "options": [
+    {
+     "label": "Try your luck",
+     "to": "cards",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "fact",
+       "fact": "ahead",
+       "op": "add",
+       "value": 1
+      }
+     ],
+     "result": "You walk away with more than you brought. Nobody ever does that.",
+     "chance": {
+      "kind": "game",
+      "game": "slots",
+      "stake": 5,
+      "percent": 50,
+      "to": "cards",
+      "effects": [
+       {
+        "kind": "fact",
+        "fact": "behind",
+        "op": "add",
+        "value": 1
+       }
+      ],
+      "result": "You walk away lighter. The machine hums on."
+     }
+    },
+    {
+     "label": "Walk past it",
+     "to": "cards",
+     "morale": 0,
+     "result": "It hums at your back."
+    }
+   ]
+  },
+  {
+   "id": "cards",
+   "title": "A man with cards",
+   "setup": "He has the warmest eyes you have ever seen. Ten dollars a hand.",
+   "beat": "",
+   "stop": "",
+   "location": "",
+   "options": [
+    {
+     "label": "Sit down",
+     "to": "wheel",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "fact",
+       "fact": "ahead",
+       "op": "add",
+       "value": 1
+      }
+     ],
+     "result": "He shakes his head in wonder.",
+     "chance": {
+      "kind": "game",
+      "percent": 50,
+      "game": "blackjack",
+      "stake": 10,
+      "to": "wheel",
+      "effects": [
+       {
+        "kind": "fact",
+        "fact": "behind",
+        "op": "add",
+        "value": 1
+       }
+      ],
+      "result": "So close, he says. So close."
+     }
+    },
+    {
+     "label": "Not today",
+     "to": "wheel",
+     "morale": 0,
+     "result": "You keep your hands in your pockets."
+    }
+   ]
+  },
+  {
+   "id": "wheel",
+   "title": "The big wheel",
+   "setup": "It is as tall as a house, and it ticks.",
+   "beat": "",
+   "stop": "",
+   "location": "",
+   "options": [
+    {
+     "label": "Put something on it",
+     "to": "once",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "fact",
+       "fact": "ahead",
+       "op": "add",
+       "value": 1
+      }
+     ],
+     "result": "The girl at the wheel claps.",
+     "chance": {
+      "kind": "game",
+      "percent": 50,
+      "game": "wheel",
+      "stake": 20,
+      "to": "once",
+      "effects": [
+       {
+        "kind": "fact",
+        "fact": "behind",
+        "op": "add",
+        "value": 1
+       }
+      ],
+      "result": "She puts the next number under your hand."
+     }
+    },
+    {
+     "label": "Not today",
+     "to": "once",
+     "morale": 0,
+     "result": "You keep your hands in your pockets."
+    }
+   ]
+  },
+  {
+   "id": "once",
+   "title": "One spin on the house",
+   "setup": "A clown gives you a token. It is good for one spin.",
+   "beat": "",
+   "stop": "",
+   "location": "",
+   "options": [
+    {
+     "label": "Use the token",
+     "to": "car",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "fact",
+       "fact": "ahead",
+       "op": "add",
+       "value": 1
+      }
+     ],
+     "result": "A bell rings. An acrobat lands.",
+     "chance": {
+      "kind": "game",
+      "percent": 50,
+      "game": "wheel",
+      "stake": 0,
+      "to": "car",
+      "effects": [
+       {
+        "kind": "fact",
+        "fact": "behind",
+        "op": "add",
+        "value": 1
+       }
+      ],
+      "result": "The clown takes his token back."
+     }
+    },
+    {
+     "label": "Not today",
+     "to": "car",
+     "morale": 0,
+     "result": "You keep your hands in your pockets."
+    }
+   ]
+  },
+  {
+   "id": "car",
+   "title": "Win this car",
+   "setup": "A red car turns on a stage. Three pulls are free for every guest.",
+   "beat": "",
+   "stop": "",
+   "location": "",
+   "options": [
+    {
+     "label": "Pull for the car",
+     "to": "again",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "fact",
+       "fact": "prize",
+       "op": "add",
+       "value": 1
+      },
+      {
+       "kind": "stat",
+       "stat": "Morale",
+       "who": "party",
+       "value": 1
+      }
+     ],
+     "result": "They hand you the keys. They look as surprised as you.",
+     "chance": {
+      "kind": "game",
+      "game": "slots",
+      "stake": 0,
+      "percent": 50,
+      "to": "again",
+      "effects": [
+       {
+        "kind": "stat",
+        "stat": "Morale",
+        "who": "leader",
+        "value": -1
+       }
+      ],
+      "result": "The car turns. It will turn tomorrow too."
+     }
+    },
+    {
+     "label": "Keep walking",
+     "to": "again",
+     "morale": 0,
+     "result": "You already have a car. More or less."
+    }
+   ]
+  },
+  {
+   "id": "again",
+   "title": "The big machine",
+   "setup": "This one is taller. A hundred dollars a pull. Your last hundred would do.",
+   "beat": "",
+   "stop": "",
+   "location": "",
+   "options": [
+    {
+     "label": "One more time",
+     "to": "end",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "fact",
+       "fact": "ahead",
+       "op": "add",
+       "value": 1
+      },
+      {
+       "kind": "money",
+       "value": 10
+      }
+     ],
+     "result": "The bells are still ringing when you reach the door. Someone gives you ten dollars for luck.",
+     "chance": {
+      "kind": "game",
+      "game": "slots",
+      "stake": 100,
+      "percent": 50,
+      "to": "end",
+      "effects": [
+       {
+        "kind": "fact",
+        "fact": "behind",
+        "op": "add",
+        "value": 1
+       },
+       {
+        "kind": "money",
+        "value": -20,
+        "upTo": true
+       }
+      ],
+      "result": "And twenty for the drinks."
+     }
+    },
+    {
+     "label": "Leave it alone",
+     "to": "end",
+     "morale": 1,
+     "result": "You feel better already."
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "title": "Where it ends",
+   "setup": "The road goes on without you.",
+   "beat": "",
+   "stop": "",
+   "location": "",
+   "options": []
+  }
+ ]
+}

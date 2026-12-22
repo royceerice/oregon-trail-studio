@@ -509,7 +509,7 @@ Beavis talks all the way home. He starts a sentence, and he gets to the part whe
 
 | Code | What it is | Kind |
 |---|---|---|
-| `slots` | Shared with Vegas Vacation. Here the wrong button sometimes wins | Table game made from scenes |
+| `slots` | Shared with Vegas Vacation. Here the wrong button sometimes wins | Built |
 
 Later: `agents`, a game of three rooms in 5.2 where the stupid answer is usually the safe one, and a coat on the game's hunting for throwing rocks at signs in 4.1.
 
