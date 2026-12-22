@@ -1,6 +1,8 @@
 // Checks the campaign probe logs (work/native-lab/campaign-<phase>.log) and saves against
 // campaign-expect.txt (written by work/native-campaign-lab.mjs).
 //   node work/campaign-verify.mjs <campaign-expect.txt> <labdir> menu,travel,reload,stock
+import {slots,unpack} from '../family-state.mjs';
+import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 const [expectFile, dir, phaseList] = process.argv.slice(2);
@@ -125,6 +127,39 @@ for (const phase of phaseList.split(',')) {
     const picks = Object.fromEntries((E.picks || '').split(';').filter(Boolean).map(x => [x.slice(0, x.lastIndexOf(':')), x.slice(x.lastIndexOf(':') + 1)]));
     const over = log.match(/^story over on day (\d+) after (\d+) miles, last scene day (\S+)$/m);
     const save = () => JSON.parse(fs.readFileSync(path.join(dir, 'campaign-report.txt.lastsave'), 'utf8')).TrailRun?.[E.scenario];
+    if (E.cargoreload) {
+      const run = raw=>JSON.parse(raw).TrailRun[E.scenario];
+      const original=run(fs.readFileSync(path.join(dir,'campaign-report.txt.cargo-save'),'utf8'));
+      const displaced=original.Inventory.filter(i=>i.Position.some(x=>x<0));
+      const saves=fs.readFileSync(path.join(dir,'campaign-report.txt.saves'),'utf8').split(/\r?\n/)
+        .filter(l=>l.startsWith('save ')).map(l=>run(l.slice(5)));
+      need(displaced.length>0 && /^repacked .*unplaced=false/m.test(log) &&
+        saves.some(r=>displaced.every(i=>r.Inventory.some(j=>j.Item===i.Item && j.Count===i.Count && j.Position.every(x=>x>=0)))),
+        'displaced items saved back on the wagon');
+      need(over && +over[2]>0, 'wagon advanced after cargo recovery');
+    }
+    if (E.familyreload) {
+      const before=JSON.parse(fs.readFileSync(path.join(dir,'campaign-report.txt.family-save'),'utf8')).TrailRun[E.scenario].Quests[E.storyquest].Variables;
+      const after=save()?.Quests?.[E.storyquest]?.Variables;
+      const facts=Object.keys(before).filter(k=>k.startsWith('StudioFact'));
+      need(/^fed /m.test(log) && /^save /m.test(log) && facts.length>=2 && after && facts.every(k=>after[k]===before[k]) && (E.resumeScene ? after.SearchCount!==before.SearchCount : after.SearchCount===before.SearchCount) && slots.every(k=>unpack(after[k])), 'reload retained facts and six pairs with expected story progress');
+      need(/^family hub day /m.test(log) && over && over[3]!=='nil' && +over[1]>=+over[3]+2, 'family menu continued for two days after reload or last scene');
+      if(!E.resumeScene){
+        need(!pages.length,'finished story did not repeat on reload');
+        continue;
+      }
+    } else if (E.familyhub) {
+      const days = new Set([...log.matchAll(/^family hub day (\d+) /gm)].map(m=>Number(m[1])));
+      need(pages.length>0 && pages.every(p=>days.has(p.day)), 'family hub following each scene on days '+[...days].join(', '));
+      const trace = path.join(dir,'campaign-report.txt.saves');
+      execFileSync(process.execPath,['work/choices-verify.mjs',expectFile.replace(/-expect\.txt$/,'.json'),trace],{stdio:'inherit'});
+      // Replay from the first native save after the final choice, before any subsequent morning.
+      const lines = fs.readFileSync(trace,'utf8').split(/\r?\n/);
+      const lastPick = lines.findLastIndex(line=>line.startsWith('pick '));
+      const checkpoint = lines.slice(lastPick+1).find(line=>line.startsWith('save '));
+      need(lastPick>=0 && !!checkpoint,'post-choice reload checkpoint');
+      if(checkpoint && !errors.length)fs.writeFileSync(path.join(dir,'campaign-report.txt.family-save'),checkpoint.slice(5));
+    }
     if (E.storynone) {
       // Controls (work/journey-server-test.mjs --keep): the same journey on quest S01_Winter, and the stock trail.
       need(!pages.length && over, 'control (' + E.storynone + '): no scene in ' + (over ? over[1] : '?') + ' days');

@@ -552,6 +552,27 @@ local function eventInfo(gm,age)
  add("transition",transitionState)
  log("event info age "..age.." "..table.concat(l," "))
 end
+-- A damaged cargo cell can displace a reward and block the next event.
+local function repack(gm)
+ if not gm:GetHasInventoryUnplaced() then return end
+ -- Inventory is one-based in Lua and zero-based in OTGameMode. Move one item
+ -- per tick and reacquire the list before touching another. Never discard.
+ for i,o in ipairs(gm:GetInventoryItems()) do
+  local pos=o:get().Position
+  if pos.X<0 or pos.Y<0 then
+   for y=0,9 do for x=0,15 do
+    local p={X=x,Y=y}
+    if gm:DoesInventoryFit(i-1,p,0) then
+     gm:MoveInventoryItem(i-1,p,0)
+     log("repacked "..i.." at "..x..","..y.." unplaced="..tostring(gm:GetHasInventoryUnplaced()))
+     return
+    end
+   end end
+  end
+ end
+ fail("unplaced cargo blocks travel and no upright slot was found")
+end
+
 -- expect places=1 or tour=1 (-Offscreen): a frame of a place. A tour leaves out the HUD: its frames are the
 -- editor's previews (work/scenery-tour.mjs).
 function placeShot(gm,what)
@@ -571,11 +592,24 @@ local function storyEvent(gm)
  local text=eventText()
  local scene=0
  pcall(function() scene=gm:GetEventVariable(FName("StudioCampaignScene")) end)
+ -- A result page can hand off to the family menu in the same event.
+ if expect.familyhub and gm:GetEventVariable(FName("LifePair0"))>0 then
+  -- Native menu arrays can report zero while Slate already shows buttons.
+  if text:find("Hit the trail",1,true) and text:find("Family tree",1,true) then
+   if story.hubDay~=gm:GetDaysTotal() then
+    story.hubDay=gm:GetDaysTotal()
+    log("family hub day "..story.hubDay.." "..text:sub(1,400))
+    gm:SetMenuOption(text:find("Secret affair",1,true) and 3 or 2)
+   end
+   return
+  end
+  scene=0
+ end
  local title=scene>0 and (storyTitles[scene] or ("scene "..scene)) or nil
  -- Two other events can come on one day: each time the game enters the event state counts as one.
  local key=(title or "other"..(story.visit or 0)).."#"..scene.."#"..gm:GetDaysTotal()
  if key~=story.key then
-  story.key=key;story.age=0;story.shown=0;story.shot=nil;story.late=nil
+  story.key=key;story.waiting=0;story.age=0;story.shown=0;story.shot=nil;story.late=nil
   if title then
    story.count=story.count+1
    log(string.format("story page %d %s at %s day %d options %d text %s",story.count,title,locName(gm),gm:GetDaysTotal(),menu,text:gsub("[\r\n]+"," | "):sub(1,400)))
@@ -589,6 +623,20 @@ local function storyEvent(gm)
  story.age=story.age+1
  if title then gameClock(gm,1.0,"story page") end
  if not title then eventInfo(gm,story.age) end
+ if not title and menu==0 and gm:GetEventVariable(FName("Party"))==0 and gm:HasPendingEvents() and not gm:IsEventPaused() and gm:GetEventVariable(FName("CurrentDay"))==0 then
+  -- Pending is not a page. Never send a choice or EndEvent to a queued morning.
+  story.waiting=(story.waiting or 0)+1
+  if not render and story.waiting>=12 and story.waiting%4==0 then repack(gm) end
+  if story.waiting==10 then log("pending sim="..tostring(gm:IsSimEnabled()).." paused="..tostring(GS:IsGamePaused(gm)).." allowed="..tostring(gm:GetEventsAllowed())) end
+  if story.waiting==10 and not gm:IsSimEnabled() and gm:GetEventsAllowed() and not GS:IsGamePaused(gm) then
+   log("resuming disabled simulation for queued event")
+   gm:SetSimEnabled(true)
+  end
+  if story.waiting>=160 then fail("pending event never started") end
+  return
+ end
+ if (story.waiting or 0)>0 then story.age=1 end
+ story.waiting=0
  -- Other pages (the rest prompt, arrivals) continue every tick, as work/six.lua does; ending them
  -- early cancels a rest. A story page waits a moment, then takes its first choice.
  -- Rendered runs (-Offscreen): a game-rendered frame of each story page once it has settled.
@@ -710,8 +758,13 @@ function widgetLog(state)
  local t=table.concat(l,",")
  if t~=shownWidgets then shownWidgets=t;log("widgets "..n.." state="..state.." "..t) end
 end
+local handleOverflow=inventoryRecovery(log,fail,function() end)
 local function drive(gm)
  local state=gm:GetGameState()
+ if render and handleOverflow(gm,n) then
+  gameClock(gm,1.0,"inventory")
+  return
+ end
  if expect.widgets then widgetLog(state) end
  local loc=locName(gm)
  if current.complete and not travelLog.finished then
@@ -935,13 +988,13 @@ local function drive(gm)
    local last=0;for at in (expect.roadshots or "0.8"):gmatch("[%d%.]+") do last=tonumber(at) end
    if expect.tour and part>=last+0.03 then gm:SetEventsAllowed(true) end
   end
-  gm:SetSimTravelScale(slow and 1 or 10)
+  gm:SetSimTravelScale(slow and 1 or tonumber(expect.speed or "10"))
   -- With travel events on (story phase) an event model can hold the wagon on the road.
   if mode=="story" then
    -- (not for frames of places: the approach to the town is part of the picture)
    if not (expect.places or expect.tour) then pcall(function() if gm:IsEventPaused() then gm:SetEventModelTravelProgress(1.0);gm:ResumeEvent() end end) end
    if n%20==0 then gm:SetSimEnabled(true) end
-   -- A wagon that stops moving on the road: log what the game is doing and nudge it.
+   -- Cargo has to be placed before the map can advance. Leave the event itself alone.
    local miles=gm:GetMilesTraveled()
    if miles~=story.stallMiles then
     if (story.stall or 0)>60 then log("the wagon moves again at "..miles.." miles after "..story.stall.." ticks"..(story.stall>90 and ", resumed" or "")) end
@@ -949,12 +1002,14 @@ local function drive(gm)
    else story.stall=(story.stall or 0)+1 end
    -- Frames of places leave a paused event alone (above), so one that is still paused here is never resumed.
    if story.stall==90 then pcall(function() if gm:IsEventPaused() then log("resuming the paused event");gm:SetEventModelTravelProgress(1.0);gm:ResumeEvent() end end) end
+   if not render and story.stall>=12 and story.stall%4==0 then repack(gm) end
    if story.stall==60 or story.stall==260 then
     local info={}
     for _,f in ipairs({"IsEventPaused","GetEventVisualState","GetEventsAllowed","GetTravelEventsAllowed","IsSimEnabled","GetSimTravelScale","GetSimTravelSpeedMPH","GetBreakDownState","GetBreakdownsAllowed","GetWagonDamagePercent","GetOxenCount","GetOxenExhaustedCount","HasPendingEvents","GetPace"}) do local ok,v=pcall(function() return gm[f](gm) end);table.insert(info,f.."="..(ok and tostring(v) or "?")) end
     pcall(function() table.insert(info,"title="..gm:GetEventTitle():ToString()) end)
+    log("paused="..tostring(GS:IsGamePaused(gm)).." progress="..tostring(gm:GetRouteProgress()))
     log("stalled at "..miles.." miles: "..table.concat(info," "))
-    if story.stall==260 then pcall(function() gm:SetEventContinue() end);pcall(function() gm:EndEvent() end) end
+
    end
    if story.stall==400 then
     fail("the wagon stands still at "..miles.." miles after the game's own event, run again")
@@ -974,7 +1029,7 @@ if mode=="reload" or (mode=="story" and expect.loadsave) then
  RegisterBeginPlayPreHook(function(ctx)
   local obj=ctx:get()
   if obj:GetFullName():find("^BP_Travel_GameMode_C ") then
-   local data=readFile(base..".save")
+   local data=readFile(base..(expect.cargoreload and ".cargo-save" or expect.familyreload and ".family-save" or ".save"))
    parseSave(data)
    local function feed() obj:SetLoadGameString(FString(data));log("fed "..#data.." at "..current.loc.." "..current.leg) end
    RegisterHook("/Game/Blueprints/Core/BP_Travel_GameMode.BP_Travel_GameMode_C:RequestLoadGameString",function() log("bp request");feed() end)
@@ -1042,6 +1097,7 @@ local function scan()
     local names={}
     pcall(function() StaticFindObject("/Script/TOTSimulation.OTGameMode"):ForEachFunction(function(f) local s=f:GetFName():ToString();if s:find("Event",1,true) or s:find("Dialog",1,true) or s:find("Bubble",1,true) or s:find("Sim",1,true) or s:find("Wagon",1,true) then table.insert(names,s) end end) end)
     table.sort(names);log("functions "..table.concat(names," "))
+
    end
    pcall(function() local t=gm:CheatGetDisabledEventTriggers();log("disabled event triggers "..#t) end)
   end

@@ -3,6 +3,7 @@
 //   node work/choices-verify.mjs <dir>/win.json <lab>/campaign-report.txt.saves
 // Works for a campaign's own project file too (work/modern-demo.json).
 import fs from 'node:fs';
+import {slots,unpack} from '../family-state.mjs';
 import {STATS, outcomes, choiceText, partyOf} from '../public/scene-rules.mjs';
 import {factVariable, AWAY} from '../scene-effects.mjs';
 import {decodePage} from './choice-model.mjs';
@@ -11,7 +12,7 @@ let bad = 0;
 const need = (ok, msg) => { console.log((ok ? 'ok  ' : 'BAD ') + msg); if (!ok) bad++; };
 const item = (run, name) => run.Inventory.filter(i => i.Item === name).reduce((n, i) => n + i.Count, 0);
 const time = run => run.DateTime[1], wagon = run => run.WagonDamage.reduce((a, b) => a + b, 0);
-const vars = run => run.Quests?.ZZStudioStory?.Variables || {};
+const vars = run => run.Quests?.[parsed.quest ?? "ZZStudioStory"]?.Variables || {};
 const stat = (c, k) => c.Stats?.[k]?.[0];
 const away = run => run.Characters.filter(c => c.AbandonState && c.AbandonState !== 'NotPresent').map(c => c.Name + ' ' + c.AbandonState);
 // Who the story's own list says is away, last one first, and who the game's save says is away, as places in
@@ -57,6 +58,16 @@ for (const [i, s] of steps.entries()) {
   }
   const moved = after.Characters.flatMap((c, n) => Object.keys(STATS).filter(k => stat(c, k) !== stat(before.Characters[n], k)).map(k => `${n + 1}.${k} ${stat(before.Characters[n], k)}->${stat(c, k)}`));
   console.log('note stats changed: ' + (moved.join(', ') || 'none') + (out.morale ? ` (choice: morale ${out.morale})` : ''));
+}
+if(parsed.quest==='ZZStudioFamily'){
+  need(steps.length===project.scenes.length,'complete family demo');
+  for(const s of steps){
+    const saved=s.saves.at(-1);
+    need(!!s.before && !!saved,'before and after saves for scene '+s.scene);
+    if(saved)need(slots.every(k=>unpack(vars(saved)[k])),'all six pair records after scene '+s.scene);
+  }
+  const final=last && vars(last);
+  need(final && slots.every(k=>unpack(final[k])) && final[factVariable(project.id,'kept')]===1 && final[factVariable(project.id,'nerve')]===2,'family and both facts in final save');
 }
 need(steps.length > 0, steps.length + ' scenes played');
 process.exitCode = bad ? 1 : 0;

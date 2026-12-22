@@ -29,11 +29,13 @@ try{
  Copy-Item -LiteralPath 'work/map-sim.lua' -Destination $probe
  Set-Content -LiteralPath "$report.phase" -Value 'map' -Encoding ascii
  if(Test-Path $report){Remove-Item -LiteralPath $report}
+ . "$PSScriptRoot/lab-audio.ps1"
+ $audio=[LabAudio]::new()
  $p=Start-Process -FilePath "$bin/TheOregonTrail_Win64_Shipping.exe" -WorkingDirectory $bin -ArgumentList "/Game/Maps/L_World $render -nosound -unattended -NoSplash -NoCrashDialog -UserDir=$dir/profile" -PassThru -WindowStyle Hidden
  try{
-  for($i=0;$i -lt ($Seconds*2);$i++){if($p.WaitForExit(500)){break};if((Test-Path $report) -and (Select-String -Path $report -Pattern '^end$')){break}}
+  Wait-LabGame $p $audio $Seconds $report
   if($p.HasExited){"exit "+$p.ExitCode}
- }finally{if(!$p.HasExited){$p.Kill();$p.WaitForExit()}}
+ }finally{if(!$p.HasExited){$p.Kill();$p.WaitForExit()};$audio.Dispose()}
 }finally{
  Set-Content -LiteralPath "$report.phase" -Value 'idle' -Encoding ascii
  Copy-Item -LiteralPath 'work/ash-sim.lua' -Destination $probe

@@ -25,7 +25,7 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 2. **OPEN** Lab story runs sometimes stand still for good after `E_WagonWearFallout`. The simulation says it is running, there is no breakdown and the event is over, but no miles pass. The unmodified trail does it too, so it is not our packs.
    - Correction: this was marked solved on 2026-12-21 (by leaving the event page alone). Two runs stalled again afterwards, both at 114 miles, so that was not the whole cause.
    - **OUT** A broken wagon: the event that breaks it (`E_WagonWearBreakdown`) has a title, and the save shows only the fallout's normal damage.
-   - Being tried: touching nothing during the 20 seconds after the bubble. A rerun usually gets past it.
+   - **GAME** Cargo displaced by damage blocked two original trail runs. Check GetHasInventoryUnplaced on campaigns too before concluding that wear alone blocks travel.
    - **GAME** Again on 2026-12-22, at 105 miles in the places demo, with the probe that touches nothing. So that alone does not cure it. At the stall `IsEventPaused` is true, `GetEventVisualState` is 1 and `HasPendingEvents` is false.
    - **OUT** The paused event as the cause: `ResumeEvent` after 90 ticks changed nothing, and it still read as paused (one run, 218 miles).
    - Five runs in a row stalled on 2026-12-22 (105, 218, 305, 349 and 413 miles). Two other runs the same morning, with shorter roads, did not.
@@ -40,7 +40,17 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
    - Not seen in the 1971 and 1852 campaigns. In the 1971 run, mornings without a scene passed in one tick.
    - Which event is waiting is not proven. It comes straight after `DayChangeEnd`, so the morning event `E_StartDay` is the first suspect.
    - **GAME** Seen in a campaign too, on 2026-12-22: at the end of a leg, with the "leg COMPLETED" map still open, the leaving event was waiting and never started. So the open map is a new suspect.
-   - Try next: leave the game alone while an event is waiting. The probe calls `SetEventContinue` every tick and `EndEvent` every 40, which may be what blocks it. `eventinfo=1` in the expect file logs what is running.
+   - **GAME** See the day 4 queue recovery below. Keep eventinfo=1 for evidence on other trails.
+
+## Family and story regression (Codex)
+
+- **GAME** The original trail played The suitcase, The clerk and Dice behind the barn on days 1, 2 and 4 with six active relationships. Each scene returned to the family hub. The clerk charged $20 because the suitcase was kept. All six encoded pairs and both StudioFact values shared ZZStudioFamily. No repeat through day 6 (124 miles). The probe advanced unrelated stock events, including EndEvent timeouts.
+- **GAME** Loading the day 3 Kansas River save in a fresh process retained both facts, story position and six pairs. The day 4 hub opened and mileage passed 104. A separate run hung there before reload.
+- **GAME** GetEventMenuOptions can report zero during a visible choice. The English button widgets distinguish the morning hub from the previous story result, whose scene number can still be set.
+- **OUT** Leaving the pending queue alone and calling NotifySpeechBubblesFinished did not release the day 4 queue at mile 104. Sim was disabled, events allowed, game unpaused. The same notification after wagon wear at mile 99 did not restart travel either (travel scale 4, route progress fixed at 21.13).
+- **GAME** Cargo recovery confirmed on two unmodified lab saves. Both had a Fiddle outside the wagon grid after damage. Reloading the mile 99 save without moving it stayed at 21.13 route progress. GetHasInventoryUnplaced reported true. DoesInventoryFit and MoveInventoryItem put the fiddle at (7,0), still count 1, and the game ran 53 more miles. The mile 98 save also recovered at (7,0), continued 94 miles and completed the three remaining scenes. Never discard displaced cargo. Only the disposable story driver does this.
+- **GAME** On the day 4 Kansas River replay, the queue had no active morning, no party local and no menu. After ten ticks, sim=false, paused=false, allowed=true. The driver called SetSimEnabled(true), the family hub opened and the game advanced to day 5. Passive reload also worked once, so the resume call alone is not proven necessary. A five-scene run advanced 143 miles through day 7.
+- **OPEN** This is lab evidence only. If a new stall occurs, inspect unplaced inventory, simulation state, queue and pause flags before ending events. Other causes and behavior in interactive play remain unverified.
 
 ## Story pages and the morning event
 
@@ -145,3 +155,18 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** Several original journeys share a start date, so the probe can launch the wrong one. Use `nthmatch=N` in the expect file and check the roads it offers.
 - **GAME** Lab saves carry over between runs of the same campaign id. Build a fresh id for party tests.
 - **SIM** `work/morning-browser.cjs` fails without readings from a running family lab session. `work/check.mjs` needs a folder argument. Neither is a fault in the code.
+
+
+## Offscreen checkpoint replays (Codex, 2026-12-22)
+
+- **GAME** The mile 99 checkpoint displays Inventory Overflowed with a Repack decision. It is a normal pause, invisible to a simulation-only runner. The offscreen replay selected Repack, moved the fiddle to (7,0), closed the inventory and reached 108 miles. A subsequent native save confirmed the fiddle and six relationships. Do not bypass this player decision in a shipped mod.
+- **GAME** The Fishing Hole buttons are compacted. A visual slot can differ from its simulation index. SelectOption on the live widget handled Craft some bait, Reconsider and Leave. At Lost Wagon the timed Miss text is not a reliable choice. Stabilize the wagon was selectable.
+- **GAME** The original trail replay handled Berry Full, An Unfortunate Soul, the morning hub and Graze with normal events enabled. The former queue stall did not recur in that replay. Campaign stalls on different routes still need independent evidence. Log GetHasInventoryUnplaced and the inventory positions before attributing them to wear.
+- **GAME** Windows reported a game audio session despite -nosound. The helper verified mute for the launched process and releases it after exit. See CLAUDE_PROGRESS.md for the runner and options.
+
+## Custom campaign pauses (2026-12-22)
+
+- **GAME** Every Mile Different, Harbor City to Gas Stop. At 52.90 miles a newly damaged cell displaced a trail map to (-7,-2). With no pending event and simulation disabled, the renderer showed Inventory Overflowed. From the same pre-damage save, Repack put the map at (2,2). All three maps were aboard at 55.20. The wagon passed Gas Stop and reached mile 120. A separate replay starting on the damaged save also resumed.
+- **GAME** Damage at mile 105 left the cargo aboard. A replay from that save passed Dry Lake and mile 218, reaching 230 with stock encounters. On the next replay Rocky Road at 258 set the unplaced flag while its own Continue was on screen. Waiting exclusively for the inventory popup deadlocks the runner. Continuing the dialog and selecting Ray allowed the event to finish, then Repack restored two stacks. The next native save retained 39 ammo and three maps. Travel continued through Radio Hill.
+- **OPEN** Historical pauses without UI or cargo traces cannot all be assigned this cause. Check the actual widget, item positions, pause state and current event before changing terrain or road lengths. Test automation only. Preserve player control in shipped content.
+- **GAME** Dust Devil at 317 still showed Ray during the search. The day changed and the result dialog appeared after the old 110-tick cutoff. A single selection and a longer wait allowed travel through A Hare Out of Place and triggered ARRIVING AT NEON CITY at 360. This is the simulation event title, not proof of the victory screen.

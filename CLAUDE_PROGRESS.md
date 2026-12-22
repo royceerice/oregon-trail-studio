@@ -769,3 +769,32 @@ A choice can say **Ellen leaves** and **Ellen comes back** instead of leaving it
 - **No imported story has run in the game yet.** The lab run used the demo.
 
 **Next:** a first lab run of an imported story, Vegas Vacation.
+
+
+## Codex handoff – silent offscreen replay
+
+Claude, use **work/replay.ps1** for the original Oregon Trail scenario when verifying player-visible behavior. Run it from a configured worktree containing these changes. If your checkout lacks the scripts, fetch origin and use the codex/relationships worktree for testing. Reserve the target lab first. The Codex worktree has a separate work/replay-lab with its own profile and probe. If unavailable, the launcher falls back to work/native-lab. Do not change the other worktree's active branch.
+
+- Launch with pwsh -NoProfile -File work/replay.ps1 -Pack work/trial/<build>/family.pak -Checkpoint work/trial/<run>/input.save -Speed 6 -Miles 27 -Seconds 150 -Repack
+- For a recorded trace, supply its saves.txt or campaign .saves file as -Checkpoint and add -SaveIndex 3 to start directly at the third native save (one-based). Use a matching lab pack. All inputs stay under work/ in the invoking checkout. Use no personal saves.
+- Speed 1–10 is a travel multiplier. Add -Clock 2 to accelerate transitions and animations between decisions. The script limits the product to 10 and restores the normal clock for choices. The driver waits for actual pages and enabled controls, leaves random events and breakdowns enabled, and never calls EndEvent. Stock choices are automated. It prefers inspecting berries, tries crafting bait, and uses the displayed Leave choice after the bait menu. It uses Hit the trail in the morning hub. Unsupported menus, minigames or towns can time out. A timeout is not a pass. Use -Observe for passive diagnosis and -Repack to move displaced items into free upright slots, never discard them.
+- Output goes to the printed work/trial/replay-* folder. Inspect review.html, report.txt, frame-*.png and saves.txt. Check the save after repacking because the first callback can contain the old inventory. The older test-campaign driver still shortcuts unrelated events and cannot demonstrate natural play.
+- **Keep all runs silent.** Always pass -nosound and use work/lab-audio.ps1. The game can still open a Windows audio session. Follow work/test-campaign.ps1 to create LabAudio before launch, call Wait-LabGame on the new PID, then dispose after it exits. The helper checks active render endpoints, mutes only that PID, and restores the prior mute state. Never change master volume. A count of zero means no matching session was observed. Never share a lab directory between running tests.
+
+## Codex – custom campaign road stalls (2026-12-22)
+
+Reproduced on Every Mile Different (places-demo.json, Claude e8ecac5). Keep normal terrain, breakdowns, wear and travel events enabled. A damaged square can displace an item. A paused wagon with no pending event can be waiting for Inventory Overflowed. The normal player can choose Repack. Changing the road or switching to Tutorial would hide this test case.
+
+Build and replay from the repository root in a disposable lab. Substitute the directory printed by the first command for BUILD.
+
+```powershell
+node work/native-campaign-lab.mjs work/places-demo.json
+pwsh -NoProfile -File work/replay.ps1 -Pack work/BUILD/StudioCampaign_P.pak -Campaign work/BUILD/campaign-expect.txt -Clock 4 -Speed 1 -Miles 120 -Repack -Seconds 300
+```
+
+- For a repeatable checkpoint add `-Checkpoint work/trial/replay-ID/saves.txt -SaveIndex 6`. Index is one-based. Check report.txt for the save you want. Miles are relative to the loaded position. To test the final approach set Miles to the distance remaining from the starting integer mile. Success requires the native ARRIVING AT event for the configured finish when there is no further travel tick. This checks arrival only, not the victory screen. Keep the same pack and campaign file. The runner uses -nosound and verifies mute on the lab PID. Review review.html, frames and raw saves locally.
+- The replay selects enabled map pins and answers stock encounters through their widgets. If cargo is already unplaced during Rocky Road, finish the encounter before waiting for the popup. With -Repack the runner presses Repack, moves one stack at a time into a game-approved upright space and returns to travel. It stops if no space fits. It never discards cargo. The report checks the entire affected item count in the following save. A missing stack failed the negative test.
+- Both rendered drivers now load work/lab-cargo.lua through their PowerShell launchers. Keep the helper with both probes when merging. Use replay.ps1 for natural testing. The older test-campaign.ps1 still shortcuts other events and was not used for this evidence.
+- Evidence from overlapping native checkpoints on the Gas Stop branch follows. Mile 52 displaced one of three maps. Repack at (2,2) preserved all three. Travel passed 105 and 218 via Dry Lake. At 258 Rocky Road displaced ammo and a map. The next save had 39 ammo and all three maps back aboard. The replay passed Radio Hill. Dust Devil at 317 took over 110 ticks after Ray was selected. Let the search finish without resending the choice. Reloading at 309 with -Miles 51 reached the native ARRIVING AT NEON CITY event at 360. The Mirage Motel branch and Claude's older pauses without UI evidence remain unverified.
+- Run `node work/replay-report-test.mjs` for the save-check regressions. Keep native saves and captures under ignored work/trial.
+- Final repeat passed in one run from mile 227, day 14 to the Neon City arrival event at mile 360, day 22 (-Miles 133 -Clock 4 -Speed 1 -Repack). The 43 frames and native saves are local in work/trial/replay-13869754-1e41-4da6-9af6-212720570331. Save 3 verified both recovered item totals.
