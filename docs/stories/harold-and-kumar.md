@@ -11,10 +11,12 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | June 2004. Years after 2000 have only been simulated, so this one needs an early lab run |
 | **Party** | Harold (leader): Banker, Neat, Paranoid. Kumar: Physician, Slack, Brilliant |
 | **Vehicle** | Harold's car, until it is gone. Then on foot, a tow truck, an ox and a hang glider. Until those exist: the sail wagon |
-| **Start with** | $48, 200 Hardtack (as crackers), Coffee, [The binder] |
+| **Start with** | $48, 250 Hardtack (as crackers), 175 Flour (one sack), Coffee, [The binder], 15 Toolbox (Harold packed it) |
 | **Goal text** | Get to Cherry Hill before six in the morning. |
 | **Final text** | Hoboken, in full daylight. The couch is still warm. |
 | **What makes it different** | One night, not a season. *Hunger* is worth something, so every kind stranger with a plate is a temptation. And at six they stop making burgers |
+
+**Tools.** The wagon wears out as it goes: some 15 to 25 of its 36 places break on the way, and what lay there has to go somewhere else. Without repairs the food soon has no room, even when there is money for it. So the party starts with 15 pieces of a toolbox. Each one mends one place.
 
 ## The heart of it
 
@@ -39,7 +41,7 @@ The game plays one scene each morning, so on its calendar this journey takes one
 3. **The page tells the time.** Every scene starts with the clock, such as "11:00 p.m." The player should believe the page, not the calendar. No text says that a new day has come until the sun does.
 4. **The clock on the page is the same in every play.** What the player loses or saves is kept apart, in *Late*, and paid back at the very end: with 6 or more, the kitchen in Cherry Hill has already changed to breakfast.
 5. **No choice uses "hours".** That would move the game's own clock, which means nothing here. *Late* does it instead.
-6. **Hunger is not the game's food.** The party still eats every day on the calendar. That is what the 200 crackers are for, and the shops in the towns. Harold's mother sends them by the tin, and Kumar has ruled that they do not count.
+6. **Hunger is not the game's food.** The party still eats every day on the calendar. That is what the 250 crackers and the sack of flour are for, and the shops in the towns. Harold's mother sends the crackers by the tin, and Kumar has ruled that they do not count.
 
 | Chapter | On the page | Pages in one play |
 |---|---|---|

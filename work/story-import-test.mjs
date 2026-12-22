@@ -177,10 +177,10 @@ try {
   // Typed on an ordinary keyboard, with amounts, a woman, and Windows line ends: the same story.
   const plain = importStory(good, {cache, id: 'x'}).project;
   const typed = importStory('\uFEFF' + good.replace(/[−–]/g, '-').replaceAll('→', '->').replaceAll('\n', '\r\n')
-    .replace('| $300, Coffee, Water, Clothes |', '| $300, 7 Coffee, Water (in a barrel), 3 Clothes |').replace('Gonzo: Banker, Hedonist, Pugnacious', 'Gonzo: Banker, Hedonist, Pugnacious, woman'), {cache, id: 'x'});
+    .replace('| $300, Coffee, Water, Clothes, 18 Toolbox', '| $300, 7 Coffee, Water (in a barrel), 3 Clothes, 18 Toolbox').replace('Gonzo: Banker, Hedonist, Pugnacious', 'Gonzo: Banker, Hedonist, Pugnacious, woman'), {cache, id: 'x'});
   assert(typed.ok, typed.problems.join('\n'));
   assert.deepEqual(typed.project.scenes.map(s => s.options), JSON.parse(JSON.stringify(plain.scenes.map(s => s.options)).replace(/[−–]/g, '-')));
-  assert.deepEqual(typed.project.campaign.supplies.map(s => [s.item, s.count]), [['ItemCoffee', 7], ['ItemWater', 25], ['ItemClothes', 3]]);
+  assert.deepEqual(typed.project.campaign.supplies.map(s => [s.item, s.count]), [['ItemCoffee', 7], ['ItemWater', 25], ['ItemClothes', 3], ['ItemToolbox', 18]]);
   assert.deepEqual(typed.project.campaign.party.map(m => m.gender), ['M', 'F']);
   assert.deepEqual(typed.notes.find(n => n.title === 'Check the portraits').list, ['Duke']);
 

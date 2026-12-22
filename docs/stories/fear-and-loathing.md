@@ -11,10 +11,12 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | March 1971 |
 | **Party** | Duke (leader): Adventurer, Paranoid, Funny. Gonzo: Banker, Hedonist, Pugnacious |
 | **Vehicle** | Red convertible. Until cars exist: the sail wagon, which needs no oxen |
-| **Start with** | $300, Coffee, Water, Clothes |
+| **Start with** | $300, Coffee, Water, Clothes, 18 Toolbox (came with the car) |
 | **Goal text** | Get the story. Get home. |
 | **Final text** | Los Angeles. The engine ticks as it cools, and nobody asks where you have been. |
 | **What makes it different** | *Haze*. The higher it is, the less a scene can be believed |
+
+**Tools.** The wagon wears out as it goes: some 15 to 30 of its 36 places break on the way, and what lay there has to go somewhere else. Without repairs the food soon has no room, even when there is money for it. So the party starts with 18 pieces of a toolbox. Each one mends one place.
 
 ## The heart of it
 
