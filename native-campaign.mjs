@@ -23,11 +23,15 @@
 //   routes: [{id, from, to, miles, road, scenery}]
 //         scenery names one of the game's own looks (scenery.mjs). arrival and leaving are the pages shown
 //         when the party comes and goes; heal lets the player heal one traveler on arrival.
+//   items: the story's own items (public/item-rules.mjs, own-items.mjs). supplies may name them by id.
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {roadRow, townLook, arrivalEvent, leavingEvent, sceneryCatalog} from './scenery.mjs';
+import {compileItems} from './own-items.mjs';
+import {factVariable} from './scene-effects.mjs';
+import {storageQuest} from './save-state.mjs';
 
 export const DBFILE = 'TheOregonTrail/Content/DB/GameDB.json';
 export const CSV = 'TheOregonTrail/Content/StringTables/Game/ST_Database.csv';
@@ -128,8 +132,8 @@ export function compileCampaign(project, stage, cache, ledger) {
   const ns = campaignNamespace(project.id);
   const registry = path.join(ledger, 'campaign-' + ns + '.json');
   const known = fs.existsSync(registry) ? JSON.parse(fs.readFileSync(registry)) : {};
-  for (const g of ['Town', 'Road', 'Leg', 'Name']) known[g] ??= [];
-  const used = {Town: new Set(), Road: new Set(), Leg: new Set(), Name: new Set()};
+  for (const g of ['Town', 'Road', 'Leg', 'Name', 'Item']) known[g] ??= [];
+  const used = {Town: new Set(), Road: new Set(), Leg: new Set(), Name: new Set(), Item: new Set()};
   const number = (g, id) => { const v = JSON.stringify(id); if (!known[g].includes(v)) known[g].push(v); used[g].add(v); return known[g].indexOf(v) + 1; };
   const key = (t, id) => PREFIX + t + ns + String(number(t === 'Shop' ? 'Town' : t, id)).padStart(6, '0');
   const added = {}, strings = [];
@@ -200,6 +204,11 @@ export function compileCampaign(project, stage, cache, ledger) {
     own('Pre', 'E_' + id + '_Arrive', arrivalEvent({title: page('E_' + id + '_ArriveTitle', 'ARRIVING AT ' + t.name.toUpperCase()), text: page('E_' + id + '_ArriveText', t.arrival?.trim() || t.name + ' comes into view ahead of the wagon.'), heal: t.heal ? page('E_' + id + '_Heal', 'There is time for one of you to get well. Who should it be?') : null}));
     own('Post', 'E_' + id + '_Leave', leavingEvent({title: page('E_' + id + '_LeaveTitle', 'LEAVING ' + t.name.toUpperCase()), text: page('E_' + id + '_LeaveText', t.leaving?.trim() || t.name + ' falls away behind the wagon.')}));
   }
+  // --- the story's own items (own-items.mjs) -------------------------------------------------
+  const items = compileItems(project, {
+    stock, original, put, label, key, known, ns, shop: id => key('Shop', id), facts: {quest: storageQuest, variable: id => factVariable(project.id, id)},
+    own: (name, json) => { put('GeneratedEventScripts', name, {}); events.set('TheOregonTrail/Content/Events/' + name + '.json', JSON.stringify(json, null, 2)); },
+  });
   // --- legs and roads ----------------------------------------------------------------------
   const legKeys = legs.map(l => key('Leg', l.id));
   const routeIds = new Map();
@@ -243,10 +252,11 @@ export function compileCampaign(project, stage, cache, ledger) {
   const supplies = [{item: 'Money', count: money}, ...(c.supplies || [])];
   const seenItems = new Set();
   for (const s of supplies) {
-    assert(stock.Items[s.item] && s.item !== 'WagonOx', 'Unknown supply ' + s.item);
+    const item = items.get(s.item) || s.item;
+    assert((items.has(s.item) || stock.Items[s.item]) && s.item !== 'WagonOx', 'Unknown supply ' + s.item);
     assert(!seenItems.has(s.item), 'Duplicate supply ' + s.item); seenItems.add(s.item);
     assert(Number.isInteger(+s.count) && +s.count >= 0 && +s.count <= 9999, 'Supply counts must be 0 to 9999.');
-    if (+s.count) put('ScenarioInventoryItems', inventory + '#' + s.item, {Count: +s.count});
+    if (+s.count) put('ScenarioInventoryItems', inventory + '#' + item, {Count: +s.count});
   }
   const store = c.store ? ids.get(c.store) : null;
   assert(!c.store || (store && project.trail.find(t => t.id === c.store).store?.type !== 'none'), 'The starting store must be a town with a shop.');
@@ -332,7 +342,7 @@ export function compileCampaign(project, stage, cache, ledger) {
     fs.writeFileSync(registry + '.tmp', JSON.stringify(known, null, 2));
     fs.renameSync(registry + '.tmp', registry);
   };
-  return {chained, scenario, visual, legs: legs.map((l, i) => ({...l, key: legKeys[i], startKey: ids.get(l.start), endKey: ids.get(l.end)})), ids, routeIds, finale, out, added, dbfile: DBFILE, csv: CSV, files: [DBFILE, CSV, EVENT_CSV, ...events.keys()], event: eventName, commit};
+  return {chained, scenario, visual, legs: legs.map((l, i) => ({...l, key: legKeys[i], startKey: ids.get(l.start), endKey: ids.get(l.end)})), ids, routeIds, items, finale, out, added, dbfile: DBFILE, csv: CSV, files: [DBFILE, CSV, EVENT_CSV, ...events.keys()], event: eventName, commit};
 }
 
 // Choices the Studio editor offers, read from the same stock tables compileCampaign validates against.

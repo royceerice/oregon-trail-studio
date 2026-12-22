@@ -1,0 +1,371 @@
+{
+ "id": "studio-items-demo",
+ "mode": "campaign",
+ "title": "Things We Carried",
+ "description": "A lab demo of a story with five items of its own.",
+ "campaign": {
+  "start": "willow",
+  "finish": "silver",
+  "year": 1971,
+  "month": "June",
+  "day": 3,
+  "hour": 8,
+  "money": 500,
+  "supplies": [
+   {
+    "item": "Flour",
+    "count": 120
+   },
+   {
+    "item": "ItemClothes",
+    "count": 2
+   },
+   {
+    "item": "own-jerky",
+    "count": 30
+   }
+  ],
+  "wagon": "MurphyTypeWagon",
+  "oxen": 4,
+  "pace": "Steady",
+  "ration": "Filling",
+  "difficulty": "Easy",
+  "store": "willow",
+  "party": [
+   {
+    "name": "Ray",
+    "gender": "M",
+    "class": "Farmer",
+    "trait1": "Wily",
+    "trait2": "Brilliant"
+   },
+   {
+    "name": "Lou",
+    "gender": "F",
+    "class": "Guide",
+    "trait1": "Funny",
+    "trait2": "Heroic"
+   }
+  ],
+  "objective": "Reach Neon City.",
+  "success": "The lights of Neon City.",
+  "card": "S_Main_Journey_SnakeRiver"
+ },
+ "legs": [
+  {
+   "id": "one",
+   "name": "City Limits",
+   "end": "silver",
+   "map": {
+    "towns": {
+     "willow": {
+      "x": 84,
+      "y": 30
+     },
+     "cedar": {
+      "x": 50,
+      "y": 45
+     },
+     "silver": {
+      "x": 18,
+      "y": 52
+     }
+    }
+   }
+  }
+ ],
+ "trail": [
+  {
+   "id": "willow",
+   "name": "Harbor City",
+   "arrival": "The last town with an ocean.",
+   "store": {
+    "type": "standard",
+    "percent": 100,
+    "name": "Highway Supplies"
+   },
+   "scenery": "CT_LakeTahoe"
+  },
+  {
+   "id": "cedar",
+   "name": "Gas Stop",
+   "arrival": "Two pumps and a soda machine.",
+   "store": {
+    "type": "custom",
+    "percent": 200,
+    "stock": [
+     {
+      "item": "Flour",
+      "count": 2
+     }
+    ]
+   },
+   "scenery": "CT_SuttersMill"
+  },
+  {
+   "id": "silver",
+   "name": "Neon City",
+   "arrival": "You see the lights an hour before you arrive.",
+   "store": {
+    "type": "none"
+   },
+   "scenery": "OregonCity"
+  }
+ ],
+ "routes": [
+  {
+   "id": "r1",
+   "from": "willow",
+   "to": "cedar",
+   "miles": 60,
+   "road": "Coast Highway",
+   "scenery": "Desert"
+  },
+  {
+   "id": "r2",
+   "from": "cedar",
+   "to": "silver",
+   "miles": 60,
+   "road": "Desert Highway",
+   "scenery": "40MileDesert"
+  }
+ ],
+ "facts": [
+  {
+   "id": "tonic",
+   "name": "Bottles of tonic"
+  }
+ ],
+ "items": [
+  {
+   "id": "own-flare",
+   "name": "Road flare",
+   "plural": "Road flares",
+   "text": "Burns red for ten minutes. Longer if nobody is watching.",
+   "kind": "thing",
+   "price": 4.5,
+   "stack": 3,
+   "shape": "Box2x1",
+   "art": "demo",
+   "shops": [
+    {
+     "town": "willow",
+     "count": 2
+    },
+    {
+     "town": "cedar",
+     "count": 1
+    }
+   ],
+   "use": {
+    "who": "party",
+    "title": "Light a flare for everyone?",
+    "text": "Everybody likes a flare. Restores 2 Morale to the party.",
+    "stats": [
+     {
+      "stat": "Morale",
+      "value": 2
+     }
+    ],
+    "fact": null
+   }
+  },
+  {
+   "id": "own-tonic",
+   "name": "Mystery tonic",
+   "plural": "Bottles of tonic",
+   "text": "The label says what it cures. The label is wrong.",
+   "kind": "thing",
+   "price": 12,
+   "stack": 2,
+   "looks": "ItemMedLarge",
+   "shops": [
+    {
+     "town": "willow",
+     "count": 3
+    }
+   ],
+   "use": {
+    "who": "one",
+    "title": "Who drinks the tonic?",
+    "text": "Good for the mood, bad for the stomach.",
+    "stats": [
+     {
+      "stat": "Morale",
+      "value": 3
+     },
+     {
+      "stat": "Health",
+      "value": -1
+     }
+    ],
+    "fact": {
+     "fact": "tonic",
+     "op": "add",
+     "value": 1
+    }
+   }
+  },
+  {
+   "id": "own-jerky",
+   "name": "Gas station jerky",
+   "plural": "Gas station jerky",
+   "text": "Older than the car.",
+   "kind": "food",
+   "price": 0.35,
+   "stack": 40,
+   "looks": "ItemHardtack",
+   "trade": true,
+   "shops": [
+    {
+     "town": "willow",
+     "count": 2
+    }
+   ],
+   "use": null
+  },
+  {
+   "id": "own-coin",
+   "name": "Lucky coin",
+   "plural": "Lucky coins",
+   "text": "Heads on both sides.",
+   "kind": "thing",
+   "price": 1,
+   "stack": 1,
+   "shape": "Box1x1",
+   "art": "demo",
+   "safe": true,
+   "shops": [],
+   "use": null
+  },
+  {
+   "id": "own-cooler",
+   "name": "Ice cooler",
+   "plural": "Ice coolers",
+   "text": "Mostly ice.",
+   "kind": "thing",
+   "price": 20,
+   "stack": 1,
+   "shape": "Box1x2",
+   "art": "demo",
+   "shops": [
+    {
+     "town": "cedar",
+     "count": 1
+    }
+   ],
+   "use": {
+    "who": "one",
+    "title": "Who gets the cold drink?",
+    "text": "Restores 3 Stamina.",
+    "stats": [
+     {
+      "stat": "Stamina",
+      "value": 3
+     }
+    ],
+    "fact": null
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "id": "coin",
+   "title": "A coin on the counter",
+   "setup": "Someone left a coin next to the register. It has two heads.",
+   "beat": "one",
+   "options": [
+    {
+     "label": "Pocket it",
+     "to": "flat",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "item",
+       "item": "own-coin",
+       "value": 1
+      }
+     ],
+     "result": "It is warm."
+    },
+    {
+     "label": "Leave it there",
+     "to": "flat",
+     "morale": 0
+    }
+   ]
+  },
+  {
+   "id": "flat",
+   "title": "Smoke ahead",
+   "setup": "A truck has gone off the road. The driver waves with both arms.",
+   "beat": "one",
+   "options": [
+    {
+     "label": "Light a flare",
+     "to": "bet",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "item",
+       "item": "own-flare",
+       "value": -1
+      }
+     ],
+     "result": "The next car slows down in time."
+    },
+    {
+     "label": "Wave back",
+     "to": "bet",
+     "morale": 0
+    }
+   ]
+  },
+  {
+   "id": "bet",
+   "title": "A bet",
+   "setup": "The driver offers a bet. He calls tails.",
+   "beat": "one",
+   "options": [
+    {
+     "label": "Bet the coin",
+     "to": "",
+     "morale": 0,
+     "needs": [
+      {
+       "kind": "item",
+       "item": "own-coin",
+       "op": "atLeast",
+       "value": 1
+      }
+     ],
+     "effects": [
+      {
+       "kind": "money",
+       "value": 40
+      }
+     ],
+     "result": "He looks at the coin for a long time."
+    },
+    {
+     "label": "Drive on",
+     "to": "",
+     "morale": 0,
+     "chance": {
+      "kind": "if",
+      "need": {
+       "kind": "fact",
+       "fact": "tonic",
+       "op": "atLeast",
+       "value": 1
+      },
+      "to": "",
+      "effects": [],
+      "result": "You drive on."
+     },
+     "result": "The tonic makes the road very wide."
+    }
+   ]
+  }
+ ]
+}

@@ -38,12 +38,14 @@ export function weatherNodes(scene, node, page) {
 // project: {id}; sd: the event; node(type, data) and str(text) add a node or a text and return its id;
 // advance(to, next) adds the node that saves the next scene; resume: {Next} after the scene, or {}.
 // Returns option(choice, scene number, choice number) -> a MenuSelect option.
-export function choiceCompiler({project, sd, node, str, advance, resume}) {
+// items: own item id -> its key in the game (own-items.mjs).
+export function choiceCompiler({project, sd, node, str, advance, resume, items = new Map()}) {
+  const itemKey = id => items.get(id) || id;
   const local = name => { sd.Locals = {...sd.Locals, [name]: 0}; return '$' + name; };
   const next = id => id ? {Next: id} : {};
   const fact = id => factVariable(project.id, id);
   const condition = n => {
-    const value = n.kind === 'money' ? ['CountItem', 'Money'] : n.kind === 'item' ? ['CountItem', n.item] : n.kind === 'stat' ? ['GetCharacterStat', n.stat, '$Char1']
+    const value = n.kind === 'money' ? ['CountItem', 'Money'] : n.kind === 'item' ? ['CountItem', itemKey(n.item)] : n.kind === 'stat' ? ['GetCharacterStat', n.stat, '$Char1']
       : n.kind === 'party' ? ['CountGroup', PARTY] : ['GetQuestValue', storageQuest, fact(n.fact)];
     return [COMPARE[n.op], value, n.kind === 'money' ? n.value * 100 : n.value]; // the game counts money in cents
   };
@@ -52,7 +54,7 @@ export function choiceCompiler({project, sd, node, str, advance, resume}) {
   function effect(e, then) {
     switch (e.kind) {
       case 'money': case 'item': {
-        const item = e.kind === 'money' ? 'Money' : e.item, n = e.kind === 'money' ? e.value * 100 : e.value;
+        const item = e.kind === 'money' ? 'Money' : itemKey(e.item), n = e.kind === 'money' ? e.value * 100 : e.value;
         if (n > 0 || !e.upTo) return give(item, n, then);
         return node('IfElse', {Condition: ['GreaterOrEqual', ['CountItem', item], -n], SuccessNext: give(item, n, then), Next: node('SetInventory', {Items: [[item, 0, 'Set']], ...next(then)})});
       }

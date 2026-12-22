@@ -70,13 +70,13 @@ return function(host,{p,show,close}){
   else if(s&&!s.options.length)act(buttons[0],()=>{run.over=true;draw()});
   else buttons.forEach((b,k)=>{
    const {o,i,open}=shown[k];
-   if(!open){b.classList.add('off');b.setAttribute('role','button');b.setAttribute('aria-disabled','true');b.title='Needs '+R.gates(o).map(n=>R.needText(n,p.facts)).join(' and ');return}
+   if(!open){b.classList.add('off');b.setAttribute('role','button');b.setAttribute('aria-disabled','true');b.title='Needs '+R.gates(o).map(n=>R.needText(n,p.facts,R.storyItems(p))).join(' and ');return}
    act(b,()=>{run.steps.push({choice:i,...R.roll(o,w,game)});run.page=true;draw()});
   });
   if(!run.page&&s){
    const shut=shown.filter(x=>!x.open);
    if(s.options.length&&shut.length===shown.length)el(main,'p','Every choice is greyed out. A player would be stuck here.','sp-last').style.color='#ffb37a';
-   for(const {o} of shut)el(main,'p','Greyed out: “'+o.label+'” needs '+R.gates(o).map(n=>R.needText(n,p.facts)).join(' and ')+'.','sp-last');
+   for(const {o} of shut)el(main,'p','Greyed out: “'+o.label+'” needs '+R.gates(o).map(n=>R.needText(n,p.facts,R.storyItems(p))).join(' and ')+'.','sp-last');
   }
   if(last){
    const line=el(main,'p',null,'sp-last'),c=last.option.chance;
@@ -84,12 +84,12 @@ return function(host,{p,show,close}){
    // Who really left or came back: a named person can be away already.
    const moved=[...w.moved];
    const parts=way.effects.map(e=>{
-    if(e.kind!=='leave'&&e.kind!=='return')return R.effectText(e,p.facts);
+    if(e.kind!=='leave'&&e.kind!=='return')return R.effectText(e,p.facts,[],R.storyItems(p));
     const i=moved.shift(),leaves=e.kind==='leave',who=names[i??e.person-1];
     return i!=null?who+(leaves?' leaves':' comes back'):who?who+(leaves?' was away already':' was not away'):leaves?'nobody is left to leave':'nobody was away';
    });
    if(way.morale)parts.unshift((way.morale>0?'+':'−')+Math.abs(way.morale)+' Morale');
-   line.append((c?' · '+R.chanceText(c,p.facts)+': '+(last.step.failed?(c.kind==='if'?'no':'it did not work'):(c.kind==='if'?'yes':'it worked')):'')+' · '+(parts.join(', ')||'nothing changed'));
+   line.append((c?' · '+R.chanceText(c,p.facts,R.storyItems(p))+': '+(last.step.failed?(c.kind==='if'?'no':'it did not work'):(c.kind==='if'?'yes':'it worked')):'')+' · '+(parts.join(', ')||'nothing changed'));
    // Luck is only a roll of the dice: look at the other way without starting over.
    if(c&&c.kind!=='if')button(line,'See it go the other way',()=>{last.step.failed=!last.step.failed;run.page=true;draw()});
   }
@@ -98,7 +98,7 @@ return function(host,{p,show,close}){
   const was=last?at(run.steps.slice(0,-1)).world:w;
   const table=(title,rows)=>{if(!rows.length)return;el(side,'h5',title);const dl=el(side,'dl');for(const [k,v,old] of rows){const cls=v!==old?'new':v===0?'zero':'';el(dl,'dt',k,cls);el(dl,'dd',String(v),cls)}};
   if((p.facts||[]).length)table('The story remembers',p.facts.map(f=>[f.name,w.facts[f.id]||0,was.facts[f.id]||0]));
-  table('The party has',[['Money','$'+w.money,'$'+was.money],...Object.keys({...was.items,...w.items}).filter(k=>w.items[k]||was.items[k]).map(k=>[R.ITEMS[k]||k,w.items[k]||0,was.items[k]||0]),
+  table('The party has',[['Money','$'+w.money,'$'+was.money],...Object.keys({...was.items,...w.items}).filter(k=>w.items[k]||was.items[k]).map(k=>[R.itemName(k,R.storyItems(p))||k,w.items[k]||0,was.items[k]||0]),
    ...asked().map(k=>['Leader’s '+k,w.chars[0][k],was.chars[0][k]]),
    ...(w.wagon||was.wagon?[['Damaged wagon parts',w.wagon,was.wagon]]:[]),...(w.hours?[['Hours spent',w.hours,was.hours]]:[])]);
   el(side,'h5','Party');const who=el(side,'p');who.style.margin='0 0 12px';

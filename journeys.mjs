@@ -5,7 +5,7 @@ import path from 'path';
 import {createHash} from 'crypto';
 import {UNIVERSAL_EVENT_TAGS} from './relationships.mjs';
 import {choiceCompiler,weatherNodes} from './scene-effects.mjs';
-import {factProblems,partyOf,sceneProblems,targets} from './public/scene-rules.mjs';
+import {factProblems,partyOf,sceneProblems,storyItems,targets} from './public/scene-rules.mjs';
 
 export function selected(base){
   const file=path.join(base,'active-journey.json');
@@ -24,7 +24,7 @@ export function validate(p){
     for(const o of s.options){
       if(!o.label?.trim() || !Number.isInteger(o.morale) || Math.abs(o.morale)>2 || targets(o).some(to=>to!==''&&!ids.has(to))) throw Error('Check choices in '+s.title);
     }
-    const bad=sceneProblems(s,facts,partyOf(p));
+    const bad=sceneProblems(s,facts,partyOf(p),storyItems(p));
     if(bad.length) throw Error((s.title||'A scene')+': '+bad[0]);
   }
   const seen=new Set(), done=new Set();

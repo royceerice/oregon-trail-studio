@@ -113,6 +113,7 @@ const css=document.createElement('style');css.textContent=`
 // The check runs often, so it leaves out pictures (they are checked when staging).
 function withoutPictures(a){
  const b=structuredClone({...a,campaign:{...a.campaign,cardArt:undefined}});
+ for(const it of b.items||[])if(it.art)delete it.art.pixels;
  for(const leg of b.legs||[]){if(leg.map){delete leg.map.pixels;for(const pin of Object.values(leg.map.towns||{}))delete pin.art}}
  return b
 }
@@ -269,6 +270,9 @@ function editor(host,ui){
  if(!a.scenes.length)button(tale,'＋ Start a story',()=>{a.scenes.push({id:ui.uid(),title:'Breaking camp',setup:'Write what the party sees this morning.',beat:a.legs[0]?.id||'',stop:'',location:'',options:[{label:'Set out',to:'',morale:0}]});mark();render()},'primary');
  else storyBoard(tale,{p:a,uid:ui.uid,mark,render,toast:ui.toast||(m=>console.log(m)),before:ui.before,goTab:t=>host.querySelector('[data-section="'+t+'"]')?.scrollIntoView({behavior:'smooth'})});
 
+ const things=sheet(host);things.dataset.section='Items';
+ itemsEditor(things,{p:a,ui,catalog});
+
  const card=sheet(host);
  el(card,'h3','Journey card');
  let f=fields(card);
@@ -320,7 +324,7 @@ function editor(host,ui){
  el(sup,'h3','Starting supplies');
  c.supplies.forEach((s,i)=>{
   const row=fields(sup);
-  field(row,s,'item','Item',catalog.items.map(x=>[x.id,x.label+' · '+x.type]));
+  field(row,s,'item','Item',[...sceneRules.storyItems(a).map(x=>[x.id,x.name+' · this story']),...catalog.items.map(x=>[x.id,x.label+' · '+x.type])]);
   field(row,s,'count','Count');
   button(row,'Remove',()=>{c.supplies.splice(i,1);mark();render()});
  });

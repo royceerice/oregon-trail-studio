@@ -38,10 +38,11 @@ const remove=(row,fn)=>{const b=el(row,'button','✕','cp-x');b.type='button';b.
 const pairs=o=>Object.entries(o);
 
 function panel(host,x){
- const R=window.sceneRules,{p,s,o,k,snapshot,refresh,redraw}=x,facts=()=>p.facts||[];
+ const R=window.sceneRules,{p,s,o,k,snapshot,refresh,redraw}=x,facts=()=>p.facts||[],own=()=>R.storyItems(p);
+ const itemList=id=>[...(R.itemName(id,own())?[]:[[id,'Choose an item…']]),...own().map(i=>[i.id,(i.name||'(no name)')+' · this story']),...pairs(R.ITEMS)];
  const id=s.id+'#'+k,box=el(host,'details',null,'cp'),head=el(box,'summary');
  box.open=open.has(id);head.onclick=()=>box.open?open.delete(id):open.add(id); // before the click opens or closes it
- const title=()=>{head.replaceChildren('What it does ');el(head,'small',R.choiceText(o,facts(),R.partyOf(p))||'· nothing beyond morale yet')};
+ const title=()=>{head.replaceChildren('What it does ');el(head,'small',R.choiceText(o,facts(),R.partyOf(p),own())||'· nothing beyond morale yet')};
  title();
  const edit=fn=>v=>{snapshot();fn(v);title();refresh()};      // a value
  const shape=fn=>v=>{snapshot();fn(v);redraw()};               // adds, removes or changes controls
@@ -72,7 +73,7 @@ function panel(host,x){
    const row=el(host,'div',null,'cp-row');
    select(row,e.kind,pairs(R.EFFECT_KINDS),shape(v=>{list[i]=R.newEffect(v,facts())}),'Effect');
    if(e.kind==='money'){signed(row,e,['gains $','loses $']);amount(row,e,R.LIMITS.money)}
-   if(e.kind==='item'){signed(row,e,['gains','loses']);amount(row,e,R.LIMITS.item);select(row,e.item,pairs(R.ITEMS),edit(v=>{e.item=v}),'Item')}
+   if(e.kind==='item'){signed(row,e,['gains','loses']);amount(row,e,R.LIMITS.item);select(row,e.item,itemList(e.item),edit(v=>{e.item=v}),'Item')}
    if((e.kind==='money'||e.kind==='item')&&e.value<0){
     const l=el(row,'label'),c=el(l,'input');c.type='checkbox';c.checked=!!e.upTo;l.append('or all they have');
     c.onchange=shape(()=>{if(c.checked)e.upTo=true;else delete e.upTo});
@@ -87,7 +88,7 @@ function panel(host,x){
   if(list.length<R.LIMITS.effects)select(el(host,'div',null,'cp-row'),'',[['','＋ Add an effect…'],...pairs(R.EFFECT_KINDS)],shape(v=>{if(v){list.push(R.newEffect(v,facts()));store(list)}}),'Add an effect');
  }
  function need(row,n){
-  if(n.kind==='item')select(row,n.item,pairs(R.ITEMS),edit(v=>{n.item=v}),'Item');
+  if(n.kind==='item')select(row,n.item,itemList(n.item),edit(v=>{n.item=v}),'Item');
   if(n.kind==='stat')select(row,n.stat,pairs(R.STATS),edit(v=>{n.stat=v}),'Stat');
   if(n.kind==='fact')factPick(row,n);
   select(row,n.op,[['atLeast','at least'],['below','less than'],...(n.kind==='money'||n.kind==='stat'?[]:[['is','exactly']])],edit(v=>{n.op=v}),'Compare');
@@ -131,7 +132,7 @@ function panel(host,x){
  });
  if(needs.length<R.LIMITS.needs)select(el(box,'div',null,'cp-row'),'',[['','＋ Add a requirement…'],...pairs(R.NEED_KINDS)],shape(v=>{if(v)(o.needs??=[]).push(R.newNeed(v,facts()))}),'Add a requirement');
  const paid=R.costs(o);
- if(paid.length)el(box,'p','Because of what it can cost, it also needs '+paid.map(n=>R.needText(n,facts())).join(' and ')+'.','cp-note');
+ if(paid.length)el(box,'p','Because of what it can cost, it also needs '+paid.map(n=>R.needText(n,facts(),own())).join(' and ')+'.','cp-note');
  if(R.gates(o).length){
   const l=el(el(box,'div',null,'cp-row'),'label'),b=el(l,'input');b.type='checkbox';b.checked=!!o.hide;l.append('Hide it from players who cannot choose it (otherwise it is greyed out)');
   b.onchange=edit(()=>{if(b.checked)o.hide=true;else delete o.hide});

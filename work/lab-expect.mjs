@@ -5,6 +5,7 @@ import path from 'node:path';
 import {readPackage, dataTableRows, simplify} from '../map-asset.mjs';
 import {demoCardArt, demoMarkerArt} from './campaign-card-demo.mjs';
 import {downstream} from '../campaign-story.mjs';
+import {artSize} from '../public/item-rules.mjs';
 
 const STOCK_DB = 'cache/extracted/TheOregonTrail/Content/DB/GameDB.json';
 const MARKER_TABLE = 'TheOregonTrail/Content/DataTables/DT_LegLocationVisuals';
@@ -48,9 +49,21 @@ export function mapExpect(project, branch, map, pack) {
 }
 
 // --- native campaign (work/test-campaign.ps1, campaign-verify.mjs) -----------------------------
+// A demo picture for an own item: a striped tag that fills its place in the bag, a colour per item.
+export function demoItemArt(it) {
+  const {width: w, height: h} = artSize(it.shape), px = Buffer.alloc(w * h * 4), hue = [...it.id].reduce((n, c) => n * 31 + c.charCodeAt(0) >>> 0, 7);
+  const main = [[220, 60, 40], [40, 130, 220], [240, 180, 40], [60, 170, 90]][hue % 4];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const edge = Math.min(x, y, w - 1 - x, h - 1 - y);
+    if (edge < 6) continue;
+    px.set([...(edge < 10 ? [40, 25, 20] : (x + y >> 4) % 2 ? main : [250, 245, 230]), 255], (y * w + x) * 4);
+  }
+  return {width: w, height: h, pixels: px.toString('base64')};
+}
 // Swap the lab-only "demo" picture placeholders for generated pictures.
 export function prepareCampaign(project) {
   if (project.campaign.cardArt === 'demo') project.campaign.cardArt = demoCardArt();
+  for (const it of project.items || []) if (it.art === 'demo') it.art = demoItemArt(it);
   for (const leg of project.legs) for (const pin of Object.values(leg.map?.towns || {})) if (pin.art === 'demo') pin.art = demoMarkerArt();
   return project;
 }
@@ -73,7 +86,7 @@ export function campaignExpect(project, camp, assets, stage) {
     // carry the wagon past the arrival step, where the game saves.
     saveroads: project.routes.filter(r => r.to === saveTown).map(r => camp.routeIds.get(r.id)).join(','),
     legs: camp.legs.map(l => l.key).join(','), legvisuals: camp.legs.map(l => project.legs[l.index].visual || l.key).join(','),
-    party: (c.party || []).map(p => p.name).join(','), supplies: (c.supplies || []).map(s => s.item + ':' + (+s.count + bonus(s.item))).join(','),
+    party: (c.party || []).map(p => p.name).join(','), supplies: (c.supplies || []).map(s => (camp.items.get(s.item) || s.item) + ':' + (+s.count + bonus(s.item))).join(','),
     wagon: c.wagon, title: project.title, towns: project.trail.map(t => camp.ids.get(t.id) + ':' + t.name).join(';'), maps: assets ? 'yes' : 'no',
     ...(assets ? {legtowns: assets.summary.legs.map(x => x.order.join('|')).join(';'), curved: assets.summary.legs.flatMap(x => x.curved).join(','), card: c.cardArt ? 'S_StudioCard_' + camp.scenario : c.card || '', portraits: (c.party || []).map(p => 'S_Common_ButtonIcon_' + p.class + '_' + (p.gender === 'F' ? 'Female' : 'Male') + '_01').join(',')} : {}),
   };

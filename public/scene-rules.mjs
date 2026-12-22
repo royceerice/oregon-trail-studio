@@ -17,6 +17,7 @@
 //           dead, already away or leading the party by now, or one who should return is not away.
 //         {kind:'fact', fact, op:'set'|'add', value}
 // need:   {kind:'money'|'item'|'stat'|'party'|'fact', ..., op:'atLeast'|'below'|'is', value}
+// item is one of ITEMS or the id of one of the campaign's own items (item-rules.mjs); own, below, is that list.
 // Facts are the project's own remembered numbers, p.facts=[{id,name}], 0 until something sets them.
 export const STATS={Health:'Health',Morale:'Morale',Stamina:'Stamina',Hygiene:'Hygiene',Composure:'Composure',Attitude:'Attitude',Loyalty:'Loyalty',Wit:'Wit',Wayfinding:'Wayfinding',Shooting:'Shooting',Medical:'Medical',Carpentry:'Carpentry'};
 export const SKILLS=['Wit','Composure','Attitude','Loyalty','Wayfinding','Shooting','Medical','Carpentry'];
@@ -61,6 +62,8 @@ export function costs(o){
 export const gates=o=>[...(o.needs||[]),...costs(o)];
 
 const whole=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
+export const storyItems=p=>p?.mode==='campaign'&&Array.isArray(p.items)?p.items:[];
+export const itemName=(id,own=[])=>Object.hasOwn(ITEMS,id)?ITEMS[id]:own.find(i=>i.id===id)?.name||'';
 const factOk=(id,facts)=>facts.some(f=>f.id===id);
 // The travelers a story can name: a campaign's fixed party. Otherwise the player makes the party.
 export const partyOf=p=>p?.mode==='campaign'&&p.campaign?.party||[];
@@ -78,11 +81,11 @@ export function personRemoved(scenes,place){
  for(const s of scenes||[])for(const o of s.options)for(const x of outcomes(o))for(const e of x.effects)
   if(e.person===place)e.person=0;else if(e.person>place)e.person--;
 }
-function effectProblem(e,facts,party){
+function effectProblem(e,facts,party,own){
  const L=LIMITS;
  switch(e?.kind){
   case 'money':return whole(e.value,-L.money,L.money)&&e.value?'':'Money changes are 1 to '+L.money+' whole dollars.';
-  case 'item':return !Object.hasOwn(ITEMS,e.item)?'Choose an item.':whole(e.value,-L.item,L.item)&&e.value?'':'Item changes are 1 to '+L.item+'.';
+  case 'item':return !itemName(e.item,own)?'Choose an item.':whole(e.value,-L.item,L.item)&&e.value?'':'Item changes are 1 to '+L.item+'.';
   case 'stat':return !Object.hasOwn(STATS,e.stat)||!Object.hasOwn(WHO,e.who)?'Choose a stat and who it is for.':whole(e.value,-L.stat,L.stat)&&e.value?'':'Stat changes are 1 to '+L.stat+'.';
   case 'time':return whole(e.value,1,L.time)?'':'Let 1 to '+L.time+' hours pass.';
   case 'wagon':return whole(e.value,-L.wagon,L.wagon)&&e.value?'':'Wagon changes are 1 to '+L.wagon+' parts.';
@@ -91,12 +94,12 @@ function effectProblem(e,facts,party){
   default:return 'Unknown effect.';
  }
 }
-export function needProblem(n,facts=[]){
+export function needProblem(n,facts=[],own=[]){
  const L=LIMITS;
  if(!['atLeast','below','is'].includes(n?.op))return 'Choose how to compare.';
  switch(n.kind){
   case 'money':return whole(n.value,0,L.money)?'':'Money needs are 0 to '+L.money+' dollars.';
-  case 'item':return Object.hasOwn(ITEMS,n.item)&&whole(n.value,0,L.item)?'':'Choose an item and a number.';
+  case 'item':return itemName(n.item,own)&&whole(n.value,0,L.item)?'':'Choose an item and a number.';
   case 'stat':return n.op==='is'?'Compare a stat with at least or less than: moods hold fractions in the game.':Object.hasOwn(STATS,n.stat)&&whole(n.value,0,L.stat)?'':'Stat needs are 0 to '+L.stat+'.';
   case 'party':return whole(n.value,1,4)?'':'Party needs are 1 to 4 people.';
   case 'fact':return !factOk(n.fact,facts)?'Choose something remembered.':whole(n.value,-L.fact,L.fact)?'':'Remembered numbers are -'+L.fact+' to '+L.fact+'.';
@@ -104,29 +107,29 @@ export function needProblem(n,facts=[]){
  }
 }
 // Everything wrong with one choice, except where its links lead (the callers check those).
-export function choiceProblems(o,facts=[],party=[]){
+export function choiceProblems(o,facts=[],party=[],own=[]){
  const out=[],L=LIMITS;
  if(!o.label?.trim())out.push('Give every choice a label.');
  if(!whole(o.morale??0,-2,2))out.push('Morale is -2 to 2.');
  for(const x of outcomes(o)){
   if(!Array.isArray(x.effects)||x.effects.length>L.effects)out.push('Use at most '+L.effects+' effects per outcome.');
-  else for(const e of x.effects){const m=effectProblem(e,facts,party);if(m)out.push(m)}
+  else for(const e of x.effects){const m=effectProblem(e,facts,party,own);if(m)out.push(m)}
   if(typeof x.result!=='string'||x.result.length>L.result)out.push('Keep the text after a choice under '+L.result+' letters.');
  }
  if(o.needs!=null&&(!Array.isArray(o.needs)||o.needs.length>L.needs))out.push('Use at most '+L.needs+' requirements.');
- else for(const n of o.needs||[]){const m=needProblem(n,facts);if(m)out.push(m)}
+ else for(const n of o.needs||[]){const m=needProblem(n,facts,own);if(m)out.push(m)}
  const c=o.chance;
  if(c){
   if(c.kind==='luck'){if(!whole(c.percent,1,99))out.push('Luck is 1 to 99 percent.')}
   else if(c.kind==='skill'){if(!SKILLS.includes(c.stat)||!Object.hasOwn(TESTED,c.who)||!Object.hasOwn(DIFFICULTY,c.difficulty))out.push('Complete the skill check.')}
-  else if(c.kind==='if'){const m=needProblem(c.need,facts);if(m)out.push(m)}
+  else if(c.kind==='if'){const m=needProblem(c.need,facts,own);if(m)out.push(m)}
   else out.push('Unknown kind of chance.');
  }
  return [...new Set(out)];
 }
 // The same for a whole scene: with every choice locked the player would be stuck.
-export function sceneProblems(s,facts=[],party=[]){
- const out=s.options.flatMap(o=>choiceProblems(o,facts,party));
+export function sceneProblems(s,facts=[],party=[],own=[]){
+ const out=s.options.flatMap(o=>choiceProblems(o,facts,party,own));
  if(s.weather&&!Object.hasOwn(WEATHER,s.weather))out.push('Choose the weather from the list.');
  if(s.options.length&&s.options.every(o=>gates(o).length))out.push('Every choice needs something. Leave one open to everyone, or let a cost take “what they have”.');
  return [...new Set(out)];
@@ -145,10 +148,10 @@ export function factProblems(facts){
 // ---- words ----------------------------------------------------------------------------------------
 const sign=v=>(v>0?'+':'−')+Math.abs(v);
 const factName=(id,facts)=>facts.find(f=>f.id===id)?.name||'?';
-export function effectText(e,facts=[],party=[]){
+export function effectText(e,facts=[],party=[],own=[]){
  switch(e.kind){
   case 'money':return (e.value>0?'+':'−')+'$'+Math.abs(e.value)+(e.upTo&&e.value<0?' (or all they have)':'');
-  case 'item':return sign(e.value)+' '+(ITEMS[e.item]||'?')+(e.upTo&&e.value<0?' (or all they have)':'');
+  case 'item':return sign(e.value)+' '+(itemName(e.item,own)||'?')+(e.upTo&&e.value<0?' (or all they have)':'');
   case 'stat':return sign(e.value)+' '+(STATS[e.stat]||'?')+(e.who==='leader'?'':', '+WHO[e.who]);
   case 'time':return e.value+' hour'+(e.value===1?'':'s')+' pass';
   case 'wagon':return (e.value<0?'damages ':'repairs ')+Math.abs(e.value)+' wagon part'+(Math.abs(e.value)===1?'':'s');
@@ -158,27 +161,27 @@ export function effectText(e,facts=[],party=[]){
  }
  return '?';
 }
-export function needText(n,facts=[]){
+export function needText(n,facts=[],own=[]){
  const v=n.op==='atLeast'?'at least '+n.value:n.op==='below'?'less than '+n.value:'exactly '+n.value;
  switch(n.kind){
   case 'money':return v.replace(/(\d+)$/,'$$$1');
-  case 'item':return v+' '+(ITEMS[n.item]||'?');
+  case 'item':return v+' '+(itemName(n.item,own)||'?');
   case 'stat':return 'leader’s '+(STATS[n.stat]||'?')+' '+v;
   case 'party':return v+' in the party';
   case 'fact':return factName(n.fact,facts)+' '+v;
  }
  return '?';
 }
-export function chanceText(c,facts=[]){
- return c.kind==='luck'?c.percent+'% luck':c.kind==='skill'?c.stat+' check, '+(DIFFICULTY[c.difficulty]||'?')+', '+(TESTED[c.who]||'?'):'if '+needText(c.need,facts);
+export function chanceText(c,facts=[],own=[]){
+ return c.kind==='luck'?c.percent+'% luck':c.kind==='skill'?c.stat+' check, '+(DIFFICULTY[c.difficulty]||'?')+', '+(TESTED[c.who]||'?'):'if '+needText(c.need,facts,own);
 }
 // One short line for cards and previews: what a player should know about a choice.
-export function choiceText(o,facts=[],party=[]){
+export function choiceText(o,facts=[],party=[],own=[]){
  const parts=[];
- if(o.needs?.length)parts.push('needs '+o.needs.map(n=>needText(n,facts)).join(' and '));
- if(o.chance)parts.push(chanceText(o.chance,facts));
- if(o.effects?.length)parts.push(o.effects.map(e=>effectText(e,facts,party)).join(', '));
- if(o.chance?.effects?.length)parts.push('else '+o.chance.effects.map(e=>effectText(e,facts,party)).join(', '));
+ if(o.needs?.length)parts.push('needs '+o.needs.map(n=>needText(n,facts,own)).join(' and '));
+ if(o.chance)parts.push(chanceText(o.chance,facts,own));
+ if(o.effects?.length)parts.push(o.effects.map(e=>effectText(e,facts,party,own)).join(', '));
+ if(o.chance?.effects?.length)parts.push('else '+o.chance.effects.map(e=>effectText(e,facts,party,own)).join(', '));
  return parts.join(' · ');
 }
 // ---- play -----------------------------------------------------------------------------------------
@@ -261,4 +264,4 @@ export function playStory(p,steps,start){
  }
  return {world:w,scene,done};
 }
-if(typeof window!=='undefined')window.sceneRules={WEATHER,STATS,SKILLS,WHO,TESTED,DIFFICULTY,ITEMS,LIMITS,EFFECT_KINDS,NEED_KINDS,ANYONE,partyOf,personName,personRemoved,newEffect,newNeed,newChance,outcomes,targets,relink,costs,gates,needProblem,choiceProblems,sceneProblems,factProblems,effectText,needText,chanceText,choiceText,allowed,playStart,roll,playStory};
+if(typeof window!=='undefined')window.sceneRules={WEATHER,STATS,SKILLS,WHO,TESTED,DIFFICULTY,ITEMS,LIMITS,EFFECT_KINDS,NEED_KINDS,ANYONE,storyItems,itemName,partyOf,personName,personRemoved,newEffect,newNeed,newChance,outcomes,targets,relink,costs,gates,needProblem,choiceProblems,sceneProblems,factProblems,effectText,needText,chanceText,choiceText,allowed,playStart,roll,playStory};

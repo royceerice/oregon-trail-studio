@@ -191,7 +191,7 @@ function storyBoard(host,ui){
   const out=new Map(),add=(s,m)=>{if(!out.has(s.id))out.set(s.id,[]);out.get(s.id).push(m)};
   for(const s of p.scenes){
    if(!s.setup?.trim())add(s,'Write what happens in this scene.');
-   for(const m of R.sceneProblems(s,p.facts||[],R.partyOf(p)))add(s,m);
+   for(const m of R.sceneProblems(s,p.facts||[],R.partyOf(p),R.storyItems(p)))add(s,m);
    if(s.options.some(o=>R.targets(o).some(to=>to&&!scene(to))))add(s,'A choice leads to a scene that was deleted.');
   }
   const seen=new Set(),visit=s=>{if(!s||seen.has(s.id))return;seen.add(s.id);for(const o of s.options)for(const to of R.targets(o))if(to)visit(scene(to))};
@@ -326,7 +326,7 @@ function storyBoard(host,ui){
      const d=h(other,'i','sb-dot'+(to?'':' end'));d.dataset.k=k;d.dataset.other='1';
      d.title=to?'Then leads to '+(scene(to)?.title||'?')+' · drag to relink':'Then ends the journey · drag to a scene to link';
     }
-    const does=R.choiceText(o,p.facts,R.partyOf(p));if(does)h(n,'div','sb-does',does);
+    const does=R.choiceText(o,p.facts,R.partyOf(p),R.storyItems(p));if(does)h(n,'div','sb-does',does);
    });
    if(!s.options.length)h(n,'div','sb-port ends','No choices · the journey ends');
    if(s.options.length<4)btn(n,'＋ Choice',()=>{snapshot();s.options.push({label:'Continue',to:'',morale:0});state.sel={pid:p.id,kind:'scene',id:s.id};changed()},'sb-more');

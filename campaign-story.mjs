@@ -33,6 +33,7 @@ import {validate} from './journeys.mjs';
 import {journeySlot, storageQuest} from './save-state.mjs';
 import {UNIVERSAL_EVENT_TAGS} from './relationships.mjs';
 import {choiceCompiler, weatherNodes, FACT} from './scene-effects.mjs';
+import {USE_EVENT} from './own-items.mjs';
 
 export const EVENT = 'TheOregonTrail/Content/Events/Trigger/E_StartDay.json';
 export const DBFILE = 'TheOregonTrail/Content/DB/GameDB.json';
@@ -81,9 +82,17 @@ export function registerFacts(root) {
   if (!fs.existsSync(daily)) return 0;
   const sd = JSON.parse(fs.readFileSync(daily, 'utf8')), used = new Set();
   JSON.stringify(sd.Nodes, (k, v) => { if (typeof v === 'string' && FACT.test(v)) used.add(v); return v; });
+  // Using a story's own item can be remembered too (own-items.mjs). Those events are not part of the
+  // quest, so they name it, and only now is it known which quest that is.
+  const dir = path.join(root, path.dirname(DBFILE), '..', 'Events'), uses = [];
+  for (const f of fs.readdirSync(dir).filter(f => USE_EVENT.test(f))) {
+    const text = fs.readFileSync(path.join(dir, f), 'utf8'), found = [...text.matchAll(/"(StudioFact[0-9a-f]{12})"/g)].map(m => m[1]);
+    if (found.length) { for (const v of found) used.add(v); uses.push([path.join(dir, f), text]); }
+  }
   if (!used.size) return 0;
   const file = path.join(root, DBFILE);
   assert(sd.Quest !== storageQuest && fs.existsSync(file), 'Remembered facts need the story quest.');
+  for (const [f, text] of uses) fs.writeFileSync(f, text.split(JSON.stringify(storageQuest)).join(JSON.stringify(sd.Quest)));
   const raw = fs.readFileSync(file, 'utf8');
   fs.writeFileSync(file, appendRows(raw, JSON.parse(raw), {QuestVariables: Object.fromEntries([...used].sort().map(v => [sd.Quest + '#' + v, {}]))}));
   return used.size;
@@ -175,7 +184,7 @@ export function compileCampaignStory(project, stage, cache, camp) {
   };
   // In this campaign's runs the morning ends after its scenes.
   const advance = (to, then) => node('SetQuestVariable', {QuestVariable: journeySlot, SetDataFunc: to ? states.get(to) : stateFor('finished'), ...(then ? {Next: then} : {})});
-  const option = choiceCompiler({project, sd, node, str, advance, resume: {}});
+  const option = choiceCompiler({project, sd, node, str, advance, resume: {}, items: camp.items});
   let next = {};
   for (const s of [...scenes].reverse()) {
     const Text = str([town(s.stop)?.name || s.location, s.title, s.setup].filter(Boolean).join('\n'));
