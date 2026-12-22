@@ -606,3 +606,14 @@ No code changed. New: [docs/stories/](docs/stories/README.md), one outline per s
 - **Checked offline only.** A throwaway script turned each outline into a campaign project. All eight pass `campaignLegs`, `compileCampaign` and `compileCampaignStory`, and 20,000 random plays of each reach every choice and every ending. Nothing was run in the game.
 - **Missing from the gameplan, found while writing:** choosing which traveler leaves or comes back (Vegas Vacation, Blow, The Last Full Tank), a new traveler name halfway (The Long Way North), and jumping the calendar by years (Blow).
 - Five engine facts that shape stories were added to [docs/FINDINGS.md](docs/FINDINGS.md).
+
+## Session 11: the eight outlines became full scripts (Claude, 2026-12-21)
+
+No code changed. Every file in [docs/stories/](docs/stories/README.md) was rewritten. Each now has a theme, a voice for every person, narration and dialogue, a written result for every choice (both ways where there are two), side scenes that only some players see, five endings and a drawn story map. Together: 295 scenes, 778 choices, 40 endings, about 61,000 words of game text.
+
+- **Checked offline only.** All eight pass `campaignLegs`, `compileCampaign` and `compileCampaignStory`. In 20,000 random plays of each, nobody got stuck and every choice came up with both results. Every ending can be reached by aiming at it. Nothing was run in the game.
+- Also checked: page, result and button lengths, miles per scene, scenes in the order of the towns, and no remembered number that is never changed or never tested.
+- **Rule 10 in the stories index is new:** the text cannot know what the player did earlier unless the choice tests for it. Several scenes broke this and were fixed by reading them through. No tool checks it.
+- Changed on purpose since the outlines: Blow lost its flying minigame (it made the smuggling the fun part), the EuroTrip duel is now standing still, its ship leaves from a harbor instead of an airport, and its name for sharing is "Dear Max".
+- **Still missing for these stories:** a way to read a script into the Studio, and choosing which traveler leaves or comes back.
+- The page lengths of the game's own events are in [docs/FINDINGS.md](docs/FINDINGS.md).

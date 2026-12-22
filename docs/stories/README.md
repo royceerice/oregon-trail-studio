@@ -1,57 +1,71 @@
-# Story outlines
+# Story scripts
 
-One outline for each of the eight stories in the [game plan](../GAMEPLAN.md#the-eight-stories): party, route, chapters, scenes with their choices, missions, minigames, items, pictures and endings. They are drafts for the owner to change.
+One full script for each of the eight stories in the [game plan](../GAMEPLAN.md#the-eight-stories): what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
 
 ## The eight, in suggested build order
 
-| # | Story | Chapters | Scenes | Why here |
-|---|---|---|---|---|
-| 1 | [Fear and Loathing](fear-and-loathing.md) | 5 | 24 | The test story. Two people, one car, one desert |
-| 2 | [Vegas Vacation](vegas-vacation.md) | 5 | 25 | Reuses Las Vegas and the desert, adds the casino games |
-| 3 | [Beavis and Butt-Head](beavis-and-butt-head.md) | 5 | 23 | Reuses Las Vegas, the dam and the slot machine |
-| 4 | [Salt and Silver](salt-and-silver.md) (Supernatural style) | 6 | 25 | Separate cases, so it can grow one town at a time. First use of hunting |
-| 5 | [The Last Full Tank](the-last-full-tank.md) (Mad Max style) | 5 | 22 | Needs fuel as an item, and chases |
-| 6 | [EuroTrip](eurotrip.md) | 6 | 24 | Simple rules, but the most new pictures: seven cities |
-| 7 | [The Long Way North](the-long-way-north.md) (Road 96 style) | 5 | 25 | Best once scenes can come in a random order |
-| 8 | [Blow](blow.md) | 6 | 28 | The longest, and based on real people. It needs the most care |
+| # | Story | Chapters | Scenes | Choices | Why here |
+|---|---|---|---|---|---|
+| 1 | [Fear and Loathing](fear-and-loathing.md) | 5 | 37 | 99 | The test story. Two people, one car, one desert |
+| 2 | [Vegas Vacation](vegas-vacation.md) | 5 | 33 | 83 | Reuses Las Vegas and the desert, adds the casino games |
+| 3 | [Beavis and Butt-Head](beavis-and-butt-head.md) | 5 | 35 | 87 | Reuses Las Vegas, the dam and the slot machine |
+| 4 | [Salt and Silver](salt-and-silver.md) (Supernatural style) | 6 | 39 | 98 | Separate cases, so it can grow one town at a time. First use of hunting |
+| 5 | [The Last Full Tank](the-last-full-tank.md) (Mad Max style) | 5 | 31 | 83 | Needs fuel as an item, and chases |
+| 6 | [EuroTrip](eurotrip.md) | 6 | 41 | 111 | Simple rules, but the most new pictures: seven cities |
+| 7 | [The Long Way North](the-long-way-north.md) (Road 96 style) | 5 | 42 | 119 | Best once scenes can come in a random order |
+| 8 | [Blow](blow.md) | 6 | 37 | 98 | The longest road, and based on real people. It needs the most care |
+
+Scenes include the endings: five in every story. Together that is 295 scenes, 778 choices and about 61,000 words of game text. One play of a story shows 24 to 32 scenes at most, so nobody sees all of it the first time.
 
 The three "style" stories are original, with their own names and worlds.
 
-## How to read an outline
+## How to read a script
+
+Each file starts with the plan (setup, what the story is about, voices, what it remembers, big branches, missions, route) and a **story map**, a drawing of every scene and every way between them. Then come the chapters.
 
 A scene looks like this:
 
 > **2.1 Check-in** · Las Vegas Strip
-> The line at the desk is long. The clerk's face keeps changing.
-> - **Hold it together.** Composure check: Morale +1; otherwise *Haze* +1, *Angry hotel* +1
-> - **Tip the bellhop to do it.** −$20
+> The line at the desk is long. "Name?" says the clerk. It is the hardest question anyone has asked you in days.
+> - **Say your own name. Slowly.** Composure check: Morale +1; otherwise *Haze* +1
+>   - Works: "Duke," you say, and it sounds right.
+>   - Fails: You hear yourself say "Yes". She waits.
+> - **Tip the bellhop to be you.** −$20 → 2.2a
+>   - He does a fine job. He even limps a little.
 
-It has a number, a title, the town where it waits, the text, and up to four choices with what each one does. These are the same parts the Studio's Story map asks for.
+It has a number, a title, the town where it waits, the text, and up to four choices. After each choice comes what it does, and under it the page the player reads next. These are the same parts the Studio's Story map asks for.
 
 | You see | It means |
 |---|---|
 | `road` instead of a town | Plays the next morning, wherever the party is |
 | *Haze* +1, *Haze* = 0 | Something the story remembers. All of them start at 0 and can go below it |
 | Luck 40%, Wit check, If … | The choice can turn out two ways. The second way follows "otherwise" |
+| Works / Fails | The result page for luck and checks |
+| If so / If not | The result page for "If …" |
 | (needs …) | Greyed out unless the player has it |
 | → 2.2a | Jumps to that scene. Without an arrow, the next scene without a letter plays |
 | 2.2a | A side scene. Only an arrow leads to it |
-| [Fuel can] | A new item. Each outline names an existing item to use until then |
+| [Fuel can] | A new item. Each script names an existing item to use until then |
 | `slots` | A minigame. Until it exists, the choice works as written, with luck or a check |
 | Morale +1 | For everyone, unless it says leader or someone (a random traveler) |
+| Ellen leaves | That person is out of the party until "Ellen returns" |
 
-## Rules the outlines follow
+A choice that leads straight to an ending has no result page. The ending is the result.
 
-These come from how the Studio and the game work today. Keep to them when you change an outline.
+## Rules the scripts follow
+
+These come from how the Studio and the game work today. Keep to them when you change a script.
 
 1. **One scene per morning.** Every road is long enough that even the fastest pace (37 miles a day) cannot outrun the story. Allow 40 miles for every scene still to come. Miles are game miles, not real ones.
 2. **The final town ends the journey the moment the party arrives.** So every ending plays on the last road, never in the last town.
-3. **There is one final text per story.** What makes endings different is in the ending scene.
+3. **There is one final text per story,** so it has to fit every ending. What makes endings different is in the ending scene.
 4. **A scene without choices ends the story.** A card in the middle needs at least one choice, such as "Go on".
 5. **Every scene needs one choice that is open to everyone,** or a player with no money is stuck.
 6. **No scenes in a town the player can drive past.** The scene would still play later, in the wrong place.
 7. **A place visited twice is two towns,** such as "Harbor Town" and "Harbor Town Again".
 8. **Setbacks, not game overs.** A bad choice costs something and the story goes on.
+9. **Short pages.** A page (town, title and text) is at most 480 letters, a result page 480, and a button 64. The game's own longest pages are that long.
+10. **The text cannot know what the player did earlier,** unless the choice tests for it with "If" or "needs". So a scene everybody reaches must not mention something that only some players saw.
 
 ## What the stories need from the Studio
 
@@ -67,10 +81,11 @@ These come from how the Studio and the game work today. Keep to them when you ch
 | Scenes in a random order | Long Way North | After step 1 |
 | **A new traveler name halfway** | Long Way North | **Not in the plan yet.** The text can carry the names |
 | **Jumping the calendar by years** | Blow | **Not in the plan yet.** The text can say the year |
+| **Reading a script into the Studio.** Nobody wants to type in 295 scenes by hand | All eight | **Not in the plan yet.** The check described below already turned each script into a project, so it can be done |
 | A lab run after the year 2000 | EuroTrip, Last Full Tank | Only simulated so far |
 | A lab run with a party of one or three | Long Way North, Blow | Only simulated so far |
 
-The first of the bold ones matters most: Vegas Vacation is about who is missing, so it should come before that story is built.
+Choosing who leaves matters most: Vegas Vacation is about who is missing, so it should come before that story is built.
 
 **Made once, used again:** Las Vegas (three stories), the dam and the slot machine (two), a car (five), the desert roads (all but two).
 
@@ -84,10 +99,16 @@ The first of the bold ones matters most: Vegas Vacation is about who is missing,
 
 ## How these were checked
 
-On 2026-12-21 every outline was turned into a campaign project by a throwaway script and passed the Studio's own checks (`campaignLegs`, `compileCampaign`, `compileCampaignStory`). Each story was then played 20,000 times with random choices: nobody got stuck, and every choice and every ending came up. **None of it has run in the game.**
+On 2026-12-21 every script was turned into a campaign project by a throwaway tool and passed the Studio's own checks (`campaignLegs`, `compileCampaign`, `compileCampaignStory`). Each story was then played 20,000 times with random choices: nobody got stuck, and every choice came up with both of its results. It was also played 2,000 times for each ending, choosing whatever helps to reach it, and every ending can be reached.
+
+Each script was also read through once for scenes that mention something the player may not have done. Some will have been missed.
+
+**None of it has run in the game.**
+
+The hardest endings to find are *A full table* in Salt and Silver, which needs all three monsters spared, and *The road south* in The Long Way North. They are meant to be the reward for a second play.
 
 The film plots were checked against their Wikipedia summaries. The dialogue is new.
 
 ## Before sharing
 
-The five film stories use other people's titles and characters. Each outline ends with replacement names for sharing, and Blow already uses invented ones because the film is about real people. New music and the owner's own pictures are needed too.
+The five film stories use other people's titles and characters. Each script ends with replacement names for sharing, and Blow already uses invented ones because the film is about real people. New music and the owner's own pictures are needed too.

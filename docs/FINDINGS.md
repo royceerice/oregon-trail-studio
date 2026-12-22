@@ -42,6 +42,7 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **FILES** A campaign is over the moment the party reaches its final town (the scenario event `native-campaign.mjs` writes tests only that). Scenes that have not played by then are lost, so endings belong on the last road.
 - **SIM** A scene at a town on one side of a fork still plays after the roads join again, for a party that took the other side (`downstream()` was run on such a fork). Do not put scenes in towns a player can pass by.
 - **FILES** Most miles a day, from the `Paces` table (hours x 2.3 mph): Steady 18, Strenuous 28, Gruelling 37. **GAME** 26 miles in one day at the stock trail's Strenuous pace. With one scene per morning, allow about 40 miles for each scene still to come.
+- **FILES** How long the game's own event pages are, counted over its menu events: half are under 161 letters, nine in ten under 295, and the longest is 479. The longest option button is 64 letters. The Studio lets a result page run to 600. The story scripts keep to 480, 480 and 64. How a full 480-letter page looks on screen has not been checked.
 
 ## What a choice can do
 

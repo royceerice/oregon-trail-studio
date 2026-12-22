@@ -99,7 +99,7 @@ Three kinds, easiest first:
 
 ## The eight stories
 
-**Full outlines (chapters, scenes, choices, missions, endings) are in [stories/](stories/README.md).** The table below is the short version: first drafts, written from memory of the originals, for the owner to change. "Own changes" are what make each one play differently.
+**Full scripts (chapters, scenes, dialogue, choices and their results, branches, missions, endings) are in [stories/](stories/README.md).** The table below is the short version: first drafts, written from memory of the originals, for the owner to change. Where the two differ, the script is newer. "Own changes" are what make each one play differently.
 
 | Story | Route | Vehicle and supplies | Minigames | Own changes |
 |---|---|---|---|---|
