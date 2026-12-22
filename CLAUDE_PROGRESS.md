@@ -840,6 +840,10 @@ It prints a folder. Then `work/test-campaign.ps1` with that pack and `-Phases st
 
 **Next:** a first lab run of an imported story, then step 4 of the gameplan, minigames.
 
+**Two more story scripts (merged 2026-12-22)**
+
+`docs/stories/jay-and-silent-bob.md` (5 chapters, 35 scenes, 96 choices, 5 endings) and `docs/stories/harold-and-kumar.md` (5, 33, 87, 5) were written in a session of their own and merged from `worktree-film-story-scripts`. That makes ten scripts. `story-import-test` and `story-import-browser` pass with all ten; the browser test now also takes `STUDIO_TEST_PORT`. Neither story has been played in the Studio page or in the game yet.
+
 ## Codex handoff – silent offscreen replay
 
 Claude, use **work/replay.ps1** for the original Oregon Trail scenario when verifying player-visible behavior. Run it from a configured worktree containing these changes. If your checkout lacks the scripts, fetch origin and use the codex/relationships worktree for testing. Reserve the target lab first. The Codex worktree has a separate work/replay-lab with its own profile and probe. If unavailable, the launcher falls back to work/native-lab. Do not change the other worktree's active branch.

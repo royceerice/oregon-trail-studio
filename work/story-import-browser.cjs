@@ -1,14 +1,14 @@
 // Browser regression for "Story from a script" and playing a story in the Story map (public/story-import.js,
-// public/story-play.js, story-import.mjs). Starts a disposable server on port 3497 (GAME_DIR and
+// public/story-play.js, story-import.mjs). Starts a disposable server on port 3497 or STUDIO_TEST_PORT (GAME_DIR and
 // STUDIO_WORKSPACE in a fresh work/trial folder, never the live install or a real profile), refuses a broken
 // script with its scene number, imports Vegas Vacation from the list, plays it to an ending with the right
-// people leaving and coming back, picks who leaves by name, saves, reloads, stages and builds it. Also reads all eight scripts through the server's own campaign check.
+// people leaving and coming back, picks who leaves by name, saves, reloads, stages and builds it. Also reads all ten scripts through the server's own campaign check.
 //   node work/story-import-browser.cjs [folder for screenshots]
 const {chromium}=require('C:/Users/royce/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const {spawn,execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),assert=require('assert');
 process.chdir(path.join(__dirname,'..'));
 fs.mkdirSync('work/trial',{recursive:true});
-const root=fs.mkdtempSync(path.resolve('work/trial/import-ui-')),shots=process.argv[2],PORT='3497',home='http://localhost:'+PORT;
+const root=fs.mkdtempSync(path.resolve('work/trial/import-ui-')),shots=process.argv[2],PORT=process.env.STUDIO_TEST_PORT||'3497',home='http://localhost:'+PORT;
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT,GAME_DIR:root,STUDIO_WORKSPACE:path.join(root,'workspace')},stdio:['ignore','pipe','inherit']});
 (async()=>{
 let b;
@@ -20,7 +20,7 @@ t.on('pageerror',e=>{console.error('PAGE',e.message);process.exitCode=1});t.on('
 const shot=async(name,l)=>{if(shots)await (l||t).screenshot({path:path.join(shots,name+'.png')})};
 const workshop=async()=>{await t.goto(home);await t.getByText(/Story, Trail & Scene Workshop/).first().click()};
 
-// All eight through the server, with the check that staging uses (art, pins and scenes).
+// All ten through the server, with the check that staging uses (art, pins and scenes).
 const {scripts}=await (await t.request.get(home+'/api/story-scripts')).json();
 assert.equal(scripts.length,10);
 await Promise.all(scripts.map(async s=>{
