@@ -65,6 +65,29 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** On the day 4 Kansas River replay, the queue had no active morning, no party local and no menu. After ten ticks, sim=false, paused=false, allowed=true. The driver called SetSimEnabled(true), the family hub opened and the game advanced to day 5. Passive reload also worked once, so the resume call alone is not proven necessary. A five-scene run advanced 143 miles through day 7.
 - **OPEN** This is lab evidence only. If a new stall occurs, inspect unplaced inventory, simulation state, queue and pause flags before ending events. Other causes and behavior in interactive play remain unverified.
 
+## Families and somebody who is away (2026-12-22)
+
+- **The family code does not treat somebody who is away as dead.** Nothing had to be changed. It never asks "is this one dead?". It only asks "can this one take part?", and for that the no of `IsCharacterAlive` is right for the dead and for the away.
+- **GAME** Seen with `work/family-away-lab.mjs`, the second of four away from the first morning on. In the saves only the pairs 1-3, 1-4 and 3-4 have their numbers, each its own. The pairs 1-2, 2-3 and 2-4 get theirs on the morning the second one is back. The family menu offers exactly the same pairs: three while the second one is away, all six from the morning they are back. The other places below are checked offline only.
+- **SIM** `work/test-family.mjs` asks all 41 parties of two to four with at least two here and the others away or dead: which pairs can be chosen, the family tree, the affair, the talk on the way, an activity, the guidebook and who mourns whom. Also whether a third person who is away makes peace or counts as the other suitor.
+- The eight places that ask with `IsCharacterAlive`, and why no is right for somebody who is away:
+
+  | Place | What it decides |
+  | --- | --- |
+  | `family-life.mjs`, `alive(p)` | Whether a pair can be chosen, gets its daily good and bad effects and its first numbers, can spend a night by itself, or counts as the other suitor. Both have to be there. |
+  | `family-life.mjs`, `calm` | Whether a calm third person can make peace. Not from far away. |
+  | `relationships.mjs`, family tree | Whether somebody's page can be opened. It leads on to choosing a pair, so it stays closed until they are back. |
+  | `relationships.mjs`, secret affair | All three have to be there. |
+  | `relationships.mjs`, talk on the way | Both have to be there. |
+  | `relationships.mjs`, guidebook | Who reads it. Somebody who is away cannot. |
+  | `relationships.mjs`, activities | Which two hunt, fish or camp together. Both have to be there. |
+  | `relationships.mjs`, a death | Who stands at the grave. Somebody who is away does not, and does not mourn later either. |
+
+- **Do not put the story code's question (`GroupDead`) here.** Then somebody who is away would be offered for a talk and would mourn at a grave they never saw. The test fails with it.
+- **The places in the party depend on `GroupAbandoned`.** The family code counts them off from `GroupAlive`, `GroupDead` and `GroupAbandoned` together. Without the third, everybody behind the one who is away would move up a place and get the wrong family. The test fails without it.
+- **GAME** For probes: `work/campaign-sim.lua` knows the family menu by the numbers of pair 1-2 (`LifePair0`). If one of these two is away from the first morning on, there are none, and it ends the morning event as a stranger. `work/family-away-lab.mjs` looks for another pair in its copy.
+- **OUT** Giving every place its fixed number (1, 2, 4, 8) and a new question for "is here". It was built and taken out again: it rested on the wrong line about `GroupAbandoned`, and the lab showed that the old counting is right.
+
 ## Story pages and the morning event
 
 - **GAME** An event with a `Quest` runs only while that quest is active. The morning event `Trigger/E_StartDay` was given `S01_Winter`, which only Winter Migration starts, so scenes never played on other journeys. The fix is our own quest `ZZStudioStory` (`installStoryQuest`), or `ZZStudioFamily` when families are on. Control: the same pack with the quest put back shows no scene in 6 days.
@@ -83,8 +106,9 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** Money, items, stats, remembered facts, wagon damage, hours, luck, skill checks, "depends on" and result pages all work, both ways where there are two ways.
 - **GAME** A choice whose requirement is not met is greyed out, and the game refuses it even when it is pressed through the API.
 - **GAME** Remembered facts are quest variables (`StudioFact…`). They and the person who left survive a save and a load in a fresh process.
-- **GAME** Someone who leaves is `AbandonState: "Away"` in the save and is **not** in `GroupAbandoned`. Store who left in a quest variable, as the game's own breakdown event does, or they cannot be brought back.
-- **GAME** **`IsCharacterAlive` says no about somebody who is only "Away".** The first version asked with it, and Ellen's death scene came the morning after she walked ahead. Ask for `CountGroup(GroupIntersect(GroupDead, who)) > 0` instead, as the game's river crossings do. The offline test had the same wrong idea, now it knows better. **OPEN** `family-life.mjs` and `relationships.mjs` still ask with `IsCharacterAlive`, so there somebody who is away may count as dead. Not looked into.
+- **GAME** Someone who leaves is `AbandonState: "Away"` in the save. In the events after that they are in `GroupAbandoned`, and not in `GroupAlive` or `GroupDead`. Seen on 2026-12-22 with the second of four away: 2, 13 and 0 (`work/family-away-lab.mjs`).
+  - Correction: this line said they are **not** in `GroupAbandoned`. **OPEN** Why an earlier test could not bring somebody back with that group. Until that is known, store who left in a quest variable, as the game's own breakdown event does.
+- **GAME** **`IsCharacterAlive` says no about somebody who is only "Away".** The first version asked with it, and Ellen's death scene came the morning after she walked ahead. Ask for `CountGroup(GroupIntersect(GroupDead, who)) > 0` instead, as the game's river crossings do. The offline test had the same wrong idea, now it knows better. The family code asks with `IsCharacterAlive` too, and there it is right: see "Families and somebody who is away".
 - **GAME** A dead traveler in a save: `Stats.Health[0]` is 0 and `DeathStatChange` names the cause. Writing these two into a save is enough to make somebody dead in a test.
 - **GAME** A save made in the first town, loaded in a fresh process: the wagon was already 78 miles on when the travel screen came, and days 1 to 4 had no morning event, so the story began on day 5 or 6. Seen in all four such runs. Nothing was lost, only late. A new game and saves made on the road do not do this. **OPEN** Whether the probe causes it or a player who loads such a save sees it too.
 - **GAME** A choice can name who leaves and who comes back, in a campaign with a fixed party. Seen on 2026-12-22 (`work/who-leaves-lab.mjs`): three people away at once, back in another order than they left, one from the middle first, also after a save and a load in a fresh process.

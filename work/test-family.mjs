@@ -25,33 +25,42 @@ function build(overrides={}){
  for(const k in strings)assert(csv.includes(k+','),k);
  return r;
 }
+// Travelers as the game counts them: 1, 2, 4 and 8, a group is their sum and 0 is nobody. The event's own Locals say
+// who is in which place. opts.living, dead and away are lists of places from 0. Whoever is in none of them does not exist.
+const group=l=>l.reduce((n,i)=>n|1<<i,0), members=n=>[1,2,4,8].filter(b=>n&b);
 function run(q,actions,opts={}){
- const locals={FamOGParty:[0,1,2,3],FamLive0:0,FamLive1:1,FamSlot0:0,FamSlot1:1,FamSlot2:2,FamSlot3:3};
- const inventory={ItemGuidebook:1,...opts.inventory},stats=[];
+ const {Locals,Nodes}=opts.event||sd,locals={...opts.locals};
+ const living=group(opts.living||[0,1,2,3]),dead=group(opts.dead||[]),away=group(opts.away||[]);
+ const inventory={ItemGuidebook:1,...opts.inventory},stats=[],pages=[];
+ const ask={IsRegion:(a,b)=>a===opts.region,IsBrokenDown:(a,b)=>false,GroupWithStatus:(a,b)=>group(opts.ill||[]),GroupSubtract:(a,b)=>a&~b,GroupIntersect:(a,b)=>a&b,GetQuestValue:(a,b)=>q[b]??0,IsScenarioType:(a,b)=>opts.scenario===a,GroupAdd:(a,b)=>a|b,
+   // As the lab showed (docs/FINDINGS.md): somebody who is away is in GroupAbandoned, and not alive for IsCharacterAlive.
+   GroupAlive:(a,b)=>living,GroupDead:(a,b)=>dead,GroupAbandoned:(a,b)=>away,IsCharacterAlive:(a,b)=>!!(a&living),GroupTargeted:(a,b)=>group([opts.target]),
+   SelectCharacterIndexFromGroup:(a,b)=>members(b)[a]||0,CountGroup:(a,b)=>members(a).length,CountItem:(a,b)=>inventory[a]??0,
+   GetCharacterStat:(a,b)=>opts.health??5,RandomInt:(a,b)=>a+(((opts.roll??100)-a)%(b-a+1)),Equal:(a,b)=>a===b,Less:(a,b)=>a<b,Greater:(a,b)=>a>b,GreaterOrEqual:(a,b)=>a>=b,
+   LessOrEqual:(a,b)=>a<=b,And:(a,b)=>a&&b,Or:(a,b)=>a||b,Not:(a,b)=>!a,Add:(a,b)=>a+b,Sub:(a,b)=>a-b,Mul:(a,b)=>a*b,Div:(a,b)=>Math.trunc(a/b)};
  const evalv=v=>{
-  if(typeof v==='string'&&v.startsWith('$'))return locals[v.slice(1)]??0;
+  if(typeof v==='string'&&v.startsWith('$'))return locals[v.slice(1)]??=evalv(Locals[v.slice(1)]??0);
   if(typeof v==='string'&&v.startsWith('@'))return q[v.slice(1)]??0;
   if(!Array.isArray(v))return v;
-  const [fn,...xs]=v,[a,b]=xs.map(evalv);
-  return ({IsRegion:()=>a===opts.region,IsBrokenDown:()=>false,GroupWithStatus:()=>opts.ill||[],GroupSubtract:()=>[a].flat().filter(x=>!b.includes(x)),GetQuestValue:()=>q[b]??0,IsScenarioType:()=>opts.scenario===a,GroupAlive:()=>opts.living||[0,1,2,3],GroupAdd:()=>[a,b].flat(),
-   CountGroup:()=>a.length,IsCharacterAlive:()=>!opts.living||opts.living.includes(a),CountItem:()=>inventory[a]??0,
-   GetCharacterStat:()=>opts.health??5,RandomInt:()=>a+(((opts.roll??100)-a)%(b-a+1)),Equal:()=>a===b,Less:()=>a<b,Greater:()=>a>b,GreaterOrEqual:()=>a>=b,
-   LessOrEqual:()=>a<=b,And:()=>a&&b,Or:()=>a||b,Not:()=>!a,Add:()=>a+b,Sub:()=>a-b,Mul:()=>a*b,Div:()=>Math.trunc(a/b)})[fn]();
+  const [fn,x,y]=v;
+  return ask[fn](evalv(x),evalv(y));
  };
- let id='IfElse#4',count=0;
+ const people=text=>Array.isArray(text)?text.slice(1).map(x=>evalv(x[1])):[];
+ let id=opts.start||'IfElse#4',count=0;
  while(id){
-  assert(++count<400,'loop '+id);
-  const n=sd.Nodes[id],kind=id.split('#')[0];seen.add(id);id=n.Next;
+  assert(++count<600,'loop '+id);
+  const n=Nodes[id],kind=id.split('#')[0];seen.add(id);id=n.Next;
   if(kind==='IfElse'&&evalv(n.Condition))id=n.SuccessNext;
   if(kind==='SetLocal')locals[n.VariableName]=evalv(n.Value);
   if(kind==='SetQuestVariable')q[n.QuestVariable]=evalv(n.SetDataFunc);
   if(kind==='SetStat')stats.push([evalv(n.Character),n.Stat,n.Value]);
   if(kind==='SetInventory')for(const [k,v] of n.Items)inventory[k]=(inventory[k]||0)+v;
   if(kind==='SkillCheck'&&opts.fail)id=n.OnFailed;
+  if(kind==='DisplayPage'||kind==='DisplaySpeechBubble')pages.push([n.Text[0],...people(n.Text)]);
   if(kind==='MenuSelect'){
    const want=actions.shift();
    const labels=n.MenuOptions.map(o=>!o.Condition||evalv(o.Condition)?strings[Array.isArray(o.Text)?o.Text[0]:o.Text]||o.Text[0]:null);
-   if(want===undefined&&opts.explore)return {pair:locals.LifeIndex,key:n.Text[0],labels,options:n.MenuOptions};
+   if(want===undefined&&opts.explore)return {pair:locals.LifeIndex,key:n.Text[0],labels,options:n.MenuOptions,people:n.MenuOptions.map(o=>people(o.Text))};
    if(want===undefined&&opts.peek)return labels;
    const i=typeof want==='number'?want:labels.findIndex(s=>s?.startsWith(want));
    assert(labels[i],n.Text[0]+' lacks '+want+' / '+labels.join('|'));
@@ -60,7 +69,7 @@ function run(q,actions,opts={}){
  }
  assert.equal(actions.length,0);
  checks++;
- return {stats,inventory};
+ return {stats,inventory,pages};
 }
 const pair=(i,...actions)=>[0,i,...actions];
 for(let n=unit;n<unit*16;n+=97)assert.equal(pack(unpack(n)),n);
@@ -68,7 +77,7 @@ assert.equal(build().hookedWaypoints,12);
 let q={};run(q,['Hit']);
 for(let i=0;i<6;i++)assert.deepEqual(unpack(q[slots[i]]),seed(DEFAULT_REL_CONFIG,keys[i]));
 let winter={};run(winter,[],{scenario:'S01_Winter'});assert.deepEqual(winter,{});
-assert(!run({},[0],{living:[0,2],peek:true})[0]);
+assert(!run({},[0],{living:[0,2],dead:[1,3],peek:true})[0]);
 for(let i=0;i<6;i++){
  const prev={...q};
  run(q,pair(i,'Around','Sketch'));
@@ -243,3 +252,64 @@ for(let i=0;i<6;i++){
  assert.equal(after.spark,i<3?0:before.spark+15);
 }
 console.log('Conversation eligibility and actual Spark changes verified');
+
+// Somebody who is away, for a story or for the game's own breakdown event, is not dead. But they are not here either:
+// nobody talks to them, and they earn, pay and mourn nothing. And everybody else stays who they are: the places are
+// counted off, so whoever is away has to be counted too (GroupAbandoned), or all behind them get the wrong family.
+// Every party of two to four is asked, with each one here, away or dead, as long as two are here.
+{
+ const types=['spouses','parent_child','rivals','affair_lovers','best_friends','siblings'],pairs=Object.fromEntries(keys.map((k,i)=>[k,types[i]]));
+ build({pairs,backstoryHook:'none'});
+ const event=f=>JSON.parse(fs.readFileSync(root+'Events/'+f)), camp=event('Waypoint/E_Way_Camp_Rest.json'), death=event('Trigger/E_Character_Death.json'), book=event('Item/E_Item_Guidebook_Wayfinding.json');
+ const ends=keys.map(k=>k.split('_').map(Number)), faults=new Map();let parties=0;
+ const same=(what,who,a,b)=>{try{assert.deepEqual(a,b)}catch{const l=faults.get(what)||[];l.push(who+': '+JSON.stringify(a)+' instead of '+JSON.stringify(b));faults.set(what,l)}};
+ for(let size=2;size<=4;size++)for(let n=0;n<3**size;n++){
+  const state=Array.from({length:size},(_,i)=>['here','away','dead'][Math.trunc(n/3**i)%3]), of=s=>[0,1,2,3].filter(i=>state[i]===s);
+  const living=of('here'),dead=of('dead'),away=of('away'),who=state.join(' ');
+  if(living.length<2)continue;
+  parties++;
+  const both=ends.map(([a,b])=>living.includes(a)&&living.includes(b)), couple=i=>ends[i].map(j=>1<<j), pick=l=>l.filter((_,i)=>both[i]);
+  // The morning: who can be chosen, who is written down, who walks and talks together.
+  const menu=run({},[0],{living,dead,away,explore:true});
+  same('pairs to choose',who,menu.labels.slice(0,6).map(Boolean),both);
+  same('names of the pairs',who,pick(menu.people.slice(0,6)),pick(keys.map((_,i)=>couple(i))));
+  const tree=run({},['Family tree'],{living,dead,away,explore:true});
+  same('people in the family tree',who,tree.labels.slice(0,4).map((l,i)=>l&&tree.people[i][0]),[0,1,2,3].map(i=>living.includes(i)?1<<i:null));
+  const q={},walk=run(q,['Hit'],{living,dead,away,roll:1});
+  for(const [i,k] of keys.entries())same('pairs written down',who+' '+k,q[slots[i]]!==undefined,both[i]);
+  same('talk on the way',who,walk.pages.map(([k,,a,b])=>[k.slice(-3),a,b]),pick(keys.map((k,i)=>[k,...couple(i)])));
+  // One pair at the fire: only their own number changes, and both feel it.
+  for(const [i,k] of keys.entries())if(both[i]&&menu.labels[i]){
+   const after={...q},fire=run(after,pair(i,'Grud','Heart'),{living,dead,away,roll:100});
+   for(const [j,s] of slots.entries())same('evening of one pair',who+' '+k,after[s]!==q[s],j===i);
+   same('evening of one pair',who+' '+k,fire.stats.some(([g,s,v])=>g===group(ends[i])&&s==='Morale'&&v===1),true);
+  }
+  // Affair: all three have to be here.
+  const {cheater,lover,betrayed}={cheater:1,lover:2,betrayed:0};
+  same('affair',who,!!run({...q},[],{living,dead,away,peek:true}).find(l=>l?.startsWith('Secret affair')),[cheater,lover,betrayed].every(i=>living.includes(i)));
+  // Two for an activity.
+  const duo=run({},[],{event:camp,start:camp.StartNode,living,dead,away,explore:true});
+  same('pairs for an activity',who,duo.labels.slice(0,6).map(Boolean),both);
+  same('names for an activity',who,pick(duo.people.slice(0,6)),pick(keys.map((_,i)=>couple(i))));
+  // The guidebook opens the page of whoever reads it.
+  for(const i of living)same('page in the guidebook',who+' '+i,run({},[],{event:book,start:book.StartNode,living,dead,away,target:i,explore:true}).key,'E_Fam_Dossier_Slot'+i);
+  // A grave: everybody who is here mourns their own husband, mother or rival.
+  for(const d of dead){
+   const wake=run({},[],{event:death,start:death.Nodes['IfElse#3'].Next,living,dead,away,target:d});
+   same('mourning',who+' '+d,wake.pages.map(([k,,s,x])=>[k,s,x]).sort(),living.map(i=>{const t=pairs[[i,d].sort().join('_')];return ['E_Fam_Death_'+t+'_'+d+'_'+i,1<<i,1<<d]}).sort());
+  }
+ }
+ // A third person who matters to the first two: only the third one is calm enough to make peace, and courts the first.
+ const calm=structuredClone(DEFAULT_REL_CONFIG.personalities).map((p,i)=>({...p,temper:i===2?1:9}));
+ build({pairs:{},backstoryHook:'none',personalities:calm});
+ const hearts=Object.fromEntries(slots.map((s,i)=>[s,pack({stage:1,bond:40,tension:10,spark:i<2?60:0})]));
+ for(const [living,away] of [[[0,1,2,3],[]],[[0,1,2],[3]],[[0,1,3],[2]]]){
+  const who=living.length===4?'all here':'number '+(away[0]+1)+' away',there=living.includes(2),after={...hearts};
+  run(after,pair(0,'Grud','Ask'),{living,away,roll:100});
+  same('peacemaker',who,unpack(after[slots[0]]).bond-40,there?12:-4);
+  same('two suitors',who,run({...hearts},pair(0,'Court'),{living,away,peek:true}).some(l=>l?.startsWith('Two suitors')),there);
+ }
+ for(const [what,l] of faults)console.log(what+': wrong in '+l.length+' cases, first '+l[0]);
+ assert.equal(faults.size,0,'somebody who is away changes who the others are');
+ console.log(parties+' parties with people here, away or dead: everybody stays who they are');
+}

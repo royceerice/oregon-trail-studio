@@ -151,7 +151,7 @@ What has been tested, ruled out or left open is in [FINDINGS.md](FINDINGS.md). T
 - Years: a campaign that starts in 1890 or later gets its copied rows (`Routes`, `Shops`, `ShopItems`, `RouteWaypoints`, NPCs, town events) extended to 9999. Rows that a later period replaces keep their end.
 - Party: empty places are `ScenarioCharacters` entries with the status `NotPresent`, as in the game's own journeys for two or three.
 - Scene effects: what a choice can do is defined once in `public/scene-rules.mjs` (used by the editor and the compilers) and turned into event steps by `scene-effects.mjs`. To add a kind of effect, add it to both, to `work/choice-model.mjs` and to `work/choices-demo.json`. `SetStatus` (illness) is not used yet.
-- People who are "Away" are not in `GroupAbandoned`. Remember them in a quest variable, as the game's breakdown event does.
+- People who are "Away" are in `GroupAbandoned` (corrected on 2026-12-22, see FINDINGS.md). Still remember them in a quest variable, as the game's breakdown event does: bringing them back from that group did not work in an earlier test.
 - Moods and health move in fractions during a journey, so compare them with "at least", never "exactly".
 - Minigame nodes: `HuntingMinigame` (primary animal, spawn rates, meat and pelts returned in locals), `FishingMinigame` (score and meat returned) and `RaftBegin` (raft, collisions and score returned). Nobody has started one from our scenes yet.
 - Items: `Items` + `ItemUses` + a `DT_ItemVisuals` row (icon, outline, glow, pick-up and drop sound). The bag shape comes from `ItemShapes`. Trades are limited by `TradeExcludedItemElements`.

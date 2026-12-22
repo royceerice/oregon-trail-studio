@@ -55,3 +55,12 @@ Use pwsh -NoProfile -File work/test-family-story.ps1 from the configured worktre
 The suitcase, clerk and dice scenes passed on days 1, 2 and 4 with all six pairs, then two days without repeats. The clerk honored the suitcase, money went 400 → 450 → 430 → 450, and the two remembered facts ended at 1 and 2. Reloading the day 4 save in a new process restored the hub on day 5 and continued 47 miles to day 6. Both runs passed campaign-verify. Removing one pair or a fact from separate copies of the trace caused rejection. Offline scene-effects-test passed 400 journey and 400 campaign runs.
 
 This is an English null-renderer regression with automated choices. The driver can end unrelated stock events after a timeout. It does not establish every natural branch or rendered layout. See docs/FINDINGS.md for the two distinct lab stalls.
+
+## Claude – somebody who is away (2026-12-22)
+
+No family code changed. The question was whether the family features take a traveler who is only away for dead, because IsCharacterAlive says no about them. They do not. Every place that asks only wants to know who can take part, and there no is right. The list with reasons is in docs/FINDINGS.md, "Families and somebody who is away".
+
+- Keep GroupAbandoned in FamOGParty and FamRoster. The game counts somebody who is away there. Without it everybody behind them moves up a place and gets the wrong family.
+- Do not swap IsCharacterAlive for the story code's GroupDead question. Somebody who is away would then be offered for talks and mourn at the grave.
+- work/test-family.mjs now reads the places from the event's own Locals, in the game's numbers (1, 2, 4, 8), instead of setting them by hand. New at the end: 41 parties with people here, away or dead, and a third person who makes peace or courts.
+- node work/family-away-lab.mjs plays it in the native lab: a family pack with a story in which the second traveler leaves and comes back. Seen in the game: while they are away only the other three pairs get their numbers, each its own.
