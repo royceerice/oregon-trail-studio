@@ -4,9 +4,9 @@
 
 "I want to make sure that I can make my own stories or recreate stories in the same Oregon Trail kind of style but with its own changes for each story like theme, items, addons, minigames, etc."
 
-Stories to recreate: Blow, Fear and Loathing in Las Vegas, National Lampoon's Vegas Vacation, Beavis and Butt-Head travel America, and EuroTrip.
+Stories to recreate: Blow, Fear and Loathing in Las Vegas, National Lampoon's Vegas Vacation, Beavis and Butt-Head travel America, and EuroTrip. Added the same day: stories in the style of Mad Max, Supernatural (the TV show) and Road 96 (the game).
 
-The plan, its order and who does what are in [docs/GAMEPLAN.md](docs/GAMEPLAN.md). **Next up: step 1, choices that matter.**
+The plan, its order and who does what are in [docs/GAMEPLAN.md](docs/GAMEPLAN.md). Step 1, choices that matter, is built (session 9, at the end of this file). **Next up: step 2, places.** What is already known, ruled out or still open is in [docs/FINDINGS.md](docs/FINDINGS.md): read it before investigating, and add to it every time something is settled.
 
 The assignment was custom town markers, road geometry, backgrounds, and the animated wagon following
 user-designed roads on the in-game leg map, built on the native branch system.
@@ -531,7 +531,7 @@ Session 6 remains the campaign baseline. Keep the missing rendered third scene a
 
 ## Session 8: the owner's goals and the gameplan (Claude, 2026-12-21)
 
-No code changed. Pull request 1 (classic journey fix and this plan) is open. It was opened against `main`; its base should be changed to `develop` before merging. New: `docs/GAMEPLAN.md`.
+No code changed. Pull request 1 (classic journey fix and this plan) was merged into `main` and `develop` on the owner's word, and the original folder was updated from `main`. New: `docs/GAMEPLAN.md`.
 
 **Looked up in the game's files for the plan (read only, nothing run in the game):**
 - Every campaign road copies `Route04` and every town copies `FortKearny`. The game has 39 road sceneries and 63 town scenes to choose from.
@@ -542,8 +542,59 @@ No code changed. Pull request 1 (classic journey fix and this plan) is open. It 
 - Items, characters, vehicles, props and hunting targets are database rows plus picture tables that `map-asset.mjs` can read. Animation fields still come back as raw bytes.
 
 **Next, in order**
-1. Change the base of pull request 1 from `main` to `develop`, then merge it.
-2. Find out why the third campaign demo scene is not drawn.
-3. Choice effects, luck, checks and remembered facts (`campaign-story.mjs`, `public/story-board.js`, new lab checks).
-4. Modern years and parties of one to four.
-5. Start the Fear and Loathing test story with placeholder art.
+1. Find out why the third campaign demo scene is not drawn.
+2. Choice effects, luck, checks and remembered facts (`campaign-story.mjs`, `public/story-board.js`, new lab checks).
+3. Modern years and parties of one to four.
+4. Start the Fear and Loathing test story with placeholder art.
+
+## Session 9: choices that matter, modern years, small parties (Claude, 2026-12-21)
+
+Step 1 of [docs/GAMEPLAN.md](docs/GAMEPLAN.md). Everything below is on `claude/native-trails`.
+
+**What a story can do now.** In the Story map, each choice has a "What it does" panel:
+- **Effects:** money, items, health, moods and skills (leader, everyone or a random traveler), hours, wagon damage or repair, someone leaves, someone comes back, and something to remember.
+- **How it turns out:** always, by luck (percent), by a skill check, or depending on something. The other outcome has its own effects, text and next scene, and its own red dot on the board.
+- **Who may choose it:** money, item, leader's stat, party size or something remembered. What a choice can cost is required automatically. A choice the player can't take is greyed out, or hidden.
+- **Text afterwards:** an optional page after either outcome.
+- **Things to remember** are named numbers, listed when nothing is selected on the board.
+
+Campaigns also accept the years 1800–2100 and a fixed party of one to four.
+
+**Files**
+| File | What |
+|---|---|
+| `public/scene-rules.mjs` (new) | The one definition of effects, requirements, limits, messages and summaries. Used by the editor (`window.sceneRules`) and the compilers |
+| `scene-effects.mjs` (new) | Turns a choice into steps of the morning event |
+| `public/choice-panel.js` (new) | The panel |
+| `journeys.mjs`, `campaign-story.mjs` | Use both. `registerFacts` (new) adds the remembered numbers to the morning event's quest, ours or the family's |
+| `native-campaign.mjs`, `public/campaign-editor.js` | Years, small parties |
+| `public/story-board.js`, `public/workshop.js`, `public/game-screens.js` | Second outcome on the board, in the play test and in the preview |
+| `work/scene-effects-test.mjs`, `work/choice-model.mjs`, `work/choices-demo.json`, `work/modern-demo.json` (new) | Offline test: 800 played journeys compared with a model |
+| `work/choices-lab.mjs`, `work/choices-verify.mjs` (new) | Lab packs, and a check of the game's own saves against the same model |
+| `work/campaign-sim.lua`, `work/campaign-verify.mjs` | The probe takes chosen options, records every save, can start from a save |
+
+**Shared files changed, for Codex:** `server.mjs` (`registerFacts(temp)` after `installStoryQuest`, `facts` kept in saved projects, two more served files), `public/index.html` (two script tags), `save-state.mjs` (leaves variables named `StudioFact…` alone) and `.gitignore` (two demos).
+
+**Verified in the game (isolated lab, never the live install)**
+
+| What | Result |
+|---|---|
+| Money, items, stats (leader, everyone, random), facts set and added, wagon damage, hours | The game's own saves match the model after every choice |
+| Luck, skill check and "depends on" | Both outcomes of each |
+| A requirement that is not met | Greyed out on screen, and refused by the game |
+| Someone leaves and comes back | Party counted at three, then four |
+| Save, then load in a fresh process | Facts and the person who left are kept, and the story goes on |
+| 1971 campaign for two (`work/modern-demo.json`) | Played to its finish, all four scenes |
+| 1852 campaign demo, rendered | All three scenes drawn over the travel scenery, played to its finish. The third had never been drawn before |
+
+**Only simulated, not seen in the game:** choices hidden instead of greyed out, wagon repair, the item variants of a requirement, years after 2000, parties of one or three, and remembered facts together with the family quest.
+
+**The lab probe was the cause of the undrawn and black pages.** It checked out of the opening shop and left towns faster than the game's own screens could open. The probe now waits for them. Causes, tests and wrong turns are in [docs/FINDINGS.md](docs/FINDINGS.md).
+
+**Not passed: a full lab run of the choices pack on the original trail.** All four long runs with the last probe ended with exit 1, because an event after a day change was waiting and never started. Before that, three of them had played all five scenes, and the first was checked against the model and matched. A pack that changes nothing hung in the same way, so our story pack is not the cause. The cause is not known, and neither is whether a player can meet it. See open question 3 in [docs/FINDINGS.md](docs/FINDINGS.md). The two campaign demos do reach their finish.
+
+**New probe options** (expect file): `nthmatch=N` picks between original journeys with the same start date, `scenery=1` logs what is drawn, `eventinfo=1` logs which event is running. The probe stops early with "run again" when an event never starts or the wagon stands still.
+
+**Tests passed:** `scene-effects-test` (800 played journeys, 22 outcomes), `test-family`, `journey-server-test`, `campaign-server-test`, `combined-server-test`, `story-board-browser`, `campaign-story-browser`, `route-board-browser`, `campaign-browser`, `event-browser`, `map-asset-test`, `map-marker-test` and `node --check` on every script. `morning-browser` fails without live readings from a family lab session, as before.
+
+**Next:** step 2 of the gameplan, Places: let each town and road pick its own scenery. Then the Fear and Loathing test story with placeholder art.

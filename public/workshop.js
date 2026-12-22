@@ -91,7 +91,7 @@ function controls(host,arr,r,i){
  button(host,'Duplicate',()=>{const copy=structuredClone(r);copy.id=uid();if(arr===p.trail)copy.x=Math.min(91,r.x+6);arr.splice(i+1,0,copy);mark();render()});
  button(host,'Remove',()=>{
  if(p.routes.some(e=>e.from===r.id||e.to===r.id))return showToast('Unlink roads first');
- if(p.scenes.some(s=>s.stop===r.id||s.beat===r.id||s.options.some(o=>o.to===r.id)))return showToast('Unlink this entry from scenes first');
+ if(p.scenes.some(s=>s.stop===r.id||s.beat===r.id||s.options.some(o=>sceneRules.targets(o).includes(r.id))))return showToast('Unlink this entry from scenes first');
  if(confirm('Remove this entry?')){arr.splice(i,1);mark();render()}
  })
 }
@@ -640,7 +640,8 @@ function render(){
  else{
  el(card,'h2',s.title);el(card,'p',s.setup);
  if(!s.options.length)el(card,'p','The end');
- s.options.forEach(o=>button(card,o.label,()=>{history.push({id:s.id,morale:o.morale});current=o.to||'end';render()}))
+ // A choice with a chance offers both ways it can turn out.
+ s.options.forEach(o=>{const ways=sceneRules.outcomes(o);ways.forEach((w,i)=>button(card,o.label+(ways.length<2?'':i?' · it does not work':' · it works'),()=>{history.push({id:s.id,morale:w.morale});current=w.to||'end';render()}));const does=sceneRules.choiceText(o,p.facts);if(does)el(card,'p',does)})
  }
  if(history.length)button(card,'Back',()=>{current=history.pop().id;render()});
  button(card,'Restart',()=>{history=[];current=null;render()});return
@@ -667,7 +668,7 @@ function render(){
  el(row,'span',s.options.map(o=>o.label+' → '+(o.to?arr.find(x=>x.id===o.to)?.title||'Missing':'End')).join('  /  ')||' → End')
  });
  }
- if(tab==='Scenes')el(h,'p','First scene opens the journey. Link up to four choices per scene. Morale affects the first living traveler.');
+ if(tab==='Scenes')el(h,'p','First scene opens the journey. Link up to four choices per scene. Morale affects the first living traveler. Money, items, luck and requirements are set in the Story map tab.');
  arr.forEach((r,i)=>{
  const card=sheet(h);el(card,'strong',(i+1)+' · '+(r.title||r.name||tab)+'  ');controls(card,arr,r,i);
  const f=fields(card);

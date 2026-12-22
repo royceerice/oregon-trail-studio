@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {compileCampaign} from '../native-campaign.mjs';
-import {compileCampaignStory, installStoryQuest} from '../campaign-story.mjs';
+import {compileCampaignStory, installStoryQuest, registerFacts} from '../campaign-story.mjs';
 import {isolateState} from '../save-state.mjs';
 import {prepareCampaign, campaignExpect, expectText} from './lab-expect.mjs';
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
@@ -50,7 +50,7 @@ if (!dbOnly) {
 // Story scenes (campaign-story.mjs) on the morning event, then the progress guard the studio adds
 // to every build (save-state.mjs).
 const story = compileCampaignStory(project, stage, 'cache/extracted', camp);
-if (story) { files.push(...story.files); isolateState(stage, 'cache/extracted'); installStoryQuest(stage, 'cache/extracted'); console.log('story scenes', story.scenes, 'switch', story.switch); }
+if (story) { files.push(...story.files); isolateState(stage, 'cache/extracted'); installStoryQuest(stage, 'cache/extracted'); registerFacts(stage); console.log('story scenes', story.scenes, 'switch', story.switch); }
 const pack = path.join(trial, 'StudioCampaign_P.pak');
 execFileSync('tools/repak.exe', ['pack', '--version', 'V11', stage, pack]);
 const check = path.join(trial, 'unpacked');

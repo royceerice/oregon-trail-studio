@@ -29,7 +29,7 @@ export function isolateState(root,cache,trail=false){
    if(typeof v==='string'&&v.startsWith('@')&&slots.has(v.slice(1)))return '@'+slot(v.slice(1));
    if(!v||typeof v!=='object')return v;
    if(Array.isArray(v)&&v[0]==='GetQuestValue'&&v[1]==='TheBand')return [v[0],storageQuest,slot(v[2])];
-   if(Object.hasOwn(v,'QuestVariable')&&v.QuestVariable!==journeySlot&&!(trail&&v.QuestVariable==='PlayIntro'))v.QuestVariable=slot(v.QuestVariable);
+   if(Object.hasOwn(v,'QuestVariable')&&v.QuestVariable!==journeySlot&&!v.QuestVariable.startsWith('StudioFact')&&!(trail&&v.QuestVariable==='PlayIntro'))v.QuestVariable=slot(v.QuestVariable);
    for(const k of Object.keys(v))v[k]=rewrite(v[k]);
    return v;
  }

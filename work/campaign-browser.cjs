@@ -39,7 +39,7 @@ await pick('Card picture').selectOption('S_Main_Journey_GreatPlains');
 await t.getByLabel(/Custom card picture/).setInputFiles(await png('TheOregonTrail/Content/UI/Main/Backgrounds/T_Main_Journey_GreatPlains'));
 await t.getByText('Remove custom picture').waitFor();
 
-for(const [k,v] of [['Year (1800–1899)',1850],['Day (1–28)',3],['Hour (0–23)',9],['Money ($)',777],['Oxen (0–9)',5]])await type(k,v);
+for(const [k,v] of [['Year (1800–2100)',1850],['Day (1–28)',3],['Hour (0–23)',9],['Money ($)',777],['Oxen (0–9)',5]])await type(k,v);
 await pick('Month').selectOption('May');
 await pick('Wagon').selectOption('SmallConestogaWagon');
 await pick('Pace').selectOption('Strenuous');
@@ -48,6 +48,11 @@ await type('Count',30,1);
 await pick('Travellers').selectOption('fixed');
 await type('Traveller 1','Ada');
 await pick('Class').selectOption('Banker');
+// One to four travellers: down to two, then the others back.
+await t.getByText('Remove traveller',{exact:true}).nth(3).click();await t.getByText('Remove traveller',{exact:true}).nth(2).click();
+assert.equal(await t.locator('label',{hasText:/^Traveller \d/}).count(),2);
+await click('＋ Traveller');await click('＋ Traveller');
+assert.equal(await t.getByText('＋ Traveller',{exact:true}).count(),0,'four at most');
 
 await click('＋ Town');
 await type('Town 4','Hawk Rest');
@@ -102,7 +107,7 @@ const p=reply.project,c=p.campaign,id=n=>p.trail.find(x=>x.name===n).id;
 assert.equal(p.mode,'campaign');assert.equal(p.title,'Hawk Rest Road');
 assert.deepEqual([c.year,c.month,c.day,c.hour,c.money,c.oxen,c.wagon,c.pace,c.difficulty,c.card].map(String),['1850','May','3','9','777','5','SmallConestogaWagon','Strenuous','Hard','S_Main_Journey_GreatPlains']);
 assert.deepEqual(c.supplies.map(s=>s.item+':'+s.count),['Flour:100','ItemAmmo:30']);
-assert.deepEqual(c.party.map(m=>m.name+'/'+m.class),['Ada/Banker','Silas/Carpenter','Mercy/Farmer','Abel/Guide']);
+assert.deepEqual(c.party.map(m=>m.name+'/'+m.class),['Ada/Banker','Silas/Carpenter','Hattie/Physician','Mercy/Farmer']);
 assert.deepEqual([c.cardArt.width,c.cardArt.height,Buffer.from(c.cardArt.pixels,'base64').length],[839,839,839*839*4]);
 assert.deepEqual(p.legs.map(l=>l.end),[id('Middle Crossing'),id('Journey End')]);
 assert.deepEqual(p.legs.map(l=>l.name),['Landing Country','Hawk Hills']);

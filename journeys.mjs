@@ -4,6 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import {createHash} from 'crypto';
 import {UNIVERSAL_EVENT_TAGS} from './relationships.mjs';
+import {choiceCompiler} from './scene-effects.mjs';
+import {factProblems,sceneProblems,targets} from './public/scene-rules.mjs';
 
 export function selected(base){
   const file=path.join(base,'active-journey.json');
@@ -14,23 +16,27 @@ export function validate(p){
   if(!scenes.length || scenes.length>300) throw Error('Add between 1 and 300 scenes.');
   const ids=new Set(scenes.map(s=>s.id));
   if(ids.size!==scenes.length) throw Error('Duplicate scene IDs.');
+  const facts=p.facts||[],wrong=factProblems(facts);
+  if(wrong.length) throw Error(wrong[0]);
   for(const s of scenes){
     if(!/^[a-z0-9-]{1,64}$/i.test(s.id||'') || !s.setup?.trim() || !Array.isArray(s.options)) throw Error('Check scene text and ID in '+s.title);
     if(s.options.length>4) throw Error('Use at most four choices per scene.');
     for(const o of s.options){
-      if(!o.label?.trim() || (o.to!==''&&!ids.has(o.to)) || !Number.isInteger(o.morale) || Math.abs(o.morale)>2) throw Error('Check choices in '+s.title);
+      if(!o.label?.trim() || !Number.isInteger(o.morale) || Math.abs(o.morale)>2 || targets(o).some(to=>to!==''&&!ids.has(to))) throw Error('Check choices in '+s.title);
     }
+    const bad=sceneProblems(s,facts);
+    if(bad.length) throw Error((s.title||'A scene')+': '+bad[0]);
   }
   const seen=new Set(), done=new Set();
   function visit(s){
     if(seen.has(s.id)) return;
     seen.add(s.id);
-    for(const o of s.options) if(o.to) visit(scenes.find(t=>t.id===o.to));
+    for(const o of s.options) for(const to of targets(o)) if(to) visit(scenes.find(t=>t.id===to));
   }
   visit(scenes[0]);
   for(const s of scenes) if(!seen.has(s.id)) throw Error('No path from opening to '+s.title);
   for(let i=0;i<scenes.length;i++) for(const s of scenes)
-    if(!s.options.length||s.options.some(o=>!o.to||done.has(o.to))) done.add(s.id);
+    if(!s.options.length||s.options.some(o=>targets(o).some(to=>!to||done.has(to)))) done.add(s.id);
   if(done.size!==seen.size) throw Error('Add an exit to the loop at '+scenes.find(s=>!done.has(s.id)).title);
 }
 
@@ -76,16 +82,13 @@ export function compileJourney(p,root,cache){
   const miles=timed?distances(p):null, trigger=timed?routeConditions(cache):null;
   const gate=sd.Nodes['IfElse#4'];
   const resume=gate.SuccessNext?{Next:gate.SuccessNext}:{};
+  const advance=(to,then)=>node('SetQuestVariable',{QuestVariable:variable,SetDataFunc:to?states.get(to):stateFor('finished'),...(then?{Next:then}:{})});
+  const option=choiceCompiler({project:p,sd,node,str,advance,resume});
   let next=resume;
   for(const s of [...p.scenes].reverse()){
-    const advance=to=>node('SetQuestVariable',{QuestVariable:variable,SetDataFunc:to?states.get(to):stateFor('finished'),...resume});
     const leg=p.trail.find(l=>l.id===s.stop);
     const Text=str([leg?.name||s.location,s.title,s.setup].filter(Boolean).join('\n'));
-    const page=s.options.length?node('MenuSelect',{Text,MenuOptions:s.options.map(o=>{
-      let NextNode=advance(o.to);
-      if(o.morale) NextNode=node('SetStat',{Character:'$Char1',Stat:'Morale',Value:o.morale,Type:'Add',Next:NextNode});
-      return {EditorPosition:[0,0],Text:str(o.label),NextNode};
-    })}):node('MenuSelect',{Text,MenuOptions:[{EditorPosition:[0,0],Text:str('Continue'),NextNode:advance('')}]});
+    const page=s.options.length?node('MenuSelect',{Text,MenuOptions:s.options.map((o,k)=>option(o,p.scenes.indexOf(s)+1,k))}):node('MenuSelect',{Text,MenuOptions:[{EditorPosition:[0,0],Text:str('Continue'),NextNode:advance('',resume.Next)}]});
     const mark=node('SetLocal',{VariableName:'StudioCampaignScene',Value:p.scenes.indexOf(s)+1,Next:page});
     const state=['Equal',['GetQuestValue',storageQuest,variable],states.get(s.id)];
     const Condition=timed?['And',state,trigger(miles.get(s.stop)||0)]:p.mode==='routes'?['And',state,['IsScenarioType','S_OregonTrail']]:state;

@@ -121,7 +121,8 @@ for (const phase of phaseList.split(',')) {
     const pages = [...log.matchAll(/^story page (\d+) (.+) day (\d+) options (\d+) text (.*)$/gm)].map(m => {
       const t = want.map(w => w.title).filter(t => m[2].startsWith(t + ' at ')).sort((a, b) => b.length - a.length)[0] ?? m[2].slice(0, m[2].lastIndexOf(' at '));
       return {title: t, at: m[2].slice(t.length + 4), day: +m[3], options: +m[4], text: m[5]};
-    });
+    }).filter(p => !/^scene \d{5}$/.test(p.title)); // the pages shown after a choice (choices-verify.mjs)
+    const picks = Object.fromEntries((E.picks || '').split(';').filter(Boolean).map(x => [x.slice(0, x.lastIndexOf(':')), x.slice(x.lastIndexOf(':') + 1)]));
     const over = log.match(/^story over on day (\d+) after (\d+) miles, last scene day (\S+)$/m);
     const save = () => JSON.parse(fs.readFileSync(path.join(dir, 'campaign-report.txt.lastsave'), 'utf8')).TrailRun?.[E.scenario];
     if (E.storynone) {
@@ -135,11 +136,11 @@ for (const phase of phaseList.split(',')) {
       const p = pages[i];
       if (!p) continue;
       if (w.towns !== '*') need(w.towns.split(',').includes(p.at), w.title + ' waits for its town (shown at ' + p.at + ')');
-      need(i === want.length - 1 || log.includes('story chose 1 in ' + w.title), w.title + ': first choice taken');
+      need(i === want.length - 1 || log.includes('story chose ' + (picks[w.title] || 1) + ' in ' + w.title), w.title + ': choice ' + (picks[w.title] || 1) + ' taken');
       // Whether the page's widgets were on screen is reported, not required: in the lab the travel
       // screen is sometimes hidden after the probe drives a town (WBP_Stage only), whatever the event
       // does; e.g. the same opening scene drew after a departure through the map and not after SetRoute.
-      const shown = log.match(new RegExp('^story chose 1 in ' + w.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\(page on screen (\\d+) ticks\\)$', 'm'));
+      const shown = log.match(new RegExp('^story chose \\d in ' + w.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\(page on screen (\\d+) ticks\\)$', 'm'));
       console.log('note ' + w.title + ': page on screen ' + (shown ? shown[1] : '?') + ' ticks' + (shown && +shown[1] === 0 ? ' (the lab had the travel screen hidden)' : ''));
     }
     const days = 'days ' + pages.map(p => p.day).join(',');
@@ -153,7 +154,7 @@ for (const phase of phaseList.split(',')) {
     if (E.storystock) {
       need(over && over[3] !== 'nil' && +over[1] >= +over[3] + 2, 'no scene repeats in the two days after the last one (day ' + over?.[3] + ' to ' + over?.[1] + ')');
       const kept = save()?.Quests?.[E.storyquest]?.Variables?.SearchCount;
-      need(kept === +E.storyend, 'the save holds the finished journey (' + E.storyquest + ' SearchCount ' + kept + ')');
+      if (E.storyend) need(kept === +E.storyend, 'the save holds the finished journey (' + E.storyquest + ' SearchCount ' + kept + ')');
     } else need(/^story done$/m.test(log) && /^reached finish/m.test(log), 'story run reached ' + E.finish);
   }
   if (phase === 'stock') {

@@ -12,6 +12,8 @@
 --           With expect storystock=1 (classic journeys, work/journey-server-test.mjs --keep) it plays
 --           the default Oregon Trail instead, and stops two days after the last expected scene or on
 --           day storydays=
+--           picks=Title:2;...  takes another choice than the first on those scenes. Pages, choices and
+--           every save the game makes go to campaign-report.txt.saves in order (choices-verify.mjs).
 -- The expected campaign facts come from campaign-report.txt.expect (written by the runner).
 local base="C:/Users/royce/Documents/Codex/oregon-trail-modder/work/native-lab/campaign-report.txt"
 local function log(s) local f=assert(io.open(base,"a"));f:write(s,"\n");f:close() end
@@ -50,12 +52,14 @@ end
 local function findScenario(gi,gm)
  local list={}
  gi:GetDBScenarios(list)
- local found,count=nil,0
+ local found,count,hits=nil,0,0
+ -- expect nthmatch=N: several original journeys share a start date; take the Nth of them, not the last.
+ local nth=tonumber(expect.nthmatch or "")
  for _,o in ipairs(list) do
   count=count+1
   local id=type(o)=="userdata" and o.get and o:get() or o
   local row=db:GetScenario(id,gm)
-  if row.StartYear==tonumber(expect.year) and row.StartDay==tonumber(expect.day) and row.OxenCount==tonumber(expect.oxen) and row.XPMultiplier>0 then found=id end
+  if row.StartYear==tonumber(expect.year) and row.StartDay==tonumber(expect.day) and row.OxenCount==tonumber(expect.oxen) and row.XPMultiplier>0 then hits=hits+1;if not nth or hits==nth then found=id end end
  end
  return found,count
 end
@@ -81,10 +85,14 @@ local function endLeg(gm)
  local ok,r=pcall(function() local o={};local v=gm:IsCurrentLocationEndOfLeg(o);return tostring(v) end)
  return ok and r or "?"
 end
+-- Story phase: what happened, in order, one line each: "page ..." and "save {json}".
+local function trace(s) local f=io.open(base..".saves","ab");if f then f:write((s:gsub("[\r\n]+"," ")),"\n");f:close() end end
+if mode=="story" then local f=io.open(base..".saves","wb");if f then f:close() end end
 local function hookSave(gm)
  local fn=gm:GetClass():GetFullName():match("^[^ ]+ (.+)$")..":GameSave"
  RegisterHook(fn,function(self,data) saved=data:get():ToString();parseSave(saved);if saved:find('"TrailRun":%s*{%s*}') then current.complete=true end;log("save "..#saved.." at "..current.loc.." leg "..current.leg)
-  local f=io.open(base..".lastsave","wb");if f then f:write(saved);f:close() end end)
+  local f=io.open(base..".lastsave","wb");if f then f:write(saved);f:close() end
+  if mode=="story" then trace("save "..saved) end end)
 end
 
 -- Names of the textures/sprites shown by Image widgets inside a user widget.
@@ -477,6 +485,73 @@ local function eventText()
  end
  return table.concat(parts," / ")
 end
+-- expect scenery=1: what the scenery blueprints hold when a page has been up for a moment (to compare
+-- a campaign with the original trail).
+function transitionState()
+ local v="none";pcall(function() local t=FindFirstOf("BP_TransitionLoader_C");if t and t:IsValid() then v="?";v=tostring(t.State) end end);return v
+end
+function worldDrawn(gm)
+ local v="?";pcall(function() v=tostring(GS:GetEnableWorldRendering(gm)) end);return v
+end
+local function sceneryDump(gm)
+ log("scene world drawn "..worldDrawn(gm))
+ pcall(function()
+  local cm=GS:GetPlayerCameraManager(gm,0)
+  local l=cm:GetCameraLocation()
+  log(string.format("scene camera at %.0f,%.0f,%.0f fov %.1f class %s",l.X,l.Y,l.Z,cm:GetFOVAngle(),cm:GetClass():GetFName():ToString()))
+  pcall(function() log("scene camera target "..cm.ViewTarget.Target:GetClass():GetFName():ToString()) end)
+  pcall(function() log("scene camera fade "..tostring(cm.FadeAmount).." on "..tostring(cm.bEnableFading)) end)
+ end)
+ for _,c in ipairs({"BP_GroupParty_C","BP_DynamicMapLoader_C","BP_StartPointAndTravellers_C","BP_ArrivalPoint_C"}) do
+  for i,o in ipairs(FindAllOf(c) or {}) do if i<=20 then pcall(function()
+   local l=o:K2_GetActorLocation();local n="";pcall(function() n=o.LevelStreaming.PackageNameToLoad:ToString().." shown "..tostring(o.LevelStreaming:IsLevelVisible()) end)
+   log(string.format("scene where %s %.0f,%.0f,%.0f %s",c,l.X,l.Y,l.Z,n)) end) end end
+ end
+ for _,f in ipairs({"GetSkyName","GetWeatherName","GetCameraName"}) do pcall(function() log("scene "..f.." "..str(gm[f](gm))) end) end
+ for _,c in ipairs({"BP_VisualTrail_C","BP_TrailSpawner_C","BP_StreamingController_C","BP_VistaStreaming_C","BP_DynamicMapLoader_C","BP_TrailPausingController_C","BP_TrailTraveller_C","BP_PostLocationWalking_C","BP_StreamingTokensController_C","BP_Atmosphere_C","BP_TimeOfDay_C","BP_Sky_C","BP_Fog_C","BP_GameSky_C","BP_Weather_C","BP_CameraManager_C","BP_ActiveCameraHandle_C","BP_GroupParty_C","BP_TransitionLoader_C","BP_TrailVisualEffects_C","DirectionalLight","SkyLight","PostProcessVolume"}) do
+  local list=FindAllOf(c) or {}
+  log("scene "..c.." count "..#list)
+  local o=list[1]
+  if o and o:IsValid() then
+   local cls=o:GetClass()
+   pcall(function() cls:ForEachProperty(function(p)
+    local name,kind=p:GetFName():ToString(),p:GetClass():GetFName():ToString()
+    if name=="UberGraphFrame" then return end
+    local v="?"
+    pcall(function()
+     local x=o[name]
+     if kind=="ArrayProperty" then v="#"..#x
+     elseif kind=="ObjectProperty" or kind=="ClassProperty" then v=x:IsValid() and x:GetFName():ToString():gsub("_%d+$","") or "none"
+     elseif kind=="NameProperty" or kind=="StrProperty" then v=x:ToString()
+     elseif kind=="StructProperty" then v="{}"
+      pcall(function() v=string.format("%.0f,%.0f,%.0f",x.X,x.Y,x.Z) end)
+      pcall(function() v=string.format("rgba %.3f,%.3f,%.3f,%.3f",x.R,x.G,x.B,x.A) end)
+     else v=tostring(x) end
+    end)
+    log("scene "..c.."."..name.." "..tostring(v))
+   end) end)
+  end
+ end
+end
+local picks={}
+for t,k in (expect.picks or ""):gmatch("([^;:]+):(%d+)") do picks[t]=tonumber(k)-1 end
+-- expect eventinfo=1: what is running when an event that is not a story page comes up: its quest, whether it
+-- is paused, and a few of its locals. All of them 0 with pending=true means that no event has started yet.
+local eventAges={[1]=1,[2]=1,[3]=1,[5]=1,[10]=1,[20]=1,[39]=1,[41]=1,[80]=1,[200]=1,[398]=1}
+local function eventInfo(gm,age)
+ if not expect.eventinfo or not eventAges[age] then return end
+ local l={}
+ local function add(k,fn) local v="error";pcall(function() v=fn() end);table.insert(l,k.."="..tostring(v)) end
+ add("title",function() return gm:GetEventTitle():ToString() end)
+ add("quest",function() local q=gm:GetEventQuest();local r=tostring(q);pcall(function() r=q.Name:ToString() end);pcall(function() r=q:ToString() end);return r end)
+ add("paused",function() return gm:IsEventPaused() end)
+ add("pending",function() return gm:HasPendingEvents() end)
+ add("menu",function() return #gm:GetEventMenuOptions() end)
+ for _,v in ipairs({"CurrentDay","Char1","RandomChar","Party","PartySize"}) do add(v,function() return gm:GetEventVariable(FName(v)) end) end
+ add("complete",function() return gm:GetEventsCompleteCount() end)
+ add("transition",transitionState)
+ log("event info age "..age.." "..table.concat(l," "))
+end
 local function storyEvent(gm)
  local menu=#gm:GetEventMenuOptions()
  local text=eventText()
@@ -486,22 +561,26 @@ local function storyEvent(gm)
  -- Two other events can come on one day: each time the game enters the event state counts as one.
  local key=(title or "other"..(story.visit or 0)).."#"..scene.."#"..gm:GetDaysTotal()
  if key~=story.key then
-  story.key=key;story.age=0;story.shown=0;story.shot=nil
+  story.key=key;story.age=0;story.shown=0;story.shot=nil;story.late=nil
   if title then
    story.count=story.count+1
    log(string.format("story page %d %s at %s day %d options %d text %s",story.count,title,locName(gm),gm:GetDaysTotal(),menu,text:gsub("[\r\n]+"," | "):sub(1,400)))
+   local wagon="?";pcall(function() wagon=gm:GetWagonDamagePercent() end)
+   trace(string.format("page %d day %d money %d party %d wagon %s options %d",scene,gm:GetDaysTotal(),gm:GetMoneyAmount(),gm:GetCharacterCount(),tostring(wagon),menu))
+   if scene<10000 then story.scenes=(story.scenes or 0)+1 end
    log("story page miles "..(gm:GetMilesTraveled()-(story.startMiles or 0)))
    local d="?";pcall(function() d=gm:GetEventVariable(FName("CurrentDay")) end);log("story page CurrentDay="..tostring(d))
   end
  end
  story.age=story.age+1
+ if not title then eventInfo(gm,story.age) end
  -- Other pages (the rest prompt, arrivals) continue every tick, as work/six.lua does; ending them
  -- early cancels a rest. A story page waits a moment, then takes its first choice.
  -- Rendered runs (-Offscreen): a game-rendered frame of each story page once it has settled.
  -- Ticks the page's widgets have been on screen (none during the day-change transition).
  if title and #text>0 then story.shown=story.shown+1 end
  -- A page not on screen: which top-level widgets are (in the viewport and visible).
- if title and story.shown==0 and (story.age==5 or story.age==40) then
+ if title and story.shown==0 and (story.age==5 or story.age==38) then
   local seen={}
   for _,w in ipairs(FindAllOf("UserWidget") or {}) do
    pcall(function() if w:IsValid() and w:IsInViewport() then seen[w:GetClass():GetFName():ToString()..(w:IsVisible() and "" or "(hidden)")]=true end end)
@@ -514,15 +593,23 @@ local function storyEvent(gm)
  if title and render and settled and not story.shot then
   StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):ExecuteConsoleCommand(gm,FString("Shot ShowUI"),GS:GetPlayerController(gm,0))
   log("requested frame story "..title);story.shot=story.age
+  if expect.scenery then log("world drawn "..worldDrawn(gm)) end
  end
+ if title and story.age==5 and worldDrawn(gm)=="false" then log("world not drawn behind "..title.." (a menu is still open)") end
+ if title and expect.scenery and story.age==5 and not story.dumped then story.dumped=true;sceneryDump(gm) end
  if title and story.age<(render and (story.shot or 999)+6 or 6) then return end
- if title and not story.chosen[key] then story.chosen[key]=true;story.chosenAge=story.age;gm:SetMenuOption(0);log("story chose 1 in "..title.." (page on screen "..story.shown.." ticks)");story.shot=nil;return end
- -- An event without a title is left alone for a while: continuing it at once left the wagon standing
- -- for good, on the unmodified trail too (work/journey-server-test.mjs --keep, stock.pak).
+ -- The travel screen can still be coming back after a town: wait (up to 6 s) until the page is there.
+ if title and story.shown==0 and story.age<40 then return end
+ if title and story.shown>0 and story.age>8 and not story.late and not render then story.late=true;log("page came on screen after "..(story.age-1).." ticks") end
+ if title and not story.chosen[key] then story.chosen[key]=true;story.chosenAge=story.age;local k=picks[title] or 0;gm:SetMenuOption(k);trace("pick "..scene.." "..k);log("story chose "..(k+1).." in "..title.." (page on screen "..story.shown.." ticks)");story.shot=nil;return end
+ -- An event without a title is left alone: it is the game's worn wagon (Trigger/E_WagonWearFallout), a
+ -- speech bubble and then a wait of 20 real seconds in which the wagon stands. Continuing or ending it
+ -- during that wait leaves the wagon standing for good, on the unmodified trail too.
  local untitled=false
  if not title then pcall(function() untitled=gm:GetEventTitle():ToString()=="" end) end
- if untitled and story.age<100 then
+ if untitled and story.age<260 then
   if story.age==1 then log("untitled event day "..gm:GetDaysTotal().." left to play") end
+  story.handsOff=n+150;story.handsMiles=gm:GetMilesTraveled()
   return
  end
  gm:SetEventContinue()
@@ -537,12 +624,30 @@ local function storyEvent(gm)
  -- After a journey's scene the same event goes on with the stock morning: treated the same way.
  local age=title and story.age-(story.chosenAge or story.age)-20 or story.age
  if age>0 and age%10==0 then gm:SetMenuOption(0) end
- if age>0 and age%40==0 then log("event stuck, ending it");gm:EndEvent() end
+ if age>0 and age%40==0 then
+  log("event stuck, ending it");gm:EndEvent()
+  -- Seen on the original trail, with and without our packs: after a day change an event is waiting and never
+  -- starts. The title then reads "Reunited", which is only leftover text (docs/FINDINGS.md, open question 3).
+  -- Say so and stop, instead of running out the clock.
+  if age>=400 then local t="?";pcall(function() t=gm:GetEventTitle():ToString() end);fail("an event does not start or does not close (title \""..t.."\"), run again") end
+ end
 end
 
 local travelLog={}
+-- expect widgets=1: log which top-level widgets are on screen each time that changes.
+local shownWidgets=""
+function widgetLog(state)
+ local seen={}
+ for _,w in ipairs(FindAllOf("UserWidget") or {}) do
+  pcall(function() if w:IsValid() and w:IsInViewport() then seen[w:GetClass():GetFName():ToString()..(w:IsVisible() and "" or "(hidden)")]=true end end)
+ end
+ local l={};for c in pairs(seen) do table.insert(l,c) end;table.sort(l)
+ local t=table.concat(l,",")
+ if t~=shownWidgets then shownWidgets=t;log("widgets "..n.." state="..state.." "..t) end
+end
 local function drive(gm)
  local state=gm:GetGameState()
+ if expect.widgets then widgetLog(state) end
  local loc=locName(gm)
  if current.complete and not travelLog.finished then
   -- Arriving at the final town finishes the scenario: the run leaves the save and the profile
@@ -581,6 +686,15 @@ local function drive(gm)
   return
  end
  if state==9 and lastState~=9 then story.visit=(story.visit or 0)+1 end
+ if expect.scenery then
+  -- Polled, not hooked: a RegisterHook callback can run in the middle of another call and break log().
+  local pm="none";pcall(function() local m=FindFirstOf("WBP_Pause_Menu_C");if valid(m) then pm=m:IsVisible() and "open" or "closed" end end)
+  if pm~=travelLog.pauseMenu then log("road screen (pause menu) "..pm.." at tick "..n.." state "..state);travelLog.pauseMenu=pm end
+  local ts=transitionState()
+  if ts~=travelLog.transition then log("transition "..ts.." from tick "..n.." state "..state);travelLog.transition=ts end
+  local w=worldDrawn(gm)
+  if w~=travelLog.world then log("world drawn "..w.." from tick "..n.." state "..state);travelLog.world=w end
+ end
  if state~=lastState or loc~=lastLoc then
   log(string.format("%d state=%d loc=%s leg=%s miles=%d money=%d chars=%d end=%s",n,state,loc,legName(gm),gm:GetMilesTraveled(),gm:GetMoneyAmount(),gm:GetCharacterCount(),endLeg(gm)))
   lastState,lastLoc=state,loc
@@ -598,6 +712,15 @@ local function drive(gm)
   if gm:GetCharacterCount()<4 then for _,o in ipairs(gm:GetRandomCharacters(4-gm:GetCharacterCount())) do gm:AddCharacter(o:get()) end end
   gm:CharacterSetupComplete()
  elseif state==2 and not travelLog.shop then
+  -- The shop screen stops the world being drawn at the end of its opening animation (about 12 ticks) and
+  -- starts it again when it closes. Checking out during that animation leaves the world undrawn and the
+  -- road screen never opens, so wait until the shop is really open. A player cannot be faster.
+  if mode=="story" then
+   travelLog.shopWait=(travelLog.shopWait or 0)+1
+   if worldDrawn(gm)=="false" then travelLog.shopOpen=(travelLog.shopOpen or 0)+1 end
+   if (travelLog.shopOpen or 0)<6 and travelLog.shopWait<80 then return end
+   log("shop "..(travelLog.shopOpen and "open" or "never opened").." after "..travelLog.shopWait.." ticks")
+  end
   travelLog.shop=true
   log("shop goods "..#gm:GetShopItems().." kits "..#gm:GetShopStarterKits().." wagons "..#gm:GetShopWagons())
   gm:ShopCheckout()
@@ -626,8 +749,19 @@ local function drive(gm)
    end
    return
   end
+  -- Story phase: stay until the town has settled. Arriving can play a paper transition (it starts about 16
+  -- ticks later; states 1-4, then 9 = resting in town; 10 = none; leaving plays 5 and ends at 10). Leaving in
+  -- the middle of it leaves the paper over the road, with the travel screen and every page after it hidden.
+  if mode=="story" then
+   travelLog.townWait=(travelLog.townWait or 0)+1
+   local ts=transitionState()
+   travelLog.townStill=(ts=="9" or ts=="10" or ts=="none") and (travelLog.townStill or 0)+1 or 0
+   if (travelLog.townStill<8 or travelLog.townWait<30) and travelLog.townWait<240 then return end
+   log("town "..loc.." settled after "..travelLog.townWait.." ticks, transition "..ts)
+   travelLog.townWait=0;travelLog.townStill=0
+  end
   gm:SetEventsAllowed(false);gm:SetTravelEventsAllowed(false)
-  travelLog.chosen=false;gm:SetDepartLocation()
+  travelLog.chosen=false;travelLog.walk=0;travelLog.out=0;travelLog.settle=0;travelLog.walked=false;gm:SetDepartLocation()
  elseif state==5 and not travelLog.chosen then
   travelLog.chosen=true
   local opts=gm:GetRouteOptions()
@@ -649,17 +783,46 @@ local function drive(gm)
    log("map pin missing, using SetRoute");gm:SetRoute(pick)
   end
   local wp=gm:GetWaypointOptions();if #wp>0 then gm:SetWaypoint(wp[1]:get()) end
- elseif state==5 then local walk=FindFirstOf("BP_PostLocationWalking_C"); if walk:IsValid() and walk.IsWalking then walk.DistanceToUnpause=-1.0;walk:Update() else gm:SetSimEnabled(true) end
+ elseif state==5 then local walk=FindFirstOf("BP_PostLocationWalking_C"); if walk:IsValid() and walk.IsWalking then
+   -- expect walk=1: the party walks out of town by itself, as for a player, instead of skipping it.
+   travelLog.walk=(travelLog.walk or 0)+1
+   if expect.walk and travelLog.walk<200 then
+    if travelLog.walk%40==1 then
+     local d="?";pcall(function() local o={};local r=walk:GetPartyDistance(o);d=tostring(o.Distance or r) end)
+     log(string.format("walking out of %s tick %d party at %s of %s",loc,travelLog.walk,d,tostring(walk.DistanceToUnpause)))
+     if travelLog.walk==1 then widgetLog(state) end
+    end
+    return
+   end
+   if expect.walk then log("walk out of "..loc.." skipped after "..travelLog.walk.." ticks") end
+   if mode=="story" and not travelLog.walked then travelLog.walked=true;log("walk out of "..loc.." after "..(travelLog.settle or 0).." ticks") end
+   walk.DistanceToUnpause=-1.0;walk:Update()
+  elseif mode=="story" and (travelLog.settle or 0)<60 then
+   -- Let the game close the map and go on by itself: starting the simulation here at once can leave the
+   -- travel screen off, and then the next page is never drawn.
+   travelLog.settle=(travelLog.settle or 0)+1
+  else if mode=="story" then log("departure from "..loc.." forced") end;gm:SetSimEnabled(true) end
  elseif state==9 and mode=="story" then storyEvent(gm)
  elseif state==9 then gm:SetEventContinue();if n%4==0 then gm:EndEvent() end
  elseif state==8 then local wp=gm:GetWaypointOptions();if #wp>0 then gm:SetWaypoint(wp[1]:get()) end
+ elseif state==6 and mode=="story" and story.handsOff and n<story.handsOff then
+  -- The worn wagon's event gives travel back (state 6) while its 20 real seconds are still running. Touch
+  -- nothing until they are over or the wagon moves on by itself.
+  if gm:GetMilesTraveled()>(story.handsMiles or 0)+1 then log("wagon moves again, "..(story.handsOff-n).." ticks early");story.handsOff=nil end
  elseif state==6 then
+  if story.handsOff then story.handsOff=nil;log("hands off time over at "..gm:GetMilesTraveled().." miles") end
+  if mode=="story" and travelLog.settle and travelLog.settle>0 then log("the game went on by itself after "..travelLog.settle.." ticks");travelLog.settle=nil end
   -- Story phase: events on, so the morning event runs; random travel events stay off (a breakdown
   -- would stop the wagon, and they are not part of the story).
   gm:SetEventsAllowed(mode=="story");gm:SetTravelEventsAllowed(false)
+  if not travelLog.noBreakdowns then travelLog.noBreakdowns=true;log("breakdowns off "..tostring(pcall(function() gm:SetBreakdownsAllowed(false) end))) end
   -- Normal speed into the save town (expect saveroads=): at 10x a fast tick can skip the arrival step,
   -- which is where the game saves.
   local slow=mode=="travel" and expect.saveroads and travelLog.road and (","..expect.saveroads..","):find(","..travelLog.road..",",1,true)
+  -- Story phase: expect slowstart=N keeps normal speed for the first N ticks out of a town. (The speed was
+  -- once suspected of leaving pages undrawn; it is not the cause, see docs/FINDINGS.md.)
+  travelLog.out=(travelLog.out or 0)+1
+  if mode=="story" and travelLog.out<=tonumber(expect.slowstart or "0") then slow=true end
   gm:SetSimTravelScale(slow and 1 or 10)
   -- With travel events on (story phase) an event model can hold the wagon on the road.
   if mode=="story" then
@@ -668,12 +831,15 @@ local function drive(gm)
    -- A wagon that stops moving on the road: log what the game is doing and nudge it.
    local miles=gm:GetMilesTraveled()
    if miles~=story.stallMiles then story.stallMiles=miles;story.stall=0 else story.stall=(story.stall or 0)+1 end
-   if story.stall==60 or story.stall==200 then
+   if story.stall==60 or story.stall==260 then
     local info={}
-    for _,f in ipairs({"IsEventPaused","GetEventVisualState","GetEventsAllowed","GetTravelEventsAllowed"}) do local ok,v=pcall(function() return gm[f](gm) end);table.insert(info,f.."="..tostring(ok and v or "?")) end
+    for _,f in ipairs({"IsEventPaused","GetEventVisualState","GetEventsAllowed","GetTravelEventsAllowed","IsSimEnabled","GetSimTravelScale","GetSimTravelSpeedMPH","GetBreakDownState","GetBreakdownsAllowed","GetWagonDamagePercent","GetOxenCount","GetOxenExhaustedCount","HasPendingEvents","GetPace"}) do local ok,v=pcall(function() return gm[f](gm) end);table.insert(info,f.."="..(ok and tostring(v) or "?")) end
     pcall(function() table.insert(info,"title="..gm:GetEventTitle():ToString()) end)
     log("stalled at "..miles.." miles: "..table.concat(info," "))
-    pcall(function() gm:SetEventContinue() end);pcall(function() gm:EndEvent() end);pcall(function() gm:ResumeEvent() end)
+    if story.stall==260 then pcall(function() gm:SetEventContinue() end);pcall(function() gm:EndEvent() end) end
+   end
+   if story.stall==400 then
+    fail("the wagon stands still at "..miles.." miles after the game's own event, run again")
    end
   end
  end
@@ -685,7 +851,8 @@ local function travelReport(gm)
  log("party "..table.concat(names,","))
 end
 
-if mode=="reload" then
+-- expect loadsave=1: the story phase goes on from campaign-report.txt.save instead of starting anew.
+if mode=="reload" or (mode=="story" and expect.loadsave) then
  RegisterBeginPlayPreHook(function(ctx)
   local obj=ctx:get()
   if obj:GetFullName():find("^BP_Travel_GameMode_C ") then
@@ -789,9 +956,8 @@ local function scan()
  end
  if n>launched+3 then drive(gm) end
  if mode=="story" and expect.storystock and not travelLog.finished then
-  local day,want,took=gm:GetDaysTotal(),0,0
+  local day,want,took=gm:GetDaysTotal(),0,story.scenes or 0
   for _ in pairs(storyTitles) do want=want+1 end
-  for _ in pairs(story.chosen) do took=took+1 end
   if took>=want and not story.lastDay then story.lastDay=day end
   if (story.lastDay and day>=story.lastDay+2) or day>=tonumber(expect.storydays or "12") then
    log("story over on day "..day.." after "..(gm:GetMilesTraveled()-(story.startMiles or 0)).." miles, last scene day "..tostring(story.lastDay));travelLog.finished=n

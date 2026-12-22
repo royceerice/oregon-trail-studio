@@ -29,6 +29,10 @@ import assert from 'node:assert/strict';
 export const DBFILE = 'TheOregonTrail/Content/DB/GameDB.json';
 export const CSV = 'TheOregonTrail/Content/StringTables/Game/ST_Database.csv';
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// The stock towns, shops and roads the campaign copies end in 1900 or 2000. A campaign that starts late
+// (or could run past 1900) gets its own copies extended to LAST_YEAR; stock rows are not touched.
+export const YEARS = [1800, 2100];
+const LAST_YEAR = 9999;
 export const PACES = ['Steady', 'Strenuous', 'Gruelling'];
 export const RATIONS = ['Filling', 'Meager', 'BareBones'];
 export const DIFFICULTIES = ['Easy', 'Default', 'Hard'];
@@ -199,7 +203,7 @@ export function compileCampaign(project, stage, cache, ledger) {
   const visual = c.visual || scenario; // c.visual: lab-only override with a stock DT_ScenarioVisuals row
   const year = +(c.year ?? 1848), day = +(c.day ?? 1), hour = +(c.hour ?? 7);
   const month = c.month ?? 'April';
-  assert(Number.isInteger(year) && year >= 1800 && year <= 1899, 'Start year must be 1800 to 1899.');
+  assert(Number.isInteger(year) && year >= YEARS[0] && year <= YEARS[1], `Start year must be ${YEARS[0]} to ${YEARS[1]}.`);
   assert(MONTHS.includes(month), 'Unknown start month.');
   assert(Number.isInteger(day) && day >= 1 && day <= 28, 'Start day must be 1 to 28.');
   assert(Number.isInteger(hour) && hour >= 0 && hour <= 23, 'Start hour must be 0 to 23.');
@@ -248,7 +252,7 @@ export function compileCampaign(project, stage, cache, ledger) {
   });
   // Optional fixed party (otherwise the player creates one as in the Oregon Trail journey).
   if (c.party?.length) {
-    assert.equal(c.party.length, 4, 'A fixed party has exactly four travellers.');
+    assert(c.party.length <= 4, 'A fixed party has one to four travellers.');
     const row = {};
     c.party.forEach((m, i) => {
       assert(typeof m.name === 'string' && /^[\p{L}][\p{L} .'-]{0,19}$/u.test(m.name), 'Traveller names are 1 to 20 letters.');
@@ -264,8 +268,12 @@ export function compileCampaign(project, stage, cache, ledger) {
       put('ScenarioCharacterTypes', type, {AddCharacterItems: 1, DisplayName: nameKey, Trait1: m.trait1 || 'Kind', Trait2: m.trait2 || 'Optimistic', VisualVariant_Name: cls, VisualVariant_Visual: variant.split('#')[1]});
       Object.assign(row, {[`Character${i + 1}`]: type, [`Character${i + 1}Effects`]: 'None', [`Character${i + 1}Reveals`]: 'Default', [`Character${i + 1}Status`]: 'Healthy'});
     });
+    // Empty places repeat the last traveller with status NotPresent, as the game's own journeys for two
+    // or three do (ScenarioCharacters S_Pawnee1, S_FurTrade).
+    for (let i = c.party.length; i < 4; i++) Object.assign(row, {[`Character${i + 1}`]: scenario + 'P' + c.party.length, [`Character${i + 1}Effects`]: 'None', [`Character${i + 1}Reveals`]: 'Default', [`Character${i + 1}Status`]: 'NotPresent'});
     put('ScenarioCharacters', scenario, row);
   }
+  if (year >= 1890) for (const rows of Object.values(added)) for (const [k, v] of Object.entries(rows)) if (v.EndYear >= 1900) rows[k] = {...v, EndYear: LAST_YEAR};
   // --- write -------------------------------------------------------------------------------
   for (const [table, entries] of Object.entries(added)) {
     const marker = '\n  "' + table + '" : {';
@@ -310,7 +318,7 @@ export function campaignCatalog(cache) {
     classes, traits: Object.keys(db.TraitSettings),
     items: Object.entries(db.Items).filter(([k]) => k !== 'Money' && k !== 'WagonOx').map(([id, v]) => ({id, label: label(id), type: v.Type})).sort((a, b) => a.type.localeCompare(b.type) || a.label.localeCompare(b.label)),
     wagons: Object.keys(db.Wagons).filter(w => !/Horse/.test(w)),
-    months: MONTHS, paces: PACES, rations: RATIONS, difficulties: DIFFICULTIES,
+    months: MONTHS, years: YEARS, paces: PACES, rations: RATIONS, difficulties: DIFFICULTIES,
     // Items each class brings on top of the campaign's money and supplies (ClassItems), e.g. Banker: $50.
     classItems: Object.fromEntries(classes.map(cl => [cl, Object.entries(db.ClassItems).filter(([k]) => k.split('#')[0] === cl).map(([k, v]) => k.endsWith('#Money') ? '$' + v.Amount : v.Amount + ' ' + label(k.split('#')[1])).join(', ')])),
     shopItems: Object.keys(db.ShopItems).filter(k => k.startsWith('StoreFortKearny#')).map(k => k.split('#')[1]),

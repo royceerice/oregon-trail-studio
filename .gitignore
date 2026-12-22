@@ -22,6 +22,8 @@
 !/work/campaign-demo*.json
 !/work/campaign-story-demo.json
 !/work/journey-demo.json
+!/work/choices-demo.json
+!/work/modern-demo.json
 !/work/lantern-road.json
 !/work/native-test.json
 !/docs/

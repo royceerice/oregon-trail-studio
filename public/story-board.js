@@ -107,10 +107,10 @@ function h(parent,tag,cls,text){
 function btn(parent,text,fn,cls){const b=h(parent,'button',cls,text);b.type='button';b.onclick=fn;return b}
 const placed=s=>s.board&&Number.isFinite(s.board.x)&&Number.isFinite(s.board.y);
 // Card height before it is drawn, for arranging: title, place, three lines of text, one row per choice.
-const estimate=s=>98+27*Math.max(1,s.options.length)+(s.options.length<4?28:0);
+const estimate=s=>98+27*Math.max(1,s.options.length)+s.options.reduce((n,o)=>n+(o.chance?27:0)+(sceneRules.choiceText(o)?32:0),0)+(s.options.length<4?28:0);
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 // What reaches the game from a scene (compileJourney): place, title, narration and choices.
-const shown=(s,a)=>({place:a.trail.find(l=>l.id===s.stop)?.name||s.location||'',title:s.title||'',text:s.setup||'',options:s.options.map(o=>({label:o.label,to:o.to||'',morale:o.morale||0}))});
+const shown=(s,a)=>({place:a.trail.find(l=>l.id===s.stop)?.name||s.location||'',title:s.title||'',text:s.setup||'',options:s.options.map(o=>({label:o.label,to:o.to||'',morale:o.morale||0,hint:sceneRules.choiceText(o,a.facts),more:JSON.stringify([o.effects||[],o.result||'',o.chance||null,o.needs||[],!!o.hide])}))});
 
 document.addEventListener('keydown',e=>{
  const m=state.mounted;
@@ -121,7 +121,7 @@ document.addEventListener('keydown',e=>{
 });
 
 return function storyBoard(host,ui){
- const {p,uid}=ui;
+ const {p,uid}=ui,R=window.sceneRules;
  const camp=p.mode==='campaign';
  const acts=camp?(p.legs||[]).map((l,i)=>({id:l.id,leg:l,title:l.name||'Leg '+(i+1),trigger:'',summary:''})):p.story;
  const laneIndex=s=>{const i=acts.findIndex(a=>a.id===s.beat);return i<0?acts.length:i};
@@ -132,11 +132,11 @@ return function storyBoard(host,ui){
  const change=s=>!old?'':!old.has(s.id)?'new':same(shown(s,p),shown(old.get(s.id),before.project))?'':'edited';
  if(state.sel&&state.sel.pid!==p.id)state.sel=null;
  const stack=state.undo.get(p.id)||state.undo.set(p.id,[]).get(p.id);
- function snapshot(){stack.push(JSON.stringify({story:p.story,scenes:p.scenes}));if(stack.length>60)stack.shift()}
+ function snapshot(){stack.push(JSON.stringify({story:p.story,scenes:p.scenes,facts:p.facts}));if(stack.length>60)stack.shift()}
  function changed(){ui.mark();drawBoard();drawInspector()}
  function undo(){
   const v=stack.pop();if(!v)return ui.toast('Nothing to undo');
-  const {story,scenes}=JSON.parse(v);p.story.splice(0,p.story.length,...story);p.scenes.splice(0,p.scenes.length,...scenes);
+  const {story,scenes,facts}=JSON.parse(v);if(facts)p.facts=facts;else delete p.facts;p.story.splice(0,p.story.length,...story);p.scenes.splice(0,p.scenes.length,...scenes);
   if(state.sel?.kind==='scene'&&!scene(state.sel.id)||state.sel?.kind==='act'&&!acts.some(a=>a.id===state.sel.id))state.sel=null;
   changed();
  }
@@ -145,7 +145,7 @@ return function storyBoard(host,ui){
  function depths(){
   const d=new Map(),queue=[];
   if(p.scenes[0]){d.set(p.scenes[0].id,0);queue.push(p.scenes[0])}
-  while(queue.length){const s=queue.shift();for(const o of s.options){const t=scene(o.to);if(t&&!d.has(t.id)){d.set(t.id,d.get(s.id)+1);queue.push(t)}}}
+  while(queue.length){const s=queue.shift();for(const o of s.options)for(const to of R.targets(o)){const t=scene(to);if(t&&!d.has(t.id)){d.set(t.id,d.get(s.id)+1);queue.push(t)}}}
   const last=Math.max(0,...d.values())+1;
   for(const s of p.scenes)if(!d.has(s.id))d.set(s.id,last);
   return d;
@@ -182,14 +182,14 @@ return function storyBoard(host,ui){
   const out=new Map(),add=(s,m)=>{if(!out.has(s.id))out.set(s.id,[]);out.get(s.id).push(m)};
   for(const s of p.scenes){
    if(!s.setup?.trim())add(s,'Write what happens in this scene.');
-   if(s.options.some(o=>!o.label?.trim()))add(s,'Give every choice a label.');
-   if(s.options.some(o=>o.to&&!scene(o.to)))add(s,'A choice leads to a scene that was deleted.');
+   for(const m of R.sceneProblems(s,p.facts||[]))add(s,m);
+   if(s.options.some(o=>R.targets(o).some(to=>to&&!scene(to))))add(s,'A choice leads to a scene that was deleted.');
   }
-  const seen=new Set(),visit=s=>{if(!s||seen.has(s.id))return;seen.add(s.id);for(const o of s.options)if(o.to)visit(scene(o.to))};
+  const seen=new Set(),visit=s=>{if(!s||seen.has(s.id))return;seen.add(s.id);for(const o of s.options)for(const to of R.targets(o))if(to)visit(scene(to))};
   visit(p.scenes[0]);
   for(const s of p.scenes)if(!seen.has(s.id))add(s,'No choice leads here from the opening scene.');
   const done=new Set();
-  for(let i=0;i<p.scenes.length;i++)for(const s of p.scenes)if(!s.options.length||s.options.some(o=>!o.to||done.has(o.to)))done.add(s.id);
+  for(let i=0;i<p.scenes.length;i++)for(const s of p.scenes)if(!s.options.length||s.options.some(o=>R.targets(o).some(to=>!to||done.has(to))))done.add(s.id);
   for(const s of p.scenes)if(seen.has(s.id)&&!done.has(s.id))add(s,'These scenes loop forever. Give one choice a way out.');
   return out;
  }
@@ -299,6 +299,13 @@ return function storyBoard(host,ui){
     h(row,'span',null,o.label||'(no label)');
     const dot=h(row,'i','sb-dot'+(!o.to?' end':o.morale>0?' up':o.morale<0?' down':''));dot.dataset.k=k;
     dot.title=o.to?'Leads to '+(scene(o.to)?.title||'?')+' · drag to relink':'Ends the journey · drag to a scene to link';
+    if(o.chance){
+     const other=h(n,'div','sb-port fail'),to=o.chance.to;
+     h(other,'span',null,(o.chance.kind==='if'?'otherwise':'if it fails'));
+     const d=h(other,'i','sb-dot'+(to?'':' end'));d.dataset.k=k;d.dataset.other='1';
+     d.title=to?'Then leads to '+(scene(to)?.title||'?')+' · drag to relink':'Then ends the journey · drag to a scene to link';
+    }
+    const does=R.choiceText(o,p.facts);if(does)h(n,'div','sb-does',does);
    });
    if(!s.options.length)h(n,'div','sb-port ends','No choices · the journey ends');
    if(s.options.length<4)btn(n,'＋ Choice',()=>{snapshot();s.options.push({label:'Continue',to:'',morale:0});state.sel={pid:p.id,kind:'scene',id:s.id};changed()},'sb-more');
@@ -325,7 +332,7 @@ return function storyBoard(host,ui){
   for(const s of p.scenes){
    const n=nodeEls.get(s.id);if(!n)continue;
    [...n.querySelectorAll('.sb-dot')].forEach(dot=>{
-    const o=s.options[dot.dataset.k],a=at(dot);a.x+=8;a.y+=8;
+    const choice=s.options[dot.dataset.k],o=dot.dataset.other?{to:choice.chance.to,morale:-1}:choice,a=at(dot);a.x+=8;a.y+=8;
     const hot=sel&&(sel===s.id||sel===o.to);
     const color=hot?3:o.morale>0?1:o.morale<0?2:0,stroke=['#c9b48f','#5fd07f','#ef6f6c','#d98a36'][color];
     if(!o.to){
@@ -399,13 +406,13 @@ return function storyBoard(host,ui){
    const t=under(m,'.sb-node');flag('drop',t);flag('drop',under(m,'.sb-end'));
   },u=>{
    scroller.classList.remove('linking');temp.remove();flag('drop',null);flag('drop',null);
-   const o=s.options[k],t=under(u,'.sb-node');
+   const o=dot.dataset.other?s.options[k].chance:s.options[k],t=under(u,'.sb-node');
    if(under(u,'.sb-end')){snapshot();o.to='';return changed()}
    if(t){if(t.dataset.id===o.to)return drawEdges();snapshot();o.to=t.dataset.id;state.sel={pid:p.id,kind:'scene',id:s.id};return changed()}
    if(!under(u,'.sb-board')){return drawEdges()}
    const pt=toBoard(u),lane=laneAt(pt.x);
    snapshot();const created=newScene(lane,pt.x-lane.x,pt.y-HEAD-14);if(!created)return drawEdges();
-   created.title=o.label&&o.label!=='Continue'?o.label:'New scene';o.to=created.id;
+   created.title=o.label&&o.label!=='Continue'?o.label:o.kind?s.options[k].label+', it fails':'New scene';o.to=created.id;
    state.sel={pid:p.id,kind:'scene',id:created.id};changed();insp.querySelector('textarea')?.focus();
   });
  }
@@ -431,6 +438,7 @@ return function storyBoard(host,ui){
   h(insp,'p',null,acts.length+' act'+(acts.length===1?'':'s')+' · '+p.scenes.length+' scene'+(p.scenes.length===1?'':'s')+' · '+p.trail.length+' place'+(p.trail.length===1?'':'s'));
   h(insp,'h5',null,'How to build the story');
   for(const t of [camp?'Acts are the campaign’s legs. Click a leg’s title to rename it; drag scenes between legs. Add or join legs in Journey flow.':'Acts are chapters. Click an act’s title to rename it; drag scenes between acts.','Each choice has a dot on the right edge of its scene. Drag the dot onto another scene to link them, or onto empty space to create the next scene.','The opening scene (green) plays first. Every other scene needs a path to it.',(camp?'Drop a scene on a town above to hold it until the party reaches that town or a town after it. Scenes with no town play on the next morning. One scene plays per morning, only in this campaign.':'Drop a scene on a place above to set where it happens.')+(p.mode==='miles'?' In branching-by-mileage, a scene waits until the party reaches that place’s mile.':''),'Click a scene to edit it and see it on the game’s morning screen, before and after your edits.'])h(insp,'p',null,'• '+t);
+  choicePanel.facts(insp,{p,uid,snapshot,refresh:()=>{ui.mark();drawBoard()},redraw:changed});
   if(before)h(insp,'p',null,'Cards marked NEW or EDITED differ from the '+before.label+'.');
  }
  function actInspector(a){
@@ -488,6 +496,7 @@ return function storyBoard(host,ui){
    const seg=h(row,'span','sb-seg');seg.title='Morale of the first living traveler';
    for(const m of [-2,-1,0,1,2])btn(seg,(m>0?'+':'')+m,()=>{snapshot();o.morale=m;drawInspector();refresh()},o.morale===m?'on':'');
    btn(row,'✕',()=>{snapshot();s.options.splice(k,1);drawInspector();refresh()}).title='Remove choice';
+   choicePanel(box,{p,s,o,k,uid,links:p.scenes.map((t,j)=>[t.id,(j+1)+' · '+(t.title||'Untitled')]),snapshot,refresh,redraw:()=>{drawInspector();refresh()}});
   });
   const row=h(insp,'div','sb-row');
   if(s.options.length<4)btn(row,'＋ Choice',()=>{snapshot();s.options.push({label:'Continue',to:'',morale:0});drawInspector();refresh()});
@@ -496,7 +505,7 @@ return function storyBoard(host,ui){
   btn(row,'Delete',()=>remove(s));
   h(insp,'h5',null,'In game · the morning screen');
   const preview=h(insp,'div');
-  h(insp,'p',null,'Drawn from a capture of the game’s morning event. The date, food and money show your party’s values; morale changes are not shown in game.');
+  h(insp,'p',null,'Drawn from a capture of the game’s morning event. The date, food and money show your party’s values; what a choice does is noted here for you and not shown in game.');
   function schedulePreview(){clearTimeout(previewTimer);previewTimer=setTimeout(drawPreview,180)}
   function drawPreview(){
    preview.replaceChildren();
@@ -509,7 +518,7 @@ return function storyBoard(host,ui){
     const parts=!was?['new scene']:[['place','Place'],['title','Title'],['text','Narration']].filter(([k])=>was[k]!==now[k]).map(([,t])=>t.toLowerCase());
     if(was){
      const n=Math.max(was.options.length,now.options.length);
-     for(let k=0;k<n;k++){const x=was.options[k],y=now.options[k];if(!x)parts.push('choice '+(k+1)+' added');else if(!y)parts.push('choice '+(k+1)+' removed');else if(!same(x,y))parts.push('choice '+(k+1)+(x.label!==y.label?' label':'')+(x.to!==y.to?' link':'')+(x.morale!==y.morale?' morale':''))}
+     for(let k=0;k<n;k++){const x=was.options[k],y=now.options[k];if(!x)parts.push('choice '+(k+1)+' added');else if(!y)parts.push('choice '+(k+1)+' removed');else if(!same(x,y))parts.push('choice '+(k+1)+(x.label!==y.label?' label':'')+(x.to!==y.to?' link':'')+(x.morale!==y.morale?' morale':'')+(x.more!==y.more?' effects':''))}
     }
     h(diff,'b',null,parts.length?'Changed: ':'No changes');if(parts.length)diff.append(parts.join(', '));
     diff.append(' · compared with the '+before.label);
@@ -518,10 +527,10 @@ return function storyBoard(host,ui){
   drawPreview();
  }
  function remove(s){
-  const into=p.scenes.filter(t=>t.options.some(o=>o.to===s.id));
+  const into=p.scenes.filter(t=>t.options.some(o=>R.targets(o).includes(s.id)));
   if(!confirm('Delete “'+(s.title||'this scene')+'”?'+(into.length?' '+into.length+' choice'+(into.length>1?'s':'')+' leading here will end the journey instead.':'')))return;
   snapshot();
-  for(const t of into)for(const o of t.options)if(o.to===s.id)o.to='';
+  for(const t of into)for(const o of t.options)R.relink(o,s.id,'');
   p.scenes.splice(p.scenes.indexOf(s),1);state.sel=null;changed();
  }
  // Keyboard: one listener for whichever board is on screen.

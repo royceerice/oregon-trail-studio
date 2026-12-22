@@ -3,7 +3,7 @@ import {markerArt} from './map-marker.mjs';
 import {BASE_LAYOUT} from './map-curves.mjs';
 import {compileBranch} from './native-branch.mjs';
 import {compileCampaign,campaignCatalog} from './native-campaign.mjs';
-import {compileCampaignStory,installStoryQuest} from './campaign-story.mjs';
+import {compileCampaignStory,installStoryQuest,registerFacts} from './campaign-story.mjs';
 import {campaignPreview} from './campaign-preview.mjs';
 import {journeyMenu} from './journey-menu.mjs';
 import {labRender} from './lab-render.mjs';
@@ -807,6 +807,7 @@ async function packProfile(outPak){
     // Scene journeys, story trails and campaign scenes play on the morning event, which needs a quest of
     // its own to run outside Winter Migration (campaign-story.mjs). A staged family quest already is one.
     const story=installStoryQuest(temp,CACHE_DIR);
+    registerFacts(temp);
     // Both add rows to the game database, and two packs with a database cannot be stacked.
     if((family||story)&&!native&&fs.existsSync(MODS_DIR)){
       for(const entry of fs.readdirSync(MODS_DIR,{recursive:true})){
@@ -848,7 +849,7 @@ function listProfiles() {
 function normalizeStudioProject(input) {
   const obj = input && typeof input === 'object' ? input : {};
   const list = (v, max=300) => Array.isArray(v) ? v.slice(0,max).filter(x => x && typeof x === 'object') : [];
-  return { schemaVersion: 8, nativeMap:obj.mode==='branch'?obj.nativeMap:undefined, campaign:obj.mode==='campaign'&&obj.campaign&&typeof obj.campaign==='object'?obj.campaign:undefined, legs:obj.mode==='campaign'?list(obj.legs,8):undefined, entryMiles:obj.entryMiles,exitMiles:obj.exitMiles,entryName:obj.entryName,exitName:obj.exitName,geometry:obj.geometry, places:list(obj.places), layout:obj.layout,road:obj.road, routes:list(obj.routes,1200), mode: ['trail','miles','routes','native','atlas','independent','branch','campaign'].includes(obj.mode)?obj.mode:'daily', title: String(obj.title || 'Untitled Journey').slice(0,120), description: String(obj.description || '').slice(0,2000), start: String(obj.start || 'Independence, Missouri').slice(0,120), destination: String(obj.destination || 'Oregon City').slice(0,120), story: list(obj.story), trail: list(obj.trail), scenes: list(obj.scenes), map: obj.map && typeof obj.map === 'object' ? obj.map : { width: 800, height: 480, points: [] } };
+  return { schemaVersion: 8, nativeMap:obj.mode==='branch'?obj.nativeMap:undefined, campaign:obj.mode==='campaign'&&obj.campaign&&typeof obj.campaign==='object'?obj.campaign:undefined, legs:obj.mode==='campaign'?list(obj.legs,8):undefined, entryMiles:obj.entryMiles,exitMiles:obj.exitMiles,entryName:obj.entryName,exitName:obj.exitName,geometry:obj.geometry, places:list(obj.places), layout:obj.layout,road:obj.road, routes:list(obj.routes,1200), mode: ['trail','miles','routes','native','atlas','independent','branch','campaign'].includes(obj.mode)?obj.mode:'daily', title: String(obj.title || 'Untitled Journey').slice(0,120), description: String(obj.description || '').slice(0,2000), start: String(obj.start || 'Independence, Missouri').slice(0,120), destination: String(obj.destination || 'Oregon City').slice(0,120), story: list(obj.story), trail: list(obj.trail), scenes: list(obj.scenes), facts:Array.isArray(obj.facts)?list(obj.facts,60):undefined, map: obj.map && typeof obj.map === 'object' ? obj.map : { width: 800, height: 480, points: [] } };
 }
 function sendJson(res, status, obj) {
   res.writeHead(status, { 'Content-Type': 'application/json' });
@@ -989,7 +990,7 @@ const server = http.createServer(async (req, res) => {
       }
       return sendJson(res,200,templates);
     }
-    if(pathname==='/family-state.mjs'||pathname==='/family-dashboard.mjs'){
+    if(['/family-state.mjs','/family-dashboard.mjs','/scene-rules.mjs'].includes(pathname)){
       res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});
       return res.end(fs.readFileSync(path.join(__dirname,pathname==='/family-state.mjs'?'':'public',pathname.slice(1))));
     }
@@ -1015,7 +1016,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200,{'Content-Type':'font/ttf','Cache-Control':'public, max-age=86400'});
       return res.end(fs.readFileSync(local));
     }
-    if(pathname==='/workshop.js'||pathname==='/routes.js'||pathname==='/campaign-editor.js'||pathname==='/story-board.js'||pathname==='/game-screens.js'||pathname==='/route-board.js'){
+    if(pathname==='/workshop.js'||pathname==='/routes.js'||pathname==='/campaign-editor.js'||pathname==='/story-board.js'||pathname==='/game-screens.js'||pathname==='/route-board.js'||pathname==='/choice-panel.js'){
       res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});
       return res.end(fs.readFileSync(path.join(__dirname,'public',pathname.slice(1))));
     }

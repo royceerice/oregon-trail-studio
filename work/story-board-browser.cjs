@@ -100,6 +100,37 @@ await t.locator('.sb-scroll').focus();await t.keyboard.press('Delete');
 assert.equal(await node('New scene').count(),0);
 assert.equal(await t.locator('.sb-node').count(),4);
 
+// What a choice does: effects, a remembered fact, luck with another outcome, requirements and cost.
+await node('The ferryman').locator('.sb-text').click();
+const panel=t.locator('.sb-insp .cp').first(),pick=(name,value,n=0)=>panel.getByLabel(name,{exact:true}).nth(n).selectOption(value);
+await panel.locator('summary').click();
+await pick('Add an effect','money');await pick('Gain or lose','-');await panel.getByLabel('Amount',{exact:true}).first().fill('5');
+await panel.getByText('Because of what it can cost, it also needs').waitFor();
+await pick('Add an effect','fact');await pick('What to remember','+');
+await panel.getByLabel('Name',{exact:true}).first().fill('Rang the bell');
+await panel.getByLabel('What the player reads afterwards (optional)').fill('The bell is louder than you expected.');
+await pick('How it turns out','luck');await panel.getByLabel('Chance in percent').fill('70');
+await panel.locator('.cp-else').getByLabel('Leads to',{exact:true}).selectOption('');
+await panel.getByLabel('What the player reads then (optional)').fill('Nobody comes.');
+await pick('Add a requirement','fact');
+const does=node('The ferryman').locator('.sb-does').first();
+for(const words of [/70% luck/,/5/,/Rang the bell/])assert.match(await does.innerText(),words);
+assert.equal(await node('The ferryman').locator('.sb-port.fail').count(),1,'a second dot for when it fails');
+// The only choice may not cost anything: the board says so until there is a free one.
+assert.match(await t.locator('.sb-status').innerText(),/problem/);
+await node('The ferryman').getByText('＋ Choice').click();
+await t.locator('.sb-insp').getByLabel('Choice 2',{exact:true}).fill('Wait');
+assert.match(await t.locator('.sb-status').innerText(),/Ready to stage/);
+// Drag the failing dot to another scene, then undo it and drag it again.
+const failDot=node('The ferryman').locator('.sb-port.fail .sb-dot');
+await dragTo(center(await box(failDot)),center(await box(node('Ring the bell for the ferry').locator('.sb-text'))));
+assert.match(await failDot.getAttribute('title'),/Then leads to Ring the bell for the ferry/);
+await t.locator('.sb-scroll').focus();await t.keyboard.press('Control+z');
+assert.match(await failDot.getAttribute('title'),/Then ends the journey/);
+await dragTo(center(await box(failDot)),center(await box(node('Ring the bell for the ferry').locator('.sb-text'))));
+if(process.argv.includes('--keep')){await node('The ferryman').locator('.sb-text').click();await t.screenshot({path:path.join(root,'choice-panel.png')})}
+console.log('choice panel: '+await does.innerText());
+
 // Save, then edit: the card is marked EDITED and the preview compares with the last save.
 await t.locator('#saveJourneyBtn').click();await t.getByText('Journey saved').waitFor();
 await node('Three rings').locator('.sb-text').click();
@@ -132,6 +163,13 @@ const by=Object.fromEntries(p.scenes.map(s=>[s.title,s]));
 assert.equal(by['The ferryman'].beat,p.story[1].id);
 assert.equal(by['High water'].stop,p.trail[0].id);
 assert.equal(by['The ferryman'].options[0].to,by['Ring the bell for the ferry'].id);
+{const o=by['The ferryman'].options[0],fact=p.facts[0];
+ assert.equal(fact.name,'Rang the bell');
+ assert.deepEqual(o.effects,[{kind:'money',value:-5},{kind:'fact',fact:fact.id,op:'set',value:1}]);
+ assert.equal(o.result,'The bell is louder than you expected.');
+ assert.equal(o.chance.kind,'luck');assert.equal(o.chance.percent,70);assert.equal(o.chance.result,'Nobody comes.');
+ assert.equal(o.chance.to,by['Ring the bell for the ferry'].id);
+ assert.equal(o.needs.length,1);}
 assert(p.scenes.every(s=>Number.isFinite(s.board?.x)&&Number.isFinite(s.board?.y)),'card positions saved');
 // Reopening shows "Before · staged build" with no changes.
 await t.getByRole('button',{name:'Story map',exact:true}).click();
@@ -142,7 +180,9 @@ const built=await (await fetch('http://localhost:3498/api/build-mod',{method:'PO
 assert(built.ok,built.error);
 const out=path.join(root,'unpacked');execFileSync('tools/repak.exe',['unpack','-q','--output',out,built.outPak]);
 const csv=fs.readFileSync(path.join(out,'TheOregonTrail/Content/StringTables/Events/ST_Events.csv'),'utf8');
-for(const text of ['The rope hangs slack. The bell rings a fourth time.','The ferry answers with three short rings.','Ring the bell for the ferry'])assert(csv.includes(text),'compiled text missing: '+text);
+for(const text of ['The rope hangs slack. The bell rings a fourth time.','The ferry answers with three short rings.','Ring the bell for the ferry','The bell is louder than you expected.','Nobody comes.'])assert(csv.includes(text),'compiled text missing: '+text);
+{const db=JSON.parse(fs.readFileSync(path.join(out,'TheOregonTrail/Content/DB/GameDB.json'),'utf8'));
+ assert.equal(Object.keys(db.QuestVariables).filter(k=>k.startsWith('ZZStudioStory#StudioFact')).length,1,'the fact is a quest variable');}
 console.log('staged and built:',built.size,'bytes; compiled event has the edited scenes');
 
 // The game fonts are served from the install (cached).

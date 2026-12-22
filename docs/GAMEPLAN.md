@@ -13,6 +13,9 @@ Stories to recreate:
 3. National Lampoon's Vegas Vacation
 4. Beavis and Butt-Head travel America
 5. EuroTrip
+6. A story in the style of Mad Max
+7. A story in the style of Supernatural, the TV show
+8. A story in the style of Road 96, the game
 
 So the Studio has to make whole new journeys, not only change the Oregon Trail. Each story has its own places, people, vehicle, items, look, music, minigames and rules.
 
@@ -31,8 +34,8 @@ So the Studio has to make whole new journeys, not only change the Oregon Trail. 
 | Part of a story | Now | What is missing |
 |---|---|---|
 | Own journey, card, map, towns, roads, legs, shops | Working | |
-| Own start date, money, supplies, party | Working, with limits | The Studio only allows the years 1800–1899 and exactly four travelers |
-| Story scenes with choices | Working, with limits | A choice can only change morale and lead to another scene. The third demo scene does not draw in the lab |
+| Own start date, money, supplies, party | Working. Years 1800–2100, one to four travelers | The game's own random road events end in 2000, so later stories need their own |
+| Story scenes with choices | Working: money, items, stats, hours, wagon damage, people leaving and coming back, luck, skill checks, requirements and remembered facts | Scenes in a random order. Illness as an effect |
 | Scenery | Every town looks like Fort Kearny, every road is prairie | Room for it: the game has 63 town scenes and 39 road sceneries to choose from |
 | Vehicle | The game's own wagons | Room for a car or bus: the game's horse, sail wagon and railroad wagons are ordinary vehicle entries, and the sail wagon needs no oxen |
 | Items | The game's 51 items | Room for it: an item is one entry, one picture, a price, a bag shape and an optional "use" effect |
@@ -46,15 +49,16 @@ So the Studio has to make whole new journeys, not only change the Oregon Trail. 
 
 Fear and Loathing is the suggested test story. It is short, it is mostly one car and one desert road the game already has scenery for, what is in the trunk matters, and two of the other stories can reuse its Las Vegas. It grows with each step below, so every step is proven in a real story.
 
-### Step 1. Choices that matter
-- Merge pull request 1 into develop (it was opened against `main`, so change its base first).
-- Find out why the third campaign scene is not drawn. Every story depends on scenes.
+### Step 1. Choices that matter (built 2026-12-21; results in CLAUDE_PROGRESS.md, session 9)
+- Find out why the third campaign scene is not drawn. Every story depends on scenes. (Solved: the lab probe left towns too fast. All three scenes draw.)
 - Let a choice change money, items, health and any other stat, pass time, damage the vehicle, or make someone leave or come back.
 - Add luck ("30% chance"), skill checks ("needs Wit"), requirements ("only with $50"), and remembered facts ("you kept the suitcase") that later scenes can test.
 - Allow modern years. The game's own roads and shops end in the year 2000, so EuroTrip needs a later end date on its entries.
-- Allow parties of one to four. The game has an "absent" traveler status that may do this. Unproven.
+- Allow parties of one to four. (Two is proven in the game. One and three are only simulated.)
 
 **Done when** a lab run takes both sides of a choice and money, an item, a stat and a remembered fact all change and survive a save.
+
+**Status:** met. Left over: on the original trail a lab run can hang after a day change, with our story or without it ([FINDINGS.md](FINDINGS.md), open question 3).
 
 ### Step 2. Places
 - Choose the scenery for each town and road from the game's own, with a preview.
@@ -71,7 +75,7 @@ Fear and Loathing is the suggested test story. It is short, it is mostly one car
 
 ### Step 4. Minigames
 Three kinds, easiest first:
-1. **Table games made from scenes:** slot machine, blackjack, roulette, dice, trivia, haggling, talking your way past a guard. These use the game's own pages, buttons and random numbers. Three of the five stories need a casino.
+1. **Table games made from scenes:** slot machine, blackjack, roulette, dice, trivia, haggling, talking your way past a guard. These use the game's own pages, buttons and random numbers. Three of the eight stories need a casino.
 2. **The game's hunting, fishing and rafting with a new coat:** started from a scene, with the story's own targets and rewards.
 3. **Brand-new action games,** such as a car chase. These need real game code made in Unreal Editor 4.27, so they are a separate experiment and nothing else waits for them.
 
@@ -91,11 +95,11 @@ Three kinds, easiest first:
 ### Step 7. Story kits
 - Start from a blank story, a template or a copy of another story.
 - One theme page per story, a checklist of missing pictures and text, and export and import as a single file.
-- Then finish the five stories, using what Fear and Loathing already proved.
+- Then finish the eight stories, using what Fear and Loathing already proved.
 
-## The five stories
+## The eight stories
 
-First drafts, written from memory of the films, for the owner to change. "Own changes" are what make each one play differently.
+First drafts, written from memory of the originals, for the owner to change. "Own changes" are what make each one play differently.
 
 | Story | Route | Vehicle and supplies | Minigames | Own changes |
 |---|---|---|---|---|
@@ -104,6 +108,13 @@ First drafts, written from memory of the films, for the owner to change. "Own ch
 | **Beavis and Butt-Head** | Highland → Las Vegas → Hoover Dam → desert and national parks → Washington | Bus, on foot, car trunk. Nachos and no money | Slots, desert survival, avoiding the agents | They misread most choices. Low Wit opens options |
 | **EuroTrip** | Ohio → London → Paris → Amsterdam → Bratislava → Berlin → Rome | Trains, bus, hitchhiking. Passports and very little money | Street performer duel, haggling, catching the train | A new currency or price level in each city |
 | **Blow** | Massachusetts → California → Mexico → prison → Colombia → Miami | Car, then small planes. Cash that must be hidden | Flying low, counting cash, spotting an informant | A "heat" meter. The story jumps over years, and trust in partners decides the ending |
+| **Mad Max style** | Ruined outpost → salt flats → canyon → refinery → dust storm → a green refuge | One armored car. Fuel, water, ammunition and salvaged parts | Scavenging wrecks, raider chases, a fuel heist | Fuel replaces food, and running dry strands you. Every stranger can be helped, robbed or recruited |
+| **Supernatural style** | Kansas → a new small town and a new case each leg → a final showdown | Black classic car. The trunk holds salt, silver, holy water and fake badges | Monster hunts, research clues, hustling pool | Each town is an episode. The clues you remember decide which weapon works. The brothers' bond uses the relationships add-on |
+| **Road 96 style** | Home → highway stops in a changing order → the border | On foot, hitchhiking, bus or a borrowed car. Very little money and energy | Hiding from police, arcade games, the border crossing | Several short runs, each with a different runaway teen. What you did in earlier runs changes later ones |
+
+The last three add two needs to the plan:
+- **Scenes in a random order** (Road 96, and monster cases in Supernatural): pick the next scene by chance from a group. Follows step 1.
+- **Memory between runs** (Road 96): remembered facts belong to one run today. Whether anything can carry over to the next run has to be tested.
 
 "Meters" such as sanity or heat are remembered numbers shown in scene text at first. A bar on the travel screen is a later test.
 
@@ -119,10 +130,14 @@ Agree first on changes to `server.mjs`, `public/index.html`, building packs, que
 
 ## Notes for whoever builds it
 
+What has been tested, ruled out or left open is in [FINDINGS.md](FINDINGS.md). The notes here are about where things are in the code and the game's files.
+
 - `native-campaign.mjs`: every road copies `Route04` and every town copies `FortKearny`, which is why they all look alike. Per road: `Routes.ArrivalVisualLink` and `DepartureVisualLink` (rows of `DT_RouteTableData`), plus `Region`, `HuntingAnimals`, `FishingEnvironment` and `FishingFishGroup`. Per town: `LocationVisuals.VisualLink` (rows of `DT_LocationTableData`).
-- Years: the compiler asserts 1800–1899. Copied `Routes`, `Shops`, `ShopItems` and `RouteWaypoints` rows carry `EndYear` 1900 or 2000, and stock NPC rows end at 1900.
-- Party: `ScenarioCharacters` has `Character1Status` to `Character4Status`, and `ScenarioCharacterStatuses` includes `Absent`.
-- Scene effects: the event nodes already in the stock game are `SetStat`, `SetInventory`, `AddTime`, `DamageWagon`, `SetStatus`, `PartyAbandon`, `PartyRejoin`, `SkillCheck` and `SetQuestVariable`. Conditions include `CountItem`, `GetCharacterStat`, `HasCharacterTrait` and `RandomInt`. `campaign-story.mjs` only writes `SetStat` for morale today.
+- Years: a campaign that starts in 1890 or later gets its copied rows (`Routes`, `Shops`, `ShopItems`, `RouteWaypoints`, NPCs, town events) extended to 9999. Rows that a later period replaces keep their end.
+- Party: empty places are `ScenarioCharacters` entries with the status `NotPresent`, as in the game's own journeys for two or three.
+- Scene effects: what a choice can do is defined once in `public/scene-rules.mjs` (used by the editor and the compilers) and turned into event steps by `scene-effects.mjs`. To add a kind of effect, add it to both, to `work/choice-model.mjs` and to `work/choices-demo.json`. `SetStatus` (illness) is not used yet.
+- People who are "Away" are not in `GroupAbandoned`. Remember them in a quest variable, as the game's breakdown event does.
+- Moods and health move in fractions during a journey, so compare them with "at least", never "exactly".
 - Minigame nodes: `HuntingMinigame` (primary animal, spawn rates, meat and pelts returned in locals), `FishingMinigame` (score and meat returned) and `RaftBegin` (raft, collisions and score returned). Nobody has started one from our scenes yet.
 - Items: `Items` + `ItemUses` + a `DT_ItemVisuals` row (icon, outline, glow, pick-up and drop sound). The bag shape comes from `ItemShapes`. Trades are limited by `TradeExcludedItemElements`.
 - Characters and vehicles: `DT_CharacterVisuals`, `DT_WagonVisuals` and `Wagons` (`WindWagon` has `Oxen: 0`). Hunting targets: `HuntingAnimals` + `DT_HuntingActorVisuals`.

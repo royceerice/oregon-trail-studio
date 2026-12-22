@@ -258,7 +258,7 @@ function editor(host,ui){
  field(f,c,'start','Starting town',townOpts).onchange=render;
  field(f,c,'finish','Final town',townOpts).onchange=render;
  field(f,c,'store','Starting store',[['','None'],...towns.filter(t=>t.store?.type!=='none').map(t=>[t.id,t.name])]);
- field(f,c,'year','Year (1800–1899)');
+ field(f,c,'year','Year ('+catalog.years.join('–')+')');
  field(f,c,'month','Month',catalog.months.map(x=>[x,x]));
  field(f,c,'day','Day (1–28)');
  field(f,c,'hour','Hour (0–23)');
@@ -286,7 +286,7 @@ function editor(host,ui){
  const party=sheet(host);
  el(party,'h3','Party');
  const kind={kind:c.party.length?'fixed':'player'};
- field(fields(party),kind,'kind','Travellers',[['player','Player creates the party'],['fixed','Fixed party of four']]).onchange=()=>{
+ field(fields(party),kind,'kind','Travellers',[['player','Player creates the party'],['fixed','Fixed party of one to four']]).onchange=()=>{
   c.party=kind.kind==='fixed'?PARTY.map(([name,gender,cls,trait1,trait2])=>({name,gender,class:cls,trait1,trait2})):[];mark();render()
  };
  if(c.party.length)el(party,'p','Each class brings its own items on top of the starting money and supplies, for example a Banker adds $50.');
@@ -298,6 +298,11 @@ function editor(host,ui){
   field(row,m,'class','Class',catalog.classes.map(x=>[x,words(x)+(catalog.classItems?.[x]?' · brings '+catalog.classItems[x]:'')]));
   field(row,m,'trait1','Trait',traits);
   field(row,m,'trait2','Second trait',traits);
+  if(c.party.length>1)button(row,'Remove traveller',()=>{c.party.splice(i,1);mark();render()});
+ });
+ if(c.party.length&&c.party.length<4)button(party,'＋ Traveller',()=>{
+  const [name,gender,cls,trait1,trait2]=PARTY.find(x=>!c.party.some(m=>m.name===x[0]));
+  c.party.push({name,gender,class:cls,trait1,trait2});mark();render()
  });
 
  const ts=sheet(host);
