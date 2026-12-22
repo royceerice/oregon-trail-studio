@@ -9,15 +9,15 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | | |
 |---|---|
 | **When** | June 1997 |
-| **Party** | Clark (leader): Banker, Optimistic, Heroic. Ellen: Missionary, Kind, Refined. Rusty: Adventurer, Wily, Funny. Audrey: Musician, Charming, Pessimistic |
+| **Party** | Clark (leader): Banker, Optimistic, Heroic. Ellen: Missionary, Kind, Refined, woman. Rusty: Adventurer, Wily, Funny. Audrey: Musician, Charming, Pessimistic, woman |
 | **Vehicle** | Family station wagon. Until cars exist: the sail wagon |
-| **Start with** | $900, Foodstuffs, 10 Clothes, Coffee, 18 Toolbox (Clark's own), 6 Medicine (Ellen packed it) |
+| **Start with** | $900, Foodstuffs, 10 Clothes, Coffee, 15 Toolbox (Clark's own), 6 Medicine (Ellen packed it) |
 | **If someone dies** | Ellen → 5.9a, Rusty → 5.9b, Audrey → 5.9c, Clark → 5.9d |
 | **Goal text** | Renew the vows. Bring everybody home. |
 | **Final text** | Home. The lawn needs cutting, and nobody minds. |
 | **What makes it different** | The party splits up and has to be found again. For one chapter you play the others |
 
-**Tools.** The wagon wears out as it goes: some 15 to 25 of its 36 places break on the way, and what lay there has to go somewhere else. Without repairs the food soon has no room, even when there is money for it. So the party starts with 18 pieces of a toolbox. Each one mends one place.
+**Tools.** The wagon wears out as it goes: some 15 to 25 of its 36 places break on the way, and what lay there has to go somewhere else. Without repairs the food soon has no room, even when there is money for it. So the party starts with 15 pieces of a toolbox. Each one mends one place.
 
 ## The heart of it
 
