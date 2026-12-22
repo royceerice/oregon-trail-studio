@@ -12,4 +12,5 @@ On the configured PC, run **launch.bat** from the original folder. Git tracks so
 
 A fresh checkout needs local setup. Game assets, extracted cache, repak and its dependencies, UE4SS, lab environments, personal profiles, saves and packaged builds stay local. Back up personal projects separately. Some lab scripts reference the original Windows paths. Review paths before running them in another checkout.
 
-GitHub Actions checks JavaScript syntax. Run native and offscreen tests separately on a configured Windows machine.
+The optional GitHub Actions syntax workflow is in docs/syntax.yml. Activation requires workflow authorization. Run git ls-files -z '*.js' '*.mjs' '*.cjs' | xargs -0 -n1 node --check in Git Bash for local checks. Run native and offscreen tests separately on a configured Windows machine.
+
