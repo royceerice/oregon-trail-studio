@@ -27,7 +27,7 @@ These eight original road stories use the selected films as references. Each has
 
 | # | Story | Chapters | Scenes | Choices | Movie reference |
 |---|---|---|---|---|---|
-| 11 | [Next of Kin for Hire](next-of-kin.md) | 5 | 31 | 64 | We're the Millers |
+| 11 | [Next of Kin for Hire](next-of-kin.md) | 5 | 36 | 78 | We're the Millers |
 | 12 | [This Side Uphill](uphill-delivery.md) | 5 | 31 | 64 | Dumb and Dumber |
 | 13 | [Lost Property at Noon](lost-property.md) | 5 | 31 | 64 | The Hangover |
 | 14 | [Dead Air Buddies](dead-air.md) | 5 | 31 | 64 | Pineapple Express |

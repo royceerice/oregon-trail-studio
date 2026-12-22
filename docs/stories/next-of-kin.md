@@ -150,9 +150,21 @@ flowchart TD
   s5_4 --> s5_4c
   s5_4 --> s5_4e
   s2_1a["2.1a Return to sender"]
+  s1_3a["1.3a The blue envelope"]
+  s1_3b["1.3b The address card"]
+  s2_1c["2.1c The kitchen table"]
+  s2_2d["2.2d The missing key"]
+  s2_2e["2.2e The key ledger"]
+  s1_4 --> s1_3b
+  s1_3b --> s2_1
   s1_4 --> s2_1
   s2_1 --> s2_1a
   s2_1a --> s2_3
+  s2_1 --> s2_1c
+  s2_1c --> s2_2e
+  s2_1c --> s2_2d
+  s2_2e --> s2_2d
+  s2_2d --> s2_3
   s3_1 --> s3_2b
   s4_4 --> s5_1
   s5_3 --> s5_4
@@ -187,6 +199,15 @@ A kitchen drawer sticks. Behind it lies an envelope of baby teeth marked INEZ, w
   - The newest one predates the company's claim that this rig is factory fresh.
 - **Ask the other families over the radio** *Kin* +1, *Exposure* +1 → 1.4
   - Six mothers answer. One wants to know which tooth.
+- **Put the envelope back** *Kin* +1 → 1.3a
+  - You slide it into the drawer without opening it further. "Somebody else's keepsake," Kit says. Gus leaves the drawer easier to open.
+
+**1.3a The blue envelope** · road
+That night the envelope sits on the table between the unpaid invoice and the sponsor's welcome basket. Its flap is already loose. Bo asks if the name belongs to someone who still lives nearby.
+- **Ask Inez before reading** *Kin* +1 → 1.4
+  - You leave a message at the number written under her name. In the morning there is a reply. "Keep it safe for me. I'll explain when I see you."
+- **Read only the dates** *Proof* +1, *Exposure* +1 → 1.4
+  - There are notches beside every birthday. The last one is circled for next week. You photograph the page, then wish you had asked first.
 
 **1.4 The breakfast shot** · Model Village
 A cameraman wants the kids to fight over toast. Both hired children are nearly thirty.
@@ -196,8 +217,17 @@ A cameraman wants the kids to fight over toast. Both hired children are nearly t
   - He forgets to turn the sound on.
 - **Film his instructions** *Proof* +1, *Exposure* +1 → 2.1
   - His voice carries beautifully over the toaster.
-- **Put Bo on the mailing list** *Tenant* +1 → 2.1
-  - He writes the rig number on the back of his hand. "I never get to use permanent ink."
+- **Ask Bo what name to use** *Kin* +1 → 1.3b
+  - He gives the cameraman the name on his old bus pass. "This is the one I answer to."
+
+**1.3b The address card** · road
+There is a small square on the form for an address. Bo looks down the table. Kit reaches for the pen, then puts both hands in her lap.
+- **Write the rig number** *Tenant* +1 → 2.1
+  - Bo folds the card carefully and keeps the copy inside his jacket.
+- **Leave the address blank** *Kin* +1 → 2.1
+  - "I can answer a letter in person," he says. Nobody fills it in for him.
+- **Ask the sponsor to hold it** *Proof* +1 → 2.1
+  - The cameraman says the list goes to the company in the morning. Bo asks you to keep the copy.
 
 ## Chapter 2: A previous owner
 
@@ -205,7 +235,7 @@ A cameraman wants the kids to fight over toast. Both hired children are nearly t
 At the hookup stands a woman with a folding step. "Your freezer will go out in about nine seconds." On eight the ice drops.
 - **Offer Inez a chair** *Kin* +1 → 2.2a
   - She sits in the one with a good spring.
-- **Ask for a serial number** *Proof* +1 → 2.2b
+- **Ask for a serial number** *Proof* +1 → 2.1c
   - She recites it backward. She stamped it herself.
 - **Check the mailbox** (needs *Tenant* at least 1) *Tenant* +1 → 2.1a
   - Bo has kept the address dry under a strip of clear tape.
@@ -281,6 +311,31 @@ The announcer calls for the oldest married couple. Gus offers to round up to for
   - A credit union manager says she thought it was housing assistance.
 - **Compare the two brochures** (needs *Proof* at least 2) *Proof* +1 → 3.4
   - The grant number matches down to a missing zero.
+
+**2.1c The kitchen table** · Cactus Court
+Inez spreads the receipts beneath the porch light. The smallest one is for a replacement lock. She turns it over and sees her own handwriting from ten years ago. "I thought I'd put this away."
+- **Let her choose what to share** *Kin* +1 → 2.2a
+  - Inez keeps the lock receipt and gives Kit the maintenance book. The dates in it tell a different story.
+- **Make a copy of the whole page** *Proof* +1, *Exposure* +1 → 2.2b
+  - Inez does not stop you. She does ask who will be allowed to see it.
+- **Find the maintenance book** *Proof* +1 → 2.2e
+  - Kit finds a key ledger tucked inside the cover.
+- **Let Inez choose what to show** *Kin* +1 → 2.2d
+  - She has the old brass key wrapped in a cloth. "I didn't know who I could give it to."
+
+**2.2d The missing key** · road
+At the next fuel stop, Inez checks her coat pocket twice. A brass key lies under the counter beside a handwritten tag. "Unit 7. Return when vacated."
+- **Give it straight back** *Kin* +1 → 2.3
+  - The cashier keeps the key in a locked drawer. Inez stays by the counter until she sees it shut.
+- **Photograph the tag first** *Proof* +1, *Exposure* +1 → 2.3
+  - The cashier lets you take one picture. "Don't post it with my name," she says.
+
+**2.2e The key ledger** · road
+Kit counts the brass keys in the maintenance book. The number is higher than the number of rigs on the lot.
+- **Check which keys are still active** *Proof* +1 → 2.2d
+  - The cashier recognizes the old tag. "Inez's key. I should have called her."
+- **Ask Inez what she wants** *Kin* +1 → 2.2d
+  - She gives you her answer after the cashier steps away. It is not the one Kit expected.
 
 **3.4 The family wall** · County Fair
 Families pin their pictures on a plywood house. The center is cut to the exact size of your prop album.
@@ -387,6 +442,76 @@ The host plays a reel of your conflicting childhoods. The audience loves it. The
 
 **5.4e The buyback** · road
 The cameras leave. A man hands you one dollar and takes the keys. You spend the dollar on four copies of the last photograph. A year later the studio gets a postcard signed by everybody except you. There's a seat on the bus if you want it. **Ends the story.**
+
+## Expanded scene notes
+
+These scenes deepen the existing route in prose. They do not add runtime systems or alter game files.
+
+### Casting office
+
+Nell has pencilled four invented hometowns into the crew's releases. Kit notices they are all towns where the sponsor has a dealership.
+
+"You didn't lie," Kit says. "You picked four places where someone could check."
+
+"That sounded like a compliment."
+
+"It was an observation. You charge extra for compliments."
+
+Gus takes the pencil. "My town has one main street and a sign that says population. Nobody knows what the number means."
+
+Bo doesn't write a town. He folds the form over its empty box and asks whether the sponsor needs it today.
+
+### The first night in the rig
+
+The porch light stays on after the last camera leaves. Gus is on the floor with the loose step bracket. Kit has sorted the pay stubs into four piles. Nell sets the family album beside Bo's folded address card.
+
+"If we win this thing, who's it belong to?" Bo asks.
+
+"The agreement says equal shares," Kit says.
+
+"The agreement says the prize is a motor home," Nell answers. "It doesn't say what we do when somebody needs it."
+
+Gus turns the bracket over in his hand. "Could start with the stairs. They're going to need to work either way."
+
+No one signs anything that night. In the morning Kit has written a new heading on the back of the agreement: **Things we have to decide together**.
+
+### Inez's cupboard
+
+Inez unlocks a drawer with the brass key. Inside are paper labels from appliances, each one dated. She has kept them because the company sent her to replace parts on rigs it claimed were new.
+
+"I thought the dates might help me prove I was there," she says. "Then I got tired of proving I existed."
+
+Nell asks before taking a photograph. Kit copies the dates by hand. Bo asks if the empty place in the drawer is where the envelope used to sit.
+
+Inez does not answer at first. Then she nods. "I was saving that for somebody who wanted to hear the whole story."
+
+### The roadside argument
+
+The spare key is on the counter when the cashier calls after you. Gus says hand it back now. Kit says the tag is evidence. Bo asks Inez. She studies the key, then the people waiting for her answer.
+
+"Give it back," she says. "And write down that they had it. I want both things to be true."
+
+The cashier takes the key. Kit writes the time on the receipt. Nell asks the cashier's name before the company driver can arrive.
+
+### The publicity rehearsal
+
+The sponsor asks each person to give one detail from a childhood holiday. The answers disagree about snow, a red tablecloth and whether anyone stayed until morning.
+
+Gus doesn't look at his cue card. "The first Christmas I remember was in a shop. The floor was warm by the heater. I got to stay until my mother came back."
+
+Kit stops reading. Bo looks at the card in his hand. Nell reaches to lower the microphone, then waits.
+
+The director asks them to repeat the scene with more laughter.
+
+Kit folds her card. "That was the scene."
+
+### The return visit
+
+Months later, the road sign at Cactus Court is half-covered by a new company banner. The old sign still shows through underneath. The drawer with the maintenance book is gone.
+
+If the party left Inez with a copy, she has pinned it beside the office door. If it kept the evidence, she asks who can see it. If the rig's address card reached the sponsor, a new family is staying in the lot under a different name.
+
+The player can offer the records, ask before sharing them, or leave them where they are. None of those choices gives the deed back by itself.
 
 ## New things and pictures
 
