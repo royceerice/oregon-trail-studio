@@ -13,10 +13,12 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | July to September 1991 |
 | **Party** | One traveler, called Runaway: Guide, Brilliant, Optimistic. Each chapter gives them a new name in the text. A party of one has only been simulated, so this needs an early lab run |
 | **Vehicle** | On foot, hitchhiking, bus, a borrowed car. Until those exist: the sail wagon |
-| **Start with** | $25, Clothes, Water |
+| **Start with** | $25, Clothes, Water, 100 Foodstuffs (in the bag), 18 Toolbox |
 | **Goal text** | Go north. |
 | **Final text** | On the last morning of summer, the road is full of people, and none of them are hiding. |
 | **What makes it different** | Five short runs in one journey. The country remembers everything |
+
+**Food.** A runaway eats 4 pounds a day, and the five runs take about 85 days. So each of the five sets out with food: Ines has 100 pounds at the start, Tomas, Noor and Jonah pack 80 each (2.1, 3.1, 4.1) and Mika packs 100 (5.1), whichever choice you make. Keep the total when you change one of these scenes. The wagon wears out as it goes: some 15 to 25 of its 36 places break on the way, and what lay there has to go somewhere else. So the party also starts with 18 pieces of a toolbox. Each one mends one place. Without them the food soon has no room.
 
 **Why one journey and not five.** Whether anything can be remembered between separate journeys has not been tested. Five chapters inside one journey need nothing new: remembered facts already last from start to finish. If carrying over between runs is proven later, the chapters can be split.
 
@@ -318,12 +320,12 @@ He drives you home himself. He puts the heater on, and points it at your feet. "
 
 **2.1 Tomas** · road
 You're Tomas! You're sixteen, and it's a whole different road, and you're not very good at being quiet, you never have been, Luka always said so. It's Luka's jacket. He's your brother, and he went north a year ago, and he said he'd write, and he hasn't, and Mum says he's busy, and Dad doesn't say anything. It's got a drum key in the pocket. You keep on tapping on things. You've got to *stop tapping on things*.
-- **Pack food. All of the food.** *Energy* = 6, +3 Foodstuffs
+- **Pack food. All of the food.** *Energy* = 6, +80 Foodstuffs
   - Bread and cheese and the cold potatoes, and Dad comes in, in his socks, and he looks at you and the bag, and you've got a potato in your *mouth*, and he gets down the good sausage from the top shelf, and puts it in, and he goes back to bed.
-- **Pack the radio.** *Energy* = 5, *Hope* +1
-  - It's Luka's, he built it out of a biscuit tin, and it only gets one station properly and it's never in the same place twice. You turn it on very low. There's somebody reading out names. You like the voice. You don't know why.
-- **Don't pack! Just *go*!** *Energy* = 7, Stamina −1
-  - You're out of the door and down the hill and you've forgotten your *socks*, and it's brilliant, it's all downhill, you're running so fast that your feet can't keep up, and for eleven whole minutes you don't tap on anything.
+- **Pack the radio.** *Energy* = 5, *Hope* +1, +80 Foodstuffs
+  - Food's easy, food's just whatever's in the kitchen, *all* of it, but the radio's Luka's, he built it out of a biscuit tin, and it only gets one station properly and it's never in the same place twice. You turn it on very low. There's somebody reading out names. You like the voice. You don't know why.
+- **Don't pack! Just *go*!** *Energy* = 7, Stamina −1, +80 Foodstuffs
+  - You're out of the door and down the hill and you've forgotten your *socks*, and it's brilliant, it's all downhill, you're running so fast that your feet can't keep up, and for eleven whole minutes you don't tap on anything. And there's a bag on your back! It's *food*! Mum must have packed it. She's packed one every night since Luka.
 
 **2.2 The weather lady** · Motel Aurora
 The walls are like paper, and next door there's a lady practicing. "*Eleven more young people have been... have been...*" And then she stops, and has another go. She does it nine times. It's the same place every time! And you know the voice, everybody knows it, it's *Vera Lux*, off the television, in a motel with a broken ice machine. "*...misled,*" she says at last, and then there's a small noise, like somebody putting down a glass.
@@ -402,12 +404,12 @@ They let you keep the blanket. The captain sits in the front. "Stern letter," he
 
 **3.1 Noor** · road
 You're Noor. One: you're eighteen on Tuesday. Two: at eighteen you can vote. Three: you can't vote until you've signed the Pledge. Four: when you've signed, they send you to the dam, where there's no polling station. Five: no one else seems to find this funny. Six: your father was an engineer. He wrote a letter about the *old* dam, ten years ago. They sent him a polite reply. You've got both of them. They're in the piano.
-- **Take the letter.** *Letter* = 1, *Energy* = 5
-  - Seven: *The wall has a crack that I can put my arm into. I ask you to open the tunnel and move the people out by Friday.* Eight: the wall went on the Thursday. Nine: your father doesn't play the piano any more. He's asleep in his chair. You kiss the top of his head.
-- **Take the forms from the town hall. All three hundred.** *Hope* +2, *Energy* = 4
-  - Seven: a voting form's no use without a Pledge stamp. Eight: that's a *rule*. It isn't a law. You've read the law. You must be the only person in Kestria who has. Nine: three hundred forms are extremely heavy.
-- **Take nothing. Travel light.** *Energy* = 7
-  - Seven: you're the fastest girl in the district over ten miles. Eight: that's all. It's quite a short list, and you like it. You're at the edge of the woods before you think of the piano, and then it's too late to go back.
+- **Take the letter.** *Letter* = 1, *Energy* = 5, +80 Foodstuffs
+  - Seven: *The wall has a crack that I can put my arm into. I ask you to open the tunnel and move the people out by Friday.* Eight: the wall went on the Thursday. Nine: your father doesn't play the piano any more. He's asleep in his chair. You kiss the top of his head. Ten: sandwiches, for three weeks. You aren't stupid.
+- **Take the forms from the town hall. All three hundred.** *Hope* +2, *Energy* = 4, +80 Foodstuffs
+  - Seven: a voting form's no use without a Pledge stamp. Eight: that's a *rule*. It isn't a law. You've read the law. You must be the only person in Kestria who has. Nine: three hundred forms are extremely heavy. Ten: so is food for three weeks. You take both.
+- **Take nothing. Travel light.** *Energy* = 7, +80 Foodstuffs
+  - Seven: you're the fastest girl in the district over ten miles. Eight: food for three weeks isn't a *thing*, it's arithmetic. Nine: that's all. It's quite a short list, and you like it. You're at the edge of the woods before you think of the piano, and then it's too late to go back.
 
 **3.2 Returned books** · Campground Nine
 One: a library bus is parked in a campsite. Two: it's midnight. Three: the driver's outside, in the rain, wiping the books dry, one by one, with a tea towel. They *aren't wet*. "They were," says Odile, without turning round. "They were wet once. I had the valley route. I had the only bus for thirty miles." She puts one down, and takes up another. "Do you know how many books you can get in here," she says, "if you're quick?"
@@ -472,12 +474,12 @@ One: you didn't go. Two: you're in a library bus, going *south*, with Biscuit, w
 
 **4.1 Jonah** · road
 You're Jonah. You're fifteen and eleven-twelfths. It's 212 kilometers to the border. Facts help. Your father's Deputy Minister Aldane, and he irons his own shirts. He signs the lists. You found that out on Sunday, because you'd gone in to ask if he would like some toast. There were forty names on it. You knew six of them, from school. He looked up and said, "Not now, Jonah." The toast weighed about thirty grams.
-- **Take the good map.** *Energy* = 5, +1 Trail map, *Alert* −1
-  - It's the ministry's own. It shows each patrol, to the minute, in four colors. It's a lovely piece of work. You used to help him with the coloring in, at the kitchen table, when you were eight. You'd thought that they were bus routes.
-- **Take his stamp.** *Energy* = 5, +1 [Ministry stamp], *Alert* +1
-  - It's oak and brass. It's 340 grams. Whatever it touches is true. You try it out on the back of your hand, and all the way down the road it says there in blue: APPROVED. You've never been that before.
-- **Make him the toast. Leave it on the list.** *Energy* = 4, *Hope* +1
-  - You use both sorts of jam. You put it down right on top of the forty names. You don't leave a note, but he'll have to move it to see them. He'll have to decide where to put it. The door weighs nothing. It closes with a click.
+- **Take the good map.** *Energy* = 5, +1 Trail map, *Alert* −1, +80 Foodstuffs
+  - It's the ministry's own. It shows each patrol, to the minute, in four colors. It's a lovely piece of work. You used to help him with the coloring in, at the kitchen table, when you were eight. You'd thought that they were bus routes. You pack food for one person for twenty days, at 1.8 kilos a day. It's mostly bread.
+- **Take his stamp.** *Energy* = 5, +1 [Ministry stamp], *Alert* +1, +80 Foodstuffs
+  - It's oak and brass. It's 340 grams. The food for twenty days is 36 kilos, so it makes no difference to the bag. Whatever it touches is true. You try it out on the back of your hand, and all the way down the road it says there in blue: APPROVED. You've never been that before.
+- **Make him the toast. Leave it on the list.** *Energy* = 4, *Hope* +1, +80 Foodstuffs
+  - You use both sorts of jam. You put it down right on top of the forty names. You don't leave a note, but he'll have to move it to see them. He'll have to decide where to put it. The rest of the bread goes in your bag: twenty days, at 1.8 kilos a day. The door weighs nothing. It closes with a click.
 
 **4.2 Television City** · Television City
 The studio tour is ninety minutes long, and it costs two dollars for students. There are eleven people on it. Vera Lux is smaller than she is on television. That's 40 percent of people, statistically. In ten minutes she'll read out a list, and it'll say *criminals* now, instead of *misled*. The page is on her desk. It's got your father's signature on the bottom. Her eyes are shut, and she's saying one word, over and over, with no sound.
@@ -545,12 +547,12 @@ Your father's come himself. He's driving. He never drives. He has the seat too c
 
 **5.1 Mika** · road
 You're Mika. Aren't you? There's nobody left who'd know. Who used to sit there? Suri. And there? Pavel. The bakery's shut, and the school's only got one class, and who's going to feed Suri's cat? Everyone's gone north. Did they ask you? They did. What did you say? You said, "Let me think about it." How long can a person think about it? It's three days to the election. Is that the sort of thing you leave before, or after?
-- **Pack for one night. Is that a decision?** *Energy* = 5, Composure +1
-  - A toothbrush. A sweater. The cat? The cat's looking at you. What do cats weigh? You leave the back door open, and a week's fish. Does that mean you're coming back? Who are you asking?
-- **Pack for good. Is that what this is?** *Energy* = 5, +2 Water, Morale −1
-  - What do you take, if it's forever? You stand there with a spoon. Is it *your* spoon? In the end it's a photograph with twelve people in it, and eleven of them have got a tick. When did you start doing that?
-- **Ask a library bus for a lift.** (needs *Odile* at least 2) *Energy* = 7, *Odile* +1
-  - "Overdue?" says the driver. "I don't *know*," you say. "Am I?" She turns round. Someone told you once that she never turns round. "I'm going to park tonight," says Odile, "and I'm going to stay parked. Do you want to see who comes?"
+- **Pack for one night. Is that a decision?** *Energy* = 5, Composure +1, +100 Foodstuffs
+  - A toothbrush. A sweater. How much does a person eat in one night? Is it this much? You take all of it. The cat? The cat's looking at you. What do cats weigh? You leave the back door open, and a week's fish. Does that mean you're coming back? Who are you asking?
+- **Pack for good. Is that what this is?** *Energy* = 5, +2 Water, Morale −1, +100 Foodstuffs
+  - What do you take, if it's forever? All the food? Who else is there to eat it? You stand there with a spoon. Is it *your* spoon? In the end it's a photograph with twelve people in it, and eleven of them have got a tick. When did you start doing that?
+- **Ask a library bus for a lift.** (needs *Odile* at least 2) *Energy* = 7, *Odile* +1, +100 Foodstuffs
+  - "Overdue?" says the driver. "I don't *know*," you say. "Am I?" She turns round. Someone told you once that she never turns round. "I'm going to park tonight," says Odile, "and I'm going to stay parked. Do you want to see who comes?" There are a hundred sandwiches under the third shelf. Who are they all for?
 
 **5.2 The last rest stop** · Last Rest Stop
 Is that everybody? There's the bus with the books. There's a van, with two old ladies having an argument about a cymbal. There's an old man at the counter in a captain's coat with no badges on it. He's got a calendar page with a 3 on it. And in the corner, in dark glasses, stirring cold tea, isn't that *her*? They've all been driving up and down one road for ten years. Do they really not know each other? Is somebody going to tell them?

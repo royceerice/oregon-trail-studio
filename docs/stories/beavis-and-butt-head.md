@@ -11,10 +11,12 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | August 1996 |
 | **Party** | Butt-Head (leader): Adventurer, DimWitted, Slack. Beavis: Prospector, DimWitted, Pugnacious |
 | **Vehicle** | On foot, tour bus, the trunk of a car. Until those exist: the sail wagon |
-| **Start with** | $3, Corn (as nachos) |
+| **Start with** | $3, 200 Corn (as nachos), 18 Toolbox (from shop class) |
 | **Goal text** | Find the TV. |
 | **Final text** | The couch is where you left it. |
 | **What makes it different** | Being clever is no help. Low Wit opens choices, and *Dumb luck* solves what brains cannot |
+
+**Food.** Two people eat 8 pounds a day, for about 75 days, and these two cannot pay for it. So every way through the story hands out enough: 200 pounds of nachos at the start, 150 pounds on the bus (2.5a, 2.5b), 100 before the desert (3.5a, 3.5b), 100 on the way to Washington (4.5a, 4.5b) and 150 there (5.3a, 5.3b). Keep the total when you change one of these scenes. The wagon wears out as it goes: some 15 to 25 of its 36 places break on the way, and what lay there has to go somewhere else. So the party also starts with 18 pieces of a toolbox. Each one mends one place. Without them the food soon has no room.
 
 ## The heart of it
 
@@ -266,21 +268,21 @@ The big bus says SEE AMERICA, and it is full of old people in the same hat. Two 
 
 **2.5a Mrs. Applewhite** · road
 "You boys look *hungry*," says the old lady in the next seat. Her name is Mrs. Applewhite, and she has a bag on her knee the size of a dog. "We lost our TV," you say. "Oh, I *am* sorry," she says, taking your hand. "Was it sudden?" "Yeah," says Beavis. "It was just *gone*." She takes his hand as well. "I lost my Harold in March," says Mrs. Applewhite.
-- **"Was he, like, a big one?"** *Applewhite* +1, *Dumb luck* +1
-  - "Oh, *yes*," she says. "Thirty-one inches round the neck." "Whoa," you both say, with real respect. She gets out a photograph. "He's on in this one," says Beavis kindly. "You can tell. He's lit up."
-- **Eat everything in the bag.** *Sugar* +2, *Applewhite* +1
-  - Fudge, and then the other fudge. She watches you as if it were the best film that she had seen all year. "My grandsons never finish," she says. Beavis has gone a strange color. He's vibrating.
-- **Let her have the window.** *Applewhite* +2
-  - You don't mean anything by it. The window is hot. But she puts her hand on her heart. "Well, *somebody* raised you right," says Mrs. Applewhite. There is a pause. You try to think who.
+- **"Was he, like, a big one?"** *Applewhite* +1, *Dumb luck* +1, +150 Foodstuffs
+  - "Oh, *yes*," she says. "Thirty-one inches round the neck." "Whoa," you both say, with real respect. She gets out a photograph. "He's on in this one," says Beavis kindly. "You can tell. He's lit up." She gives you a sandwich each, and then the box that they came out of. It takes both of you to lift it.
+- **Eat everything in the bag.** *Sugar* +2, *Applewhite* +1, +150 Foodstuffs
+  - Fudge, and then the other fudge. She watches you as if it were the best film that she had seen all year. "My grandsons never finish," she says. Beavis has gone a strange color. He's vibrating. There is a second bag, "for *emergencies*," and she gives you that one to carry.
+- **Let her have the window.** *Applewhite* +2, +150 Foodstuffs
+  - You don't mean anything by it. The window is hot. But she puts her hand on her heart. "Well, *somebody* raised you right," says Mrs. Applewhite. There is a pause. You try to think who. While you think, she fills your lap with sandwiches.
 
 **2.5b The luggage** · road
 "...in the shorts," the voice is saying. It's Dallas, on a car phone, on top of a pile of suitcases. "No. They have *no* idea. That's the beauty of it. Nobody would ever... Hold on." She turns on a small light. You are both sitting there, looking at her. Beavis has somebody's hat on, and somebody's teeth. "How much did you hear?" says Dallas.
-- **"All of it."** *Dumb luck* +2
-  - She waits. You wait. "And?" says Dallas. "It was boring," you tell her. She covers the telephone. She starts to laugh, without any noise, and it goes on for a very long time. "I'd have married you," she says to nobody.
-- **"What's a *shorts*?"** *Dumb luck* +1, *Souvenirs* +1
-  - She turns off the light. "They're perfect," says the voice in the dark. "I almost feel bad." Later on something is put over the two of you. It's a coat. In the morning she's gone, and she has left the coat.
-- **Change the channel.** *Muddy is mad* +1, *Wanted* +1
-  - You take the phone out of her hand, and press a button. "...*Dallas?*" says Muddy's voice. "Oh good, I like this one," says Beavis.
+- **"All of it."** *Dumb luck* +2, +150 Foodstuffs
+  - She waits. You wait. "And?" says Dallas. "It was boring," you tell her. She covers the telephone. She starts to laugh, without any noise, and it goes on for a very long time. "I'd have married you," she says to nobody. When she has gone you open the suitcases. Old people pack a *lot* of crackers.
+- **"What's a *shorts*?"** *Dumb luck* +1, *Souvenirs* +1, +150 Foodstuffs
+  - She turns off the light. "They're perfect," says the voice in the dark. "I almost feel bad." Later on something is put over the two of you. It's a coat. In the morning she's gone, and she has left the coat. She has left a suitcase open, too. It's full of crackers. So is the next one.
+- **Change the channel.** *Muddy is mad* +1, *Wanted* +1, +150 Foodstuffs
+  - You take the phone out of her hand, and press a button. "...*Dallas?*" says Muddy's voice. "Oh good, I like this one," says Beavis. He has found a suitcase with nothing in it but crackers. It's like being at the movies.
 
 ## Chapter 3: See America
 
@@ -321,22 +323,22 @@ The bus was here. It was blue. Now there are two, and neither of them is blue. O
 
 **3.5a The nuns** · road
 They have been patient for two hundred miles. They were patient about the singing. They were patient about the thing with the candle. Now the bus is stopping, in the middle of nowhere at all. "Boys," says the oldest one, whose name is Sister Bernadette, "is there anything that you would like to say?" Forty faces turn round. It's very quiet.
-- **"Sorry."** (needs leader's Wit at least 4) +3 Water, Attitude +1
-  - Nobody on the bus can believe it, and that includes you. Sister Bernadette goes to the back, and returns with three bottles of water. "It's in there somewhere," she says to the driver. "I *saw* it." They still go.
-- **"Do you guys know any *fast* ones?"** *Dumb luck* +1, Morale +1
-  - Someone at the back laughs. It's a young one, and she puts both hands on her mouth, but it is much too late, and then it's all of them. They're still laughing when they drive away without you.
-- **"Is that lady on the wall your mom?"** Attitude +1, *Souvenirs* +1
-  - Sister Bernadette looks at the picture for a time. "Yes," she says. "In a way." "She looks nice," says Beavis. "Ours just went *out*." No one says anything. She gives him a small blue medal for his pocket. She has to stop the bus twice to look back.
+- **"Sorry."** (needs leader's Wit at least 4) +3 Water, Attitude +1, +100 Foodstuffs
+  - Nobody on the bus can believe it, and that includes you. Sister Bernadette goes to the back, and returns with three bottles of water and everybody's lunch. "It's in there somewhere," she says to the driver. "I *saw* it." They still go.
+- **"Do you guys know any *fast* ones?"** *Dumb luck* +1, Morale +1, +100 Foodstuffs
+  - Someone at the back laughs. It's a young one, and she puts both hands on her mouth, but it is much too late, and then it's all of them. They're still laughing when they drive away without you. Nobody notices until suppertime that they have put the lunch off, too.
+- **"Is that lady on the wall your mom?"** Attitude +1, *Souvenirs* +1, +100 Foodstuffs
+  - Sister Bernadette looks at the picture for a time. "Yes," she says. "In a way." "She looks nice," says Beavis. "Ours just went *out*." No one says anything. She gives him a small blue medal for his pocket, and forty cheese sandwiches for both of you. She has to stop the bus twice to look back.
 
 **3.5b Heaven** · road
 You have opened sixty-one of them. They are beautiful. They have that smell. You have built a wall out of them, all the way round, and you are sitting in the middle. Not one of them comes on. "They're *shy*," says Beavis. There is a plug on the end of every one, and there's nothing in here that has got holes in it. The truck begins to slow down. Somebody is walking round to the back.
-- **Hide in a box.** Luck 50%: 6 hours, *Dumb luck* +1; otherwise Health −1
-  - Works: He counts them, and there are two too many. He looks at the paper. He is paid by the hour. He puts the two extra ones off at the side of the road, in the sun, THIS WAY UP.
-  - Fails: You've both picked the same box. He opens it. You all look at each other. "Uh," you say. "Do you have a *longer* one?"
-- **"We'll take this one."** −$20 or what you have, *Dumb luck* +1
-  - "That's six hundred dollars," says the driver. You give him all of it: some coins, a peppermint and a needle. He is a big man, and he looks at it in his hand for a while. "Where are your folks?" he asks. He gives you a lift as far as his road goes.
-- **Take one and run.** *Wanted* +1, Stamina −1, Morale +1
-  - You get nearly a mile. It's a big one, forty inches. You stand it on a rock and you sit down in front of it, in the desert, and you wait. The sun goes across it, very slowly. "I've seen this," says Beavis.
+- **Hide in a box.** Luck 50%: 6 hours, *Dumb luck* +1, +100 Foodstuffs; otherwise Health −1, +100 Foodstuffs
+  - Works: He counts them, and there are two too many. He looks at the paper. He is paid by the hour. He puts the two extra ones off at the side of the road, in the sun, THIS WAY UP. The box that was under yours goes, too. It says TV DINNERS.
+  - Fails: You've both picked the same box. He opens it. You all look at each other. "Uh," you say. "Do you have a *longer* one?" He finds you one. It isn't any longer, but it says TV DINNERS, and he puts all three of you out.
+- **"We'll take this one."** −$20 or what you have, *Dumb luck* +1, +100 Foodstuffs
+  - "That's six hundred dollars," says the driver. You give him all of it: some coins, a peppermint and a needle. He is a big man, and he looks at it in his hand for a while. "Where are your folks?" he asks. He gives you a lift as far as his road goes. Then he gives you a box. It says TV DINNERS. "It's a *start*," says Beavis.
+- **Take one and run.** *Wanted* +1, Stamina −1, Morale +1, +100 Foodstuffs
+  - You get nearly a mile. It's a big one, forty inches. You stand it on a rock and you sit down in front of it, in the desert, and you wait. The sun goes across it, very slowly. "I've seen this," says Beavis. The other box, the one that he grabbed, says TV DINNERS. So that's the evening taken care of.
 
 ## Chapter 4: The Desert
 
@@ -361,7 +363,7 @@ There's a light. It's a fire, behind the rocks, and two men are sitting by it. O
 They used to carry speakers for a famous band. "We went *everywhere*," says the tall one. "We went to, like, Highland." "We're from Highland," you say. "No way. We knew two girls there." He pokes the fire. "They were nice," says the tall one. "We were going to go back." "How come you didn't?" says Beavis. The small one's knees stop moving.
 - **"Did you have a TV?"** Morale +1, *Dumb luck* +1
   - "We *threw* one out of a window once," says the small one. Everybody groans, as if somebody had died. "I think about it," he says. "I think about it all the time." Nobody laughs for nearly a minute. It's the closest any of you will come.
-- **Share the nachos.** −1 Corn, +2 Water, Loyalty +1
+- **Share the nachos.** −10 Corn or what you have, +2 Water, Loyalty +1
   - You eat them in the same order, all four of you. First the corners. The tall one watches you do it. He's frowning. It's like watching someone try to lift a car. "Do I..." he begins. Then a coyote does something funny.
 - **Laugh at the same time as them.** Loyalty +2
   - It gets going, and it won't stop. It goes round the fire, one, two, three, four. The rocks laugh, too. In the morning there are just the ashes, and a jacket has been put over Beavis. It's got a name inside, on a label. "It says *Dad's*," you read. "Dad's *what*?" says Beavis.
@@ -396,21 +398,21 @@ From the left, a car is coming, very fast, with its lights on. It's Muddy. He's 
 
 **4.5a The trunk** · road
 Two days in the dark. You can hear Muddy up front, talking to himself. "Eleven years," he's saying. "I drove her mother to the *hospital*." The road hums. "I miss the TV," says Beavis. "Me too," you say. "What do you miss the most?" It's a strange question. You don't know where it came from. It must be the dark.
-- **"The part where you're, like, sitting there too."** Loyalty +2
-  - Nobody says anything for about a hundred miles. "Yeah," says Beavis. Then he says, "You smell." It's all right. It's all right again.
-- **"The wrestling."** Morale +1
-  - You do all of the wrestling, from memory, with the voices. The car goes from side to side. "What's going *on* back there?" shouts Muddy. "It's the main event!" you shout back.
-- **Shout to Muddy that he should just *tell* her.** (needs leader's Wit below 4) *Muddy is mad* −2, *Dumb luck* +1
-  - "Tell her *what*?" says Muddy. "That stuff," you say. "What you just said." The car slows down. It stays slow for quite a while. "She'd laugh at me," he says. "So?" says Beavis. "We laugh at *everybody*."
+- **"The part where you're, like, sitting there too."** Loyalty +2, +100 Foodstuffs
+  - Nobody says anything for about a hundred miles. There's a crate of doughnuts in here, and you can hear Beavis not eating any. "Yeah," he says. Then he says, "You smell." It's all right. It's all right again.
+- **"The wrestling."** Morale +1, +100 Foodstuffs
+  - You do all of the wrestling, from memory, with the voices. The car goes from side to side. "What's going *on* back there?" shouts Muddy. "It's the main event!" you shout back. Beavis wins it, by landing on a crate of doughnuts. Muddy has been living in this car.
+- **Shout to Muddy that he should just *tell* her.** (needs leader's Wit below 4) *Muddy is mad* −2, *Dumb luck* +1, +100 Foodstuffs
+  - "Tell her *what*?" says Muddy. "That stuff," you say. "What you just said." The car slows down. It stays slow for quite a while. "She'd laugh at me," he says. "So?" says Beavis. "We laugh at *everybody*." That night the lid opens a little. A crate of doughnuts comes in, and it closes again.
 
 **4.5b The helicopter** · road
 They've put you in a room with a table and a mirror. "Let's not play games," says Hurley. "Okay," you say. "What *do* you have?" He leans in. "Who do you work for?" "Uh. Burger place." He writes it down, and he underlines it. "Who's above him?" "There's, like, an apartment," says Beavis. Agent Pike puts her head in her hands. "Sir," she says, "I think they're *children*."
-- **"She's right. We're, like, children."** *Wanted* −2
-  - Hurley laughs. He laughs until he has to wipe his eyes. "Magnificent," he says. "They *never break*." He has you flown to Washington, so that the President can look into the face of evil.
-- **Wave at yourselves in the mirror.** *Dumb luck* +2, *On TV* +1
-  - "They know we're in here," says the general behind the mirror. "They're *waving*." Eleven men step back. The film of it is shown to Congress. "Those guys are cool," says Beavis. "They do everything we do."
-- **Ask for candy. For, like, your *confession*.** *Sugar* +3, *Wanted* +1
-  - They bring a whole machine. Beavis confesses. He confesses to the lamp, the cart, the dam, the fire at the school, and the moon. It takes nine hours, and by the end he's standing on the ceiling, or very close to it.
+- **"She's right. We're, like, children."** *Wanted* −2, +100 Foodstuffs
+  - Hurley laughs. He laughs until he has to wipe his eyes. "Magnificent," he says. "They *never break*." He has you flown to Washington, so that the President can look into the face of evil. Agent Pike has packed you a lunch. It's more like thirty lunches.
+- **Wave at yourselves in the mirror.** *Dumb luck* +2, *On TV* +1, +100 Foodstuffs
+  - "They know we're in here," says the general behind the mirror. "They're *waving*." Eleven men step back. The film of it is shown to Congress. "Those guys are cool," says Beavis. "They do everything we do." Nobody dares to come in, so they push your dinner through the door. They push in all of that month's.
+- **Ask for candy. For, like, your *confession*.** *Sugar* +3, *Wanted* +1, +100 Foodstuffs
+  - They bring a whole machine. Beavis confesses. He confesses to the lamp, the cart, the dam, the fire at the school, and the moon. It takes nine hours, and by the end he's standing on the ceiling, or very close to it. They let you keep the machine.
 
 ## Chapter 5: The Capital
 
@@ -436,23 +438,23 @@ White stairs, going up and up. Nobody told you that there would be *stairs*. The
 
 **5.3a The red telephone** · road
 It's a round room. It's got a nice carpet, with a bird on it, but there isn't one clean square. Beavis is behind the desk with his shirt over his head. There are two phones. One of them's red. It hasn't got any numbers. "It's a *hotline*," you say. You've seen those. "They bring you food." Beavis picks it up. A long way off, a man says "Yes, Mr. President?" in a voice like a held breath.
-- **"Yeah. We want nachos."** If *Sugar* at least 4: *Wanted* +3, *Dumb luck* +3; otherwise *Wanted* +2, *Dumb luck* +1
-  - If so: "FOR MY *PEOPLE*!" screams Beavis. In a mountain, a red light goes on. Submarines turn round. Forty-one generals look up "nachos" in the code book. It's not there. "God help us," says one of them. "It's a *new* one."
-  - If not: "Nachos," says the voice slowly. "Confirm, *nachos*?" "With the cheese," you say. Eleven minutes later the whole Sixth Fleet has left port, and nobody can tell them why.
-- **"Is your refrigerator, like, running?"** Wit check: *Wanted* −1, Morale +2; otherwise *Wanted* +2
-  - Works: There's a very long pause. "I'll... go and check," says the voice, and it's the voice of a man who has sat next to that phone for nine years. You can hear his footsteps. When he comes back, he's laughing so hard that he can't breathe.
-  - Fails: "Our *what* is running?" says the voice. "Who's running? Are *they* running?" Somewhere a siren starts.
-- **Hang up. It's for somebody else.** *Wanted* −1, Composure +1
-  - It rings again at once. You let it ring. "Somebody should get that," says Beavis. On the other side of the world, a man who'd been about to do something terrible listens to it ring, and ring, and in the end he goes to lunch.
+- **"Yeah. We want nachos."** If *Sugar* at least 4: *Wanted* +3, *Dumb luck* +3, +150 Corn; otherwise *Wanted* +2, *Dumb luck* +1, +150 Corn
+  - If so: "FOR MY *PEOPLE*!" screams Beavis. In a mountain, a red light goes on. Submarines turn round. Forty-one generals look up "nachos" in the code book. It's not there. "God help us," says one of them. "It's a *new* one." The nachos arrive in a tank.
+  - If not: "Nachos," says the voice slowly. "Confirm, *nachos*?" "With the cheese," you say. Eleven minutes later the whole Sixth Fleet has left port, and nobody can tell them why. The nachos are pretty good, though. There are nine boxes of them.
+- **"Is your refrigerator, like, running?"** Wit check: *Wanted* −1, Morale +2, +150 Foodstuffs; otherwise *Wanted* +2, +150 Foodstuffs
+  - Works: There's a very long pause. "I'll... go and check," says the voice, and it's the voice of a man who has sat next to that phone for nine years. You can hear his footsteps. When he comes back, he's laughing so hard that he can't breathe. "It *was*," he says. He sends you everything that was in it.
+  - Fails: "Our *what* is running?" says the voice. "Who's running? Are *they* running?" Somewhere a siren starts. Everybody runs out, and nobody takes their lunch. You take their lunch.
+- **Hang up. It's for somebody else.** *Wanted* −1, Composure +1, +150 Foodstuffs
+  - It rings again at once. You let it ring. "Somebody should get that," says Beavis. On the other side of the world, a man who'd been about to do something terrible listens to it ring, and ring, and in the end he goes to lunch. So do you. There's one laid out next door for sixty people, and they haven't come.
 
 **5.3b Every channel** · road
 The cable goes into the back of a big camera. It's a TV! It's a huge one, but it's the wrong way round. You go to the front, and you look in. There's just a little black hole. "It's *off*," you say into it. You give it a tap. Behind the glass a girl with headphones is waving both arms. In four hundred million homes, everyone puts down their fork, and looks at the inside of your nose.
-- **"Is there anything *good* on?"** *On TV* +1, Morale +1, *Dumb luck* +2
-  - It's the first question that anybody has asked on that channel for years. There is a silence, from one coast to the other. In Ohio, a man turns off the set, and looks at his wife. "He's got a point," says the man.
-- **Tell it about your TV. It might know it.** *On TV* +1, *Applewhite* +1
-  - "It was brown," you say. "It had, like, a coat hanger." You tell it about the couch. You talk for four minutes, and you've never talked for so long. In a motel in Nevada, two burglars look at each other. One of them has started to cry.
-- **Kick it. That always worked at home.** *On TV* +1, *Wanted* +1, *Souvenirs* +1
-  - The picture goes black in four hundred million homes. "*Now* it's working," says Beavis, who has come in behind you. A knob has come off. You keep it.
+- **"Is there anything *good* on?"** *On TV* +1, Morale +1, *Dumb luck* +2, +150 Foodstuffs
+  - It's the first question that anybody has asked on that channel for years. There is a silence, from one coast to the other. In Ohio, a man turns off the set, and looks at his wife. "He's got a point," says the man. Somebody pushes a whole trolley of sandwiches at you, so that you'll move.
+- **Tell it about your TV. It might know it.** *On TV* +1, *Applewhite* +1, +150 Foodstuffs
+  - "It was brown," you say. "It had, like, a coat hanger." You tell it about the couch. You talk for four minutes, and you've never talked for so long. In a motel in Nevada, two burglars look at each other. One of them has started to cry. By six o'clock there are ninety casseroles at the gate.
+- **Kick it. That always worked at home.** *On TV* +1, *Wanted* +1, *Souvenirs* +1, +150 Foodstuffs
+  - The picture goes black in four hundred million homes. "*Now* it's working," says Beavis, who has come in behind you. A knob has come off. You keep it. There was a trolley of sandwiches for the man with the tie. You keep that as well.
 
 **5.4 Everybody freeze** · Washington
 Mr. Vance's camper has broken down on the lawn. He says that it's never been the same. Beavis is inside, trying to wash something. There are ninety guns pointed at the door. "HE HAS IT ON HIM," says Hurley into the loudspeaker. "Sir," says Agent Pike, "what if we just *asked*?" Then the door opens, and a pair of shorts comes flying out. Everyone falls flat on the grass. Except you.

@@ -82,6 +82,7 @@ try {
     assert.deepEqual(notes.filter(n => n.level === 'warning').map(n => n.title), [], file + ' warnings');
     assert.deepEqual(p.campaign.script, {file, notes});
     const food = notes.find(n => /ood for the road$/.test(n.title)); assert(food, file + ' says how much food the journey takes');
+    assert.equal(food.title, 'Food for the road', file + ': ' + food.text);
     console.log(file + ': ' + food.text.replace(/^At the normal pace this journey takes about/, 'food:'));
 
     // Played with random choices: always to an ending, and never stuck. An ending that chance does not find
@@ -182,6 +183,19 @@ try {
   assert.deepEqual(typed.project.campaign.supplies.map(s => [s.item, s.count]), [['ItemCoffee', 7], ['ItemWater', 25], ['ItemClothes', 3]]);
   assert.deepEqual(typed.project.campaign.party.map(m => m.gender), ['M', 'F']);
   assert.deepEqual(typed.notes.find(n => n.title === 'Check the portraits').list, ['Duke']);
+
+  // Food: scenes that hand it out count, but only on every way through, and only from the day they do.
+  const jay = read('jay-and-silent-bob.md'), road = text => importStory(text, {cache}).notes.find(n => /ood for the road$/.test(n.title));
+  const without = (from, to, expected) => {
+    assert(jay.includes(from), 'the test text is in the script: ' + from);
+    const n = road(jay.replaceAll(from, to)); assert.equal(n.title, 'Not enough food for the road', from + ': ' + n.text); assert.match(n.text, expected);
+  };
+  assert.match(road(jay).text, /start with 200\. The scenes hand out the rest, whichever way the story goes\.$/);
+  without(', +200 Fish', '', /With what the scenes hand out, \d+ pounds are still missing/);
+  without('*Marshal* +1, Morale +1, +200 Fish', '*Marshal* +1, Morale +1', /pounds are still missing/); // one choice of three
+  without(', 200 Foodstuffs (in the coat)', '', /start with none\. With what the scenes hand out/);
+  assert.equal(road(jay.replace(', 200 Foodstuffs (in the coat)', '').replaceAll('+100 Foodstuffs', '+300 Foodstuffs')).title, 'Not enough food for the road', 'food at the very end comes too late');
+  assert.match(road(good).text, /start with none\. The rest costs about \$\d+ in the shops, and the journey starts with \$350\.$/);
 
   // [New items] are items of the story: price and looks from the table, safe from accidents when no shop sells them.
   assert.deepEqual(plain.items.map(i => [i.id, i.name, i.price, i.looks, !!i.safe, i.kind, i.shops.length]), [['own-mystery-case', 'Mystery case', 9.99, 'ItemSafe', true, 'thing', 0], ['own-portrait', 'Portrait', 60, 'ItemGuidebook', false, 'thing', 0]]);

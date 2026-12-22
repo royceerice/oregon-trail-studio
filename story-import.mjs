@@ -341,13 +341,37 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
   if (unsaid.size) note('info', 'Check the portraits', 'The script does not say who is a man and who is a woman. These travelers have a man’s portrait until you change it under Party, or write "woman" after their traits in the script.', party.filter(p => unsaid.has(p)).map(p => p.name));
   if (items.length) note('info', 'New items', 'Each has the picture and size of an item of the game. Under Items you can give it its own picture, sell it in shops and say what using it does.', items.map(i => i.name + ' looks like ' + R.ITEMS[i.looks]));
   // Food for the shortest way to the end: a day has as many hours on the road as the pace says (18 miles at the
-  // normal one), and everybody eats their ration every day. Flour is what the shops sell at the best price.
+  // normal one), and everybody who is there eats their ration every day. Flour is what the shops sell at the best price.
   const {pace, ration, supplies: given0} = project.campaign, p0 = db.Paces[pace], miles = left.get(start) || 0;
-  const days = Math.ceil(miles / (p0.MaxSpeedMPH * (p0.EndHour - p0.StartHour))), eaten = days * db.Rations[ration].FoodPerDay * party.length;
+  const aDay = p0.MaxSpeedMPH * (p0.EndHour - p0.StartHour), days = Math.ceil(miles / aDay), eats = db.Rations[ration].FoodPerDay, eaten = days * eats * party.length;
   const isFood = id => (db.Items[id]?.Type ?? (items.find(i => i.id === id)?.kind === 'food' ? 'Food' : '')) === 'Food';
   const packed = given0.filter(s => isFood(s.item)).reduce((n, s) => n + +s.count, 0), about = n => Math.round(n / 10) * 10;
-  const purse = money + party.reduce((n, m) => n + (db.ClassItems[m.class + '#Money']?.Amount || 0), 0), price = Math.ceil(Math.max(0, eaten - packed) * db.Items.Flour.BaseCost / 100);
-  if (price) note('info', price > purse ? 'Not enough food for the road' : 'Food for the road', `At the normal pace this journey takes about ${days} days. ${party.length === 1 ? 'One traveler eats' : party.length + ' travelers eat'} about ${about(eaten)} pounds of food on the way and ${party.length === 1 ? 'starts' : 'start'} with ${packed || 'none'}. The rest costs about $${price} in the shops, and the journey starts with $${purse}.` + (price > purse ? ' Add food or money at the start, or let the story hand some out on the way.' : ''));
+  // What has to be packed or bought so that nobody goes hungry on the worst way through the story. Scenes hand out
+  // food, but it only helps from that day on. away: one bit for each traveler who has left.
+  const known = new Map(), all = built.flatMap(s => s.options.flatMap(o => R.outcomes(o).flatMap(x => x.effects)));
+  const lacks = (id, from, soonest, away) => {
+    const key = id + '|' + from + '|' + away;
+    if (known.has(key)) return known.get(key);
+    const s = byId.get(id), day = Math.max(soonest, s?.stop ? (miles - (left.get(s.stop) ?? 0)) / aDay : 0), here = party.filter((_, i) => !(away >> i & 1)).length;
+    let n = (Math.min(day, days) - from) * eats * here;
+    if (!s?.options.length || day >= days) n = (days - from) * eats * here;
+    else n += Math.max(0, ...s.options.flatMap(R.outcomes).map(x => {
+      let gone = away, food = 0;
+      for (const e of x.effects) {
+        if (e.kind === 'item' && isFood(e.item)) food += e.value;
+        if (e.kind === 'leave' && e.person) gone |= 1 << e.person - 1;
+        if (e.kind === 'return' && e.person) gone &= ~(1 << e.person - 1);
+      }
+      return lacks(x.to, day, day + 1, gone) - food;
+    }));
+    known.set(key, n);
+    return n;
+  };
+  const short = Math.max(0, Math.ceil(lacks(built[0].id, 0, 0, 0) - packed)), gifts = all.some(e => e.kind === 'item' && e.value > 0 && isFood(e.item)), alone = party.length === 1;
+  const purse = money + party.reduce((n, m) => n + (db.ClassItems[m.class + '#Money']?.Amount || 0), 0), price = Math.ceil(short * db.Items.Flour.BaseCost / 100);
+  if (days) note('info', price > purse ? 'Not enough food for the road' : 'Food for the road', `At the normal pace this journey takes about ${days} days. ${alone ? 'One traveler eats' : party.length + ' travelers eat'} about ${about(eaten)} pounds of food on the way${all.some(e => e.kind === 'leave') ? ' (less while somebody is away)' : ''} and ${alone ? 'starts' : 'start'} with ${packed || 'none'}. `
+    + (!short ? (gifts ? 'The scenes hand out the rest, whichever way the story goes.' : 'That is enough.') : `${gifts ? 'With what the scenes hand out, ' + short + ' pounds are still missing. That costs' : 'The rest costs'} about $${price} in the shops, and the journey starts with $${purse}.`)
+    + (price > purse ? ' Add food or money at the start, or let the story hand some out on the way.' : ''));
   if (minigames.length) note('info', 'Minigames are left out', 'These choices work as written, with luck, a check or a plain result.', minigames);
   note('info', 'Set for you', 'You can change all of this below.', [
     'The vehicle is the sail wagon, which needs no oxen.',
