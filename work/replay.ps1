@@ -1,6 +1,6 @@
 # Offscreen native checkpoint replay, restricted to disposable work/ inputs.
-param([Parameter(Mandatory)][string]$Pack,[Parameter(Mandatory)][string]$Checkpoint,
- [ValidateRange(1,10)][int]$Speed=1,[ValidateRange(1,4)][int]$Clock=1,[ValidateRange(10,900)][int]$Seconds=120,[ValidateRange(0,100000)][int]$SaveIndex=0,[switch]$Repack,[switch]$Observe,[ValidateRange(1,100)][int]$Miles=10)
+param([Parameter(Mandatory)][string]$Pack,[string]$Checkpoint,[string]$Campaign,
+ [ValidateRange(1,10)][int]$Speed=1,[ValidateRange(1,4)][int]$Clock=1,[ValidateRange(10,900)][int]$Seconds=120,[ValidateRange(0,100000)][int]$SaveIndex=0,[switch]$Repack,[switch]$Observe,[ValidateRange(1,3000)][int]$Miles=10)
 $Offscreen=$true
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/lab-audio.ps1"
@@ -31,16 +31,32 @@ $report=Join-Path $out 'report.txt'
 [IO.File]::Copy($target,$backup,$false)
 try{
  Copy-Item $probe "$out/original.lua"
- $inputPath=(Resolve-Path -LiteralPath $Checkpoint).Path
- if(!$inputPath.StartsWith((Resolve-Path 'work').Path+'\')){throw 'Expected a disposable lab checkpoint'}
- if($SaveIndex){
-  # Both the original campaign trace (save <json>) and replay saves (JSON lines).
-  $records=@(Get-Content -LiteralPath $inputPath | Where-Object {$_ -match '^(save )?\{'})
-  if($SaveIndex -gt $records.Count){throw "Only $($records.Count) saves in this trace"}
-  [IO.File]::WriteAllText("$out/input.save",($records[$SaveIndex-1] -replace '^save ',''))
- }else{Copy-Item -LiteralPath $inputPath -Destination "$out/input.save"}
- $data=Get-Content "$out/input.save" -Raw | ConvertFrom-Json
- if(!$data.TrailRun.S_OregonTrail){throw "Expected a disposable Oregon Trail run"}
+ if(!$Checkpoint -and !$Campaign){throw "Provide a checkpoint or campaign-expect.txt"}
+ if($SaveIndex -and !$Checkpoint){throw 'SaveIndex requires a checkpoint'}
+ $key='S_OregonTrail'
+ if($Campaign){
+  $spec=(Resolve-Path -LiteralPath $Campaign).Path
+  if(!$spec.StartsWith((Resolve-Path work).Path+'\')){throw 'Expected a campaign under work/'}
+  $metadata=Get-Content -LiteralPath $spec -Raw
+  if($metadata -notmatch '(?m)^scenario=(\w+)\r?$'){throw 'Missing campaign scenario'}
+  $key=$Matches[1]
+  foreach($field in 'year','day','oxen'){
+   if($metadata -notmatch "(?m)^$field=\d+\r?$"){throw "Missing campaign field $field"}
+  }
+  Copy-Item -LiteralPath $spec "$out/campaign.txt"
+ }
+ if($Checkpoint){
+  $inputPath=(Resolve-Path -LiteralPath $Checkpoint).Path
+  if(!$inputPath.StartsWith((Resolve-Path 'work').Path+'\')){throw 'Expected a disposable lab checkpoint'}
+  if($SaveIndex){
+   # Both the original campaign trace (save <json>) and replay saves (JSON lines).
+   $records=@(Get-Content -LiteralPath $inputPath | Where-Object {$_ -match '^(save )?\{'})
+   if($SaveIndex -gt $records.Count){throw "Only $($records.Count) saves in this trace"}
+   [IO.File]::WriteAllText("$out/input.save",($records[$SaveIndex-1] -replace '^save ',''))
+  }else{Copy-Item -LiteralPath $inputPath -Destination "$out/input.save"}
+  $data=Get-Content "$out/input.save" -Raw | ConvertFrom-Json
+  if(!$data.TrailRun.$key){throw "Checkpoint mismatch for $key"}
+ }
  if($Speed*$Clock -gt 10){throw "Choose a combined speed of at most 10x"}
  $env:OT_REPLAY=$out.Replace('\','/')
  $env:OT_SPEED="$Speed"
@@ -49,7 +65,7 @@ try{
  $env:OT_REPACK=[int]$Repack.IsPresent
  $env:OT_OBSERVE=[int]$Observe.IsPresent
  Copy-Item -LiteralPath $testPack -Destination $target
- Copy-Item -LiteralPath 'work/replay.lua' -Destination $probe
+ [IO.File]::WriteAllText($probe, (Get-Content "$PSScriptRoot/lab-cargo.lua" -Raw) + [Environment]::NewLine + (Get-Content "$PSScriptRoot/replay.lua" -Raw))
  $phase='frame'
   $before=@{};if(Test-Path $shots){Get-ChildItem $shots -Filter *.png | ForEach-Object {$before[$_.Name]=1}}
   $audio=[LabAudio]::new()

@@ -626,7 +626,7 @@ local function storyEvent(gm)
  if not title and menu==0 and gm:GetEventVariable(FName("Party"))==0 and gm:HasPendingEvents() and not gm:IsEventPaused() and gm:GetEventVariable(FName("CurrentDay"))==0 then
   -- Pending is not a page. Never send a choice or EndEvent to a queued morning.
   story.waiting=(story.waiting or 0)+1
-  if story.waiting>=12 and story.waiting%4==0 then repack(gm) end
+  if not render and story.waiting>=12 and story.waiting%4==0 then repack(gm) end
   if story.waiting==10 then log("pending sim="..tostring(gm:IsSimEnabled()).." paused="..tostring(GS:IsGamePaused(gm)).." allowed="..tostring(gm:GetEventsAllowed())) end
   if story.waiting==10 and not gm:IsSimEnabled() and gm:GetEventsAllowed() and not GS:IsGamePaused(gm) then
    log("resuming disabled simulation for queued event")
@@ -758,8 +758,13 @@ function widgetLog(state)
  local t=table.concat(l,",")
  if t~=shownWidgets then shownWidgets=t;log("widgets "..n.." state="..state.." "..t) end
 end
+local handleOverflow=inventoryRecovery(log,fail,function() end)
 local function drive(gm)
  local state=gm:GetGameState()
+ if render and handleOverflow(gm,n) then
+  gameClock(gm,1.0,"inventory")
+  return
+ end
  if expect.widgets then widgetLog(state) end
  local loc=locName(gm)
  if current.complete and not travelLog.finished then
@@ -997,7 +1002,7 @@ local function drive(gm)
    else story.stall=(story.stall or 0)+1 end
    -- Frames of places leave a paused event alone (above), so one that is still paused here is never resumed.
    if story.stall==90 then pcall(function() if gm:IsEventPaused() then log("resuming the paused event");gm:SetEventModelTravelProgress(1.0);gm:ResumeEvent() end end) end
-   if story.stall>=12 and story.stall%4==0 then repack(gm) end
+   if not render and story.stall>=12 and story.stall%4==0 then repack(gm) end
    if story.stall==60 or story.stall==260 then
     local info={}
     for _,f in ipairs({"IsEventPaused","GetEventVisualState","GetEventsAllowed","GetTravelEventsAllowed","IsSimEnabled","GetSimTravelScale","GetSimTravelSpeedMPH","GetBreakDownState","GetBreakdownsAllowed","GetWagonDamagePercent","GetOxenCount","GetOxenExhaustedCount","HasPendingEvents","GetPace"}) do local ok,v=pcall(function() return gm[f](gm) end);table.insert(info,f.."="..(ok and tostring(v) or "?")) end

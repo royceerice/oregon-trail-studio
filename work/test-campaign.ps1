@@ -32,7 +32,7 @@ Copy-Item -LiteralPath $target -Destination $backup
 $results=@{}
 try{
  Copy-Item -LiteralPath $testPack -Destination $target
- Copy-Item -LiteralPath 'work/campaign-sim.lua' -Destination $probe
+ [IO.File]::WriteAllText($probe, (Get-Content "$PSScriptRoot/lab-cargo.lua" -Raw) + [Environment]::NewLine + (Get-Content "$PSScriptRoot/campaign-sim.lua" -Raw))
  Copy-Item -LiteralPath $Expect -Destination "$report.expect"
  foreach($phase in $Phases){
   [IO.File]::WriteAllText("$report.phase",$phase)

@@ -7,18 +7,32 @@ const html = text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAl
 const lines = fs.readFileSync(at('report.txt'),'utf8').trim().split(/\r?\n/);
 const frames=fs.readdirSync(dir).filter(n=>/^frame-\d+\.png$/.test(n));
 const total=lines.filter(l=>l.endsWith(' frame')).length;
-const run=raw=>JSON.parse(raw).TrailRun?.S_OregonTrail;
-const input=run(fs.readFileSync(at('input.save'),'utf8'));
-const runs=fs.existsSync(at('saves.txt'))?fs.readFileSync(at('saves.txt'),'utf8').split(/\r?\n/).filter(Boolean).map(run).filter(Boolean):[];
-const displaced=input.Inventory.filter(i=>i.Position.some(n=>n<0));
+const scenario=fs.existsSync(at('campaign.txt'))?fs.readFileSync(at('campaign.txt'),'utf8').match(/^scenario=(.+)$/m)[1].trim():'S_OregonTrail';
+const run=raw=>JSON.parse(raw).TrailRun?.[scenario];
+const input=fs.existsSync(at('input.save'))?run(fs.readFileSync(at('input.save'),'utf8')):null;
+const runs=fs.existsSync(at('saves.txt'))?fs.readFileSync(at('saves.txt'),'utf8').split(/\r?\n/).filter(Boolean).map(run):[];
 const checks=[];
-if(displaced.length && lines.some(l=>l.endsWith(' REPACK'))){
- for(const item of displaced){
-  const found=runs.find(r=>r.Inventory.some(i=>i.Item===item.Item && i.Count===item.Count && i.Position.every(n=>n>=0)));
-  checks.push({label:item.Item+' saved aboard after repacking',ok:!!found});
+if(scenario!=='S_OregonTrail'){
+ checks.push({label:'Campaign '+scenario+' recorded in native saves',ok:!!(input || runs.some(Boolean))});
+}
+let cursor=0;
+const aboard=i=>i.Position.every(n=>n>=0);
+for(const line of lines){
+ if(line.endsWith(' saved'))cursor++;
+ if(!line.endsWith(' REPACK'))continue;
+ const before=cursor?runs[cursor-1]:input;
+ const after=runs[cursor];
+ const items=new Set(before?.Inventory.filter(i=>!aboard(i)).map(i=>i.Item));
+ if(!items.size)checks.push({label:'No displaced cargo recorded before repacking',ok:false});
+ for(const item of items){
+  const stacks=r=>r.Inventory.filter(i=>i.Item===item);
+  const count=r=>stacks(r).reduce((sum,i)=>sum+i.Count,0);
+  const expected=count(before);
+  checks.push({label:item+' × '+expected+' aboard in save '+(cursor+1)+' after repacking',
+   ok:!!after && count(after)===expected && stacks(after).every(aboard)});
  }
 }
-if(input.Quests?.ZZStudioFamily && runs.length){
+if(input?.Quests?.ZZStudioFamily && runs.at(-1)){
  const v=runs.at(-1).Quests?.ZZStudioFamily?.Variables;
  const keys=['Char1','Char2','Char3','Char4','Char2Found','Char3Found'];
  const valid=x=>Number.isInteger(x)&&x>=101**3&&x<16*101**3;
