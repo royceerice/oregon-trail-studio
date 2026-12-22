@@ -663,7 +663,7 @@ Step 2 of the gameplan. Every road and every town of a campaign can have its own
 
 - **Towns** and **Roads** have a **Looks like** button. It opens all looks in groups, with a picture from the running game where one has been taken (see Limits).
 - A town has its own page for arriving and, if you like, for leaving. A checkbox lets one traveler get well on arrival, as in the game's forts.
-- A scene in the Story map has **Sky and weather**: rain, storm, snow, blizzard, mist, dream sky and more. It lasts about a day. Some of the choices are not visible yet, see Limits.
+- A scene in the Story map has **Sky and weather**: heavy rain, thunderstorm, snow, blizzard, mist, dream sky, overcast, a dusty haze and a faint rainbow. It lasts about a day.
 - Imported stories already have the road looks from their scripts.
 
 **Changed on purpose:** campaign towns no longer show "ENTERING FORT KEARNY", and no longer heal somebody unless the box is ticked. A town with another look keeps the services but not the people of Fort Kearny, because those talk about Fort Kearny.
@@ -709,13 +709,13 @@ Step 2 of the gameplan. Every road and every town of a campaign can have its own
 - **Preview pictures: 4 of 100 looks.** The others show their name only. `node work/scenery-tour.mjs` takes the missing ones, eight per run. The pictures are in this folder's `cache/scenery`; another checkout needs its own.
 - **Roads under about 80 miles may never show their look.** The picture changes late on the road. The Studio says so next to the button.
 - **Some towns and roads do not meet at the same height.** City of Rocks onto the desert road left a piece of the town hanging in the sky for a while.
-- **Weather that does not show on a scene's page:** dust, dust storm, heat, rainbow, shooting stars and northern lights. "Light rain" showed no rain either. The game uses the last two only at night, and scenes play in the morning. A longer test of the others is prepared (`work/campaign-trial-807L9u`, not in git). After it, the menu should drop or rename what stays invisible.
+- **No real dust storm on a scene's page.** The game's strongest dust is only a slight warm haze there. Dust in the air, heat, rainbow, shooting stars and northern lights do not show at all, so the menu no longer offers them. Stories that already use one keep it and still build. Two choices are renamed after what they really show: "Light rain" is now "Faint rainbow" and "Dust storm" is "Dusty haze".
 - No picture of the owner's own as a town's backdrop yet ("later" in the gameplan).
 
 **Tests passed:** `scene-effects-test`, `story-import-test`, `atlas-test`, `map-asset-test`, `test-family`, `campaign-server-test`, `journey-server-test`, `combined-server-test`, `independent-test`, and in a browser `places`, `campaign`, `campaign-story`, `story-board`, `story-import`, `route-board`, `branch` and `event`.
 
 **Tests that fail, both from before this step:** `place-test.cjs` clicks buttons the redesigned editor no longer has. `atlas-browser.cjs` expects a Default profile without the family quest.
 
-**No lab run of this step reached its finish.** One run of the demo ended during the third scene's day when its time was up. The next one and both weather tests stalled on the road after their scenes, at 105, 218 and 305 miles. That is open question 2 in the findings. It also happens without our mods, but three in a row is more than before.
+**No lab run of this step reached its finish.** One run of the demo ended during the third scene's day when its time was up. The next one and all three weather tests stalled on the road, at 105, 218, 305 and 349 miles. That is open question 2 in the findings. It also happens without our mods, but four in a row is more than before.
 
-**Next:** the longer weather test, the missing preview pictures, then step 3 of the gameplan, items.
+**Next:** the missing preview pictures, then step 3 of the gameplan, items.

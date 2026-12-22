@@ -17,6 +17,7 @@ try{
 await new Promise(r=>server.stdout.once('data',r));
 const post=async(u,body)=>{const r=await fetch(URL0+u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return r.json()};
 const project={story:[],...JSON.parse(fs.readFileSync('work/places-demo.json','utf8'))};
+project.scenes.find(s=>s.title==='A familiar hat').weather='heat'; // an old choice, no longer in the menu
 delete project.campaign.cardArt;for(const l of project.legs)for(const pin of Object.values(l.map?.towns||{}))delete pin.art;
 const saved=await post('/api/studio-projects',{...project,profile:(await (await fetch(URL0+'/api/studio-projects')).json()).profile});assert(!saved.error,saved.error);
 // Pictures come from the lab; without any the pickers must still work.
@@ -49,13 +50,19 @@ if(shots){await looks('town').first().scrollIntoViewIfNeeded();await t.screensho
 // weather of the opening scene
 await t.locator('.sb-node',{hasText:'The rental counter'}).locator('.sb-text').click();
 const weather=t.locator('.sb-insp label',{hasText:'Sky and weather'}).locator('select');
-assert.equal(await weather.inputValue(),'rain');await weather.selectOption('aurora');
+const offered=()=>weather.locator('option').allInnerTexts();
+assert.equal(await weather.inputValue(),'rain');
+// weather that does not show in the game is not offered, but a story that has it keeps it
+for(const name of ['Dust in the air','Shimmering heat','Rainbow','Shooting stars','Northern lights'])assert(!(await offered()).some(o=>o.startsWith(name)),name+' is offered');
+await t.locator('.sb-node',{hasText:'A familiar hat'}).locator('.sb-text').click();
+assert.equal(await weather.inputValue(),'heat');assert((await offered()).includes('Shimmering heat (does not show)'));
+await t.locator('.sb-node',{hasText:'The rental counter'}).locator('.sb-text').click();await weather.selectOption('mist');
 if(shots){await weather.scrollIntoViewIfNeeded();await t.screenshot({path:path.join(shots,'scene-weather.png')})}
 const staged=t.waitForResponse(r=>r.request().method()==='POST'&&r.url().includes('/api/studio-projects'));
 await t.getByText('Stage campaign',{exact:true}).click();
 const s=await (await staged).json();assert(s.ok,s.error);
 const p=s.project||JSON.parse(fs.readFileSync(fs.readdirSync(root,{recursive:true}).map(f=>path.join(root,f)).find(f=>/studio-projects.*\.json$/.test(f)),'utf8'));
-assert.equal(p.trail[0].scenery,'ChimneyRock');assert(!('scenery' in p.routes[0]),'the usual look is stored as none');assert.equal(p.routes[1].scenery,'PrairiesHills');assert.equal(p.scenes[0].weather,'aurora');
+assert.equal(p.trail[0].scenery,'ChimneyRock');assert(!('scenery' in p.routes[0]),'the usual look is stored as none');assert.equal(p.routes[1].scenery,'PrairiesHills');assert.equal(p.scenes[0].weather,'mist');assert(p.scenes.some(s=>s.weather==='heat'),'the old choice is kept');
 // what the build makes of it
 const out=await post('/api/build-mod',{});assert(out.ok,out.error);
 const {compileCampaign}=await import('../native-campaign.mjs');

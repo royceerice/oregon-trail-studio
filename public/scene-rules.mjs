@@ -26,11 +26,13 @@ export const DIFFICULTY={Easy:'easy',Default:'normal',Hard:'hard'};
 export const ITEMS={Flour:'Flour',Meat:'Meat',ItemFoodstuffs:'Foodstuffs',ItemHardtack:'Hardtack',ItemCorn:'Corn',ItemFish:'Fish',ItemCoffee:'Coffee',ItemWater:'Water',ItemAmmo:'Ammunition',ItemClothes:'Clothes',ItemBlanket:'Blanket',ItemMedLarge:'Medicine',ItemMedHerbal:'Herbal medicine',ItemToolbox:'Toolbox',ItemWheelGrease:'Wheel grease',WagonWheel:'Wagon wheel',ItemWagonAxle:'Wagon axle',WagonTongue:'Wagon tongue',ItemGunRifle:'Rifle',ItemGunRevolver:'Revolver',ItemKnife:'Knife',ItemRazor:'Razor',ItemRod:'Fishing rod',ItemBait:'Bait',ItemTrap:'Trap',ItemFishTrap:'Fish trap',ItemPeltLarge:'Pelt',ItemGoldNugget:'Gold nugget',ItemHarmonica:'Harmonica',Fiddle:'Fiddle',Banjo:'Banjo',Guitar:'Guitar',Accordion:'Accordion',ItemGuidebook:'Guidebook',ItemBookHymms:'Hymn book',ItemTrailMap:'Trail map',ItemSafe:'Safe',ItemGrandfatherClock:'Grandfather clock',ItemNitro:'Nitroglycerin'};
 // Weather a scene can bring (scene.weather): [name, the game's sky, the game's weather]. The pairs are those
 // the game's own events set together (E_Weather_Rain_01, _Storm_01, _Dust_01, E_Way_Camp_Cook, E_Capture_6,
-// E_Loc_OregonCity_Pre). An empty name gives back the usual sky or ends the weather.
+// E_Loc_OregonCity_Pre). An empty name gives back the usual sky or ends the weather. The names say what was
+// seen in the game (docs/FINDINGS.md, Scenery). A fourth entry, true: nothing shows on a scene's page. Those
+// stay valid for stories that have them, but the menu no longer offers them.
 export const WEATHER={
- clear:['Clears up','',''],cloudy:['Overcast','Rain_Stage1',''],drizzle:['Light rain','Rain_Stage2','Rain_Stage2'],rain:['Heavy rain','Rain_Stage3','Rain_Stage3'],storm:['Thunderstorm','Rain_Stage4','Rain_Stage4'],
- dust:['Dust in the air','','Dust_Stage2'],duststorm:['Dust storm','','Dust_Stage3'],heat:['Shimmering heat','Summer','HeatHaze'],snow:['Snow','Snow_Stage3','Snow_Stage3'],blizzard:['Blizzard','Snow_Stage4','Snow_Stage4'],
- mist:['Mist','Mist',''],rainbow:['Rainbow','Summer','Rainbow'],stars:['Shooting stars','','Shooting_Stars'],aurora:['Northern lights','','Aurora'],dream:['Dream sky','DreamSky','DreamSky']};
+ clear:['Clears up','',''],cloudy:['Overcast','Rain_Stage1',''],drizzle:['Faint rainbow','Rain_Stage2','Rain_Stage2'],rain:['Heavy rain','Rain_Stage3','Rain_Stage3'],storm:['Thunderstorm','Rain_Stage4','Rain_Stage4'],
+ dust:['Dust in the air','','Dust_Stage2',true],duststorm:['Dusty haze','','Dust_Stage3'],heat:['Shimmering heat','Summer','HeatHaze',true],snow:['Snow','Snow_Stage3','Snow_Stage3'],blizzard:['Blizzard','Snow_Stage4','Snow_Stage4'],
+ mist:['Mist','Mist',''],rainbow:['Rainbow','Summer','Rainbow',true],stars:['Shooting stars','','Shooting_Stars',true],aurora:['Northern lights','','Aurora',true],dream:['Dream sky','DreamSky','DreamSky']};
 export const LIMITS={money:9999,item:999,stat:6,time:12,wagon:10,fact:1000,effects:8,needs:4,facts:60,result:600};
 export const EFFECT_KINDS={money:'Money',item:'Item',stat:'Health, mood or skill',fact:'Remember something',time:'Time passes',wagon:'Wagon damage or repair',leave:'Someone leaves',return:'Someone comes back'};
 export const ANYONE={leave:'anyone but the leader',return:'whoever left last'}; // without a person

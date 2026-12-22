@@ -497,7 +497,7 @@ return function storyBoard(host,ui){
   input(insp,camp?'Town (waits until the party gets there)':'Place',s.stop||'',v=>{s.stop=v;if(v)s.location='';drawInspector();refresh()},'select',[['',camp?'Any town':'Any place'],...p.trail.map((l,k)=>[l.id,(k+1)+' · '+(l.name||'Stop')+(p.mode==='miles'?' · mile '+milesTo(k):'')])]);
   if(!s.stop)input(insp,'Place name shown in game (optional)',s.location,v=>{s.location=v;refresh()});
   input(insp,'What happens (narration and dialogue)',s.setup,v=>{s.setup=v;refresh()},'long');
-  input(insp,'Sky and weather (lasts about a day)',s.weather||'',v=>{snapshot();if(v)s.weather=v;else delete s.weather;refresh()},'select',[['','As it is'],...Object.entries(R.WEATHER).map(([k,[name]])=>[k,name])]);
+  input(insp,'Sky and weather (lasts about a day)',s.weather||'',v=>{snapshot();if(v)s.weather=v;else delete s.weather;refresh()},'select',[['','As it is'],...Object.entries(R.WEATHER).filter(([k,w])=>!w[3]||k===s.weather).map(([k,w])=>[k,w[0]+(w[3]?' (does not show)':'')])]);
   h(insp,'h5',null,'Choices ('+s.options.length+'/4)');
   if(!s.options.length)h(insp,'p',null,'No choices: the game shows the text, then the journey ends.');
   s.options.forEach((o,k)=>{

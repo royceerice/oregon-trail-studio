@@ -28,7 +28,9 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
    - Being tried: touching nothing during the 20 seconds after the bubble. A rerun usually gets past it.
    - **GAME** Again on 2026-12-22, at 105 miles in the places demo, with the probe that touches nothing. So that alone does not cure it. At the stall `IsEventPaused` is true, `GetEventVisualState` is 1 and `HasPendingEvents` is false.
    - **OUT** The paused event as the cause: `ResumeEvent` after 90 ticks changed nothing, and it still read as paused (one run, 218 miles).
-   - Three runs in a row stalled on 2026-12-22 (105, 218 and 305 miles), all with `places=1` and `clock=6`. Whether those options make it more likely is not known; older stalls had neither.
+   - Four runs in a row stalled on 2026-12-22 (105, 218, 305 and 349 miles). Two other runs the same morning, with shorter roads, did not.
+   - **OUT** The probe options `places=1` and `clock=6` as the cause: the run that stalled at 349 miles had neither.
+   - **OUT** The paused event as a sign of the stall: `IsEventPaused` was false at 349 miles.
 3. **OPEN** On the original trail (`S_OregonTrail`) a lab run can hang right after a day change: the game goes to its event screen with an event waiting that never starts. Whether a player can meet this is not known. Nobody has tried it by hand.
    - **GAME** While it hangs, `HasPendingEvents` is true, the event is not paused, and every local of the event is 0. Other mornings show the same state for a tick or two and then go on, so the state is normal and only staying in it is the fault.
    - **GAME** The title reads "Reunited" then. That is only leftover text: no such event is running. Correction: this was first recorded as a random event of the Inventor quest that would not close. The Inventor's events have other titles, and the one event really called "Reunited" (`E_Breakdown_00_ReturnHelpChar`) belongs to a breakdown.
