@@ -6,7 +6,7 @@
 
 Stories to recreate: Blow, Fear and Loathing in Las Vegas, National Lampoon's Vegas Vacation, Beavis and Butt-Head travel America, and EuroTrip. Added the same day: stories in the style of Mad Max, Supernatural (the TV show) and Road 96 (the game).
 
-The plan, its order and who does what are in [docs/GAMEPLAN.md](docs/GAMEPLAN.md). Step 1, choices that matter, is built (session 9, at the end of this file). **Next up: step 2, places.** What is already known, ruled out or still open is in [docs/FINDINGS.md](docs/FINDINGS.md): read it before investigating, and add to it every time something is settled.
+The plan, its order and who does what are in [docs/GAMEPLAN.md](docs/GAMEPLAN.md). Step 1, choices that matter, is built (session 9, at the end of this file). Step 2, places, is built too (session 13). **Next up: step 3, items.** What is already known, ruled out or still open is in [docs/FINDINGS.md](docs/FINDINGS.md): read it before investigating, and add to it every time something is settled.
 
 The assignment was custom town markers, road geometry, backgrounds, and the animated wagon following
 user-designed roads on the in-game leg map, built on the native branch system.
@@ -654,3 +654,68 @@ The eight scripts in [docs/stories/](docs/stories/README.md) no longer have to b
 - A Mountain Man in the party still stops staging. No script has one. See [docs/FINDINGS.md](docs/FINDINGS.md).
 
 **Next:** choosing which traveler leaves and comes back, then a first lab run of an imported story.
+
+## Session 13: places (Claude, 2026-12-22)
+
+Step 2 of the gameplan. Every road and every town of a campaign can have its own look, taken from the game's own 38 road looks and 62 town looks. Towns greet the party with their own name and words. Scenes can bring weather.
+
+**In the Studio**
+
+- **Towns** and **Roads** have a **Looks like** button. It opens all looks in groups, with a picture from the running game where one has been taken (see Limits).
+- A town has its own page for arriving and, if you like, for leaving. A checkbox lets one traveler get well on arrival, as in the game's forts.
+- A scene in the Story map has **Sky and weather**: rain, storm, snow, blizzard, mist, dream sky and more. It lasts about a day. Some of the choices are not visible yet, see Limits.
+- Imported stories already have the road looks from their scripts.
+
+**Changed on purpose:** campaign towns no longer show "ENTERING FORT KEARNY", and no longer heal somebody unless the box is ticked. A town with another look keeps the services but not the people of Fort Kearny, because those talk about Fort Kearny.
+
+**Not possible with story files, see [docs/FINDINGS.md](docs/FINDINGS.md):** a picture filter for one story (it is a setting of the player's profile) and setting the clock (only the start hour and "hours pass").
+
+**Files**
+
+| File | What |
+|---|---|
+| `scenery.mjs` (new) | All looks with plain names, what belongs to each landscape, and the arriving and leaving events |
+| `native-campaign.mjs` | Builds the looks, the people of a town and its two events. Their texts go to `ST_Events.csv` |
+| `public/scene-rules.mjs`, `scene-effects.mjs` | The list of weathers and the event steps for them |
+| `campaign-story.mjs`, `journeys.mjs` | Put the weather before a scene's page |
+| `public/campaign-editor.js`, `public/story-board.js`, `public/route-board.js` | The pickers and the weather menu |
+| `story-import.mjs` | Road looks are checked against `scenery.mjs`. The note about prairie roads is gone |
+| `work/scenery-tour.mjs` (new) | Takes the pictures of the looks in the lab. They go to `cache/scenery`, stay on this computer and are not in git |
+| `work/places-demo.json`, `work/places-browser.cjs` (new) | The demo and the browser test |
+| `work/campaign-sim.lua` | New expect options `places=1`, `tour=1`, `clock=N`, `roadshots=0.5,0.8`, `linger=N`. It closes the "COMPLETED!" screen at the end of a leg and chooses the road in a leaving event |
+
+**Shared files changed, for Codex:** `server.mjs` (`GET /api/scenery`, `pictures` in the campaign catalog) and `.gitignore` (one more demo).
+
+**Tests can run side by side now.** Every server and browser test takes its port from `STUDIO_TEST_PORT` (3498 if not set). Lab runs still go one at a time.
+
+**Seen in the game (isolated lab, rendered frames, never the live install)**
+
+| What | Result |
+|---|---|
+| Different towns in one story (`work/places-demo.json`) | Lake Tahoe, Sutter's Mill and City of Rocks looks, each at the right time |
+| Different roads in one story | California forest and desert, each at the right time |
+| A town's own arriving page | Own title and text: "ARRIVING AT GAS STOP", "ARRIVING AT DRY LAKE" |
+| The page that lets one traveler get well | Shown, with the living travelers as buttons |
+| A town's own leaving page | "LEAVING HARBOR CITY" with its own text, in two runs |
+| Weather from a scene | Heavy rain on the page, on the road after it and in the next town that day. Thunderstorm, snow, blizzard, mist and dream sky on the page |
+
+**Only built or simulated, not seen in the game**
+
+- That the traveler chosen on the arriving page really gets better.
+- The services of a town standing in the right spot in looks other than Fort Kearny's.
+
+**Limits**
+
+- **Preview pictures: 4 of 100 looks.** The others show their name only. `node work/scenery-tour.mjs` takes the missing ones, eight per run. The pictures are in this folder's `cache/scenery`; another checkout needs its own.
+- **Roads under about 80 miles may never show their look.** The picture changes late on the road. The Studio says so next to the button.
+- **Some towns and roads do not meet at the same height.** City of Rocks onto the desert road left a piece of the town hanging in the sky for a while.
+- **Weather that does not show on a scene's page:** dust, dust storm, heat, rainbow, shooting stars and northern lights. "Light rain" showed no rain either. The game uses the last two only at night, and scenes play in the morning. A longer test of the others is prepared (`work/campaign-trial-807L9u`, not in git). After it, the menu should drop or rename what stays invisible.
+- No picture of the owner's own as a town's backdrop yet ("later" in the gameplan).
+
+**Tests passed:** `scene-effects-test`, `story-import-test`, `atlas-test`, `map-asset-test`, `test-family`, `campaign-server-test`, `journey-server-test`, `combined-server-test`, `independent-test`, and in a browser `places`, `campaign`, `campaign-story`, `story-board`, `story-import`, `route-board`, `branch` and `event`.
+
+**Tests that fail, both from before this step:** `place-test.cjs` clicks buttons the redesigned editor no longer has. `atlas-browser.cjs` expects a Default profile without the family quest.
+
+**No lab run of this step reached its finish.** One run of the demo ended during the third scene's day when its time was up. The next one and both weather tests stalled on the road after their scenes, at 105, 218 and 305 miles. That is open question 2 in the findings. It also happens without our mods, but three in a row is more than before.
+
+**Next:** the longer weather test, the missing preview pictures, then step 3 of the gameplan, items.

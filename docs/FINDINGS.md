@@ -18,14 +18,17 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 
 ## Open questions
 
-1. **OPEN** In the lab the party stands still during the walk out of a town (`walk=1`, 200 ticks, distance unchanged), so the probe skips it. What the walk is waiting for is not known.
-   - **FILES** Likely answer: the game's leaving events hide the HUD for `PostLocationHideHUDTime` = 65 real seconds before they ask for the road and show their page. 200 ticks are only 30 seconds. Not yet tried: waiting the full 65.
-   - **GAME** With events on, a leaving event starts as soon as the party departs and then sits there (visual state 2, simulation on, nothing pending) for at least 22 seconds.
+1. **Solved on 2026-12-22 for the leaving page.** Leaving a town, the game waits and then asks for a road. The probe did neither, so the page never came.
+   - **FILES** The game's leaving events hide the HUD for `PostLocationHideHUDTime` = 65 real seconds, then ask for the road (`SelectRoute`), then show their page.
+   - **GAME** `SetEventContinue` during the wait and then `SetRoute` bring the page ("LEAVING HARBOR CITY", own text) after 63 ticks, about 9 seconds. Seen in both runs that tried it.
+   - **OPEN** Why the party's distance does not change during the walk (`walk=1`, 200 ticks). Waiting the full 65 seconds has not been tried.
 2. **OPEN** Lab story runs sometimes stand still for good after `E_WagonWearFallout`. The simulation says it is running, there is no breakdown and the event is over, but no miles pass. The unmodified trail does it too, so it is not our packs.
    - Correction: this was marked solved on 2026-12-21 (by leaving the event page alone). Two runs stalled again afterwards, both at 114 miles, so that was not the whole cause.
    - **OUT** A broken wagon: the event that breaks it (`E_WagonWearBreakdown`) has a title, and the save shows only the fallout's normal damage.
    - Being tried: touching nothing during the 20 seconds after the bubble. A rerun usually gets past it.
    - **GAME** Again on 2026-12-22, at 105 miles in the places demo, with the probe that touches nothing. So that alone does not cure it. At the stall `IsEventPaused` is true, `GetEventVisualState` is 1 and `HasPendingEvents` is false.
+   - **OUT** The paused event as the cause: `ResumeEvent` after 90 ticks changed nothing, and it still read as paused (one run, 218 miles).
+   - Three runs in a row stalled on 2026-12-22 (105, 218 and 305 miles), all with `places=1` and `clock=6`. Whether those options make it more likely is not known; older stalls had neither.
 3. **OPEN** On the original trail (`S_OregonTrail`) a lab run can hang right after a day change: the game goes to its event screen with an event waiting that never starts. Whether a player can meet this is not known. Nobody has tried it by hand.
    - **GAME** While it hangs, `HasPendingEvents` is true, the event is not paused, and every local of the event is 0. Other mornings show the same state for a tick or two and then go on, so the state is normal and only staying in it is the fault.
    - **GAME** The title reads "Reunited" then. That is only leftover text: no such event is running. Correction: this was first recorded as a random event of the Inventor quest that would not close. The Inventor's events have other titles, and the one event really called "Reunited" (`E_Breakdown_00_ReturnHelpChar`) belongs to a breakdown.
@@ -87,6 +90,10 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
   - To save time, speed up the whole game (`GameplayStatics:SetGlobalTimeDilation`, `clock=N` in the expect file), not the travel.
 - **GAME** A road's own look starts late. On an 80-mile desert road out of City of Rocks the picture still showed the town's surroundings after 64 miles, and desert at the end. The game's own roads are 21 to 999 miles, half of them under 80. So a road shorter than about 80 miles may never show its look.
 - **GAME** Weather can be set by a scene: `SetSkyConfig` and `SetWeatherConfig` before its page. Heavy rain was on the scene's page, on the road after it and in the next town the same day. The pairs in `WEATHER` (`public/scene-rules.mjs`) are the game's own.
+  - **GAME** Clear to see on the page after 11 seconds, on a prairie road: thunderstorm, blizzard, snow (at strength 3; at strength 2 only a few faint flakes), mist, and the dream sky (a dark sun in a yellow haze). Overcast is slight.
+  - **GAME** Not visible on the page after 11 seconds: both kinds of dust, heat, rainbow, shooting stars, northern lights. "Light rain" showed no rain, but a faint rainbow.
+  - **FILES** Shooting stars and northern lights are only used by the game at night: in camp, and in the Meteorite quest, for one hour. Story scenes play in the morning, so they are the wrong place for these two.
+  - **OPEN** Whether dust, heat, rainbow and light rain need longer than 11 seconds. Try next: `linger=200` (30 seconds) in the expect file.
 - **FILES** The picture filters (`DT_VisualFilters`: black and white, old paper, painted, green screen, poster) are a setting of the player's profile. No event can set one, so story files alone cannot limit a filter to one story.
 - **FILES** No event sets the clock. Time of day comes from the start hour and from "hours pass" (`AddTime`).
 - **FILES** The fog tables (`DT_RouteFog`, `DT_LocationFog`) are keyed by those same scenery names, not by road or town ids. New roads and towns need no fog rows of their own.

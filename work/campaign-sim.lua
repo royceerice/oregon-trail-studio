@@ -943,7 +943,12 @@ local function drive(gm)
    if n%20==0 then gm:SetSimEnabled(true) end
    -- A wagon that stops moving on the road: log what the game is doing and nudge it.
    local miles=gm:GetMilesTraveled()
-   if miles~=story.stallMiles then story.stallMiles=miles;story.stall=0 else story.stall=(story.stall or 0)+1 end
+   if miles~=story.stallMiles then
+    if (story.stall or 0)>60 then log("the wagon moves again at "..miles.." miles after "..story.stall.." ticks"..(story.stall>90 and ", resumed" or "")) end
+    story.stallMiles=miles;story.stall=0
+   else story.stall=(story.stall or 0)+1 end
+   -- Frames of places leave a paused event alone (above), so one that is still paused here is never resumed.
+   if story.stall==90 then pcall(function() if gm:IsEventPaused() then log("resuming the paused event");gm:SetEventModelTravelProgress(1.0);gm:ResumeEvent() end end) end
    if story.stall==60 or story.stall==260 then
     local info={}
     for _,f in ipairs({"IsEventPaused","GetEventVisualState","GetEventsAllowed","GetTravelEventsAllowed","IsSimEnabled","GetSimTravelScale","GetSimTravelSpeedMPH","GetBreakDownState","GetBreakdownsAllowed","GetWagonDamagePercent","GetOxenCount","GetOxenExhaustedCount","HasPendingEvents","GetPace"}) do local ok,v=pcall(function() return gm[f](gm) end);table.insert(info,f.."="..(ok and tostring(v) or "?")) end

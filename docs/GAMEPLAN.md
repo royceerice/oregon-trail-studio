@@ -67,7 +67,7 @@ Fear and Loathing is the suggested test story. It is short, it is mostly one car
 
 **Done when** one story shows two different towns and two different roads in rendered frames.
 
-**Status:** met on 2026-12-22 (CLAUDE_PROGRESS.md, session 13). A story cannot have its own picture filter or set the clock: story files alone cannot do either ([FINDINGS.md](FINDINGS.md), Scenery). Left over: preview pictures for most of the looks, the leaving page has not been seen in the game, and the owner's own backdrop for a town (marked "later" above).
+**Status:** met on 2026-12-22 (CLAUDE_PROGRESS.md, session 13). A story cannot have its own picture filter or set the clock: story files alone cannot do either ([FINDINGS.md](FINDINGS.md), Scenery). Left over: preview pictures for most of the looks, weather that does not show on a scene's page (dust, heat, rainbow, shooting stars, northern lights), and the owner's own backdrop for a town (marked "later" above).
 
 ### Step 3. Items
 - An item editor: name, description, picture, price, size in the bag, stack size, and what it does when used.
