@@ -47,7 +47,7 @@ So the Studio has to make whole new journeys, not only change the Oregon Trail. 
 Fear and Loathing is the suggested test story. It is short, it is mostly one car and one desert road the game already has scenery for, what is in the trunk matters, and two of the other stories can reuse its Las Vegas. It grows with each step below, so every step is proven in a real story.
 
 ### Step 1. Choices that matter
-- Merge the current pull request into develop.
+- Merge pull request 1 into develop (it was opened against `main`, so change its base first).
 - Find out why the third campaign scene is not drawn. Every story depends on scenes.
 - Let a choice change money, items, health and any other stat, pass time, damage the vehicle, or make someone leave or come back.
 - Add luck ("30% chance"), skill checks ("needs Wit"), requirements ("only with $50"), and remembered facts ("you kept the suitcase") that later scenes can test.

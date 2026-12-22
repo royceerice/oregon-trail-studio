@@ -531,7 +531,7 @@ Session 6 remains the campaign baseline. Keep the missing rendered third scene a
 
 ## Session 8: the owner's goals and the gameplan (Claude, 2026-12-21)
 
-No code changed. Pull request 1 (classic journey fix, into develop) is open. New: `docs/GAMEPLAN.md`.
+No code changed. Pull request 1 (classic journey fix and this plan) is open. It was opened against `main`; its base should be changed to `develop` before merging. New: `docs/GAMEPLAN.md`.
 
 **Looked up in the game's files for the plan (read only, nothing run in the game):**
 - Every campaign road copies `Route04` and every town copies `FortKearny`. The game has 39 road sceneries and 63 town scenes to choose from.
@@ -542,7 +542,7 @@ No code changed. Pull request 1 (classic journey fix, into develop) is open. New
 - Items, characters, vehicles, props and hunting targets are database rows plus picture tables that `map-asset.mjs` can read. Animation fields still come back as raw bytes.
 
 **Next, in order**
-1. Merge pull request 1 into develop.
+1. Change the base of pull request 1 from `main` to `develop`, then merge it.
 2. Find out why the third campaign demo scene is not drawn.
 3. Choice effects, luck, checks and remembered facts (`campaign-story.mjs`, `public/story-board.js`, new lab checks).
 4. Modern years and parties of one to four.
