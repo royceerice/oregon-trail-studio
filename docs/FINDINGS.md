@@ -91,9 +91,13 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** A road's own look starts late. On an 80-mile desert road out of City of Rocks the picture still showed the town's surroundings after 64 miles, and desert at the end. The game's own roads are 21 to 999 miles, half of them under 80. So a road shorter than about 80 miles may never show its look.
 - **GAME** Weather can be set by a scene: `SetSkyConfig` and `SetWeatherConfig` before its page. Heavy rain was on the scene's page, on the road after it and in the next town the same day. The pairs in `WEATHER` (`public/scene-rules.mjs`) are the game's own.
   - **GAME** Clear to see on the page after 11 seconds, on a prairie road: thunderstorm, blizzard, snow (at strength 3; at strength 2 only a few faint flakes), mist, and the dream sky (a dark sun in a yellow haze). Overcast is slight.
-  - **GAME** Not visible on the page after 11 seconds: both kinds of dust, heat, rainbow, shooting stars, northern lights. "Light rain" showed no rain, but a faint rainbow.
+  - **GAME** Not visible on the page, neither after 11 nor after 30 seconds: dust in the air, heat, rainbow. Also nothing after 11 seconds: shooting stars, northern lights.
+  - **GAME** The dust storm is only a slight warm haze, after 11 and after 30 seconds. It does not look like a storm.
+  - **GAME** `Rain_Stage2` ("Light rain") shows no rain but a faint rainbow, in both tests. The profile called `Rainbow` shows none.
+  - **OUT** The lab's graphics settings as the reason: all quality levels are at 3 or 4.
+  - **FILES** Each weather is an effect object (`VFX/WeatherFX/BP_…`, listed in `DT_WeatherConfig`) with its own sequence. Dust and heavy rain are built the same way, so it is not known why dust is so weak. The game's own dust event lets 30 seconds pass on the road before its page.
   - **FILES** Shooting stars and northern lights are only used by the game at night: in camp, and in the Meteorite quest, for one hour. Story scenes play in the morning, so they are the wrong place for these two.
-  - **OPEN** Whether dust, heat, rainbow and light rain need longer than 11 seconds. Try next: `linger=200` (30 seconds) in the expect file.
+  - **OPEN** Whether dust and heat show better on the road than behind a page. Try next: a road frame on the day of such a scene.
 - **FILES** The picture filters (`DT_VisualFilters`: black and white, old paper, painted, green screen, poster) are a setting of the player's profile. No event can set one, so story files alone cannot limit a filter to one story.
 - **FILES** No event sets the clock. Time of day comes from the start hour and from "hours pass" (`AddTime`).
 - **FILES** The fog tables (`DT_RouteFog`, `DT_LocationFog`) are keyed by those same scenery names, not by road or town ids. New roads and towns need no fog rows of their own.
