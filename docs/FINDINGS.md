@@ -78,6 +78,13 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **FILES** Most miles a day, from the `Paces` table (hours x 2.3 mph): Steady 18, Strenuous 28, Gruelling 37. **GAME** 26 miles in one day at the stock trail's Strenuous pace. With one scene per morning, allow about 40 miles for each scene still to come.
 - **FILES** How long the game's own event pages are, counted over its menu events: half are under 161 letters, nine in ten under 295, and the longest is 479. The longest option button is 64 letters. The Studio lets a result page run to 600. The story scripts keep to 480, 480 and 64. How a full 480-letter page looks on screen has not been checked.
 
+### What a page can show beside its text (read on 2026-12-22 for [STORY_WALKTHROUGH.md](STORY_WALKTHROUGH.md))
+
+- **FILES** No page of the game names a picture. Of 845 pages (`DisplayPage`, `MenuSelect`) in the 34 unpacked event files, none has a field for one.
+- **GAME** A page shows a face with a name at the top left when its text names a character (`["CharacterVisual", "$Who"]`, `["Character", "$Who"]`), and the text moves right. Seen in Codex's lab pictures of the family pages (`makeMenu` in `relationships.mjs`). **FILES** 344 of those 845 pages do it. Story scenes do not yet.
+- **FILES** Events bring in people, animals and things with `AddEventNPC` and `AddProp`, and move them with `WalkTo` and `SetCharacterMove`. A place is always a named spot (`Default_NPC`, `NPC2` to `NPC4`, `Party_01` to `Party_04`, 74 names in the unpacked files), never a number. Where a spot is on the screen is not in the event files or the database.
+- **OPEN** Whether `AddEventNPC` and `AddProp` work in the morning event, where story scenes play. The game's own `E_StartDay` uses speech bubbles but neither of these. Try next: one lab page that puts a person on each general spot, and take a picture.
+
 ## What a choice can do
 
 - **GAME** Money, items, stats, remembered facts, wagon damage, hours, luck, skill checks, "depends on" and result pages all work, both ways where there are two ways.

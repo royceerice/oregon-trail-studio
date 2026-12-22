@@ -103,6 +103,7 @@ Three kinds, easiest first:
 ### Step 7. Story kits
 - Start from a blank story, a template or a copy of another story.
 - One theme page per story, a checklist of missing pictures and text, and export and import as a single file.
+- A walkthrough that asks one question at a time and shows the game's screen beside it. The idea, and what the game lets a story place where, is in [STORY_WALKTHROUGH.md](STORY_WALKTHROUGH.md).
 - Then finish the ten stories, using what Fear and Loathing already proved.
 
 ## The ten stories

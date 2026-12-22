@@ -7,6 +7,7 @@ On the configured PC, run **launch.bat** from the original folder. Git tracks so
 ## Development notes
 
 - [Gameplan: make your own story](docs/GAMEPLAN.md), the goals and the order of work
+- [Idea: a story walkthrough](docs/STORY_WALKTHROUGH.md), a guided way to make a story, its actions and its screens (not built)
 - [Story scripts](docs/stories/README.md): every scene, choice, branch and ending of the ten planned stories, with dialogue
 - [Studio and campaign handoff](CLAUDE_HANDOFF.md) and [campaign progress](CLAUDE_PROGRESS.md)
 - [Families and relationships](FAMILY_PROGRESS.md) and [design](DESIGN_OUTLINE.md)
