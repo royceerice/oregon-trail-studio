@@ -537,7 +537,7 @@ local function sceneryDump(gm)
  end
 end
 local picks={}
-for t,k in (expect.picks or ""):gmatch("([^;:]+):(%d+)") do picks[t]=tonumber(k)-1 end
+for t,k in (expect.picks or ""):gmatch("([^;]+):(%d+)") do picks[t]=tonumber(k)-1 end
 -- expect eventinfo=1: what is running when an event that is not a story page comes up: its quest, whether it
 -- is paused, and a few of its locals. All of them 0 with pending=true means that no event has started yet.
 local eventAges={[1]=1,[2]=1,[3]=1,[5]=1,[10]=1,[20]=1,[39]=1,[41]=1,[80]=1,[200]=1,[398]=1}
@@ -583,6 +583,12 @@ function placeShot(gm,what)
  StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):ExecuteConsoleCommand(gm,FString(expect.tour and "Shot" or "Shot ShowUI"),GS:GetPlayerController(gm,0))
  log("requested frame "..what)
 end
+-- The party walking out of town. Objects of towns already left can still be there: take the one that walks.
+function townWalk()
+ local all,found=FindAllOf("BP_PostLocationWalking_C") or {},nil
+ for _,w in ipairs(all) do pcall(function() if w:IsValid() and w.IsWalking then found=w end end) end
+ return found,#all
+end
 -- expect clock=N: the whole game N times as fast (SetGlobalTimeDilation), so the picture and the miles stay in
 -- step; SetSimTravelScale speeds up the miles only.
 local clockNow=1.0
@@ -590,6 +596,31 @@ function gameClock(gm,want,why)
  if want==clockNow then return end
  clockNow=want
  log(string.format("clock x%g (%s) %s",want,why,tostring(pcall(function() GS:SetGlobalTimeDilation(gm,want) end))))
+end
+-- Everything about an event that does not go on, with a frame of it.
+local began=os.time()
+function stuckReport(gm,why)
+ local l={}
+ for _,f in ipairs({"IsSimEnabled","GetEventsAllowed","IsEventPaused","GetEventVisualState","GetGameState","HasPendingEvents","GetEventsCompleteCount","GetHasInventoryUnplaced","GetSimTravelScale"}) do local ok,v=pcall(function() return gm[f](gm) end);table.insert(l,f.."="..tostring(ok and v)) end
+ pcall(function() table.insert(l,"GamePaused="..tostring(GS:IsGamePaused(gm))) end)
+ pcall(function() table.insert(l,"TimeDilation="..tostring(GS:GetGlobalTimeDilation(gm))) end)
+ pcall(function() table.insert(l,"RealSeconds="..string.format("%.0f",GS:GetRealTimeSeconds(gm))) end)
+ pcall(function() table.insert(l,"GameSeconds="..string.format("%.0f",GS:GetTimeSeconds(gm))) end)
+ for _,v in ipairs({"StudioCampaignScene","CurrentDay","Party"}) do pcall(function() table.insert(l,v.."="..tostring(gm:GetEventVariable(FName(v)))) end) end
+ log("stuck report ("..why..") "..(os.time()-began).." s after the start: "..table.concat(l," "))
+ local seen={}
+ for _,w in ipairs(FindAllOf("UserWidget") or {}) do pcall(function() if w:IsValid() and w:IsInViewport() then seen[w:GetClass():GetFName():ToString()..(w:IsVisible() and "" or "(hidden)")]=true end end) end
+ local s={};for c in pairs(seen) do table.insert(s,c) end;table.sort(s);log("stuck report windows "..table.concat(s,","))
+ -- What holds the game: each controller counts the pauses that are still open (BP_TrailPausingController).
+ local held={}
+ for _,c in ipairs(FindAllOf("BP_TrailPausingController_C") or {}) do pcall(function() if c:IsValid() then table.insert(held,c:GetFName():ToString().."="..tostring(c:GetActiveTokensCount())) end end) end
+ log("stuck report pauses "..table.concat(held,","))
+ local t={}
+ for _,o in ipairs(FindAllOf("PauseToken") or {}) do pcall(function() if o:IsValid() then table.insert(t,(o:GetFullName():match("([^%.:]+[%.:][^%.:]+)$") or "?")) end end) end
+ log("stuck report tokens "..#t.." "..table.concat(t,","):sub(1,600))
+ for _,m in ipairs(FindAllOf("WBP_Map_Menu_C") or {}) do pcall(function() if m:IsValid() then log("stuck report map "..m:GetFName():ToString().." viewport="..tostring(m:IsInViewport()).." visibility="..tostring(m:GetVisibility()).." token="..tostring(m.PauseTravelToken and m.PauseTravelToken:IsValid())) end end) end
+ log("stuck report text "..eventText():sub(1,500))
+ if render then placeShot(gm,"stuck "..why) end
 end
 local function storyEvent(gm)
  local menu=#gm:GetEventMenuOptions()
@@ -613,6 +644,7 @@ local function storyEvent(gm)
  -- Two other events can come on one day: each time the game enters the event state counts as one.
  local key=(title or "other"..(story.visit or 0)).."#"..scene.."#"..gm:GetDaysTotal()
  if key~=story.key then
+  if (story.again or 0)>0 then log("the page took its choice after pressing "..story.again.." more times");story.again=0 end
   story.key=key;story.waiting=0;story.age=0;story.shown=0;story.shot=nil;story.late=nil
   if title then
    story.count=story.count+1
@@ -621,10 +653,23 @@ local function storyEvent(gm)
    trace(string.format("page %d day %d money %d party %d wagon %s options %d",scene,gm:GetDaysTotal(),gm:GetMoneyAmount(),gm:GetCharacterCount(),tostring(wagon),menu))
    if scene<10000 then story.scenes=(story.scenes or 0)+1 end
    log("story page miles "..(gm:GetMilesTraveled()-(story.startMiles or 0)))
+   log("story page seconds "..(os.time()-began))
    local d="?";pcall(function() d=gm:GetEventVariable(FName("CurrentDay")) end);log("story page CurrentDay="..tostring(d))
   end
  end
  story.age=story.age+1
+ -- A campaign's page that is still there 20 ticks (3 s) after its choice did not take it: press the same choice
+ -- again, as a player would. (Classic journeys keep the scene's number in the stock morning that follows.)
+ if title and story.chosen[key] and not expect.storystock then
+  local since=story.age-(story.chosenAge or story.age)
+  if since>=20 and since%20==0 then
+   if since==20 then local ok,e=pcall(stuckReport,gm,"choice not taken in "..title);if not ok then log("stuck report failed: "..tostring(e)) end end
+   log("choice "..((story.choice or 0)+1).." in "..title.." not taken after "..since.." ticks, pressing it again")
+   story.again=(story.again or 0)+1;gm:SetMenuOption(story.choice or 0)
+  end
+  if since>=400 then fail("the page "..title.." does not take its choice") end
+  return
+ end
  if title then gameClock(gm,1.0,"story page") end
  if not title then eventInfo(gm,story.age) end
  if not title and menu==0 and gm:GetEventVariable(FName("Party"))==0 and gm:HasPendingEvents() and not gm:IsEventPaused() and gm:GetEventVariable(FName("CurrentDay"))==0 then
@@ -669,7 +714,7 @@ local function storyEvent(gm)
  -- The travel screen can still be coming back after a town: wait (up to 6 s) until the page is there.
  if title and story.shown==0 and story.age<40 then return end
  if title and story.shown>0 and story.age>8 and not story.late and not render then story.late=true;log("page came on screen after "..(story.age-1).." ticks") end
- if title and not story.chosen[key] then story.chosen[key]=true;story.chosenAge=story.age;local k=picks[title] or 0;gm:SetMenuOption(k);trace("pick "..scene.." "..k);log("story chose "..(k+1).." in "..title.." (page on screen "..story.shown.." ticks)");story.shot=nil;return end
+ if title and not story.chosen[key] then story.chosen[key]=true;story.chosenAge=story.age;local k=picks[title] or 0;story.choice=k;gm:SetMenuOption(k);trace("pick "..scene.." "..k);log("story chose "..(k+1).." in "..title.." (page on screen "..story.shown.." ticks)");story.shot=nil;return end
  -- An event without a title is left alone: it is the game's worn wagon (Trigger/E_WagonWearFallout), a
  -- speech bubble and then a wait of 20 real seconds in which the wagon stands. Continuing or ending it
  -- during that wait leaves the wagon standing for good, on the unmodified trail too.
@@ -742,6 +787,7 @@ local function storyEvent(gm)
  local age=title and story.age-(story.chosenAge or story.age)-20 or story.age
  if age>0 and age%10==0 then gm:SetMenuOption(0) end
  if age>0 and age%40==0 then
+  if age==40 or age==200 then local ok,e=pcall(stuckReport,gm,"tick "..age);if not ok then log("stuck report failed: "..tostring(e)) end end
   log("event stuck, ending it");gm:EndEvent()
   -- Seen on the original trail, with and without our packs: after a day change an event is waiting and never
   -- starts. The title then reads "Reunited", which is only leftover text (docs/FINDINGS.md, open question 3).
@@ -791,7 +837,10 @@ function items.shop(gm)
   if not ids[key] then fail("the shop does not sell "..key);return end
   local total=gm:GetShoppingCartTotal()
   for i=1,tonumber(count) do gm:ShopAddItem(ids[key]) end
-  log("cart "..count.." x "..key.." costs "..(gm:GetShoppingCartTotal()-total).." dollars")
+  -- The cart takes only what fits in the wagon.
+  local paid,one=gm:GetShoppingCartTotal()-total,gm:GetShopItemStackCost(ids[key])
+  local fits=one>0 and math.floor(paid/one+0.5) or tonumber(count)
+  log("cart "..fits.." x "..key.." costs "..paid.." dollars"..(fits<tonumber(count) and " (no room for "..(tonumber(count)-fits).." more)" or ""))
  end
 end
 -- expect care=N (how many places wide the wagon is): look after the wagon as a player does. Wear breaks places
@@ -848,10 +897,17 @@ function items.enter(gm,loc)
  items.stocked=items.stocked or {};items.stocked[loc]=true
  local want=items.wants(gm);if #want==0 then return false end
  log(string.format("day %d, %s: into the shop with $%d for %s",gm:GetDaysTotal(),loc,gm:GetMoneyAmount(),want[1][1].." (has "..want[1][3]..")"))
- items.visit=0;gm:SetLocationShopEnter();return true
+ items.visit=0;items.open=0;items.held=0;gm:SetLocationShopEnter();return true
 end
 function items.restock(gm)
  items.visit=items.visit+1
+ -- The shop switches the scenery off at the end of its opening. The paper that plays on arriving can hold that up.
+ -- Leave before it and the scenery stays off: the next scenes then have a black background (docs/FINDINGS.md). So
+ -- wait until the paper is gone (state 9 or 10) and the scenery is off, as in the first shop.
+ local paper=transitionState()
+ if worldDrawn(gm)=="false" and (paper=="9" or paper=="10" or paper=="none") then items.open=(items.open or 0)+1 else items.open=0 end
+ if items.visit==24 and (items.open or 0)<6 and (items.held or 0)<60 then items.held=(items.held or 0)+1;items.visit=23;return end
+ if items.visit==24 then log("the town shop: open for "..(items.open or 0).." ticks, waited "..(items.held or 0).." more, paper "..paper) end
  if items.visit==16 and render then placeShot(gm,"town shop") end
  if items.visit==24 then
   local ids={};for _,o in ipairs(gm:GetShopItems()) do local id=o:get().Item;ids[items.name(id,gm)]=id end
@@ -874,20 +930,23 @@ function items.restock(gm)
  end
  if items.visit>90 then fail("the town shop did not close");items.visit=nil end
 end
--- With expect care: medicine for a traveler at health 2 or less, fresh clothes at hygiene 1 or less, one a call.
+-- With expect care: medicine for a traveler at health 3 or less, fresh clothes at hygiene 1 or less, one a call.
 -- Both are asked of the game by their number (the order of EStat, items.stats).
 function items.nurse(gm)
  if not expect.care then return false end
- for _,m in ipairs({{"Medicine",8,2,"health"},{"Clothes",10,1,"hygiene"}}) do
+ for _,m in ipairs({{"Medicine",8,3,"health"},{"Clothes",10,1,"hygiene"}}) do
   for _,o in ipairs(gm:GetInventoryItems()) do local id=o:get().Item
    if items.name(id,gm)==m[1] then
+    -- The one who needs it most, as a player would choose.
+    local who,low
     for c=0,gm:GetCharacterCount()-1 do
      local ok,v=pcall(function() return gm:GetCharacterStat(c,m[2],false) end)
      local can=false;pcall(function() can=gm:GetCanCharacterUseItem(id,c,{}) end)
-     if ok and can and tonumber(v) and v<=m[3] and (items.nursed or -99)<n-60 then
-      items.nursed=n;gm:UseItemID(id,c)
-      log(string.format("day %d: %s for traveler %d, %s %s -> %s",gm:GetDaysTotal(),m[1],c+1,m[4],tostring(v),tostring(gm:GetCharacterStat(c,m[2],false))));return true
-     end
+     if ok and can and tonumber(v) and v<=m[3] and (not low or v<low) then who,low=c,v end
+    end
+    if who and (items.nursed or -99)<n-60 then
+     items.nursed=n;gm:UseItemID(id,who)
+     log(string.format("day %d: %s for traveler %d, %s %s -> %s",gm:GetDaysTotal(),m[1],who+1,m[4],tostring(low),tostring(gm:GetCharacterStat(who,m[2],false))));return true
     end
     break
    end
@@ -995,6 +1054,12 @@ local function drive(gm)
  if current.complete and not travelLog.finished then
   -- Arriving at the final town finishes the scenario: the run leaves the save and the profile
   -- records the completed journey. The last road taken is logged so the arrival can be checked.
+  -- The save is empty after a lost journey too (everybody dead), in the same state 11. Only the profile tells.
+  if mode=="story" and not saved:find('"ScenarioTypesComplete": %[[^%]]*'..expect.scenario) then
+   local d="?";pcall(function() d=gm:GetDaysTotal() end)
+   if render then placeShot(gm,"the end of a lost journey") end
+   fail("the journey was lost on day "..d.." on "..tostring(travelLog.road)..", before "..expect.finish..": the party starved or died");return
+  end
   log("reached finish via "..tostring(travelLog.road).." state="..state);travelLog.finished=n;return
  end
  if travelLog.finished then return end
@@ -1169,7 +1234,7 @@ local function drive(gm)
    log("map pin missing, using SetRoute");gm:SetRoute(pick)
   end
   local wp=gm:GetWaypointOptions();if #wp>0 then gm:SetWaypoint(wp[1]:get()) end
- elseif state==5 then local walk=FindFirstOf("BP_PostLocationWalking_C"); if walk:IsValid() and walk.IsWalking then
+ elseif state==5 then local walk=townWalk(); if walk then
    -- expect walk=1: the party walks out of town by itself, as for a player, instead of skipping it.
    travelLog.walk=(travelLog.walk or 0)+1
    if expect.walk and travelLog.walk<200 then
@@ -1183,9 +1248,11 @@ local function drive(gm)
    if expect.walk then log("walk out of "..loc.." skipped after "..travelLog.walk.." ticks") end
    if mode=="story" and not travelLog.walked then travelLog.walked=true;log("walk out of "..loc.." after "..(travelLog.settle or 0).." ticks") end
    walk.DistanceToUnpause=-1.0;walk:Update()
-  elseif mode=="story" and (travelLog.settle or 0)<60 then
-   -- Let the game close the map and go on by itself: starting the simulation here at once can leave the
-   -- travel screen off, and then the next page is never drawn.
+  elseif mode=="story" and (travelLog.settle or 0)<tonumber(expect.settle or "400") then
+   -- Let the game go on by itself. Without a party that walks out it takes about 270 ticks (40 s), with one pause of
+   -- the simulation open all that time. Starting the simulation by hand meanwhile looks as if it worked, but that
+   -- pause stays: the next time any other pause opens or closes, the game counts again and stops the simulation,
+   -- often behind a scene's page, which then takes no choice (docs/FINDINGS.md, "The lab's loop").
    travelLog.settle=(travelLog.settle or 0)+1
   else if mode=="story" then log("departure from "..loc.." forced") end;gm:SetSimEnabled(true) end
  elseif state==9 and mode=="story" then storyEvent(gm)
@@ -1280,7 +1347,8 @@ if mode=="reload" or (mode=="story" and expect.loadsave) then
    local data=readFile(base..(expect.cargoreload and ".cargo-save" or expect.familyreload and ".family-save" or expect.itemreload and ".items-save" or ".save"))
    parseSave(data)
    local function feed() obj:SetLoadGameString(FString(data));log("fed "..#data.." at "..current.loc.." "..current.leg) end
-   RegisterHook("/Game/Blueprints/Core/BP_Travel_GameMode.BP_Travel_GameMode_C:RequestLoadGameString",function() log("bp request");feed() end)
+   -- Only while starting: the game asks again later, and must then get its own newest save, not this old one.
+   RegisterHook("/Game/Blueprints/Core/BP_Travel_GameMode.BP_Travel_GameMode_C:RequestLoadGameString",function() if launched then return end;log("bp request");feed() end)
    feed()
   end
  end)
@@ -1333,6 +1401,13 @@ local function scan()
   for f in (expect.describe or ""):gmatch("[%w_]+") do params("/Script/TOTSimulation.OTGameMode:"..f) end
   log("travel launched")
   hookSave(gm)
+  -- The game can load its save again in the middle of a journey: when, and with what.
+  for _,f in ipairs({"RequestLoadGameString","GameLoadComplete","ReceiveBeginPlay"}) do
+   pcall(function() RegisterHook("/Game/Blueprints/Core/BP_Travel_GameMode.BP_Travel_GameMode_C:"..f,function()
+    local s={};for _,q in ipairs({"IsSimEnabled","IsEventPaused","HasPendingEvents"}) do pcall(function() table.insert(s,q.."="..tostring(gm[q](gm))) end) end
+    log("game calls "..f.." at "..(os.time()-began).." s "..table.concat(s," "))
+   end) end)
+  end
   if mode=="story" then
    -- Which day changes and queued events the game runs (the morning event is Globals.StartDayEvent).
    local cls=gm:GetClass():GetFullName():match("^[^ ]+ (.+)$")
@@ -1403,4 +1478,13 @@ local function scan()
   log("end");done=true
  end
 end
-LoopAsync(150,function() ExecuteInGameThread(function() local ok,e=pcall(scan);if not ok then log("error "..tostring(e));log("end");done=true end end) end)
+-- One scan every 150 ms, on the game's own thread. LoopAsync runs its function on a second thread, which shares this
+-- script's memory with the game thread: that crashed the game once (docs/FINDINGS.md), and after a pause all the
+-- scans that had piled up ran in one frame.
+local lastScan=os.time()
+local function tick()
+ local still=os.time()-lastScan;lastScan=os.time()
+ if still>=3 then log("game stood still for "..still.." s, "..(os.time()-began).." s after the start") end
+ local ok,e=pcall(scan);if not ok then log("error "..tostring(e));log("end");done=true end
+end
+if LoopInGameThreadWithDelay then LoopInGameThreadWithDelay(150,tick) else LoopAsync(150,function() ExecuteInGameThread(tick) end) end

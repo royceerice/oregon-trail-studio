@@ -11,10 +11,13 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | June 2004. Years after 2000 have only been simulated, so this one needs an early lab run |
 | **Party** | Harold (leader): Banker, Neat, Paranoid. Kumar: Physician, Slack, Brilliant |
 | **Vehicle** | Harold's car, until it is gone. Then on foot, a tow truck, an ox and a hang glider. Until those exist: the sail wagon |
-| **Start with** | $48, 200 Hardtack (as crackers), Coffee, [The binder] |
+| **Start with** | $48, 250 Hardtack (as crackers), 175 Flour (one sack), Coffee, [The binder], 15 Toolbox (Harold packed it), 3 Medicine (Kumar packed it and will not say why), 6 Clothes (Harold ironed them) |
+| **If someone dies** | Kumar → 5.9a, Harold → 5.9b |
 | **Goal text** | Get to Cherry Hill before six in the morning. |
 | **Final text** | Hoboken, in full daylight. The couch is still warm. |
 | **What makes it different** | One night, not a season. *Hunger* is worth something, so every kind stranger with a plate is a temptation. And at six they stop making burgers |
+
+**Tools.** The wagon wears out as it goes: some 15 to 25 of its 36 places break on the way, and what lay there has to go somewhere else. Without repairs the food soon has no room, even when there is money for it. So the party starts with 15 pieces of a toolbox. Each one mends one place.
 
 ## The heart of it
 
@@ -39,7 +42,7 @@ The game plays one scene each morning, so on its calendar this journey takes one
 3. **The page tells the time.** Every scene starts with the clock, such as "11:00 p.m." The player should believe the page, not the calendar. No text says that a new day has come until the sun does.
 4. **The clock on the page is the same in every play.** What the player loses or saves is kept apart, in *Late*, and paid back at the very end: with 6 or more, the kitchen in Cherry Hill has already changed to breakfast.
 5. **No choice uses "hours".** That would move the game's own clock, which means nothing here. *Late* does it instead.
-6. **Hunger is not the game's food.** The party still eats every day on the calendar. That is what the 200 crackers are for, and the shops in the towns. Harold's mother sends them by the tin, and Kumar has ruled that they do not count.
+6. **Hunger is not the game's food.** The party still eats every day on the calendar. That is what the 250 crackers and the sack of flour are for, and the shops in the towns. Harold's mother sends the crackers by the tin, and Kumar has ruled that they do not count.
 
 | Chapter | On the page | Pages in one play |
 |---|---|---|
@@ -169,6 +172,10 @@ flowchart TD
   s5_5c(["Traffic"])
   s5_5d(["Breakfast"])
   s5_5e(["A good hamburger"])
+  subgraph D["If someone dies"]
+    s5_9a(["5.9a Family"])
+    s5_9b(["5.9b Two corrections"])
+  end
   s1_1 --> s1_2
   s1_2 --> s1_3
   s1_3 --> s1_3a
@@ -506,6 +513,16 @@ The boy on the ladder turns the sign. "*Eggs*," says Dolores. "Oh, boys. I'm so 
 
 **5.5e A good hamburger** · road
 It is a good hamburger. You say so, and Kumar says so. You eat it in the car, with the sun in your eyes, on an empty road. "It was more *square* on the television," says Kumar after a while. Nobody mentions eight o'clock. On the radio somebody says that there is no traffic, and to have a nice day, whoever you are. You reach out to turn it off. You leave your hand there. You turn it up. "Next time," says Kumar, "let's want something *bigger*." **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**5.9a Family** · road
+You do not look at the clock. They ask if you are family. You say yes at once, and quite loudly. When his father comes he gives short orders to everybody in the corridor, and then he has none left. "He was good at it," you tell him. "At being a doctor. He hid it from you. He did not want you to be so pleased." Dr. Patel sits down. After a while he asks if there is anywhere to eat. You know a place. It is a long drive. You both order thirty. **Ends the story.**
+
+**5.9b Two corrections** · road
+Kumar knew before anybody. He did everything right, and he was quick, and it was not enough. He sits in a white corridor with your jacket on his knees. There is a card in the pocket. *Good morning, Maria*, it says, and it has been corrected twice. He takes it up to 4B himself. At eight o'clock he is standing on some steps in your tie. "So why do you want to be a doctor?" they ask him. For once, he does not say anything clever. **Ends the story.**
 
 ## Minigames
 

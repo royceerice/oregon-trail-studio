@@ -11,10 +11,13 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | June 1997 |
 | **Party** | Clark (leader): Banker, Optimistic, Heroic. Ellen: Missionary, Kind, Refined. Rusty: Adventurer, Wily, Funny. Audrey: Musician, Charming, Pessimistic |
 | **Vehicle** | Family station wagon. Until cars exist: the sail wagon |
-| **Start with** | $900, Foodstuffs, Clothes, Coffee |
+| **Start with** | $900, Foodstuffs, 10 Clothes, Coffee, 18 Toolbox (Clark's own), 6 Medicine (Ellen packed it) |
+| **If someone dies** | Ellen → 5.9a, Rusty → 5.9b, Audrey → 5.9c, Clark → 5.9d |
 | **Goal text** | Renew the vows. Bring everybody home. |
 | **Final text** | Home. The lawn needs cutting, and nobody minds. |
 | **What makes it different** | The party splits up and has to be found again. For one chapter you play the others |
+
+**Tools.** The wagon wears out as it goes: some 15 to 25 of its 36 places break on the way, and what lay there has to go somewhere else. Without repairs the food soon has no room, even when there is money for it. So the party starts with 18 pieces of a toolbox. Each one mends one place.
 
 ## The heart of it
 
@@ -144,6 +147,12 @@ flowchart TD
   s5_3c(["The long way round"])
   s5_3d(["The ice fact"])
   s5_3e(["Quiet car"])
+  subgraph D["If someone dies"]
+    s5_9a(["5.9a Nine ways"])
+    s5_9b(["5.9b The report"])
+    s5_9c(["5.9c The other end of the wire"])
+    s5_9d(["5.9d Page nine"])
+  end
   s1_1 --> s1_2
   s1_2 --> s1_3
   s1_3 --> s1_4
@@ -469,6 +478,22 @@ You tell them. It takes eleven minutes. "Huh," says Rusty. Ellen says "Honey." I
 
 **5.3e Quiet car** · road
 Nobody says anything about the ice. It is a long way to Illinois, and it is mostly straight. Somewhere in Nebraska you say, "Did school call?" Rusty looks up. It is five days late. He tells you anyway. You turn the radio off so that you can hear it. It is a start. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**5.9a Nine ways** · road
+She said "honey" in nine different ways, and you only ever learned seven of them. You go and find the children first. It is the one plan you have, and it works. You still have the vows, all eleven pages. You read them out beside the car, to the end, and for once nobody tells you that there is a line behind you. "She'd have kept the part about the lawn," says Audrey. You drive home under the speed limit. Nobody asks if you are nearly there. **Ends the story.**
+
+**5.9b The report** · road
+He shrugged at everything, and you took it for an answer. There is a school report folded up in his jacket. He had been going to tell you. You would have made a speech. You know exactly which one. You go and find the others, and you turn the car round, and you do not stop for a single sign. That night all of you sit on one bed in one motel, with the lights on. "Ask me something," says Audrey. So you do. Then you wait. **Ends the story.**
+
+**5.9c The other end of the wire** · road
+Her headphones are on the back seat. You put them on. You had always thought it was noise. It is one man with a guitar, and it is beautiful, and you would have liked to ask her about it. In her bag there is a letter from another city. They would *love* to have her for the summer. You find the others, and you take them home. You write back to those people yourself. It is eleven pages long, and there is not one fact in it about dams. **Ends the story.**
+
+**5.9d Page nine** · road
+There is a folder. Of course you left a folder. It says what to do if you are sick, if you are lost and if you are *delayed*. Ellen reads it out at the side of the road, in her calm voice. Page nine says: *Keep going. There is a very good fruit stand.* So they keep going. There is. Rusty holds the cooler on his knees. On the next hill Audrey takes off her headphones and starts to sing, quite badly, the song that you always started. **Ends the story.**
 
 ## Minigames
 

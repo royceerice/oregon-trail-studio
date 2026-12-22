@@ -11,10 +11,13 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | June 2001. Years after 2000 have only been simulated, so this one needs an early lab run |
 | **Party** | Silent Bob (leader): Carpenter, Kind, Brilliant. Jay: Adventurer, Egotistical, Funny |
 | **Vehicle** | On foot, by thumb, a stolen van with a lobster on the roof. Until those exist: the sail wagon |
-| **Start with** | $11, Clothes, [First issue] |
+| **Start with** | $11, 6 Clothes, [First issue], 200 Foodstuffs (in the coat), 18 Toolbox (also in the coat), 3 Medicine (the coat again) |
+| **If someone dies** | Jay → 5.9a, Silent Bob → 5.9b |
 | **Goal text** | Stop the film. Choose your words. |
 | **Final text** | The wall outside the store. It kept your place. |
 | **What makes it different** | You play the one who does not talk. Jay talks, and it costs you. You have one speech in the whole story, and who you give it to decides the ending |
+
+**Food.** Two people eat 8 pounds a day, for about 75 days, and eleven dollars does not buy that. So every way through the story hands out enough: 200 pounds in the coat at the start, 150 from the first lift (2.3a, 2.3b), 200 in the back of the lobster van (3.6) and 100 at the studio (5.2a, 5.2b). Keep the total when you change one of these scenes. The wagon wears out as it goes: some 15 to 25 of its 36 places break on the way, and what lay there has to go somewhere else. So the party also starts with 18 pieces of a toolbox. Each one mends one place. Without them the food soon has no room.
 
 ## The heart of it
 
@@ -156,6 +159,10 @@ flowchart TD
   s5_4c(["Eleven for the whole country"])
   s5_4d(["Both names"])
   s5_4e(["Opening night"])
+  subgraph D["If someone dies"]
+    s5_9a(["5.9a All afternoon"])
+    s5_9b(["5.9b A day and a half"])
+  end
   s1_1 --> s1_2
   s1_2 --> s1_3
   s1_3 --> s1_4
@@ -275,21 +282,21 @@ Two doors open at the same moment. One is on a truck as long as a street. The wo
 
 **2.3a Marlene** · road
 Her name is on her belt: MARLENE. Three hundred miles, and one rule. Jay is holding his own mouth shut with both hands, and his eyes are watering. There was a cow, some time ago, and he has not been able to tell anybody. In all your life you have never seen him try so hard at anything. He keeps looking over to see if you have noticed. He wants *you* to have a ride. That is all it is.
-- **Write COW in the steam on the window.** Morale +1, Loyalty +1
-  - He nods so hard that the whole seat shakes. He writes BIG. You write YES. Marlene looks across. She does not say anything. After a mile she reaches over and writes, very small: BROWN.
-- **Share the quiet with her. It is a good one.** Stamina +1, +$20
-  - There are different kinds of quiet, and you know most of them. This one has a person missing from it. You move over a little, so that there is room. At the state line Marlene wipes her eyes with the heel of her hand. She gives you twenty dollars. She would like to say what for, but she is out of words.
-- **Look at your watch. Give him one minute.** *Big mouth* +1, Morale +2
-  - "There was a COW," says Jay, "and it *LOOKED* at me," and then everything else that he has thought since Ohio, all in one breath. Marlene laughs. It sounds like a door that nobody has used for years. In Iowa she lets him have another minute.
+- **Write COW in the steam on the window.** Morale +1, Loyalty +1, +150 Foodstuffs
+  - He nods so hard that the whole seat shakes. He writes BIG. You write YES. Marlene looks across. She does not say anything. After a mile she reaches over and writes, very small: BROWN. Where your roads part she opens up the back. It is forty tons of canned peaches. She fills the coat.
+- **Share the quiet with her. It is a good one.** Stamina +1, +$20, +150 Foodstuffs
+  - There are different kinds of quiet, and you know most of them. This one has a person missing from it. You move over a little, so that there is room. At the state line Marlene wipes her eyes with the heel of her hand. She gives you twenty dollars, and as many canned peaches as the coat will hold. She would like to say what for, but she is out of words.
+- **Look at your watch. Give him one minute.** *Big mouth* +1, Morale +2, +150 Foodstuffs
+  - "There was a COW," says Jay, "and it *LOOKED* at me," and then everything else that he has thought since Ohio, all in one breath. Marlene laughs. It sounds like a door that nobody has used for years. In Iowa she lets him have another minute. Where your roads part she loads you both up with canned peaches. It is what the truck is full of.
 
 **2.3b Colonel Tate** · road
 The Colonel is an auctioneer. He is not a colonel. He does a hundred and ninety words a minute, and Jay does about two hundred, and they have both been going since Indiana. Neither of them has heard a thing. You have never seen two people so happy. Then, somewhere in Illinois, the Colonel sells Jay the car, by accident, for nine dollars. He has to pull over. "Nobody," says the Colonel, breathing hard, "has ever bid me *down*, son."
-- **Let them go on. Count the words.** *Big mouth* +1, Morale +2
-  - You lose count in Iowa. The Colonel gives Jay his card. "If you should ever want honest work," he says. "Doing *what*?" says Jay. You and the Colonel look at each other. In all these years, nobody has told him that it might be worth money.
-- **Give the car back. Hold out your hand.** +$40, Attitude +1
-  - He counts nine dollars into it, and then he goes on counting. "In my experience," says the Colonel, "a quiet man is generally selling something." It gets very warm inside the coat.
-- **Bid on the horns.** −$9 or what you have, *Pockets* +1
-  - One finger. That is all you need in an auction. It is the only place in America where you and Jay are equals. The horns just go into the coat.
+- **Let them go on. Count the words.** *Big mouth* +1, Morale +2, +150 Meat
+  - You lose count in Iowa. The Colonel gives Jay his card. "If you should ever want honest work," he says. "Doing *what*?" says Jay. You and the Colonel look at each other. In all these years, nobody has told him that it might be worth money. It turns out that he has also bought Lot Nine, which is a hundred and fifty pounds of ham.
+- **Give the car back. Hold out your hand.** +$40, Attitude +1, +150 Meat
+  - He counts nine dollars into it, and then he goes on counting. "In my experience," says the Colonel, "a quiet man is generally selling something." It gets very warm inside the coat. Jay bought Lot Nine as well, and that one you may keep. It is a hundred and fifty pounds of ham.
+- **Bid on the horns.** −$9 or what you have, *Pockets* +1, +150 Meat
+  - One finger. That is all you need in an auction. It is the only place in America where you and Jay are equals. The horns just go into the coat. So does Lot Nine, which Jay bought back in Indiana. It is ham.
 
 **2.4 The tooth** · road
 Night, and a field with nothing in it. Jay cannot sleep. "What if they're right?" he says. "Those people. What if it's *only* talking, and there's nobody in here?" He puts his tongue against his gold tooth, the way he does. "You remember that dentist? I couldn't eat. I couldn't *talk*. And he just fixed it. For free. One guy, in the whole world, did something for me for *nothing*." You remember the dentist. You remember exactly what he cost.
@@ -372,13 +379,13 @@ No animals. Only a wall of small steel drawers. Frankie has a drill, and Dee has
 
 **3.6 Ten minutes** · road
 The van is not there. There is a dry place on the road in the shape of a van. Down in the valley a siren starts, and then another one. Behind you, forty beagles are running in the dark like spilled milk. "She'll be back," says Jay. "She probably had to get *gas*." He keeps looking down the road. Suzanne stands between you, holding on to both. In the yard there is one other van, with the key in it. It says LOU'S LOBSTER on the side. There is a lobster on the roof.
-- **Take the van.** *Marshal* +1, Morale +1
-  - Suzanne gets in the front and puts on her belt. The lobster is five feet long. It lights up, and you cannot find the switch. You go west through the night like a small red restaurant.
-- **Leave Lou a note and some money. Take the van.** −$10 or what you have, Composure +1, Attitude +1
-  - *Sorry. We will bring it back. It is for an ape.* It is a good clear note. The man who finds it reads it four times, and then he has it framed.
-- **Wait for Justice. One more hour.** If *Justice* at least 4: *Pockets* +1, +$40; otherwise *Marshal* +2, Morale −1
-  - If so: She does not come. But on a fence post, where only somebody who was really looking would see it, there is a black glove with forty dollars in it. One of the fingers has been pinned, so that it points west. Jay wears it all the way to Utah.
-  - If not: She does not come. What comes is blue, and it flashes. "Okay," says Jay at last. "*Now* we take the lobster." He looks back the whole way down the hill.
+- **Take the van.** *Marshal* +1, Morale +1, +200 Fish
+  - Suzanne gets in the front and puts on her belt. The lobster is five feet long. It lights up, and you cannot find the switch. You go west through the night like a small red restaurant. In the back, on ice, there are two hundred pounds of what it says on the side.
+- **Leave Lou a note and some money. Take the van.** −$10 or what you have, Composure +1, Attitude +1, +200 Fish
+  - *Sorry. We will bring it back. It is for an ape.* It is a good clear note. The man who finds it reads it four times, and then he has it framed. You had not looked in the back yet. There are two hundred pounds of lobster in it.
+- **Wait for Justice. One more hour.** If *Justice* at least 4: *Pockets* +1, +$40, +200 Fish; otherwise *Marshal* +2, Morale −1, +200 Fish
+  - If so: She does not come. But on a fence post, where only somebody who was really looking would see it, there is a black glove with forty dollars in it. One of the fingers has been pinned, so that it points west. Jay wears it all the way to Utah. You take the lobster van after all. There are two hundred pounds of it in the back.
+  - If not: She does not come. What comes is blue, and it flashes. "Okay," says Jay at last. "*Now* we take the lobster." He looks back the whole way down the hill. In the back there are two hundred pounds of it, on ice.
 
 ## Chapter 4: The Desert
 
@@ -472,25 +479,25 @@ COLOSSAL PICTURES. Behind the arch there is a street where the houses have no ba
 
 **5.2a Extras** · road
 They need forty people for a wagon train, and you have a beard. So you stand in the sun in some dead man's hat, next to two real oxen and a painted river. "You're going to *Oregon*!" shouts a man through a cone. "You've been walking for five *months*! You all have *dysentery*!" "What do I do?" whispers Jay. "Die," says the man with the cone. "Not *YET*!" Across the lot, the door of Stage Nine is open. There is a wall inside. It is *your* wall.
-- **Die. Do it properly. Then crawl to Stage Nine.** Morale +2
-  - Jay dies for four minutes, with last words. People put down their coffee. "Who *is* that?" says the man with the cone. You keep it simple. You just sit down. You crawl away together, under the wagon, and one of the oxen comes along for some of the way.
-- **Take the reins. Ford the river.** Wayfinding check: Morale +2, Composure +1; otherwise vehicle −2, Morale +1
-  - Works: It is four inches deep, and most of it is paint. Everybody has stopped to look. "That's the best crossing we've had all *week*," says the man with the cone. "Did anybody *film* that?" Nobody did. But no one ever asks a man with two oxen where he is going.
-  - Fails: The wagon tips over in four inches of water. "You have lost," shouts the man with the cone, reading from a list, "two sets of clothes, a barrel and somebody called *Ezra*." You leave while they are looking for Ezra.
-- **Stay for lunch. It is free.** Health +2, Attitude +1
-  - Forty pioneers and a robot, all in one line. The robot has worked on *Loudmouth and Hush*. "They've rewritten it eleven times," he says through the slot. "They can't work out why those two *like* each other." Jay stops chewing. He looks at you as if he would be interested too.
+- **Die. Do it properly. Then crawl to Stage Nine.** Morale +2, +100 Foodstuffs
+  - Jay dies for four minutes, with last words. People put down their coffee. "Who *is* that?" says the man with the cone. You keep it simple. You just sit down. You crawl away together, under the wagon, and one of the oxen comes along for some of the way. Your way goes under the lunch table, and the coat does not come out of there empty.
+- **Take the reins. Ford the river.** Wayfinding check: Morale +2, Composure +1, +100 Foodstuffs; otherwise vehicle −2, Morale +1, +100 Foodstuffs
+  - Works: It is four inches deep, and most of it is paint. Everybody has stopped to look. "That's the best crossing we've had all *week*," says the man with the cone. "Did anybody *film* that?" Nobody did. But no one ever asks a man with two oxen where he is going. Nor what he has in the wagon. It is everybody's lunch.
+  - Fails: The wagon tips over in four inches of water. "You have lost," shouts the man with the cone, reading from a list, "two sets of clothes, a barrel and somebody called *Ezra*." You leave while they are looking for Ezra. You take the lunch with you. It floated.
+- **Stay for lunch. It is free.** Health +2, Attitude +1, +100 Foodstuffs
+  - Forty pioneers and a robot, all in one line. You go along it with a tray, and the coat goes along it with its pockets. The robot has worked on *Loudmouth and Hush*. "They've rewritten it eleven times," he says through the slot. "They can't work out why those two *like* each other." Jay stops chewing. He looks at you as if he would be interested too.
 
 **5.2b Nine stages** · road
 Whistles, and little electric carts. You run in at one end of Stage One, and it is Paris, and it is raining. Stage Two is a submarine. On Stage Three two people are parting for ever, beautifully, and you go between them twice. "Sorry!" shouts Jay. "You can do *BETTER* than him!" By now there are six guards behind you, and a Viking, and a man who has lost his hat. Suzanne is in front. She has the hat. And then there is a river, with a wagon in it.
-- **Run. Straight on. Every door.** `backlot-run` If *Marshal* at least 4: Stamina −1, someone's Health −1; otherwise Stamina −1, Morale +1
-  - If so: The next door opens, and there stands Marshal Quill with a net, lit from behind. He has never looked so good. "*Freeze!*" he says. "*Cut!*" says somebody, and forty people begin to clap. He takes off his hat to them. You go under his arm.
-  - If not: Rome. The Moon. Somebody's kitchen. You go through a wedding, and Jay catches the flowers. On Stage Nine you shut the door and lean on it until your breath comes back. Then you look up.
-- **Stand still. Be scenery.** Composure check: Composure +1, *Pockets* +1; otherwise someone's Health −1, *Big mouth* +1
-  - Works: You and Suzanne hold hands in front of a painted sunset. The guards go by. The Viking goes by. "Nice," says a man with a brush, and he gives you a little more orange, and leaves you the brush. The hard part is Jay. You are standing on his foot.
-  - Fails: You make a very good tree. Jay is a tree that hums.
-- **Into the wagon. Give Jay the reins.** Luck 50%: Morale +2; otherwise vehicle −2, Morale +1
-  - Works: Two oxen, at two miles an hour, and behind them six electric carts in a line. It is the slowest chase in the history of film. In the end the carts run out of electricity, one after another, with a small sad noise.
-  - Fails: "How do you *STEER*?" shouts Jay. The wagon goes into the river, and the river goes into Paris. You have lost a good deal of the wagon. But nobody is following you any more.
+- **Run. Straight on. Every door.** `backlot-run` If *Marshal* at least 4: Stamina −1, someone's Health −1, +100 Foodstuffs; otherwise Stamina −1, Morale +1, +100 Foodstuffs
+  - If so: The next door opens, and there stands Marshal Quill with a net, lit from behind. He has never looked so good. "*Freeze!*" he says. "*Cut!*" says somebody, and forty people begin to clap. He takes off his hat to them. You go under his arm. Somewhere on the way a whole banquet has got into the coat. It is a real one.
+  - If not: Rome. The Moon. Somebody's kitchen, and the food in that one is real, so the coat slows down for a moment. You go through a wedding, and Jay catches the flowers. On Stage Nine you shut the door and lean on it until your breath comes back. Then you look up.
+- **Stand still. Be scenery.** Composure check: Composure +1, *Pockets* +1, +100 Foodstuffs; otherwise someone's Health −1, *Big mouth* +1, +100 Foodstuffs
+  - Works: You and Suzanne hold hands in front of a painted sunset, beside a real picnic. The guards go by. The Viking goes by. "Nice," says a man with a brush, and he gives you a little more orange, and leaves you the brush, and the picnic. The hard part is Jay. You are standing on his foot.
+  - Fails: You make a very good tree. Jay is a tree that hums. It is a picnic scene, though, and the picnic is real. You run with the basket.
+- **Into the wagon. Give Jay the reins.** Luck 50%: Morale +2, +100 Foodstuffs; otherwise vehicle −2, Morale +1, +100 Foodstuffs
+  - Works: Two oxen, at two miles an hour, and behind them six electric carts in a line. It is the slowest chase in the history of film. In the end the carts run out of electricity, one after another, with a small sad noise. The wagon turns out to be where they keep the lunches.
+  - Fails: "How do you *STEER*?" shouts Jay. The wagon goes into the river, and the river goes into Paris. You have lost a good deal of the wagon. But nobody is following you any more. And the crate that you are sitting on is lunch for forty.
 
 **5.3 The other two** · Stage Nine
 It is made of plywood, and it has your stain on it. Somebody went to New Jersey and copied the *stain*. Two very clean men are leaning on it, in your clothes. "Oh my God," says the one with the hair. "You're *them*. Can I ask you something? I say forty things in this scene, and he just stands there. Why don't I get mad at him?" "And why don't I *leave*?" says the one in the coat. He is asking you. He really wants to get it right.
@@ -524,6 +531,16 @@ Jay takes the pen. He looks at the line, and he looks at you, and for four secon
 
 **5.4e Opening night** · road
 Jay looks at you. You do not say anything. So he signs. The film comes out in the spring, and it is not very good. You see it on a Tuesday, with a whole row to yourselves. There is a wall, and a man who talks, and a man who does not. Halfway through, Jay goes quiet. "You'd have *said*," he whispers. "Wouldn't you? If it mattered?" You look at the screen. You put your arm along the back of his seat. It is a very loud film. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**5.9a All afternoon** · road
+It has never been this quiet. You had no idea what quiet was. People ask you things, and they wait, and then they look past you for the other one. There is a wall outside a store. You go back to it, and you leave his half free. A boy comes up with a comic. He wants to know if it is you. He wants to know where the funny one is. You do not count the words. "Sit down," you tell him. You are still talking when the store shuts. **Ends the story.**
+
+**5.9b A day and a half** · road
+Jay does not say anything. It goes on for a day and a half. Strangers cross the road to ask if he is ill. He is wearing the coat. It comes down to his shoes, and there is something in every pocket. In the last one there is a bill from a dentist. It is three years old, and it has been paid. He reads it on the wall outside the store. He reads it again. He opens his mouth. Then he shuts it, and he lets you have that one. **Ends the story.**
 
 ## Minigames
 

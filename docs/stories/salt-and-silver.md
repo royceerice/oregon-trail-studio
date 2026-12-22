@@ -13,10 +13,13 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | October 1998 |
 | **Party** | Cole Harlan (leader): Trapper, Heroic, Funny. Wyatt Harlan: Missionary, Brilliant, Paranoid |
 | **Vehicle** | Black classic car. Until cars exist: the sail wagon |
-| **Start with** | $180, Ammunition, Coffee, Knife, Flour (as salt) |
+| **Start with** | $180, Ammunition, Coffee, Knife, Flour (as salt), 15 Toolbox (in Dad's trunk), 3 Medicine (Dad kept it with the salt), 6 Clothes |
+| **If someone dies** | Wyatt → 6.9a, Cole → 6.9b |
 | **Goal text** | Find Dad. Help whoever is on the way. |
 | **Final text** | The road is empty and the tank is full. Somewhere, a phone starts to ring. |
 | **What makes it different** | Each town is a case. Clues decide what you can do at the end of it, and there is nearly always a way that is not the gun |
+
+**Tools.** The wagon wears out as it goes: some 18 to 29 of its 36 places break on the way, and what lay there has to go somewhere else. Without repairs the food soon has no room, even when there is money for it. So the party starts with 15 pieces of a toolbox, the odd ones from Dad's garage. Each one mends one place. It was 21 until the medicine and the clothes came. Each of them needs the room of three.
 
 ## The heart of it
 
@@ -157,6 +160,10 @@ flowchart TD
   s6_4c(["A full table"])
   s6_4d(["His turn"])
   s6_4e(["In ink"])
+  subgraph D["If someone dies"]
+    s6_9a(["6.9a No joke"])
+    s6_9b(["6.9b That song"])
+  end
   s1_1 --> s1_2
   s1_2 --> s1_3
   s1_3 --> s1_4
@@ -545,6 +552,16 @@ You've got one hand on the back of the chair when he takes hold of your collar. 
 
 **6.4e In ink** · road
 It's got your name on it already, there on the back of the chair, in your own handwriting. "Ten years," you say. "I read page nine." It isn't so bad. The lamp's all right. Wyatt comes every single Sunday, with a thermos and a law book, and shouts down the shaft. "*Holder's own choosing!*" he shouts. "Cole! It has to let you pick a *game*!" You've been practicing. You've got a deck, and it's nearly white. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**6.9a No joke** · road
+You've got a whole trunk full of things for this. Salt, iron, four kinds of Latin. None of it's for this. You sit with him until it's light. You don't make a joke. You've got two or three, and they're pretty good. There's a page in his book with your name at the top. *When we find Dad I am allowed to tell him.* That's all it says. You drive north, and nobody corrects you. At night you leave the salt off the window on his side. **Ends the story.**
+
+**6.9b That song** · road
+Wyatt drives now. He can't reach the pedals properly, but he hasn't moved your seat. He tells you why he went, out loud, doing sixty. "So that's it," he says to the windshield. "That's all of it." He waits. The radio's been dead since spring. It comes on. It's that terrible song, the one that you only ever played to annoy him. Wyatt listens to it all the way through. "That *isn't* funny," he says. He turns it up. **Ends the story.**
 
 ## Minigames
 

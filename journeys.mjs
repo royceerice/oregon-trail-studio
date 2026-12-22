@@ -5,7 +5,7 @@ import path from 'path';
 import {createHash} from 'crypto';
 import {UNIVERSAL_EVENT_TAGS} from './relationships.mjs';
 import {choiceCompiler,weatherNodes} from './scene-effects.mjs';
-import {factProblems,partyOf,sceneProblems,storyItems,targets} from './public/scene-rules.mjs';
+import {afterDeath,factProblems,partyOf,personName,sceneProblems,storyItems,targets} from './public/scene-rules.mjs';
 
 export function selected(base){
   const file=path.join(base,'active-journey.json');
@@ -34,6 +34,10 @@ export function validate(p){
     for(const o of s.options) for(const to of targets(o)) if(to) visit(scenes.find(t=>t.id===to));
   }
   visit(scenes[0]);
+  for(const {person,to} of afterDeath(p)){
+    if(!ids.has(to)) throw Error('The scene for when '+personName(person,partyOf(p))+' dies was deleted. Choose another one in the Story map.');
+    visit(scenes.find(s=>s.id===to));
+  }
   for(const s of scenes) if(!seen.has(s.id)) throw Error('No path from opening to '+s.title);
   for(let i=0;i<scenes.length;i++) for(const s of scenes)
     if(!s.options.length||s.options.some(o=>targets(o).some(to=>!to||done.has(to)))) done.add(s.id);

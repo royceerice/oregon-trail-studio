@@ -10,7 +10,8 @@
 //   listScripts(folder) -> [{file, title, scenes, choices}]
 //
 // "Ellen leaves" and "Ellen returns" become that traveler's place in the party (effect.person); "Someone
-// leaves" stays a random traveler. What the Studio cannot do yet is imported as the nearest thing it can,
+// leaves" stays a random traveler. The Setup row "If someone dies" ("Gonzo → 5.9a, …") becomes party[i].death, and
+// "Gonzo alive", "Gonzo dead" and "Gonzo here" are conditions like the others. What the Studio cannot do yet is imported as the nearest thing it can,
 // and said in a note: a minigame code is left out, the vehicle is the sail wagon. A [New item] becomes an item
 // of the story (own-items.mjs) with the picture of the game item its table row names. "Road looks like" becomes route.scenery (scenery.mjs); the scripts
 // say nothing about towns, so those keep the look of Fort Kearny. scene.number is the script's own number, for the Story map and for messages.
@@ -125,6 +126,15 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
   if (partyRow.text && !party.length) say(`Setup, Party (line ${partyRow.line}): I cannot find anybody. Write it like "Duke (leader): Adventurer, Paranoid, Funny. Gonzo: Banker, Hedonist, Pugnacious".`);
   if (party.length > 4) say(`Setup, Party (line ${partyRow.line}): the game has room for four travelers, not ${party.length}.`);
 
+  // The place in the party of somebody a script names: the whole name, or a part of it that only one traveler has
+  // ("Oda" for Mother Oda). 0 when there is no such person, or more than one, which is then a problem.
+  const traveler = (who, said, at) => {
+    const whole = party.filter(p => p.name === who), known = whole.length ? whole : party.filter(p => p.name.split(' ').includes(who));
+    if (!known.length) say(`${at}${quote(said)} names somebody who is not in the party.${closest(who, party.flatMap(p => [p.name, ...p.name.split(' ')]))}${party.length ? ` The party is ${party.map(p => p.name).join(', ')}.` : ''}`);
+    else if (known.length > 1) say(`${at}${quote(said)} could be ${known.map(p => p.name).join(' or ')}. Give each traveler a name of their own and write the whole name.`);
+    return known.length === 1 ? party.indexOf(known[0]) + 1 : 0;
+  };
+
   // --- items -------------------------------------------------------------------------------------
   const itemId = new Map(Object.entries(R.ITEMS).map(([k, v]) => [v.toLowerCase(), k])), itemNames = Object.values(R.ITEMS);
   const standIn = new Map(rows(section('New things')).filter(r => r.cells.length === 4).map(r => [r.cells[0].toLowerCase(), {name: r.cells[3], price: r.cells[1], does: r.cells[2], line: r.line}])), items = [];
@@ -196,6 +206,21 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
   // --- scenes ------------------------------------------------------------------------------------
   const numbers = new Map(), sceneId = n => 's' + n.replace('.', '-');
   for (const s of scenes) if (numbers.has(s.number)) say(`Scene ${s.number} is there twice: lines ${numbers.get(s.number).line} and ${s.line}. Give one of them another number.`); else numbers.set(s.number, s);
+  // "If someone dies | Gonzo → 5.9a, Duke → 5.9b": the scene that comes next, whatever was due.
+  const deaths = setup.get('if someone dies');
+  if (deaths) {
+    const at = `Setup, If someone dies (line ${deaths.line}): `;
+    if (party.length === 1) say(at + 'with one traveler the journey is over when they die, so no scene can come after it.');
+    else for (const part of deaths.text.replace(/\.$/, '').split(/\s*[,;]\s*|\.\s+/).filter(Boolean)) {
+      const m = part.match(/^(.+?)\s*(?:→|->)\s*(\S+)$/);
+      if (!m) { say(`${at}I cannot read ${quote(part)}. Write the person and the scene with an arrow between them, like "Gonzo → 5.9a".`); continue; }
+      const person = traveler(m[1], part, at), scene = numbers.get(m[2]);
+      if (!scene) say(`${at}there is no scene ${m[2]}.`);
+      else if (scene.where !== 'road') say(`${at}scene ${m[2]} waits for ${scene.where}. It has to play the next morning, wherever the party is, so write "· road" there.`);
+      if (person && party[person - 1].death) say(`${at}${party[person - 1].name} is there twice.`);
+      if (person && scene) party[person - 1].death = sceneId(m[2]);
+    }
+  }
   const minigames = [], silent = [], long = [];
   const nextMain = i => scenes.slice(i + 1).find(s => !/[a-z]$/.test(s.number))?.number;
   const signed = x => +x.replace(/[−–-]/, '-').replace('+', '');
@@ -209,9 +234,10 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
       if (!R.STATS[m[1]]) say(`${at}${quote(m[1])} is not something the leader has.${closest(m[1], stats)}`);
       return {kind: 'stat', stat: m[1], op: op(m[2]), value: +m[3]};
     }
+    if ((m = s.match(/^([^*\d].*?) (?:is )?(alive|dead|here)$/))) return {kind: 'person', person: traveler(m[1], s, at), state: m[2]};
     if ((m = s.match(/^(at least|below) \$(\d+)$/))) return {kind: 'money', op: op(m[1]), value: +m[2]};
     if ((m = s.match(/^(at least|below) (\d+) (.+)$/))) return {kind: 'item', item: item(m[3], at), op: op(m[1]), value: +m[2]};
-    say(`${at}I do not understand the condition ${quote(s)}. It can be like: *Haze* at least 3, leader's Wit below 4, at least $20, at least 1 Coffee.`);
+    say(`${at}I do not understand the condition ${quote(s)}. It can be like: *Haze* at least 3, leader's Wit below 4, at least $20, at least 1 Coffee, ${party[1]?.name || 'Gonzo'} alive.`);
   }
   function effect(s, at) {
     let m;
@@ -221,14 +247,11 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
     if ((m = s.match(new RegExp('^vehicle ' + SIGNED + '$', 'i')))) return {kind: 'wagon', value: signed(m[1])};
     if ((m = s.match(/^\*(.+)\* (?:= ([−–-]?\d+)|([+−–-]\d+))$/))) return {kind: 'fact', fact: fact(m[1], at), op: m[2] != null ? 'set' : 'add', value: signed(m[2] ?? m[3])};
     if ((m = s.match(/^(.+) (leaves|returns)$/))) {
-      // The whole name, or a part of it that only one traveler has ("Oda" for Mother Oda).
       const kind = m[2] === 'leaves' ? 'leave' : 'return', who = m[1];
       if (/^some(one|body)$/i.test(who)) return {kind};
-      const whole = party.filter(p => p.name === who), known = whole.length ? whole : party.filter(p => p.name.split(' ').includes(who));
-      if (!known.length) say(`${at}${quote(s)} names somebody who is not in the party.${closest(who, party.flatMap(p => [p.name, ...p.name.split(' ')]))}${party.length ? ` The party is ${party.map(p => p.name).join(', ')}.` : ''}`);
-      else if (known.length > 1) say(`${at}${quote(s)} could be ${known.map(p => p.name).join(' or ')}. Give each traveler a name of their own and write the whole name.`);
-      else if (known[0] === party[0]) say(`${at}${who} is the leader, and the leader can never leave.`);
-      return {kind, person: party.indexOf(known[0]) + 1};
+      const person = traveler(who, s, at);
+      if (person === 1) say(`${at}${who} is the leader, and the leader can never leave.`);
+      return {kind, person};
     }
     if ((m = s.match(new RegExp("^(leader['’]s |someone['’]s )?([A-Za-z]+) " + SIGNED + '$')))) {
       if (R.STATS[m[2]]) return {kind: 'stat', stat: m[2], who: m[1] ? m[1][0] === 'l' ? 'leader' : 'random' : 'party', value: signed(m[3])};
@@ -299,7 +322,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
   // --- the rules every Studio story follows, said with scene numbers ---------------------------------
   const label = s => `Scene ${s.number} ${quote(s.title)}: `, byId = new Map(built.map(s => [s.id, s]));
   for (const s of built) for (const m of R.sceneProblems(s, facts, party, items)) say(label(s) + m);
-  const reached = new Set([built[0].id]);
+  const reached = new Set([built[0].id, ...R.afterDeath({mode: 'campaign', campaign: {party}}).map(x => x.to)]);
   for (const x of reached) for (const o of byId.get(x).options) for (const to of R.targets(o)) reached.add(to);
   for (const s of built) if (!reached.has(s.id)) say(label(s) + 'no choice leads here. Add an arrow to it, like → ' + s.number + '.');
   if (problems.length) return {ok: false, problems, notes};
@@ -339,15 +362,41 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
   if (long.length) note('warning', 'Longer than the game’s own pages', `The game’s longest page is ${PAGE} letters and its longest button ${BUTTON}. Nobody has seen how a longer one looks.`, long);
   if (silent.length) note('info', 'Choices without a page after them', 'The next scene follows at once.', silent);
   if (unsaid.size) note('info', 'Check the portraits', 'The script does not say who is a man and who is a woman. These travelers have a man’s portrait until you change it under Party, or write "woman" after their traits in the script.', party.filter(p => unsaid.has(p)).map(p => p.name));
+  const unanswered = party.length > 1 ? party.filter(m => !m.death).map(m => m.name) : [];
+  if (unanswered.length) note('info', 'Nobody notices a death', 'When one of these travelers dies on the road, the story goes on as if they were still there. In the Story map, under "If a traveler dies", you can choose the scene that comes then.', unanswered);
   if (items.length) note('info', 'New items', 'Each has the picture and size of an item of the game. Under Items you can give it its own picture, sell it in shops and say what using it does.', items.map(i => i.name + ' looks like ' + R.ITEMS[i.looks]));
   // Food for the shortest way to the end: a day has as many hours on the road as the pace says (18 miles at the
-  // normal one), and everybody eats their ration every day. Flour is what the shops sell at the best price.
+  // normal one), and everybody who is there eats their ration every day. Flour is what the shops sell at the best price.
   const {pace, ration, supplies: given0} = project.campaign, p0 = db.Paces[pace], miles = left.get(start) || 0;
-  const days = Math.ceil(miles / (p0.MaxSpeedMPH * (p0.EndHour - p0.StartHour))), eaten = days * db.Rations[ration].FoodPerDay * party.length;
+  const aDay = p0.MaxSpeedMPH * (p0.EndHour - p0.StartHour), days = Math.ceil(miles / aDay), eats = db.Rations[ration].FoodPerDay, eaten = days * eats * party.length;
   const isFood = id => (db.Items[id]?.Type ?? (items.find(i => i.id === id)?.kind === 'food' ? 'Food' : '')) === 'Food';
   const packed = given0.filter(s => isFood(s.item)).reduce((n, s) => n + +s.count, 0), about = n => Math.round(n / 10) * 10;
-  const purse = money + party.reduce((n, m) => n + (db.ClassItems[m.class + '#Money']?.Amount || 0), 0), price = Math.ceil(Math.max(0, eaten - packed) * db.Items.Flour.BaseCost / 100);
-  if (price) note('info', price > purse ? 'Not enough food for the road' : 'Food for the road', `At the normal pace this journey takes about ${days} days. ${party.length === 1 ? 'One traveler eats' : party.length + ' travelers eat'} about ${about(eaten)} pounds of food on the way and ${party.length === 1 ? 'starts' : 'start'} with ${packed || 'none'}. The rest costs about $${price} in the shops, and the journey starts with $${purse}.` + (price > purse ? ' Add food or money at the start, or let the story hand some out on the way.' : ''));
+  // What has to be packed or bought so that nobody goes hungry on the worst way through the story. Scenes hand out
+  // food, but it only helps from that day on. away: one bit for each traveler who has left.
+  const known = new Map(), all = built.flatMap(s => s.options.flatMap(o => R.outcomes(o).flatMap(x => x.effects)));
+  const lacks = (id, from, soonest, away) => {
+    const key = id + '|' + from + '|' + away;
+    if (known.has(key)) return known.get(key);
+    const s = byId.get(id), day = Math.max(soonest, s?.stop ? (miles - (left.get(s.stop) ?? 0)) / aDay : 0), here = party.filter((_, i) => !(away >> i & 1)).length;
+    let n = (Math.min(day, days) - from) * eats * here;
+    if (!s?.options.length || day >= days) n = (days - from) * eats * here;
+    else n += Math.max(0, ...s.options.flatMap(R.outcomes).map(x => {
+      let gone = away, food = 0;
+      for (const e of x.effects) {
+        if (e.kind === 'item' && isFood(e.item)) food += e.value;
+        if (e.kind === 'leave' && e.person) gone |= 1 << e.person - 1;
+        if (e.kind === 'return' && e.person) gone &= ~(1 << e.person - 1);
+      }
+      return lacks(x.to, day, day + 1, gone) - food;
+    }));
+    known.set(key, n);
+    return n;
+  };
+  const short = Math.max(0, Math.ceil(lacks(built[0].id, 0, 0, 0) - packed)), gifts = all.some(e => e.kind === 'item' && e.value > 0 && isFood(e.item)), alone = party.length === 1;
+  const purse = money + party.reduce((n, m) => n + (db.ClassItems[m.class + '#Money']?.Amount || 0), 0), price = Math.ceil(short * db.Items.Flour.BaseCost / 100);
+  if (days) note('info', price > purse ? 'Not enough food for the road' : 'Food for the road', `At the normal pace this journey takes about ${days} days. ${alone ? 'One traveler eats' : party.length + ' travelers eat'} about ${about(eaten)} pounds of food on the way${all.some(e => e.kind === 'leave') ? ' (less while somebody is away)' : ''} and ${alone ? 'starts' : 'start'} with ${packed || 'none'}. `
+    + (!short ? (gifts ? 'The scenes hand out the rest, whichever way the story goes.' : 'That is enough.') : `${gifts && short < eaten - packed ? 'With what the scenes hand out, about ' + Math.ceil(short / 10) * 10 + ' pounds are still missing. That costs' : 'The rest costs'} about $${price} in the shops, and the journey starts with $${purse}.`)
+    + (price > purse ? ' Add food or money at the start, or let the story hand some out on the way.' : ''));
   if (minigames.length) note('info', 'Minigames are left out', 'These choices work as written, with luck, a check or a plain result.', minigames);
   note('info', 'Set for you', 'You can change all of this below.', [
     'The vehicle is the sail wagon, which needs no oxen.',

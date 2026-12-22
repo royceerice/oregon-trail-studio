@@ -13,10 +13,13 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | 2087. Years after 2000 have only been simulated, so this one needs an early lab run |
 | **Party** | Wren (leader): Carpenter, Heroic, Pessimistic. Tick: Prospector, Wily, Messy. Mother Oda: Physician, Religious, Kind. Boone: Trapper, Athletic, Pugnacious |
 | **Vehicle** | One armored car, called the Widow. Until it exists: the sail wagon, which honestly fits |
-| **Start with** | $0, Water, Ammunition, Toolbox, Hardtack |
+| **Start with** | $0, Water, Ammunition, 12 Toolbox, 300 Hardtack, 3 Medicine (Oda's own), 8 Clothes (clean rags) |
+| **If someone dies** | Tick → 5.9a, Mother Oda → 5.9b, Boone → 5.9c, Wren → 5.9d |
 | **Goal text** | Find the crew. Find the green. |
 | **Final text** | You switch the engine off. For the first time in years, you can hear water. |
 | **What makes it different** | Fuel replaces food. Every stranger can be helped, robbed or left, and word gets around |
+
+**Food.** Everybody in the car eats 4 pounds a day, for about 75 days, and nobody here has any money. So every way through the story hands out enough for the people who are aboard: 300 pounds of hardtack at the start, 200 of smoked lizard from the raiders (2.3, or 100 without Oda), 200 of tinned beef from the refinery (3.3), 100 of mushrooms from the church (4.3) and 150 of apples from the Hedge (5.3). If somebody comes back earlier than now, add 4 pounds for every day. The wagon wears out as it goes: some 15 to 25 of its 36 places break on the way, and what lay there has to go somewhere else. So the party also starts with 12 pieces of a toolbox. Each one mends one place. Without them the food soon has no room.
 
 ## The heart of it
 
@@ -150,6 +153,12 @@ flowchart TD
   s5_4c(["A new crown"])
   s5_4d(["One night"])
   s5_4e(["The full tank"])
+  subgraph D["If someone dies"]
+    s5_9a(["5.9a Thank the engine"])
+    s5_9b(["5.9b The list"])
+    s5_9c(["5.9c Four words"])
+    s5_9d(["5.9d Long road"])
+  end
   s1_1 --> s1_2
   s1_2 --> s1_3
   s1_3 --> s1_4
@@ -257,7 +266,7 @@ The canyon whistles. It's holes in the rock, that's all. But under it, on the ra
 
 **2.2a Radio Nobody** · road
 He's eleven. He comes out from under a tarpaulin with a frying pan. "I'm armed," says Pip. His dad went for water. He was going to be two hours. "He said to keep talking, so that he could find his way back." It's been four hundred and six days. He's painted the days up on the rock, and there's a map as well, of every signal he's ever heard. One of them has got a leaf drawn next to it. He sees what you're looking at. "They play *music*," says Pip.
-- **"What are you getting for lunch in the way of sponsors?"** *Pip* = 1, *Map* +1, −1 Hardtack, Morale +2, *Mercy* +1
+- **"What are you getting for lunch in the way of sponsors?"** *Pip* = 1, *Map* +1, −10 Hardtack or what you have, Morale +2, *Mercy* +1
   - He stares. Then he runs to the microphone. "*This hour is brought to you by HARDTACK,*" says Pip with his mouth full. "*Hardtack: it's hard!*" He gives you the bearing to the leaf. He won't come with you. He's told you why. He gives you his second-best microphone instead.
 - **Fix the antenna. Say nothing about his father.** (needs *Salvage* at least 1) *Salvage* −1, *Pip* = 1, *Map* +1, *Mercy* +1
   - You double his range. You don't tell him what you saw at the bottom of the canyon a mile back: one boot, very old, pointing this way. But he looks at your face, and then he looks at the wire, for a time. "I should probably still keep talking," says Pip. "For other people's dads."
@@ -266,15 +275,15 @@ He's eleven. He comes out from under a tarpaulin with a frying pan. "I'm armed,"
 
 **2.3 The cage** · Whistling Canyon
 Raiders, eleven of them, drunk on radiator fluid. In the middle there's a cage, and in it is a small round woman, shouting. "That's *infected*, you horse's backside! Boil the needle! *Boil* it, in the name of Christ!" One of the raiders is boiling it. "Sorry, Mother," he says. They've had Oda for a week. They're starting to look a good deal healthier. She sees you up in the rocks, and goes on shouting, without missing a word.
-- **Walk in and trade.** (needs *Salvage* at least 2) *Salvage* −2, Oda returns, *Mercy* +1
-  - "Take her," says the chief. "*Please.* She made us wash." Oda gets into the Widow and slams the door. "Eleven days on that infection," she's saying, "and he'd have been dry by..." and then she takes hold of your face in both hands, and she looks at you, and she can't say anything at all.
-- **Wait for dark. Cut the back out.** Composure check: Oda returns, *Fuel* +1; otherwise Oda returns, Health −1, *Warlord* +1
-  - Works: "You took your *time*," she whispers. She won't leave until she's left a note about the bandages. You steal a can on the way out. She makes you put back half of it.
-  - Fails: She sneezes. Oda has never in her life sneezed quietly. The next ten minutes are loud, and she sews you up afterwards in the front seat, at sixty miles an hour, giving thanks and cursing.
-- **Stand up. Let them see the car.** (needs *Fear* at least 3) Oda returns, *Warlord* +1, *Fear* +1
-  - It goes quiet. "That's the *Widow*," says somebody. They open the cage. They *hold* it open. Oda walks past them all with her chin up. "And what have you been doing," she says to you, "that they look at you like that?"
-- **Drive on. She's safe enough there.** Morale −2, *Fear* +1
-  - It's even true. She'll be all right. She's making them wash. As you roll past the end of the canyon, the shouting stops, just for a moment. She knows the sound of that engine as well as anybody.
+- **Walk in and trade.** (needs *Salvage* at least 2) *Salvage* −2, Oda returns, *Mercy* +1, +200 Meat
+  - "Take her," says the chief. "*Please.* She made us wash." He throws in their smoked lizard. She's told them what's wrong with it. Oda gets into the Widow and slams the door. "Eleven days on that infection," she's saying, "and he'd have been dry by..." and then she takes hold of your face in both hands, and she looks at you, and she can't say anything at all.
+- **Wait for dark. Cut the back out.** Composure check: Oda returns, *Fuel* +1, +200 Meat; otherwise Oda returns, Health −1, *Warlord* +1, +200 Meat
+  - Works: "You took your *time*," she whispers. She won't leave until she's left a note about the bandages. You steal a can on the way out, and a sack of smoked lizard. She makes you put back half of the can.
+  - Fails: She sneezes. Oda has never in her life sneezed quietly. The next ten minutes are loud, and she sews you up afterwards in the front seat, at sixty miles an hour, giving thanks and cursing. She's sitting on a sack of smoked lizard. She'd *packed*.
+- **Stand up. Let them see the car.** (needs *Fear* at least 3) Oda returns, *Warlord* +1, *Fear* +1, +200 Meat
+  - It goes quiet. "That's the *Widow*," says somebody. They open the cage. They *hold* it open. Oda walks past them all with her chin up, and a sack of their smoked lizard on her shoulder. "And what have you been doing," she says to you, "that they look at you like that?"
+- **Drive on. She's safe enough there.** Morale −2, *Fear* +1, +100 Meat
+  - It's even true. She'll be all right. She's making them wash. At the end of the canyon you take their smoked lizard down off its wire, and the shouting stops, just for a moment. She knows the sound of that engine as well as anybody.
 
 **2.4 The Tollkeeper** · Toll Bridge
 One bridge over nothing. One gate. There's a chair on it that used to be in a dentist's, and the man in the chair has a crown made out of spark plugs. He's older. Nobody told you that he'd be older. "Little bird," says the Tollkeeper. He gets up, with a hand on his knee. "You've let her idle rough." Everyone in the line for the gate has turned round to look. "*Little bird?*" says somebody. "How does he know her?"
@@ -339,15 +348,15 @@ You go in on your elbows. It's hot, and it hums, and every so often there's a gr
 
 **3.3 The heist** · Black Refinery
 Night shift. The tanker's sitting under the lamps like a whale. There are three guards, and one gate that sticks, and four hundred people who've stopped working and are standing there quite still at their valves, *looking* at you. High up there's a lit window with a man in it. He's got his back turned. You know him. He's listening to the pumps. The second that one of them changes its note, he'll know.
-- **Drive it straight out.** `fuel-heist` Shooting check: *Fuel* +5, *Warlord* +2; otherwise *Fuel* +2, vehicle −2, *Warlord* +3
-  - Works: First, second, third. You never lift your foot. The gate goes by like a page turning. Behind you all the lights come on, and over the loudspeakers there's only one sound, and it's him, breathing. "*Lovely,*" he says, to eleven square miles. "*Oh, that was lovely.*"
-  - Fails: The gate sticks. You'd *known* that it stuck. You go out sideways, on fire, with a third of what you came for.
-- **Open every valve. Let it all run.** *Mercy* +2, *Fuel* +2, *Warlord* +3
-  - It takes four hundred people nine seconds. It's all that they've been thinking about for years. The fuel goes down the hill in the dark, toward every little town that ever paid a toll. In the window the man turns round. He's got his mouth open. He looks like somebody watching a tree fall down.
-- **Fill your cans. Leave no mark.** *Fuel* +3, *Warlord* +1
-  - Three cans. He won't even miss it. On the way out you pass Marrow, or a woman very like her, at her valve. She doesn't give you away. She just turns her head, and watches you all the way to the wall.
-- **Go up the stairs. Say it to his face.** (needs *Warlord* below 4) *Warlord* +1, *Fuel* +4, Composure +2
-  - "You're leaving," he says to the window. "Yes." "You didn't say goodbye, the last time." No. You hadn't. He gives you the key to the pumps. "You've got until I've finished my tea," says the Tollkeeper. "I drink it quite hot, these days."
+- **Drive it straight out.** `fuel-heist` Shooting check: *Fuel* +5, *Warlord* +2, +200 Meat; otherwise *Fuel* +2, vehicle −2, *Warlord* +3, +200 Meat
+  - Works: First, second, third. You never lift your foot. The gate goes by like a page turning. Behind you all the lights come on, and over the loudspeakers there's only one sound, and it's him, breathing. "*Lovely,*" he says, to eleven square miles. "*Oh, that was lovely.*" There's a crate of the guards' tinned beef on the seat beside you.
+  - Fails: The gate sticks. You'd *known* that it stuck. You go out sideways, on fire, with a third of what you came for. You've also got a crate of the guards' tinned beef, in your lap.
+- **Open every valve. Let it all run.** *Mercy* +2, *Fuel* +2, *Warlord* +3, +200 Meat
+  - It takes four hundred people nine seconds. It's all that they've been thinking about for years. The fuel goes down the hill in the dark, toward every little town that ever paid a toll. In the window the man turns round. He's got his mouth open. He looks like somebody watching a tree fall down. There's a crate of tinned beef in the back of the Widow. You never find out who put it there.
+- **Fill your cans. Leave no mark.** *Fuel* +3, *Warlord* +1, +200 Meat
+  - Three cans. He won't even miss it. On the way out you pass Marrow, or a woman very like her, at her valve. She doesn't give you away. She just turns her head, and watches you all the way to the wall. On top of it somebody's left you a crate of tinned beef.
+- **Go up the stairs. Say it to his face.** (needs *Warlord* below 4) *Warlord* +1, *Fuel* +4, Composure +2, +200 Meat
+  - "You're leaving," he says to the window. "Yes." "You didn't say goodbye, the last time." No. You hadn't. He gives you the key to the pumps. "You've got until I've finished my tea," says the Tollkeeper. "I drink it quite hot, these days." There's a crate of tinned beef by the door, with your name on it, as if you were off to school.
 
 **3.4 Sixty people** · Tanker Yard
 You stop to check the tires. When you get out there are people behind you. They must have run all night. There are sixty of them, with their numbers scratched off their arms, and some of them still bleeding from it. There's a baby. Nobody asks you for anything. They just stand there on the road in the cold, looking at the car, the way you'd look at a door. The storm's ahead of you, and it goes right across the world.
@@ -385,7 +394,7 @@ It hasn't got a top. It goes from the ground up to where the sky used to be, and
 
 **4.2 The buried church** · Buried Church
 There's only the bell tower left, sticking up out of the sand, and it's got a light in it. You go in through the window. Twenty old people are sitting round a stove, and they look up. "Long road," says a man. "Full tank," you say. "Oh, no," he says. "We've got no use for *that* here." They've got a well. It gives them a cup each a day, and they've poured you one already. You see that he's gone without to do it.
-- **Drink half. Give it back. Share your bread.** −2 Hardtack, *Map* +1, *Mercy* +1
+- **Drink half. Give it back. Share your bread.** −10 Hardtack or what you have, *Map* +1, *Mercy* +1
   - It goes round, and each of them has a sip. On the wall, behind the stove, there's a painting. It's got a river, and all of the tree, with a hedge round it and one gate. "I was the gardener," says the old man. "I let someone in who shouldn't have been. They were quite right to ask me to go."
 - **Ring the bell. Somebody might be out there.** Morale +1, *Mercy* +1, *Warlord* +1
   - It hasn't been rung for years. It takes two of you. It goes out over the sand, on and on, and you've got no idea who hears it. In the morning there's a family at the window. And there's dust, a finger high, behind them.
@@ -394,13 +403,13 @@ There's only the bell tower left, sticking up out of the sand, and it's got a li
 
 **4.3 Tick** · Buried Church
 There's a noise from the cellar, and it's the noise of someone swearing sweetly at a machine. "Come *on*, lovely, who's a good generator?" There's a pair of boots. There's a boy on the end of them. He slides out. He's got no eyebrows. "It's been fixed for a week," says Tick. "I keep on breaking it again. I told them that it's very complicated." His chin is wobbling. "I *said* you'd come. I said it'd be the next car. Every time."
-- **"You're late."** Tick returns, Morale +2
-  - "*I'm*..." says Tick, and then he's got you round the neck, and he's getting oil on everything. He goes out to the Widow, and he puts both hands on her. "What have they *done* to you?" he says. He finds the thing with the third cylinder in about four seconds.
-- **"That's the best generator I've ever heard."** Tick returns, Loyalty +2, *Salvage* +2
-  - He goes red right up to where his eyebrows were. No one's ever told him that. You've known him for three years, and you'd simply assumed that he knew. "It's just," says Tick. "It's only *listening*, really."
-- **"You could stay. They need you. It's safe."** Attitude check: Tick returns, Loyalty +2; otherwise *Mercy* +2, Morale −1
-  - Works: He thinks it over. He really does. He looks at the old man, and the stove. "They need somebody who can *fix* things," says Tick. "You need someone who'll tell you when they're broken." He gets his bag.
-  - Fails: "Yeah," says Tick slowly. "Yeah. You know what? Yeah." He gives you his best wrench. It's got his name on it. He runs beside the car for a bit, just as he always did, telling you about the oil.
+- **"You're late."** Tick returns, Morale +2, +100 Foodstuffs
+  - "*I'm*..." says Tick, and then he's got you round the neck, and he's getting oil on everything. He goes out to the Widow, and he puts both hands on her. "What have they *done* to you?" he says. He finds the thing with the third cylinder in about four seconds. Then he goes back for his wages. They've been paying him in mushrooms.
+- **"That's the best generator I've ever heard."** Tick returns, Loyalty +2, *Salvage* +2, +100 Foodstuffs
+  - He goes red right up to where his eyebrows were. No one's ever told him that. You've known him for three years, and you'd simply assumed that he knew. "It's just," says Tick. "It's only *listening*, really." He goes and gets his wages. It's mushrooms. It's a *lot* of mushrooms.
+- **"You could stay. They need you. It's safe."** Attitude check: Tick returns, Loyalty +2, +100 Foodstuffs; otherwise *Mercy* +2, Morale −1, +100 Foodstuffs
+  - Works: He thinks it over. He really does. He looks at the old man, and the stove. "They need somebody who can *fix* things," says Tick. "You need someone who'll tell you when they're broken." He gets his bag. He gets his wages, too. They're mushrooms.
+  - Fails: "Yeah," says Tick slowly. "Yeah. You know what? Yeah." He gives you his best wrench. It's got his name on it. He gives you all of his wages, and they're mushrooms. He runs beside the car for a bit, just as he always did, telling you about the oil.
 
 **4.4 What Wren did** · road
 Whoever you've got is round the fire, and so's the old gardener, who has come along as far as the ridge. No one's bleeding, for once. "What I don't get," says somebody, turning a cup round, "is how he always *finds* us. It's like he can smell the car." It's a joke. Everyone's smiling. You look at the Widow, and there's that place under the wheel arch. You could laugh. You've done it before, and it's quite easy.
@@ -438,13 +447,13 @@ He's got the whole road behind you, forty across. And then he pulls out, alone, 
 
 **5.3 The Hedge** · Green Gate
 It's a wall, and it's *alive*. It's twice as tall as you are, and there are birds in it. Nobody says a thing. One of you is holding a leaf, very carefully, by the edges. "How many are you?" says the hedge. It's a woman's voice, deep and slow. "And what did you do on the way here?" A pause. "Take your time," she says. "I know the answer to the first one."
-- **"I left people. I'll tell you where."** *Mercy* +1, Composure +1
-  - You tell her about the man with no shoes. You tell her about the eleven, and the ones on the road. It gets dark while you're doing it. "Thank you," says the hedge. "Everyone tells me who they *saved*." Something slides back, on the other side. It's a bolt.
-- **"I got us here. What more do you want?"** Wit check: Morale +1; otherwise *Fear* +1
-  - Works: There's a sort of snort. "Well, that's honest," says the hedge. "The last one *wept* on me." A hand comes out through the leaves, brown and square, holding a cup of water. It's a full one. She isn't watching what you do with it, and she's watching what you do with it.
-  - Fails: "I want to know what you'll do," she says, "when *we* run out." You haven't got an answer. You can hear her write that down.
-- **"There's someone here who's looking for his sister."** Attitude +1, Morale +2, *Mercy* +1
-  - The leaves stop moving. "What's his name?" says the hedge, in quite another voice. If he's there, he says it himself. If he isn't, then you say it for him: *Boone.* "He was four," says the hedge. "He used to count everything. He used to count his *words*." The bolt goes back so hard that it breaks.
+- **"I left people. I'll tell you where."** *Mercy* +1, Composure +1, +150 Foodstuffs
+  - You tell her about the man with no shoes. You tell her about the eleven, and the ones on the road. It gets dark while you're doing it. "Thank you," says the hedge. "Everyone tells me who they *saved*." Something slides back, on the other side. It's a bolt. Then things start to come over the top. They're apples. You'd forgotten about apples.
+- **"I got us here. What more do you want?"** Wit check: Morale +1, +150 Foodstuffs; otherwise *Fear* +1, +150 Foodstuffs
+  - Works: There's a sort of snort. "Well, that's honest," says the hedge. "The last one *wept* on me." A hand comes out through the leaves, brown and square, holding a cup of water. It's a full one. She isn't watching what you do with it, and she's watching what you do with it. After the cup come the apples, by the basket.
+  - Fails: "I want to know what you'll do," she says, "when *we* run out." You haven't got an answer. You can hear her write that down. Then she throws you an apple, hard. Then she goes on throwing them.
+- **"There's someone here who's looking for his sister."** Attitude +1, Morale +2, *Mercy* +1, +150 Foodstuffs
+  - The leaves stop moving. "What's his name?" says the hedge, in quite another voice. If he's there, he says it himself. If he isn't, then you say it for him: *Boone.* "He was four," says the hedge. "He used to count everything. He used to count his *words*." The bolt goes back so hard that it breaks. Baskets come out through the gap, one after another. They're full of apples, and she's crying into them.
 
 **5.4 Who gets in** · Green Gate
 There's a river. You can hear it from here. Her name's Alder, and she's got a spade and Boone's eyes. "There's room," she says. "There isn't room for everybody. There never is. We've had this conversation for forty years, and nobody's ever liked it." She holds the gate open just as wide as her own two shoulders. "You had the map," says Alder. "So I'll ask *you*. Who gets in?"
@@ -469,6 +478,22 @@ You sleep under the tree. All of you, in a heap, like dogs. In the morning you w
 
 **5.4e The full tank** · road
 They let you stay. It's very green. In the evenings they all sit out by the river, and somebody plays something, and you sit in the Widow with the door open. You found a drum of fuel in a shed there. She's full to the brim, and she's never been full before. You check it every night. You could go anywhere. You turn the key, just to hear the third cylinder, and then you turn it off. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**5.9a Thank the engine** · road
+He used to thank her. Every night, with both hands on the hood: *thank you, that was very good.* You bury him deep, with the small wrench. Then you sit in the Widow, and she won't start. You try everything you know. You try it all again. In the end you get out, and you put both your hands on the hood. "He was good at it," you say. "I never told him." She starts on the first turn. **Ends the story.**
+
+**5.9b The list** · road
+She had a prayer for it and a swear word, and she'd say both of them in one breath. You don't know the prayer. So you take off your hat, and you say the other one, quite quietly. There's a list in her bag. It's everybody she ever buried, with the dates. There's one line left at the bottom. You sharpen the pencil. You were never good at letters. It takes you until dark, and nobody says hurry. **Ends the story.**
+
+**5.9c Four words** · road
+Boone counted his words. Some days he used four. You try to think what the last four were, and you can't, and then you can. *Go on. I'm coming.* You cut his name into a post by the road, and under it an arrow, for anybody who's looking for him. It points north. You leave a full can beside it. That's a stupid thing to do with fuel. It's a hundred miles before you stop looking in the mirror. **Ends the story.**
+
+**5.9d Long road** · road
+They find your half of the map in your boot, and a page with it that's nearly all crossed out. What's left says *It was me he wanted.* They hand it round. Nobody talks for a mile. "She could've gone alone," somebody says at last. "She didn't." So they fill up the Widow, and they go the way that you were going. At every crossroads, whoever's driving says "Long road" to the empty seat. Then they all say the answer. **Ends the story.**
 
 ## Minigames
 

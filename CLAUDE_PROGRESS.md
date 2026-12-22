@@ -844,6 +844,68 @@ It prints a folder. Then `work/test-campaign.ps1` with that pack and `-Phases st
 
 `docs/stories/jay-and-silent-bob.md` (5 chapters, 35 scenes, 96 choices, 5 endings) and `docs/stories/harold-and-kumar.md` (5, 33, 87, 5) were written in a session of their own and merged from `worktree-film-story-scripts`. That makes ten scripts. `story-import-test` and `story-import-browser` pass with all ten; the browser test now also takes `STUDIO_TEST_PORT`. Neither story has been played in the Studio page or in the game yet.
 
+## Session 16: the first imported story in the game (Claude, 2026-12-22)
+
+Fear and Loathing, read from its script into a campaign, was played in the isolated lab from Los Angeles to Home. Details and evidence are in `docs/FINDINGS.md` ("Story scripts", "The lab's loop", "The road under a story", "Scenery").
+
+**What was seen in the game**
+
+| What | Result |
+|---|---|
+| Scenes | 30 of 37 (the rest are on other branches), in order, in the right town, one a morning. Ending 5.4c "The honest one" |
+| Choices | Money, items and remembered facts after every choice as the script says (`work/choices-verify.mjs`, exit 0 over the whole trace) |
+| Own items | The Mystery case is given in 1.1 and handed over in 5.3. The Portrait is bought in 4.2a |
+| Closed choices | Greyed out where the story says so |
+| Arrival | Home on day 73, and the profile records the campaign as finished |
+
+**How it was put together:** days 1 to 45 are from one run, days 46 to 73 from a second run that went on from its save. The first run itself was lost on day 56 to dysentery. No single run has gone from start to end.
+
+**Fixed**
+
+- Small parties started with $100 too much. Empty places in the party no longer bring the goods of their class (9552151).
+- The Studio's note on food counts what a story really has, and four stories hand out food where theirs could not be paid for (7ca86e5, 650ff28).
+- Lab probe: it forced its way out of towns while the game held a pause, and a later page then took no choice. Not a fault of the game or a story (926a77d).
+- Lab probe: a starved party counted as "reached Home" (926a77d).
+- Lab probe: pages without scenery after a town shop. It now waits until the shop is really open. It also gives medicine at health 3 instead of 2.
+
+**Not done, found on the way**
+
+- A story does not notice when a companion dies. Gonzo was dead for the last nine scenes and still spoke in them.
+- No story gives medicine, and dysentery came in every long run.
+- A story item can be left behind when the wagon is full.
+- The other branches and endings of Fear and Loathing, and the other nine stories, have not run in the game.
+- Why the game sometimes needs more than 60 seconds to leave a town.
+
+**Lab notes for the next story:** `work/story-lab.mjs docs/stories/x.md --picks=… --buy=… --restock=…` builds a trial folder. Use `-Seconds 1500` for 70 days. Buy Medicine, keep `keep:` low, and look for "left behind", "forced", "not drawn" and "the journey was lost" in the log.
+
+## Session 17: Vegas Vacation in the game (Claude, 2026-12-22)
+
+The second imported story, and the first to reach Home in one unbroken run. The numbers are in `docs/FINDINGS.md` ("Story scripts" and the lines on dysentery).
+
+- **Seen in the game:** 28 scenes to the ending "Dinner", then 11 scenes from a save of day 43 to "The ice fact". Money, remembered facts and who is away were right after every choice. Text and choices fit on the four pages looked at.
+- **A third run** from the same save, with the third choices in 4.3 and 4.4, brought everybody back by name as well. It ended on day 61 in scene 5.2, not at Home: it was told to pay $1000 there and the party had $850, so the game kept the choice closed. That was a mistake in the plan of the run, which left out what the shops cost. The ending "The long way round" has not been seen.
+- **Illness is the weak spot.** Hygiene falls to 0 by day 53, dysentery follows, and somebody died in both runs.
+- **Two faults in the lab probe, not fixed:** `picks=` loses a scene title with a colon in it ("Meanwhile: dinner for two" took choice 1 instead of 3, the only failure the runner reported), and it looks after traveler 1 nearly always.
+- **Not run:** the endings "Four cars" and "Quiet car", and the story with the medicine and clothes that are being added.
+
+## Session 18: stories that notice a death (Claude, 2026-12-22)
+
+**Built.** A traveler of a fixed party can have a scene for when they have died (`party[i].death`), and choices can ask whether somebody is alive, dead or with the party. In the Story map: "If a traveler dies" in the panel of the story, a tag on the card, and a "dies" button in the play-through. In scripts: the Setup row "If someone dies" and conditions like "(needs Gonzo alive)". 25 new scenes in nine scripts, and medicine in all ten. Fear and Loathing and Salt and Silver start with 18 tools instead of 21 to make room.
+
+**Changed files:** public/scene-rules.mjs, public/choice-panel.js, public/story-board.js, public/story-play.js, scene-effects.mjs, campaign-story.mjs, journeys.mjs, story-import.mjs, docs/stories, work/deaths-demo.json, and the tests scene-effects-test, story-import-test and story-import-browser.
+
+**Passed:** scene-effects-test, story-import-test, campaign-server-test, journey-server-test, combined-server-test, own-items-test, story-import-browser, story-board-browser, campaign-story-browser.
+
+**Seen in the game (isolated lab):** Gonzo's scene, from a save after his death (to Home) and from a save of the evening before it (cut off by the time limit after the next town). Then `work/deaths-demo.json` with `work/deaths-lab.mjs`: Ellen away, Rusty dead, Clark and Ellen dead. All three reached Home and every choice matches the saves.
+
+**The lab found a fault that no offline test could:** `IsCharacterAlive` says no about somebody who is away, so a death scene came when somebody had only left. That would have ended Vegas Vacation, Blow, Salt and Silver and The Last Full Tank too early. Fixed, and the offline test now fails with the old way of asking.
+
+**Also:** more clothes, because dirt brings the dysentery that kills people (found by the Vegas Vacation session). Four stories had none. Salt and Silver starts with 15 tools instead of 21 to make room for medicine and clothes. Two faults of the test player are fixed (`work/campaign-sim.lua`): picks for scenes with a colon in the title, and it now treats the weakest traveler first instead of the first one.
+
+**Not done:** none of the ten stories has been played with the new medicine and clothes, so whether fewer people die is not known. Of the 25 death scenes only Gonzo's has been on screen.
+
+**Next:** the minigames (gameplan step 4).
+
 ## Codex handoff – silent offscreen replay
 
 Claude, use **work/replay.ps1** for the original Oregon Trail scenario when verifying player-visible behavior. Run it from a configured worktree containing these changes. If your checkout lacks the scripts, fetch origin and use the codex/relationships worktree for testing. Reserve the target lab first. The Codex worktree has a separate work/replay-lab with its own profile and probe. If unavailable, the launcher falls back to work/native-lab. Do not change the other worktree's active branch.

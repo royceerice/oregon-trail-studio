@@ -2,22 +2,24 @@
 
 One full script for each of the ten stories in the [game plan](../GAMEPLAN.md#the-ten-stories). A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
 
+Played in the game so far (isolated lab): Fear and Loathing, one way through it with 30 of the 37 scenes it had then. Of the scenes for a death, which came later, Gonzo's has run too. The other nine have only been read into the Studio and checked there.
+
 ## The ten, in suggested build order
 
 | # | Story | Chapters | Scenes | Choices | Why here |
 |---|---|---|---|---|---|
-| 1 | [Fear and Loathing](fear-and-loathing.md) | 5 | 37 | 99 | The test story. Two people, one car, one desert |
-| 2 | [Vegas Vacation](vegas-vacation.md) | 5 | 33 | 83 | Reuses Las Vegas and the desert, adds the casino games |
-| 3 | [Beavis and Butt-Head](beavis-and-butt-head.md) | 5 | 35 | 87 | Reuses Las Vegas, the dam and the slot machine |
-| 4 | [Salt and Silver](salt-and-silver.md) (Supernatural style) | 6 | 39 | 98 | Separate cases, so it can grow one town at a time. First use of hunting |
-| 5 | [The Last Full Tank](the-last-full-tank.md) (Mad Max style) | 5 | 31 | 83 | Needs fuel as an item, and chases |
-| 6 | [EuroTrip](eurotrip.md) | 6 | 41 | 111 | Simple rules, but the most new pictures: seven cities |
+| 1 | [Fear and Loathing](fear-and-loathing.md) | 5 | 39 | 99 | The test story. Two people, one car, one desert |
+| 2 | [Vegas Vacation](vegas-vacation.md) | 5 | 37 | 83 | Reuses Las Vegas and the desert, adds the casino games |
+| 3 | [Beavis and Butt-Head](beavis-and-butt-head.md) | 5 | 37 | 87 | Reuses Las Vegas, the dam and the slot machine |
+| 4 | [Salt and Silver](salt-and-silver.md) (Supernatural style) | 6 | 41 | 98 | Separate cases, so it can grow one town at a time. First use of hunting |
+| 5 | [The Last Full Tank](the-last-full-tank.md) (Mad Max style) | 5 | 35 | 83 | Needs fuel as an item, and chases |
+| 6 | [EuroTrip](eurotrip.md) | 6 | 45 | 111 | Simple rules, but the most new pictures: seven cities |
 | 7 | [The Long Way North](the-long-way-north.md) (Road 96 style) | 5 | 42 | 119 | Best once scenes can come in a random order |
-| 8 | [Blow](blow.md) | 6 | 37 | 98 | The longest road, and based on real people. It needs the most care |
-| 9 | [Jay and Silent Bob](jay-and-silent-bob.md) | 5 | 35 | 96 | Added later. Simple rules, one desert and one ape, so it could move up |
-| 10 | [Harold & Kumar](harold-and-kumar.md) | 5 | 33 | 87 | Added later. Takes one night, so it is best once scenes can follow each other within a day |
+| 8 | [Blow](blow.md) | 6 | 40 | 98 | The longest road, and based on real people. It needs the most care |
+| 9 | [Jay and Silent Bob](jay-and-silent-bob.md) | 5 | 37 | 96 | Added later. Simple rules, one desert and one ape, so it could move up |
+| 10 | [Harold & Kumar](harold-and-kumar.md) | 5 | 35 | 87 | Added later. Takes one night, so it is best once scenes can follow each other within a day |
 
-Scenes include the endings: five in every story. Together that is 363 scenes, 961 choices and about 77,000 words of game text. One play of a story shows 24 to 32 scenes at most, so nobody sees all of it the first time.
+Scenes include the endings, five in every story, and the scenes for when a traveler dies. Together that is 388 scenes, 961 choices and about 77,000 words of game text. One play of a story shows 24 to 32 scenes at most, so nobody sees all of it the first time.
 
 The three "style" stories are original, with their own names and worlds.
 
@@ -50,6 +52,8 @@ It has a number, a title, the town where it waits, the text, and up to four choi
 | [Fuel can] | An item of the story’s own. The table at the end of the script gives its price, what it does and which item of the game it looks like |
 | `slots` | A minigame. Until it exists, the choice works as written, with luck or a check |
 | Morale +1 | For everyone, unless it says leader or someone (a random traveler) |
+| Setup: If someone dies | The scene that comes the next morning when that traveler has died, such as "Gonzo → 5.9a". It has to say `road`. No choice leads to it |
+| (needs Gonzo alive), If Gonzo dead | Asks how a traveler is: alive, dead, or here (alive and not away) |
 | Ellen leaves | That person is out of the party until "Ellen returns". Anyone in the party except the leader. "Someone leaves" is a random traveler |
 
 A choice that leads straight to an ending has no result page. The ending is the result.
@@ -68,6 +72,9 @@ These come from how the Studio and the game work today. Keep to them when you ch
 8. **Setbacks, not game overs.** A bad choice costs something and the story goes on.
 9. **Short pages.** A page (town, title and text) is at most 480 letters, a result page 480, and a button 64. The game's own longest pages are that long.
 10. **The text cannot know what the player did earlier,** unless the choice tests for it with "If" or "needs". So a scene everybody reaches must not mention something that only some players saw.
+11. **Feed them.** Everybody eats 4 pounds a day, and a day is 18 miles, so two people need about 600 pounds on the way. Either the party can pay for that (flour is $16 for 100 pounds, and a scene that takes the money away takes the food too), or the scenes hand it out, like *+150 Foodstuffs*. Then put it in a place that every player comes through, and in every choice there. The import works out the worst way through and says "Not enough food for the road" if somebody would go hungry. It does not look at room. The wagon has 36 places, and 100 pounds of Foodstuffs take 4 of them, as many as 200 of Meat. Some 15 to 25 places break in 70 days, so give every party 12 to 24 Toolbox at the start: more for a long journey, fewer where the wagon starts nearly full. Hardtack takes the least room, because it fits into any single place. One piece mends one place.
+12. **Keep them clean, and give them medicine.** A dirty traveler gets dysentery, and that is what people die of. In both stories played in the lab so far, somebody did. Hygiene starts at 6 and is used up after some 50 days. One of Clothes gives 3 back, so give every party 2 or 3 for each person at the start. Ten share one stack. Medicine (3 pieces to a stack) gives a weak traveler health back. Each stack takes 2 places, so do not add more than the food can spare.
+13. **Somebody can die on any day.** Give every traveler a scene for it, in the Setup row "If someone dies". The rest of the story talks to them as if they were there, so the easiest way is to let that scene end the story. It plays the same morning the game says who has died, wherever the party is. So it must not say where they are, what it was, or anything that only some players saw.
 
 ## What the stories need from the Studio
 
@@ -121,6 +128,10 @@ On 2026-12-21 the first eight scripts were each turned into a campaign project b
 On 2026-12-22 the same eight went through the Studio's own import. They pass every check the Studio makes before staging, and a test (`work/story-import-test.mjs`) repeats this for every script in this folder. One of them, Vegas Vacation, was also imported, played to an ending, saved, staged and built through the Studio's page in a browser.
 
 Jay and Silent Bob and Harold & Kumar were written later that day, straight for the import. Both pass the same checks. In 20,000 random plays of each, nobody got stuck, every choice came up with both of its results, and all five endings were found by chance. Neither has been opened in the Studio's page yet.
+
+On 2026-12-22 food and tools were added to five scripts that ran out of food: Beavis and Butt-Head, EuroTrip, Jay and Silent Bob, The Last Full Tank and The Long Way North. Before that, 59 to 100 of every 100 random plays ran out. The tools are there because food alone was not enough: the wagon wears out, and late in the journey the food had no room. Now somebody goes hungry in fewer than 1 of 100 plays (1,000 of each), and then for four days at most. This was counted day by day outside the game, with a player who mends every place as soon as it breaks. In EuroTrip the player also buys flour in the towns while there is money. In the other four the player buys nothing.
+
+The other five scripts then got tools as well. With a player who buys flour but never tools, 81 to 99 of every 100 plays went hungry in them, because the food had no room. Now it is fewer than 1 in 100 in Blow, Harold & Kumar and Vegas Vacation (800 plays of each). In Salt and Silver it is 18 in 100, but nearly always half a meal on one day, when Wyatt comes back on the road. In Fear and Loathing tools alone left 23 in 100, because there the bills take the money. So its scenes hand out food from chapter 3 on, and now it is fewer than 1 in 100 as well (800 plays).
 
 Each script was also read through once for scenes that mention something the player may not have done. Some will have been missed.
 

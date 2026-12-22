@@ -5,6 +5,7 @@
 //     links: [[scene id, label]] for the other outcome's "leads to"; snapshot() before a change that
 //     undo should cover; refresh() after a value changed; redraw() when the controls themselves change.
 //   choicePanel.facts(host, {p, uid, snapshot, refresh, redraw}) lists what the story remembers.
+//   choicePanel.deaths(host, {p, snapshot, redraw}) sets which scene comes when a traveler has died.
 const choicePanel=(()=>{
 const css=document.createElement('style');css.textContent=`
 .cp{margin-top:6px;border-top:1px solid #322b22;padding-top:4px}
@@ -39,6 +40,7 @@ const pairs=o=>Object.entries(o);
 
 function panel(host,x){
  const R=window.sceneRules,{p,s,o,k,snapshot,refresh,redraw}=x,facts=()=>p.facts||[],own=()=>R.storyItems(p);
+ const party=()=>R.partyOf(p),kinds=pairs(R.NEED_KINDS).filter(([k])=>k!=='person'||party().length); // only a fixed party has names
  const itemList=id=>[...(R.itemName(id,own())?[]:[[id,'Choose an item…']]),...own().map(i=>[i.id,(i.name||'(no name)')+' · this story']),...pairs(R.ITEMS)];
  const id=s.id+'#'+k,box=el(host,'details',null,'cp'),head=el(box,'summary');
  box.open=open.has(id);head.onclick=()=>box.open?open.delete(id):open.add(id); // before the click opens or closes it
@@ -88,6 +90,12 @@ function panel(host,x){
   if(list.length<R.LIMITS.effects)select(el(host,'div',null,'cp-row'),'',[['','＋ Add an effect…'],...pairs(R.EFFECT_KINDS)],shape(v=>{if(v){list.push(R.newEffect(v,facts()));store(list)}}),'Add an effect');
  }
  function need(row,n){
+  if(n.kind==='person'){
+   const list=party().map((m,i)=>[i+1,R.personName(i+1,party())]);
+   select(row,n.person,[...(list.some(([i])=>i===n.person)?[]:[[n.person,'Choose who…']]),...list],edit(v=>{n.person=+v}),'Traveler');
+   select(row,n.state,pairs(R.PERSON_STATE),edit(v=>{n.state=v}),'How they are');
+   return;
+  }
   if(n.kind==='item')select(row,n.item,itemList(n.item),edit(v=>{n.item=v}),'Item');
   if(n.kind==='stat')select(row,n.stat,pairs(R.STATS),edit(v=>{n.stat=v}),'Stat');
   if(n.kind==='fact')factPick(row,n);
@@ -113,7 +121,7 @@ function panel(host,x){
  }),'How it turns out');
  if(c?.kind==='luck'){number(row,c.percent,1,99,edit(v=>{c.percent=v}),'Chance in percent');el(row,'span','% of the time')}
  if(c?.kind==='skill'){select(row,c.stat,R.SKILLS.map(x=>[x,R.STATS[x]]),edit(v=>{c.stat=v}),'Skill');select(row,c.difficulty,pairs(R.DIFFICULTY),edit(v=>{c.difficulty=v}),'Difficulty');el(row,'span','tried by');select(row,c.who,pairs(R.TESTED),edit(v=>{c.who=v}),'Who tries')}
- if(c?.kind==='if'){select(row,c.need.kind,pairs(R.NEED_KINDS),shape(v=>{c.need=R.newNeed(v,facts())}),'Depends on');need(row,c.need)}
+ if(c?.kind==='if'){select(row,c.need.kind,kinds,shape(v=>{c.need=R.newNeed(v,facts())}),'Depends on');need(row,c.need)}
  if(c){
   const other=el(box,'div',null,'cp-else');
   el(other,'h6',c.kind==='if'?'Otherwise':'When it does not work');
@@ -127,12 +135,12 @@ function panel(host,x){
  const needs=o.needs||[];
  needs.forEach((n,i)=>{
   const r=el(box,'div',null,'cp-row');
-  select(r,n.kind,pairs(R.NEED_KINDS),shape(v=>{needs[i]=R.newNeed(v,facts())}),'Requirement');need(r,n);
+  select(r,n.kind,kinds,shape(v=>{needs[i]=R.newNeed(v,facts())}),'Requirement');need(r,n);
   remove(r,shape(()=>{needs.splice(i,1);if(!needs.length)delete o.needs}));
  });
- if(needs.length<R.LIMITS.needs)select(el(box,'div',null,'cp-row'),'',[['','＋ Add a requirement…'],...pairs(R.NEED_KINDS)],shape(v=>{if(v)(o.needs??=[]).push(R.newNeed(v,facts()))}),'Add a requirement');
+ if(needs.length<R.LIMITS.needs)select(el(box,'div',null,'cp-row'),'',[['','＋ Add a requirement…'],...kinds],shape(v=>{if(v)(o.needs??=[]).push(R.newNeed(v,facts()))}),'Add a requirement');
  const paid=R.costs(o);
- if(paid.length)el(box,'p','Because of what it can cost, it also needs '+paid.map(n=>R.needText(n,facts(),own())).join(' and ')+'.','cp-note');
+ if(paid.length)el(box,'p','Because of what it can cost, it also needs '+paid.map(n=>R.needText(n,facts(),own(),party())).join(' and ')+'.','cp-note');
  if(R.gates(o).length){
   const l=el(el(box,'div',null,'cp-row'),'label'),b=el(l,'input');b.type='checkbox';b.checked=!!o.hide;l.append('Hide it from players who cannot choose it (otherwise it is greyed out)');
   b.onchange=edit(()=>{if(b.checked)o.hide=true;else delete o.hide});
@@ -155,5 +163,16 @@ function facts(host,{p,uid,snapshot,refresh,redraw}){
  const b=el(host,'button','＋ Something to remember');b.type='button';
  b.onclick=()=>{snapshot();(p.facts??=[]).push({id:uid(),name:'Fact '+(list.length+1)});redraw()};
 }
-return Object.assign(panel,{facts,show:(s,k)=>open.add(s.id+'#'+k)});
+// Which scene comes next when a traveler has died. Without one the story goes on as written.
+function deaths(host,{p,snapshot,redraw}){
+ const R=window.sceneRules,party=R.partyOf(p);if(party.length<2)return;
+ el(host,'h5','If a traveler dies');
+ el(host,'p','Travelers can die of illness, hunger or accidents. The scene you choose here then comes on the next morning, once, instead of the one that was due. Without one the story goes on as if they were still there.');
+ party.forEach((m,i)=>{
+  const row=el(host,'div',null,'cp-row');el(row,'span','If '+R.personName(i+1,party)+' dies');
+  const lost=m.death&&!p.scenes.some(s=>s.id===m.death);
+  select(row,m.death||'',[['','the story goes on as written'],...(lost?[[m.death,'Choose a scene…']]:[]),...p.scenes.map(s=>[s.id,(s.number?s.number+' ':'')+(s.title||'Untitled scene')])],v=>{snapshot();if(v)m.death=v;else delete m.death;redraw()},'If '+R.personName(i+1,party)+' dies');
+ });
+}
+return Object.assign(panel,{facts,deaths,show:(s,k)=>open.add(s.id+'#'+k)});
 })();

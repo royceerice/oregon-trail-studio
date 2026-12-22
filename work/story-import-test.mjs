@@ -82,6 +82,7 @@ try {
     assert.deepEqual(notes.filter(n => n.level === 'warning').map(n => n.title), [], file + ' warnings');
     assert.deepEqual(p.campaign.script, {file, notes});
     const food = notes.find(n => /ood for the road$/.test(n.title)); assert(food, file + ' says how much food the journey takes');
+    assert.equal(food.title, 'Food for the road', file + ': ' + food.text);
     console.log(file + ': ' + food.text.replace(/^At the normal pace this journey takes about/, 'food:'));
 
     // Played with random choices: always to an ending, and never stuck. An ending that chance does not find
@@ -108,10 +109,26 @@ try {
       return s.id;
     };
     for (let n = 0; n < PLAYS; n++) play();
+    // Somebody dies on any morning of any play: their scene comes next, and it ends the story. A traveler who is
+    // away cannot die, and the solo story has nobody to go on.
+    const mourning = R.afterDeath(p), party = p.campaign.party;
+    assert.deepEqual(mourning.map(x => x.person), party.length > 1 ? party.map((_, i) => i + 1) : [], file + ': a scene for everybody who can die');
+    for (const {person, to} of mourning) {
+      const s = byId.get(to); assert.equal(s.options.length, 0, file + ' ' + s.number + ' ends the story'); assert.equal(s.stop, '');
+      let died = 0;
+      for (let n = 0; n < 60; n++) {
+        play(); const [steps] = kept, cut = Math.floor(rand() * steps.length), before = R.playStory(p, steps.slice(0, cut), R.playStart(p, game));
+        const after = R.playStory(p, [...steps.slice(0, cut), {death: person}], R.playStart(p, game)), there = party.map((_, i) => i).filter(i => !before.world.left.includes(i));
+        if (there.length > 1 && there.includes(person - 1)) { assert.equal(after.scene, s); assert.deepEqual(after.world.dead, [person - 1]); died++; }
+        else assert.equal(after.scene, before.scene);
+      }
+      assert(died > 5, file + ': ' + party[person - 1].name + ' can die on many mornings'); seen.add(to);
+    }
+    play();
     // The play-through replays its steps from the start and must come to the same place.
     const again = R.playStory(p, kept[0], R.playStart(p, game));
     assert.equal(again.scene, kept[1]); assert.deepEqual(again.world, kept[2]);
-    const endings = p.scenes.filter(s => !s.options.length), rare = endings.filter(s => !ends.has(s.id));
+    const endings = p.scenes.filter(s => !s.options.length && !mourning.some(x => x.to === s.id)), rare = endings.filter(s => !ends.has(s.id));
     for (const e of rare) {
       const needs = p.scenes.flatMap(s => s.options.filter(o => o.to === e.id).flatMap(o => [...(o.needs || []), ...(o.chance?.kind === 'if' ? [o.chance.need] : [])])).filter(n => n.kind === 'fact');
       let n = 0; while (n < PLAYS && play({id: e.id, needs}) !== e.id) n++;
@@ -119,7 +136,7 @@ try {
     assert.deepEqual(p.scenes.slice(1).filter(s => !seen.has(s.id)).map(s => s.number), [], file + ': scenes never reached');
     assert.equal(ends.size, endings.length);
     assert.equal(moved.size, new Set(p.scenes.flatMap(s => s.options.flatMap(moves)).map(e => e.kind + e.person)).size, file + ': everybody named has left and come back in the plays');
-    console.log(`${file}: ${count.join(' / ')} chapters, scenes, choices · ${moving} times somebody named leaves or comes back · ${PLAYS} plays, up to ${most} scenes, all ${ends.size} endings${rare.length ? ' (' + rare.map(s => s.title).join(', ') + ' only when aimed at)' : ''}`);
+    console.log(`${file}: ${count.join(' / ')} chapters, scenes, choices · ${moving} times somebody named leaves or comes back · ${PLAYS} plays, up to ${most} scenes, all ${ends.size} endings, ${mourning.length} for a death${rare.length ? ' (' + rare.map(s => s.title).join(', ') + ' only when aimed at)' : ''}`);
   }
 
   if ('broken'.includes(only)) {
@@ -158,6 +175,13 @@ try {
     fails('Gonzo: Banker, Hedonist, Pugnacious', 'Gonzo: Lawyer, Hedonist, Pugnacious', /^Setup, Party .*Gonzo: “Lawyer” is not a class/),
     fails('Gonzo: Banker, Hedonist, Pugnacious', 'Gonzo: Banker, Hedonist', /^Setup, Party .*a class and two traits/),
     fails('| **When** | March 1971 |', '| **When** | A long time ago |', /^Setup, When .*write a year/),
+    fails('Gonzo → 5.9a, Duke → 5.9b', 'Gonzo → 5.9c, Duke → 5.9b', /^Setup, If someone dies \(line \d+\): there is no scene 5\.9c/),
+    fails('Gonzo → 5.9a, Duke → 5.9b', 'Gonso → 5.9a, Duke → 5.9b', /^Setup, If someone dies .*“Gonso → 5\.9a” names somebody who is not in the party\. Did you mean Gonzo\?/),
+    fails('Gonzo → 5.9a, Duke → 5.9b', 'Gonzo → 5.4, Duke → 5.9b', /^Setup, If someone dies .*scene 5\.4 waits for Last Motel/),
+    fails('Gonzo → 5.9a, Duke → 5.9b', 'Gonzo → 5.9a, Gonzo → 5.9b', /^Setup, If someone dies .*Gonzo is there twice/),
+    fails('Gonzo → 5.9a, Duke → 5.9b', 'Gonzo 5.9a', /^Setup, If someone dies .*I cannot read “Gonzo 5\.9a”/),
+    fails('Gonzo → 5.9a, Duke → 5.9b', 'Gonzo → 5.9a', /^Scene 5\.9b “The client”: no choice leads here/),
+    fails('If *Fast car* at least 1: *Haze* +1, Morale +1;', 'If Gonso alive: *Haze* +1, Morale +1;', /^Scene 1\.5 .*“Gonso alive” names somebody who is not in the party\. Did you mean Gonzo\?/),
     fails('| **Goal text** | Get the story. Get home. |\n', '', /^Setup: the row "Goal text" is missing/),
     fails('| Baker | Roadside Phone | 90 | GreatBasinNorth |', '| Baker | Roadside Phone | far | GreatBasinNort |', /^Route \(line \d+\): “far” is not a whole number/, /Did you mean GreatBasinNorth\?/),
     fails('| 2 | Las Vegas Strip | Desert Track | 90 | Desert |\n', '', /not reachable|cannot reach|dead end/),
@@ -173,15 +197,38 @@ try {
   assert.match(importStory(salt.replace('Wyatt leaves', 'Harlan leaves'), {cache}).problems[0], /^Scene 4\.4 .*“Harlan leaves” could be Cole Harlan or Wyatt Harlan/);
   assert.deepEqual(importStory(salt.replace('Wyatt leaves', 'Someone leaves'), {cache}).project.scenes.flatMap(s => s.options.flatMap(o => R.outcomes(o).flatMap(x => x.effects))).filter(e => e.kind === 'leave'), [{kind: 'leave'}, {kind: 'leave', person: 2}]);
 
+  // "Gonzo alive" and the like are conditions, for a check and for a choice; the row for deaths can be left out.
+  const asked = importStory(good.replace('If *Fast car* at least 1: *Haze* +1, Morale +1;', 'If Gonzo is dead: *Haze* +1, Morale +1;').replace('- **Pay the deposit and smile.** −$60', '- **Pay the deposit and smile.** (needs Duke here) −$60'), {cache});
+  assert(asked.ok, asked.problems?.join('\n'));
+  assert.deepEqual(asked.project.scenes.flatMap(s => s.options).flatMap(o => [...(o.needs || []), ...(o.chance?.kind === 'if' ? [o.chance.need] : [])]).filter(n => n.kind === 'person'), [{kind: 'person', person: 1, state: 'here'}, {kind: 'person', person: 2, state: 'dead'}]);
+  const quiet = importStory(good.replace(/\| \*\*If someone dies\*\*.+\n/, '').replace(/\n## If someone dies[\s\S]*?(?=\n## )/, ''), {cache});
+  assert(quiet.ok, quiet.problems?.join('\n'));
+  assert.deepEqual(quiet.notes.find(n => n.title === 'Nobody notices a death').list, ['Duke', 'Gonzo']);
+  assert.match(importStory(read('the-long-way-north.md').replace('| **Goal text** |', '| **If someone dies** | Runaway → 5.1 |\n| **Goal text** |'), {cache}).problems[0], /^Setup, If someone dies .*with one traveler the journey is over/);
+
   // Typed on an ordinary keyboard, with amounts, a woman, and Windows line ends: the same story.
   const plain = importStory(good, {cache, id: 'x'}).project;
   const typed = importStory('\uFEFF' + good.replace(/[−–]/g, '-').replaceAll('→', '->').replaceAll('\n', '\r\n')
-    .replace('| $300, Coffee, Water, Clothes |', '| $300, 7 Coffee, Water (in a barrel), 3 Clothes |').replace('Gonzo: Banker, Hedonist, Pugnacious', 'Gonzo: Banker, Hedonist, Pugnacious, woman'), {cache, id: 'x'});
+    .replace('| $300, Coffee, Water, 6 Clothes, 18 Toolbox', '| $300, 7 Coffee, Water (in a barrel), 3 Clothes, 18 Toolbox').replace('Gonzo: Banker, Hedonist, Pugnacious', 'Gonzo: Banker, Hedonist, Pugnacious, woman'), {cache, id: 'x'});
   assert(typed.ok, typed.problems.join('\n'));
   assert.deepEqual(typed.project.scenes.map(s => s.options), JSON.parse(JSON.stringify(plain.scenes.map(s => s.options)).replace(/[−–]/g, '-')));
-  assert.deepEqual(typed.project.campaign.supplies.map(s => [s.item, s.count]), [['ItemCoffee', 7], ['ItemWater', 25], ['ItemClothes', 3]]);
+  assert.deepEqual(typed.project.campaign.supplies.map(s => [s.item, s.count]), [['ItemCoffee', 7], ['ItemWater', 25], ['ItemClothes', 3], ['ItemToolbox', 18], ['ItemMedLarge', 3]]);
   assert.deepEqual(typed.project.campaign.party.map(m => m.gender), ['M', 'F']);
   assert.deepEqual(typed.notes.find(n => n.title === 'Check the portraits').list, ['Duke']);
+
+  // Food: scenes that hand it out count, but only on every way through, and only from the day they do.
+  const jay = read('jay-and-silent-bob.md'), road = text => importStory(text, {cache}).notes.find(n => /ood for the road$/.test(n.title));
+  const without = (from, to, expected) => {
+    assert(jay.includes(from), 'the test text is in the script: ' + from);
+    const n = road(jay.replaceAll(from, to)); assert.equal(n.title, 'Not enough food for the road', from + ': ' + n.text); assert.match(n.text, expected);
+  };
+  assert.match(road(jay).text, /start with 200\. The scenes hand out the rest, whichever way the story goes\.$/);
+  without(', +200 Fish', '', /With what the scenes hand out, about \d+0 pounds are still missing/);
+  without('*Marshal* +1, Morale +1, +200 Fish', '*Marshal* +1, Morale +1', /pounds are still missing/); // one choice of three
+  without(', 200 Foodstuffs (in the coat)', '', /start with none\. With what the scenes hand out/);
+  assert.equal(road(jay.replace(', 200 Foodstuffs (in the coat)', '').replaceAll('+100 Foodstuffs', '+300 Foodstuffs')).title, 'Not enough food for the road', 'food at the very end comes too late');
+  assert.match(road(good).text, /start with none\. With what the scenes hand out, about \d+0 pounds are still missing\. That costs about \$\d+ in the shops, and the journey starts with \$350\.$/);
+  assert.match(road(read('vegas-vacation.md')).text, /start with 100\. The rest costs about \$\d+ in the shops, and the journey starts with \$950\.$/); // no food from scenes
 
   // [New items] are items of the story: price and looks from the table, safe from accidents when no shop sells them.
   assert.deepEqual(plain.items.map(i => [i.id, i.name, i.price, i.looks, !!i.safe, i.kind, i.shops.length]), [['own-mystery-case', 'Mystery case', 9.99, 'ItemSafe', true, 'thing', 0], ['own-portrait', 'Portrait', 60, 'ItemGuidebook', false, 'thing', 0]]);
@@ -198,7 +245,7 @@ try {
   warns('| 5 | Last Motel | Home | 120 | PrairiesDry |', '| 5 | Last Motel | Home | 12 | PrairiesDry |', /too short/, /^5\.4 .*12 miles left/);
   warns('**5.4 The last page** · Last Motel', '**5.4 The last page** · Home', /last town never play/, /^5\.4 /);
   warns('It was my friend.', 'It was my friend. '.repeat(5).trim() + ' It was.', /Longer than/, /^5\.4 .*button/);
-  assert.equal(readScript(good).scenes.length, 37);
+  assert.equal(readScript(good).scenes.length, 39);
   console.log(samples.length + ' broken scripts refused, for example:\n  ' + [samples[0], samples[4], samples[13]].map(m => m[0]).join('\n  '));
   }
 } finally { fs.rmSync(root, {recursive: true, force: true}); }

@@ -11,10 +11,13 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | June 2004. Years after 2000 have only been simulated, so this one needs an early lab run |
 | **Party** | Scotty (leader): Guide, Kind, Paranoid. Cooper: Adventurer, Funny, Hedonist. Jenny: Musician, Heroic, Charming. Jamie: Banker, Neat, Brilliant |
 | **Vehicle** | Planes, trains, buses, thumbs. Until those exist: the sail wagon |
-| **Start with** | $600, Clothes, Guidebook, Guitar |
+| **Start with** | $600, 10 Clothes, Guidebook, Guitar, 12 Toolbox (Jamie packed it), 3 Medicine (with a label in Jamie's handwriting) |
+| **If someone dies** | Cooper → 6.9a, Jenny → 6.9b, Jamie → 6.9c, Scotty → 6.9d |
 | **Goal text** | Reach Rome before Mieke sails. |
 | **Final text** | Ohio. Same street, same house, different people. |
 | **What makes it different** | Every city has its own prices, and one of them makes you rich for a night |
+
+**Food.** Four people eat 16 pounds a day, for about 97 days. As far as Amsterdam they can pay for it. There a thief can take $300 (3.4), so from then on every way through the story hands out food: 100 pounds of cheese on the bridge (3.5), 200 of ham in the truck (4.1), 200 of hard bread in Bratislava (4.4), 200 of meatballs from Arno (5.2), 175 of flour in Rome (6.2) and 150 of eggs on the last bus (6.4). Keep the total when you change one of these scenes. The wagon wears out as it goes: some 20 to 30 of its 36 places break on the way, and what lay there has to go somewhere else. So the party starts with 12 pieces of a toolbox and gets 9 more in Bratislava (4.4). Each one mends one place. The bread is Hardtack, because that takes the least room.
 
 ## The heart of it
 
@@ -156,6 +159,12 @@ flowchart TD
   s6_5c(["Pen pals"])
   s6_5d(["Read in order"])
   s6_5e(["The end of the pier"])
+  subgraph D["If someone dies"]
+    s6_9a(["6.9a Hear me out"])
+    s6_9b(["6.9b Play it again"])
+    s6_9c(["6.9c Tomorrow, 8:04"])
+    s6_9d(["6.9d With no reasons"])
+  end
   s1_1 --> s1_2
   s1_2 --> s1_3
   s1_3 --> s1_4
@@ -384,24 +393,24 @@ It *is* free. It's a sandwich, and it comes with a talk. "Have you ever thought,
 
 **3.5 On the bridge** · Amsterdam
 Everybody's here. Jamie's standing very straight. Whatever happened in the last hour, he's added it up already, and he reads it to you from the back of the schedule. It isn't a long list. He has underlined the total twice. "We're a thousand kilometers from Rome," says Jamie, "and I'd like to go home now, please." He tries to do up the binder, and it won't shut. His hands aren't working.
-- **"It's my fault. It's all my fault. I dragged you here."** *Honest* +1, Loyalty +1
-  - "Yes," says Jamie. He's quite firm about it. Then he thinks. "But I've had *fun*," he says, in a voice of absolute horror. "Since London. I've been having *fun*. I haven't corrected anything since Tuesday."
-- **Tear a page out of the schedule. Make a paper boat.** Morale +2, *Postcards* +1
-  - It's Tuesday to Thursday. It floats. He watches it go under the bridge with his mouth open. After a bit he takes out Friday, and he folds it himself, very neatly, with a proper keel.
-- **Sell the snorkel.** +$15, Stamina −1
-  - It takes Cooper two hours, and he gets fifteen dollars. It's the finest piece of selling you've ever seen. "I told her that the canals are *full* of stuff," he says. That's four dollars each, nearly. You buy chips.
+- **"It's my fault. It's all my fault. I dragged you here."** *Honest* +1, Loyalty +1, +100 Foodstuffs
+  - "Yes," says Jamie. He's quite firm about it. Then he thinks. "But I've had *fun*," he says, in a voice of absolute horror. "Since London. I've been having *fun*. I haven't corrected anything since Tuesday." The man on the cheese stall has heard all of it. He gives you a cheese each. They're *whole* ones.
+- **Tear a page out of the schedule. Make a paper boat.** Morale +2, *Postcards* +1, +100 Foodstuffs
+  - It's Tuesday to Thursday. It floats. He watches it go under the bridge with his mouth open. After a bit he takes out Friday, and he folds it himself, very neatly, with a proper keel. A barge comes by, loaded with cheese. The man on it fishes out Friday, salutes, and pays for it. It comes to one whole cheese each.
+- **Sell the snorkel.** +$15, Stamina −1, +100 Foodstuffs
+  - It takes Cooper two hours, and he gets fifteen dollars. It's the finest piece of selling you've ever seen. "I told her that the canals are *full* of stuff," he says. She keeps a cheese shop, and she was so moved that she threw in four whole cheeses. That's four dollars each, nearly, and a cheese. You buy chips.
 
 ## Chapter 4: The Wrong Truck
 
 **4.1 The road out** · road
 Four thumbs, and a sign that Jenny's painted: BERLIN, with a little flower. It rains on the flower. A truck stops. The driver's got a mustache like a broom, and he's got a photo of eleven grandchildren. You point to the sign. He looks at it for a while. "Ah!" he says. "*Br... Bra...*" He nods. He nods very hard. It's *nearly* the right noise. Jamie opens his mouth, and he shuts it. He's trying to be more fun.
-- **"Close enough!" Get in.** *Late* +1, Stamina +1
-  - It's warm in there, and it smells of onions. He teaches you eleven names. Hours go by, and so do some hills. "Should there be hills?" says Jamie, at last, very quietly, to nobody.
-- **Check the map.** (needs at least 1 Trail map) Wayfinding check: Wayfinding +1, *Mieke's trail* +1; otherwise *Late* +1
-  - Works: You find the road, and you put your finger on it. "Not Berlin," you say. "*No*," he agrees, very kindly, and he shows you: it's far, but there's a train from there tomorrow. It's quicker than waiting in the rain. You use the time to read all of March.
-  - Fails: It's upside down. You only find that out later. "*Áno, áno,*" says the driver, nodding away, and he helps you to fold it.
-- **"Jamie. You were going to say something. Say it."** *Honest* +1, *Late* +1
-  - "I don't think it's Berlin," says Jamie. "I think he's saying *Bratislava*. But I've been wrong about the pub, and the belt, so." It's pouring. There's no other truck. "Well," you tell him, "I'd still sooner you *said*." You all get in. You go to Bratislava on purpose.
+- **"Close enough!" Get in.** *Late* +1, Stamina +1, +200 Meat
+  - It's warm in there, and it smells of onions and ham. The back's full of hams. He teaches you eleven names, and he gives you a ham for each one that you get right. Hours go by, and so do some hills. "Should there be hills?" says Jamie, at last, very quietly, to nobody.
+- **Check the map.** (needs at least 1 Trail map) Wayfinding check: Wayfinding +1, *Mieke's trail* +1, +200 Meat; otherwise *Late* +1, +200 Meat
+  - Works: You find the road, and you put your finger on it. "Not Berlin," you say. "*No*," he agrees, very kindly, and he shows you: it's far, but there's a train from there tomorrow. It's quicker than waiting in the rain. You use the time to read all of March. His truck's full of hams, and he gives you eleven, one for every grandchild.
+  - Fails: It's upside down. You only find that out later. "*Áno, áno,*" says the driver, nodding away, and he helps you to fold it. Then he gives you a ham. Then he gives you ten more. There's one for every grandchild.
+- **"Jamie. You were going to say something. Say it."** *Honest* +1, *Late* +1, +200 Meat
+  - "I don't think it's Berlin," says Jamie. "I think he's saying *Bratislava*. But I've been wrong about the pub, and the belt, so." It's pouring. There's no other truck. "Well," you tell him, "I'd still sooner you *said*." You all get in. It's full of hams, and by dark he has given you eleven, one for every grandchild. You go to Bratislava on purpose.
 
 **4.2 Not Berlin** · Wrong Turn
 A crossroads, and one lamp, and a dog. The driver has to turn off here for the grandchildren. He's given you half a sausage and a hug each. The signs have got letters on them with little hats on. "Do you know what I like about this?" says Cooper. Nobody asks. "I'm *thinking*," says Cooper. It's midnight, and Mieke's ship goes in a few days, and you're in the wrong country with a dog.
@@ -417,7 +426,7 @@ A crossroads, and one lamp, and a dog. The driver has to turn off here for the g
 There's a machine in the wall of the bank, and it changes money. Jamie puts in a dollar and eighty-three cents, to see how it works. It thinks it over. Somewhere in there a decimal point falls down, and it starts to give you crowns. It doesn't stop. Jamie's holding out his shirt. "This is wrong," Jamie's saying, "this is a *mistake*, we've got to..." There's a castle. There are fountains. There's a hotel with a man outside in white gloves, and he bows.
 - **Go dancing.** Morale +1, Stamina −1 → 4.3a
   - It's under a church, or next to one. Everyone in the place can dance, and they aren't a bit surprised by you. "Americans?" says a girl with a tray. "You look like you fell off a truck." "We *did*," says Cooper.
-- **Best hotel. Best dinner. Four baths.** Health +2, Morale +2 → 4.3b
+- **Best hotel. Best dinner. Four baths.** Health +2, Morale +2, Hygiene +3 → 4.3b
   - Jamie's in the bath for three hours. You can hear him singing in there, from the diaphragm. When you come down in your robes there's a table laid for twelve, and an old man at the head of it, with a chain round his neck.
 - **Find the bank manager. Give it all back.** *Honest* +2, *Postcards* +1 → 4.4
   - He lives over the bank. He comes down in his pajamas. He counts it, and he looks at you, and he calls up the stairs, and then there are eleven people in the kitchen, and there's cake. "It does that *every* June," says the bank manager. "You are the first who came to say so."
@@ -442,14 +451,14 @@ They think that you're investors. "To our friends from Ohio!" says the mayor, "w
   - "Who's it for, this face?" she asks you. So you tell her. She peels you an orange. "My husband wrote to me for two years," she says. "Then he came, and he was so *short*! And he said nothing. He just stood there and let me look." She gives you half. "This was correct," she says.
 
 **4.4 A lift to Berlin** · Bratislava
-Morning. The bells are going, and there's a man mending the machine. The girl at the bakery has a cousin, and he's got a car. It's the size of a bathtub, and it's orange. He's going to Berlin, today, with a wedding cake. "There's room!" says Milo. There isn't. "Or a train goes at noon," says Jamie, reading. He still reads the schedules. He just reads them now as other people read poetry.
-- **Everybody in with the cake.** Loyalty +1, Stamina −1, *Honest* +1
-  - It's nine hours. Nobody can move. The cake's got the best seat. You can't be shy with people when you've got your knee in their ear, and by Dresden all four of you know everything there is to know about one another, and about Milo.
-- **The noon train.** If *No passports* at least 1: *Late* +1, 6 hours; otherwise −$4 or what you have, *Late* −1
-  - If so: "Passports?" says the lady at the border. You tell her. You tell her all of it. She's got nothing to do till six, so she makes you a cup of tea and types you four pieces of paper with stamps on. She's put *occupation: sorry.*
-  - If not: Jamie takes the belt out from under his shirt, and he lays down four passports in a row, like a winning hand. It's the proudest that you've ever seen a human being.
-- **Post the crowns back first.** *Honest* +1, *Postcards* +1, *Late* +1
-  - "It'll take all morning," says Jenny. It does. The bank manager won't hear of a receipt. He stamps a postcard for you with the seal of the bank, and he tells you that it now has the value of one bridge.
+Morning. The bells are going, and there's a man mending the machine. Jamie's helped him, and been given a set of tools. The girl at the bakery has a cousin, and he's got a car. It's the size of a bathtub, and it's orange. He's going to Berlin, today, with a wedding cake. "There's room!" says Milo. There isn't. "Or a train goes at noon," says Jamie, reading. He still reads the schedules. He just reads them now as other people read poetry.
+- **Everybody in with the cake.** Loyalty +1, Stamina −1, *Honest* +1, +200 Hardtack, +9 Toolbox
+  - It's nine hours. The girl at the bakery has filled all the gaps with hard rye bread. There weren't any gaps. Nobody can move. The cake's got the best seat. You can't be shy with people when you've got your knee in their ear, and by Dresden all four of you know everything there is to know about one another, and about Milo.
+- **The noon train.** If *No passports* at least 1: *Late* +1, 6 hours, +200 Hardtack, +9 Toolbox; otherwise −$4 or what you have, *Late* −1, +200 Hardtack, +9 Toolbox
+  - If so: "Passports?" says the lady at the border. What you've got is four sacks of hard rye bread, from the girl at the bakery. You tell her. You tell her all of it. She's got nothing to do till six, so she makes you a cup of tea and types you four pieces of paper with stamps on. She's put *occupation: sorry.*
+  - If not: The girl at the bakery waves you off with four sacks of hard rye bread. At the border Jamie takes the belt out from under his shirt, and he lays down four passports in a row, like a winning hand. It's the proudest that you've ever seen a human being.
+- **Post the crowns back first.** *Honest* +1, *Postcards* +1, *Late* +1, +200 Hardtack, +9 Toolbox
+  - "It'll take all morning," says Jenny. It does. The bank manager won't hear of a receipt. He stamps a postcard for you with the seal of the bank, and he tells you that it now has the value of one bridge. The girl at the bakery won't hear of money, either. She gives you four sacks of hard rye bread. "It keeps," she says.
 
 ## Chapter 5: Berlin
 
@@ -464,13 +473,13 @@ Fourth floor. You've had a speech ready since Hudson. The door opens, and it's a
 
 **5.2 The shoebox** · Berlin
 Her room's very neat. There's a chess set with a game half finished. There's a shoebox. "I shouldn't show you," says Arno, and he shows you. She printed them. She printed *all* of them, every dumb thing you ever wrote, and she's made notes in the margins, in pencil. *Funny. / Not true, I think. / He doesn't ask what I think. He asks what I would do. This is better.* On top there are four lines. There's one word, next to the last of them. It says, *Oh.*
-- **Read all of the margins.** *Mieke's trail* +2, 4 hours
-  - *He's sad here. / He's sad here, but it's basketball. / I'd like to tell him that my mother also burned the toast.* You read to the end. It's dark by then. You know her better than you've ever known anyone, and she isn't speaking to you.
-- **Make the next move on the chessboard.** Wit check: *Mieke's trail* +1, Morale +1; otherwise *Mieke's trail* +1, Composure −1
-  - Works: You move the bishop. Arno leans in. "Huh," he says. He takes a photograph of it, and he sends it to her phone. It's ten minutes before there's an answer. *Who did this?* You've never been so frightened by three words.
-  - Fails: You move the horse. "That's not how it goes," says Arno. He leaves it, though. He says that she'll want to see it. He says she'd find it *very like you*.
-- **Leave her a card in the box.** *Postcards* +1, *Honest* +1
-  - It's got a television tower on it. You put it in at the back, behind the *Oh.* All it says is: *I read to the end.* "She won't see that for a year," says Arno. "I know," you tell him.
+- **Read all of the margins.** *Mieke's trail* +2, 4 hours, +200 Meat
+  - *He's sad here. / He's sad here, but it's basketball. / I'd like to tell him that my mother also burned the toast.* You read to the end. It's dark by then. You know her better than you've ever known anyone, and she isn't speaking to you. On the way out Arno gives you meatballs. He'd cooked all week, to make her laugh. There are a *lot* of meatballs.
+- **Make the next move on the chessboard.** Wit check: *Mieke's trail* +1, Morale +1, +200 Meat; otherwise *Mieke's trail* +1, Composure −1, +200 Meat
+  - Works: You move the bishop. Arno leans in. "Huh," he says. He takes a photograph of it, and he sends it to her phone. It's ten minutes before there's an answer. *Who did this?* You've never been so frightened by three words. Arno packs you two suitcases of meatballs. He'd made them to cheer her up.
+  - Fails: You move the horse. "That's not how it goes," says Arno. He leaves it, though. He says that she'll want to see it. He says she'd find it *very like you*. He packs you two suitcases of meatballs. He'd made them to cheer her up.
+- **Leave her a card in the box.** *Postcards* +1, *Honest* +1, +200 Meat
+  - It's got a television tower on it. You put it in at the back, behind the *Oh.* All it says is: *I read to the end.* "She won't see that for a year," says Arno. "I know," you tell him. He thinks about that. Then he gives you all of the meatballs that he'd made to cheer her up. It takes four of you to carry them.
 
 **5.3 No money for Rome** · Berlin
 The station. The night train to Rome goes at nine, and you've all read the price twice. Jamie's holding his camera. He saved up for it for two years. He's cleaning the lens, round and round, with a little cloth. Over by the taxis there's a white minibus, and there are six nuns in it. They're all wearing sunglasses. The engine's running. "We go to Rome," says the driver, "if somebody can play *cards*."
@@ -528,12 +537,12 @@ It's the day of the Barrel Race. A hundred thousand people are in the square, an
 
 **6.2 The bell** · Rome
 You only leaned on it. That's all. It was a rope, and you were tired, and you leaned. The bell goes off right over your heads like the end of the world, forty minutes early. Down in the square there's a roar. Ninety men in tights look at each other, and they start running. The barrels are loose. And then a hundred thousand people all look up, to see who did it, and they see *you*, on a balcony, holding a rope.
-- **Wave.** Morale +2, Attitude +1
-  - It goes mad. Hats go up. Somebody's crying. "*VIVA!*" they're shouting. "*VIVA il ragazzo!*" "What did you *do*?" says Jamie. By the fountain there's a green jacket that isn't cheering. She's got her hand over her mouth, and her shoulders are shaking. She's *laughing*.
-- **"MIEKE! IT'S SCOTTY!"** *Mieke's trail* +1, *Late* −1
-  - There's a microphone. No one had told you that there was a microphone. "*IT'S SCOTTY,*" says the whole of Rome, off every wall, "*...Scotty ...otty.*" A hundred thousand people turn round to look for Mieke. By the fountain, a green jacket slowly sits down.
-- **Hold up the stack of emails, as high as you can.** *Mieke's trail* +1, Composure +1
-  - The wind takes them. All of it, two years, six hundred pages, goes up, and then comes down like snow over the barrels and the hats. People are catching them. They're *reading* them. Somebody by the fountain has caught one, and she stands there, quite still, and turns it over.
+- **Wave.** Morale +2, Attitude +1, +175 Flour
+  - It goes mad. Hats go up. Somebody's crying. "*VIVA!*" they're shouting. "*VIVA il ragazzo!*" A man in tights brings you up his barrel. It's full of flour. It's something to do with the siege. "What did you *do*?" says Jamie. By the fountain there's a green jacket that isn't cheering. She's got her hand over her mouth, and her shoulders are shaking. She's *laughing*.
+- **"MIEKE! IT'S SCOTTY!"** *Mieke's trail* +1, *Late* −1, +175 Flour
+  - There's a microphone. No one had told you that there was a microphone. "*IT'S SCOTTY,*" says the whole of Rome, off every wall, "*...Scotty ...otty.*" A hundred thousand people turn round to look for Mieke. A man in tights brings you up a barrel of flour. It seems that you've won. By the fountain, a green jacket slowly sits down.
+- **Hold up the stack of emails, as high as you can.** *Mieke's trail* +1, Composure +1, +175 Flour
+  - The wind takes them. All of it, two years, six hundred pages, goes up, and then comes down like snow over the barrels and the hats. People are catching them. They're *reading* them. A man in tights climbs all the way up, in tears, to give you his barrel. It's full of flour. Somebody by the fountain has caught one, and she stands there, quite still, and turns it over.
 
 **6.3 The guards** · Rome
 There are four of them, with feathers in their hats, and with spears that you'd thought were just for show. "You have rung the bell," says the captain. He's so upset that he can hardly say it. "It's rung *once* in the year. By the *bishop*. And it hasn't sung properly since the bird was stolen from the top of it, in nineteen..." He has to stop. Down below, the green jacket's getting on a bus. It says HARBOR on the front.
@@ -550,12 +559,12 @@ There are four of them, with feathers in their hats, and with spears that you'd 
 
 **6.4 The last bus** · road
 The four o'clock to the harbor. It's got chickens on it. "Okay," says Jenny, "say it. Practice. I'm her." She folds her arms. You open your mouth, and you've got nothing. There were three parts. You can't remember one of them. "That's good," says Cooper. "Lead with that." The sea comes up at the end of the road, flat and blue, and there's something white on it, with smoke coming out of its chimney.
-- **"You three do it. You're better at me than I am."** *Honest* +1, Loyalty +1
-  - "He reads things *now*," says Jenny. "He asked me about the notebook." "He noticed the job," says Jamie. "He knows that I didn't get in," says Cooper, "and he's still sitting here." They've forgotten that you're there. You look at the chickens for a while, very hard.
-- **Write one last card. Just her name on it.** *Postcards* +1, Composure +1
-  - You get it right first time. M, I, E, K, E. You look at it. How did you ever read that as *Mike*? It's got two more letters. They were always there.
-- **Open the photo from October.** *Mieke's trail* +2
-  - Bert had printed that as well. It was at the very back, with a sticky note on it: *SEE??* It's a girl in a green jacket, squinting, next to four old men and a chessboard. She's written underneath: *So that you know who is talking.*
+- **"You three do it. You're better at me than I am."** *Honest* +1, Loyalty +1, +150 Foodstuffs
+  - "He reads things *now*," says Jenny. "He asked me about the notebook." "He noticed the job," says Jamie. "He knows that I didn't get in," says Cooper, "and he's still sitting here." They've forgotten that you're there. You look at the chickens for a while, very hard. The woman who owns them looks at you, and then she gives you all of her eggs.
+- **Write one last card. Just her name on it.** *Postcards* +1, Composure +1, +150 Foodstuffs
+  - You get it right first time. M, I, E, K, E. You look at it. How did you ever read that as *Mike*? It's got one more letter. It was always there. The woman with the chickens has been reading over your shoulder. She gives you all of her eggs.
+- **Open the photo from October.** *Mieke's trail* +2, +150 Foodstuffs
+  - Bert had printed that as well. It was at the very back, with a sticky note on it: *SEE??* It's a girl in a green jacket, squinting, next to four old men and a chessboard. She's written underneath: *So that you know who is talking.* The woman with the chickens has a look as well. "*Ah*," she says, and she gives you all of her eggs.
 
 **6.5 Mieke** · The Harbor
 White ship. Long pier. They've begun to take in the ropes. There's a barrier, and a man with a list, and beyond it there's a line of people going up into the ship, and the last one's a girl in a green jacket, with a chess set under her arm. She turns round. She's smaller than her letters. She doesn't wave, and she doesn't go in. She puts down her bag, and looks at her watch, and then at you. She looks like someone waiting for the other player to move.
@@ -580,6 +589,22 @@ You give them to her in a stack: the clock, the statue, the windmill, the goat. 
 
 **6.5e The end of the pier** · road
 It's too far, and you're too late, and nobody's fast enough. You stand there with the letter. The ship gets smaller. Cooper sits down on one side of you, and Jenny on the other, and Jamie gives the letter to the harbor pilot, with exact instructions. "*Find some other friends*," you say, after a bit. "Well," says Cooper. No one moves until it's dark. It takes the letter five weeks to catch up with her. She reads it to the end. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**6.9a Hear me out** · road
+"Okay, so, hear me out." You say it by accident, at a ticket window, in his voice, and then all three of you have to go and sit down. There's a letter in his bag, from the college. You read it. You read it to the *end*, this time. It says no. He'd let you pick out the beds. Jenny sings something on the station steps with her eyes shut, all of it. You write and tell Mieke who he was. It's the first letter you've ever sent with no explanations. **Ends the story.**
+
+**6.9b Play it again** · road
+There's a notebook. Nobody was ever meant to hear it. It's got thirty-one songs in it, and the good ones are all about somebody who makes plans. Cooper reads one line, and shuts it, and walks round a parking lot for two hours. When he comes back he's got the chords written on his arm. "Okay, so, hear me out," he says. He's awful. In the square, people stop. An old man takes off his hat. "Again," says Jamie. "Play it *again*." **Ends the story.**
+
+**6.9c Tomorrow, 8:04** · road
+He'd corrected the whole guidebook in pencil, and on the last page he'd written out tomorrow. *8:04, platform 3. Allow eleven minutes for Cooper.* So you do tomorrow, exactly. You allow eleven minutes for Cooper, and he takes them. There's a letter as well. They wanted to give him a job. Jenny answers it. She says he'd have said yes, with two footnotes. Next year there's a page at the front with only his name on it. It's spelled right. He'd have checked. **Ends the story.**
+
+**6.9d With no reasons** · road
+They go on to Rome. It takes Cooper about four seconds, and it's the shortest plan he's ever had. On a pier there's a girl with one suitcase, who knows all three of them at once, from your letters. "He'd have explained this better," says Cooper. "It would've taken *longer*," says Jenny. Jamie's got the last one, the one you never finished. Mieke reads it to the end. Then she moves over on the suitcase, and she makes room for them. **Ends the story.**
 
 ## Minigames
 

@@ -2,7 +2,7 @@
 // public/story-play.js, story-import.mjs). Starts a disposable server on port 3497 or STUDIO_TEST_PORT (GAME_DIR and
 // STUDIO_WORKSPACE in a fresh work/trial folder, never the live install or a real profile), refuses a broken
 // script with its scene number, imports Vegas Vacation from the list, plays it to an ending with the right
-// people leaving and coming back, picks who leaves by name, saves, reloads, stages and builds it. Also reads all ten scripts through the server's own campaign check.
+// people leaving and coming back, lets a traveler die and sets what comes then, picks who leaves by name, saves, reloads, stages and builds it. Also reads all ten scripts through the server's own campaign check.
 //   node work/story-import-browser.cjs [folder for screenshots]
 const {chromium}=require('C:/Users/royce/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const {spawn,execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),assert=require('assert');
@@ -62,13 +62,13 @@ await t.waitForFunction(()=>document.querySelector('p[data-ok]')?.dataset.ok==='
 await shot('3-notes');
 const story=t.locator('[data-section="Story"]');
 await notes.getByText('Go to the Story map').click();
-assert.equal(await story.locator('.sb-node').count(),33);
+assert.equal(await story.locator('.sb-node').count(),37);
 assert.match(await story.locator('.sb-status').innerText(),/Ready to stage/);
 assert.equal((await story.locator('.sb-lane-head small').allInnerTexts()).length,6,'five legs and the empty column');
 assert.equal(await story.locator('.sb-node .sb-num').first().innerText(),'1.1');
 const card=n=>story.locator('.sb-node').filter({has:t.locator('.sb-num',{hasText:new RegExp('^'+n.replace('.','\\.')+'$')})});
 assert.match(await card('3.1').innerText(),/Ellen leaves, Rusty leaves, Audrey leaves/);assert.match(await card('4.4').innerText(),/Ellen comes back/);
-console.log('imported: 33 scenes in the Story map, no warnings, and the cards say who leaves');
+console.log('imported: 37 scenes in the Story map, no warnings, and the cards say who leaves');
 
 // Play it: the first choice that is open, to an ending.
 await story.getByText('▶ Play',{exact:true}).click();
@@ -113,6 +113,44 @@ await story.locator('.sb-insp').getByLabel('What happens').fill('A new opening l
 assert.match(await play.locator('.gs-text').innerText(),/A new opening line\./);
 await play.getByText('✕ Close').click();assert.equal(await play.count(),0);assert.equal(await story.locator('.sb-node.playing').count(),0);
 
+// Somebody dies: their scene comes next, the cards say so, and Back undoes it.
+const tags=()=>story.locator('.sb-node .sb-tag.death').allInnerTexts();
+assert.deepEqual(await tags(),['If Ellen dies','If Rusty dies','If Audrey dies','If Clark dies']);
+await story.getByText('▶ Play',{exact:true}).click();
+await play.locator('.gs-btn:not(.off)').first().click();if(/After the choice/.test(await play.locator('.sp-bar b').innerText()))await play.locator('.gs-btn').first().click();
+const due=await play.locator('.gs-text').innerText();
+assert.equal(await play.getByRole('button',{name:'dies'}).count(),4);
+await play.locator('.sp-state li',{hasText:'Rusty'}).getByRole('button').click();
+assert.match(await play.locator('.gs-text').innerText(),/He shrugged at everything/);assert.match(await play.locator('.sp-last').first().innerText(),/Rusty has died\. This scene comes for it\./);
+assert.equal(await play.locator('.sp-state li',{hasText:'Rusty'}).innerText(),'Rusty died');assert.equal(await story.locator('.sb-node.playing .sb-num').innerText(),'5.9b');
+await shot('6-dies',play);
+await play.getByText('← Back').click();assert.equal(await play.locator('.gs-text').innerText(),due);assert.equal(await play.getByRole('button',{name:'dies'}).count(),4);
+// Which scene comes is set in the panel of the story itself. Without one the story goes on as written.
+await t.keyboard.press('Escape');
+const set=story.locator('.sb-insp').getByLabel('If Rusty dies');await set.waitFor();
+assert.match(await set.locator('option:checked').innerText(),/^5\.9b /);
+await set.selectOption('');
+assert.deepEqual(await tags(),['If Ellen dies','If Audrey dies','If Clark dies']);assert.match(await story.locator('.sb-status').innerText(),/1 problem/,'nothing leads to 5.9b');
+await play.locator('.sp-state li',{hasText:'Rusty'}).getByRole('button').click();
+assert.equal(await play.locator('.gs-text').innerText(),due);assert.match(await play.locator('.sp-last').first().innerText(),/Rusty has died\. No scene is set for it/);
+await play.getByText('✕ Close').click();
+await story.getByText('↶ Undo',{exact:true}).click();
+assert.equal((await tags()).length,4);assert.match(await story.locator('.sb-status').innerText(),/Ready to stage/);
+// Deleting the scene takes the rule with it, and undo brings both back.
+await card('5.9b').locator('.sb-text').click();await t.keyboard.press('Delete');
+assert.equal((await tags()).length,3);assert.match(await story.locator('.sb-status').innerText(),/Ready to stage/);
+await story.getByText('↶ Undo',{exact:true}).click();assert.equal((await tags()).length,4);
+// A choice can ask how somebody is.
+await story.locator('.sb-node').first().locator('.sb-text').click();
+{const c=story.locator('.sb-insp .cp').first();if(await c.getAttribute('open')===null)await c.locator('summary').click();
+ await c.getByLabel('Add a requirement').selectOption('person');
+ assert.deepEqual(await c.getByLabel('Traveler').locator('option').allInnerTexts(),['Clark','Ellen','Rusty','Audrey']);
+ await c.getByLabel('Traveler').selectOption({label:'Rusty'});await c.getByLabel('How they are').selectOption('here');
+ assert.match(await c.locator('summary').innerText(),/needs Rusty is with the party/);await shot('6-asks',c)}
+await story.getByText('↶ Undo',{exact:true}).click();await story.getByText('↶ Undo',{exact:true}).click();await story.getByText('↶ Undo',{exact:true}).click();
+assert.match(await story.locator('.sb-status').innerText(),/Ready to stage/);
+console.log('somebody dies in the play-through and their scene comes; the rule is set, taken away, deleted and undone');
+
 // Who leaves is picked by name, and a traveler taken out of the party is asked for again.
 const party=t.locator('.sheet,section,div').filter({has:t.getByRole('heading',{name:'Party',exact:true})}).last();
 await story.locator('.sb-node').first().locator('.sb-text').click();
@@ -126,7 +164,7 @@ await leaves.selectOption({label:'Rusty'});
 assert.match(await does.locator('summary').innerText(),/Rusty leaves/);assert.match(await card('1.1').innerText(),/Rusty leaves/);
 await shot('7-who',does);
 await party.getByRole('button',{name:'Remove traveller'}).nth(2).click();
-assert.match(await story.locator('.sb-status').innerText(),/3 problems/,'scenes 1.1, 3.1 and 4.3 name him');
+assert.match(await story.locator('.sb-status').innerText(),/4 problems/,'scenes 1.1, 3.1 and 4.3 name him, and nothing leads to his 5.9b');
 await card('1.1').locator('.sb-text').click();
 assert.match(await story.locator('.sb-insp').innerText(),/no longer in the party/);
 assert.equal(await leaves.locator('option:checked').innerText(),'Choose who…');
@@ -156,12 +194,12 @@ assert((await projects()).some(x=>x.includes('Vegas Vacation (2)')));
  assert.deepEqual(s.project.scenes.find(x=>x.number==='3.1').options[0].effects.filter(e=>e.kind==='leave').map(e=>e.person),[2,3,4],'who leaves is kept')}
 fs.mkdirSync(path.join(root,'TheOregonTrail/Content/Paks/~mods'),{recursive:true});
 const out=await (await t.request.post(home+'/api/build-mod')).json();assert(out.ok,out.error);
-assert.equal(out.nativeMap.campaigns[0].scenes,33);assert.equal(out.nativeMap.campaigns[0].legs.length,5);
+assert.equal(out.nativeMap.campaigns[0].scenes,37);assert.equal(out.nativeMap.campaigns[0].legs.length,5);
 execFileSync('tools/repak.exe',['unpack','-q','--output',path.join(root,'unpacked'),out.outPak]);
 const csv=fs.readFileSync(path.join(root,'unpacked/TheOregonTrail/Content/StringTables/Events/ST_Events.csv'),'utf8').replaceAll('""','"');
 const staged=JSON.parse(fs.readFileSync(path.join(root,'workspace/profiles/Default/active-campaigns.json'),'utf8'))[0];
 for(const s of staged.scenes)assert(csv.includes(s.setup),s.number);
-console.log('saved, reloaded, staged and built with all 33 scenes');
+console.log('saved, reloaded, staged and built with all 37 scenes');
 console.log('story import browser test passed');
 }catch(e){console.error(e);process.exitCode=1}
 finally{
