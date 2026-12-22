@@ -706,7 +706,7 @@ Step 2 of the gameplan. Every road and every town of a campaign can have its own
 
 **Limits**
 
-- **Preview pictures: 4 of 100 looks.** The others show their name only. `node work/scenery-tour.mjs` takes the missing ones, eight per run. The pictures are in this folder's `cache/scenery`; another checkout needs its own.
+- **Preview pictures: 12 of 100 looks.** The others say "No picture yet". `node work/scenery-tour.mjs` takes the missing ones, eight towns and eight roads per run if the wagon does not stall. The pictures are in this folder's `cache/scenery`; another checkout needs its own.
 - **Roads under about 80 miles may never show their look.** The picture changes late on the road. The Studio says so next to the button.
 - **Some towns and roads do not meet at the same height.** City of Rocks onto the desert road left a piece of the town hanging in the sky for a while.
 - **No real dust storm on a scene's page.** The game's strongest dust is only a slight warm haze there. Dust in the air, heat, rainbow, shooting stars and northern lights do not show at all, so the menu no longer offers them. Stories that already use one keep it and still build. Two choices are renamed after what they really show: "Light rain" is now "Faint rainbow" and "Dust storm" is "Dusty haze".
@@ -716,6 +716,6 @@ Step 2 of the gameplan. Every road and every town of a campaign can have its own
 
 **Tests that fail, both from before this step:** `place-test.cjs` clicks buttons the redesigned editor no longer has. `atlas-browser.cjs` expects a Default profile without the family quest.
 
-**No lab run of this step reached its finish.** One run of the demo ended during the third scene's day when its time was up. The next one and all three weather tests stalled on the road, at 105, 218, 305 and 349 miles. That is open question 2 in the findings. It also happens without our mods, but four in a row is more than before.
+**No lab run of this step reached its finish.** One run of the demo ended during the third scene's day when its time was up. The next one, all three weather tests and the picture tour stalled on the road, at 105, 218, 305, 349 and 413 miles. That is open question 2 in the findings, which now has a lead: wear on the wagon. It also happens without our mods, but five in a row is more than before.
 
 **Next:** the missing preview pictures, then step 3 of the gameplan, items.

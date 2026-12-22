@@ -28,7 +28,9 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
    - Being tried: touching nothing during the 20 seconds after the bubble. A rerun usually gets past it.
    - **GAME** Again on 2026-12-22, at 105 miles in the places demo, with the probe that touches nothing. So that alone does not cure it. At the stall `IsEventPaused` is true, `GetEventVisualState` is 1 and `HasPendingEvents` is false.
    - **OUT** The paused event as the cause: `ResumeEvent` after 90 ticks changed nothing, and it still read as paused (one run, 218 miles).
-   - Four runs in a row stalled on 2026-12-22 (105, 218, 305 and 349 miles). Two other runs the same morning, with shorter roads, did not.
+   - Five runs in a row stalled on 2026-12-22 (105, 218, 305, 349 and 413 miles). Two other runs the same morning, with shorter roads, did not.
+   - **OUT** The untitled event as the direct cause: the run that stalled at 413 miles was a picture tour with all events off (`GetEventsAllowed` false), and no event ran before it.
+   - Lead, not proven: the wear itself. The untitled event only comes when the wagon has taken wear, and longer journeys take more. Try next: the same long road with a wagon of quality 6 (`WagonQualities`: `WagonWearScale` 0, for example `Horse`). If that never stalls, wear is the cause, and picture tours can use such a wagon.
    - **OUT** The probe options `places=1` and `clock=6` as the cause: the run that stalled at 349 miles had neither.
    - **OUT** The paused event as a sign of the stall: `IsEventPaused` was false at 349 miles.
 3. **OPEN** On the original trail (`S_OregonTrail`) a lab run can hang right after a day change: the game goes to its event screen with an event waiting that never starts. Whether a player can meet this is not known. Nobody has tried it by hand.
