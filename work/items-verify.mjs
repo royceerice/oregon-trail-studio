@@ -8,7 +8,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {factVariable} from '../scene-effects.mjs';
 
-const [trial, folder] = process.argv.slice(2);
+const reload = process.argv.includes('--reload'), [trial, folder] = process.argv.slice(2).filter(a => a !== '--reload');
 const {project, keys, buy = '', use = ''} = JSON.parse(fs.readFileSync(path.join(trial, 'items.json'), 'utf8'));
 const common = () => path.dirname(execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {encoding: 'utf8'}).trim());
 const lab = folder || ['work/native-lab', path.join(common(), 'work/native-lab')].find(d => fs.existsSync(d));
@@ -25,6 +25,15 @@ const bag = line => { const o = {}; for (const m of (line || '').matchAll(/(\w+)
 const count = (run, k) => run.Inventory.filter(i => i.Item === k).reduce((n, i) => n + i.Count, 0);
 const list = (text, sep) => text.split(sep).filter(Boolean).map(x => x.split(':'));
 
+// Reload: the bag the fresh game shows is the bag in the file it was given, and the next use works too.
+if (reload) {
+  const given = Object.values(JSON.parse(fs.readFileSync(path.join(lab, 'campaign-report.txt.items-save'), 'utf8')).TrailRun)[0], shown = bag(log.find(l => l.startsWith('loaded bag ')));
+  for (const [k, it] of Object.entries(byKey)) need((shown[k] || 0) === count(given, k), `after loading: ${count(given, k)} x ${it.name}`);
+  const i = log.findIndex(l => l.startsWith('using ')), k = log[i]?.split(' ')[1], after = log.slice(i).find(l => l.startsWith('used '));
+  need(i > 0 && bag(after)[k] === bag(log[i])[k] - 1 || i > 0 && bag(log[i])[k] === 1 && !bag(after)[k], `used another ${name(k)} after loading: ${bag(log[i])[k]} -> ${bag(after)[k] || 0}`);
+  console.log(bad ? bad + ' BAD' : 'items verified after loading'); process.exit(bad ? 1 : 0);
+}
+
 // Bought: the stacks, and the price with the shop's percentage.
 const paid = bag(log.find(l => l.startsWith('paid, money')));
 const start = Object.fromEntries((project.campaign.supplies || []).map(s => [keys[s.item] || s.item, Number(s.count)]));
@@ -32,7 +41,7 @@ const shop = project.trail.find(t => t.id === project.campaign.store);
 for (const [k, n] of list(buy, ',')) {
   const it = byKey[k], line = log.find(l => l.startsWith('cart ' + n + ' x ' + k + ' ')), cost = Number(line?.match(/costs (\d+)/)?.[1] ?? -1);
   need(paid[k] === n * it.stack + (start[k] || 0), `bought ${n} stack(s) of ${name(k)}: ${paid[k]} in the bag`);
-  need(cost === Math.round(n * it.stack * it.price * (shop.store.percent ?? 110)), `it cost $${(cost / 100).toFixed(2)}`);
+  need(cost === n * Math.round(it.stack * it.price * (shop.store.percent ?? 110) / 100), `it cost $${cost} (the game sells for whole dollars)`);
 }
 for (const s of project.campaign.supplies || []) if (keys[s.item]) need((paid[keys[s.item]] || 0) >= Number(s.count), `started with ${s.count} ${name(keys[s.item])}`);
 

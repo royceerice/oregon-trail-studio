@@ -58,7 +58,8 @@ try{
 }finally{
  [IO.File]::WriteAllText("$report.phase",'idle')
  Copy-Item -LiteralPath 'work/ash-sim.lua' -Destination $probe
- Copy-Item -LiteralPath $backup -Destination $target
+ # A game that was ended from outside keeps the pack locked for a moment.
+ for($i=0;$i -lt 20;$i++){try{Copy-Item -LiteralPath $backup -Destination $target -ErrorAction Stop;break}catch{if($i -eq 19){throw};Start-Sleep -Milliseconds 500}}
  Remove-Item -LiteralPath $backup
 }
 $need=@{menu='menu done';play='play journey started';travel='campaign saved';reload='campaign finished';stock='stock checked';story='story done'}

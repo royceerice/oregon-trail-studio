@@ -81,9 +81,15 @@ const gameItem = id => { const k = camp.items.get(id) || id; assert(camp.out.Ite
 if (option('buy')) expect.buy = option('buy').split(',').map(x => { const [id, n] = x.split(':'); return [gameItem(id), n].join(':'); }).join(',');
 if (option('use')) expect.use = option('use').split(',').map(x => { const [day, id, who] = x.split(':'); return [day, gameItem(id), who].join(':'); }).join(',');
 if (project.items?.length) {
+  expect.itemnames = project.items.map(i => camp.items.get(i.id) + ':' + i.name.replace(/[,:]/g, '')).join(',');
   const plain = {...project, items: project.items.map(i => ({...i, art: undefined}))};
   fs.writeFileSync(path.join(trial, 'items.json'), JSON.stringify({project: plain, keys: Object.fromEntries(camp.items), buy: expect.buy, use: expect.use}, null, 1));
 }
 fs.writeFileSync(path.join(trial, 'campaign-expect.txt'), expectText(expect));
+// The second run: a fresh game loads the save made after the last use, uses one more of the last item and drives on.
+if (expect.use) {
+  const [, last, who] = expect.use.split(',').at(-1).split(':'), {buy, story, ...rest} = expect;
+  fs.writeFileSync(path.join(trial, 'reload-expect.txt'), expectText({...rest, loadsave: 1, itemreload: 1, story: '', use: '1:' + last + ':' + who}));
+}
 if (assets) fs.writeFileSync(path.join(trial, 'campaign-assets.json'), JSON.stringify(assets.summary, null, 2));
 console.log(JSON.stringify({trial, pack, scenario: camp.scenario, legs: camp.legs.map(l => l.key), files: files.length}, null, 1));

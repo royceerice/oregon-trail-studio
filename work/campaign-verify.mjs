@@ -195,6 +195,8 @@ for (const phase of phaseList.split(',')) {
   if (phase === 'stock') {
     const start = (log.match(/^stock start.*$/m) || [''])[0];
     need(/ options (.*,)?Route01\(78\.0\)(,|$)/.test(start), 'default journey still offers the stock Independence road');
+    const sold = (log.match(/^stock shop (\d+) (.*)$/m) || ['', '0', '']);
+    need(+sold[1] > 0 && !/ZZStudio/.test(sold[2]), 'the first shop of the original trail sells its own ' + sold[1] + ' goods and nothing from the studio');
     // With a branch in the same pack (branchroads=), the default journey also offers the branch's own
     // entry road, and nothing else from the studio.
     const allowed = (E.branchroads || '').split(',').filter(Boolean), studio = [...start.matchAll(/(ZZStudio\w+)\(/g)].map(m => m[1]);

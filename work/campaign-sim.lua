@@ -92,7 +92,10 @@ local function hookSave(gm)
  local fn=gm:GetClass():GetFullName():match("^[^ ]+ (.+)$")..":GameSave"
  RegisterHook(fn,function(self,data) saved=data:get():ToString();parseSave(saved);if saved:find('"TrailRun":%s*{%s*}') then current.complete=true end;log("save "..#saved.." at "..current.loc.." leg "..current.leg)
   local f=io.open(base..".lastsave","wb");if f then f:write(saved);f:close() end
-  if mode=="story" then trace("save "..saved) end end)
+  if mode=="story" then trace("save "..saved) end
+  if items and items.todo and #items.todo==0 and not items.busy and not items.kept and not expect.itemreload then
+   items.kept=true;f=io.open(base..".items-save","wb");if f then f:write(saved);f:close() end;log("kept this save for the reload")
+  end end)
 end
 
 -- Names of the textures/sprites shown by Image widgets inside a user widget.
@@ -746,6 +749,123 @@ local function storyEvent(gm)
  end
 end
 
+-- Items (own-items.mjs). expect buy=Key:stacks,...  goes in the cart of the starting shop.
+-- expect use=day:Key:who,...  uses one on the road or in town from that day on: who is a traveler (1..4),
+-- or 0 for an item that works for everyone. Both only call what the shop and the bag call.
+items={}
+-- What a click on a button of a screen calls. The function can carry an older name of the button (handler).
+function items.press(class,button,event,handler)
+ for _,w in ipairs(FindAllOf(class) or {}) do
+  if w:IsValid() and w:IsVisible() then
+   local b=w[button]
+   if not b or not b:IsValid() then log("no button "..class.."."..button);return false end
+   local ok,e=pcall(function() w["BndEvt__"..(handler or button).."_K2Node_ComponentBoundEvent_"..event.."_OnClicked__DelegateSignature"](w,b) end)
+   log("pressed "..class.."."..button.." "..tostring(ok).." "..tostring(e));return ok
+  end
+ end
+ log("no visible "..class);return false
+end
+-- The game answers with the name on the screen. expect itemnames=Key:Name,... turns the story's own back into keys.
+function items.name(id,gm)
+ if not items.keys then items.keys={};for k,name in (expect.itemnames or ""):gmatch("([%w_]+):([^,]+)") do items.keys[name]=k end end
+ local ok,v=pcall(function() return db:GetItem(id,gm).Name:ToString() end)
+ if not ok then return "?" end
+ return items.keys[v] or v:gsub("%W","")
+end
+function items.bag(gm)
+ local l={}
+ for _,o in ipairs(gm:GetInventoryItems()) do local x=o:get();table.insert(l,items.name(x.Item,gm).."="..tostring(x.Count).."@"..x.Position.X..","..x.Position.Y) end
+ return table.concat(l," ")
+end
+function items.shop(gm)
+ local names,ids={},{}
+ for _,o in ipairs(gm:GetShopItems()) do local id=o:get().Item;local name=items.name(id,gm);table.insert(names,name);ids[name]=id end
+ log("shop list "..table.concat(names,","))
+ local cost={}
+ for name,id in pairs(ids) do local ok,v=pcall(function() return gm:GetShopItemStackCost(id) end);table.insert(cost,name.."="..tostring(ok and v or "?")) end
+ table.sort(cost);log("shop prices "..table.concat(cost," "))
+ if not expect.buy then return end
+ for key,count in expect.buy:gmatch("([%w_]+):(%d+)") do
+  if not ids[key] then fail("the shop does not sell "..key);return end
+  local total=gm:GetShoppingCartTotal()
+  for i=1,tonumber(count) do gm:ShopAddItem(ids[key]) end
+  log("cart "..count.." x "..key.." costs "..(gm:GetShoppingCartTotal()-total).." dollars")
+ end
+end
+function items.describe()
+ for _,f in ipairs({"UseItem","UseItemID","GetItemUseOptions","GetCanCharacterUseItem","GetCharacterStat","GetShopItemStackCost"}) do params("/Script/TOTSimulation.OTGameMode:"..f) end
+ for _,f in ipairs({"InventoryItem","ItemUse","CharacterData"}) do params("/Script/TOTSimulation."..f) end
+end
+-- All stats of all travelers as JSON. The game takes a stat as a number, so the names come from its own enum.
+function items.enum()
+ local fn=StaticFindObject("/Script/TOTSimulation.OTGameMode:GetCharacterStat")
+ fn:ForEachProperty(function(p)
+  if p:GetFName():ToString()~="Stat" then return end
+  local e=p:GetEnum();items.STATS={}
+  e:ForEachName(function(name,value)
+   local k=name:ToString():match("::(.+)$") or name:ToString()
+   if not k:find("MAX$") and k~="None" then table.insert(items.STATS,{k,value}) end
+  end)
+ end)
+end
+function items.stats(gm,when)
+ if items.STATS==nil then
+  local ok,e=pcall(items.enum)
+  -- The order of the names in the program file, which is also the order in a save.
+  if not ok or not items.STATS or #items.STATS==0 then
+   items.STATS={}
+   for i,k in ipairs({"Carpentry","Medical","Shooting","Wayfinding","Loyalty","Attitude","Wit","Composure","Health","Morale","Hygiene","Stamina"}) do table.insert(items.STATS,{k,i-1}) end
+  end
+  local l={};for _,s in ipairs(items.STATS) do table.insert(l,s[1].."="..s[2]) end
+  log("stat numbers "..tostring(ok).." "..tostring(e).." "..table.concat(l,","))
+ end
+ local all={}
+ for _,s in ipairs(items.STATS) do
+  local l={}
+  for c=0,gm:GetCharacterCount()-1 do
+   local ok,v=pcall(function() return gm:GetCharacterStat(c,s[2],false) end)
+   if not ok or type(v)~="number" then items.STATS={};log("GetCharacterStat "..tostring(v));return end
+   table.insert(l,tostring(v))
+  end
+  table.insert(all,'"'..s[1]..'":['..table.concat(l,",")..']')
+ end
+ if #all>0 then log("stats "..when.." {"..table.concat(all,",").."}") end
+end
+-- One use per call. True while it is busy, so the wagon waits.
+function items.use(gm)
+ if not expect.use then return false end
+ if expect.itemreload and not items.loaded then items.loaded=true;log("loaded bag "..items.bag(gm)) end
+ if not items.todo then
+  items.todo={}
+  for day,key,who in expect.use:gmatch("(%d+):([%w_]+):(%d)") do table.insert(items.todo,{day=tonumber(day),key=key,who=tonumber(who)}) end
+  items.describe()
+ end
+ if items.busy then
+  items.busy.age=items.busy.age+1
+  if items.busy.age==5 and render then placeShot(gm,"use "..items.busy.key) end
+  if items.busy.age==20 then log("used "..items.busy.key.." bag "..items.bag(gm));items.stats(gm,"after");items.busy=nil end
+  return items.busy~=nil
+ end
+ local x=items.todo[1]
+ if not x or gm:GetDaysTotal()<x.day or gm:HasPendingEvents() then return false end
+ table.remove(items.todo,1)
+ for i,o in ipairs(gm:GetInventoryItems()) do
+  local it=o:get()
+  if items.name(it.Item,gm)==x.key then
+   log("using "..x.key.." day "..gm:GetDaysTotal().." for "..x.who.." bag "..items.bag(gm))
+   items.stats(gm,"before")
+   local can={}
+   for c=0,gm:GetCharacterCount()-1 do local ok,v=pcall(function() return gm:GetCanCharacterUseItem(it.Item,c,{}) end);table.insert(can,tostring(v)) end
+   log("can use "..table.concat(can,","))
+   local ok,e=pcall(function() gm:UseItemID(it.Item,math.max(0,x.who-1)) end)
+   log("UseItemID "..tostring(ok).." "..tostring(e))
+   items.busy={key=x.key,age=0}
+   return true
+  end
+ end
+ fail("nothing to use: "..x.key.." is not in the bag");return true
+end
+
 local travelLog={}
 -- expect widgets=1: log which top-level widgets are on screen each time that changes.
 local shownWidgets=""
@@ -761,6 +881,7 @@ end
 local handleOverflow=inventoryRecovery(log,fail,function() end)
 local function drive(gm)
  local state=gm:GetGameState()
+ if (state==4 or state==6) and mode=="story" and items.use(gm) then return end
  if render and handleOverflow(gm,n) then
   gameClock(gm,1.0,"inventory")
   return
@@ -841,7 +962,28 @@ local function drive(gm)
   end
   travelLog.shop=true
   log("shop goods "..#gm:GetShopItems().." kits "..#gm:GetShopStarterKits().." wagons "..#gm:GetShopWagons())
+ if not expect.buy then items.shop(gm);gm:ShopCheckout() end
+ elseif state==2 and expect.buy and not travelLog.paid then
+  travelLog.cartWait=(travelLog.cartWait or 0)+1
+  local t=travelLog.cartWait
+  if t==1 then items.press("WBP_Shop_Menu_C","AllFilterButton",35) end
+  if t==10 and render then placeShot(gm,"shop") end
+  if t==14 then items.shop(gm) end
+  if done then return end
+  -- expect press=Button:event:handler,...: more clicks in the shop before paying, for its picture.
+  if expect.press and t>=18 and t<=26 and t%4==2 then
+   local k=0
+   for b,e,h in expect.press:gmatch("(%w+):(%d+):?(%w*)") do
+    if t==18+4*k then items.press("WBP_Shop_Menu_C",b,e,h~="" and h or nil) end
+    k=k+1
+   end
+  end
+  if t==30 and render then placeShot(gm,"cart") end
+  if t<36 then return end
+  travelLog.paid=true
   gm:ShopCheckout()
+  if expect.buy then log("paid, money "..gm:GetMoneyAmount().." bag "..items.bag(gm)) end
+  if expect.shoponly then log("story done");log("end");done=true end
  elseif state==3 then gm:SetSimEnabled(true)
  elseif state==4 then
   if not visited[loc] then
@@ -1029,7 +1171,7 @@ if mode=="reload" or (mode=="story" and expect.loadsave) then
  RegisterBeginPlayPreHook(function(ctx)
   local obj=ctx:get()
   if obj:GetFullName():find("^BP_Travel_GameMode_C ") then
-   local data=readFile(base..(expect.cargoreload and ".cargo-save" or expect.familyreload and ".family-save" or ".save"))
+   local data=readFile(base..(expect.cargoreload and ".cargo-save" or expect.familyreload and ".family-save" or expect.itemreload and ".items-save" or ".save"))
    parseSave(data)
    local function feed() obj:SetLoadGameString(FString(data));log("fed "..#data.." at "..current.loc.." "..current.leg) end
    RegisterHook("/Game/Blueprints/Core/BP_Travel_GameMode.BP_Travel_GameMode_C:RequestLoadGameString",function() log("bp request");feed() end)
@@ -1111,6 +1253,15 @@ local function scan()
    for _,o in ipairs(gm:GetRouteOptions()) do local r=db:GetRoute(o:get(),gm);table.insert(opts,r.Name:ToString().."("..r.Distance..")") end
    log("stock start "..locName(gm).." leg="..legName(gm).." money="..gm:GetMoneyAmount().." options "..table.concat(opts,","))
    mapReport(gm,"stock")
+   -- Its first shop comes after the party is chosen.
+   if gm:GetGameState()==1 then
+    if gm:GetCharacterCount()<4 then for _,o in ipairs(gm:GetRandomCharacters(4-gm:GetCharacterCount())) do gm:AddCharacter(o:get()) end end
+    gm:CharacterSetupComplete()
+   end
+  end
+  if n>launched+4 and (#gm:GetShopItems()>0 or n>launched+80) then
+   local l={};for _,o in ipairs(gm:GetShopItems()) do table.insert(l,items.name(o:get().Item,gm)) end
+   log("stock shop "..#l.." "..table.concat(l,","))
    log("stock checked");log("end");done=true
   end
   return
