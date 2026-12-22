@@ -106,7 +106,8 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 
 - **GAME** The wagon makes 18.4 miles a day at the Steady pace (2.3 mph from 9:00 to 17:00). 1300 miles are about 71 days, with some 30 scenes on them.
 - **GAME** Everybody eats 4 pounds a day at the ration "Filling". Travelers who are `NotPresent` do not eat.
-- **SIM** Four scripts cannot pay for the food their journey takes: Beavis and Butt-Head, Jay and Silent Bob, The Last Full Tank and The Long Way North. The import now says for every script how long the journey takes, how much is eaten and what that costs ("Food for the road"). The scripts themselves are not changed yet.
+- **SIM** Four scripts could not pay for the food their journey takes: Beavis and Butt-Head, Jay and Silent Bob, The Last Full Tank and The Long Way North. Fixed on 2026-12-22: their scenes hand out enough on every way through. The import says for every script how long the journey takes, how much is eaten and what is missing ("Food for the road"). It counts food from scenes from the day it is given, on the worst way through, and takes it that nobody eats while away. Money earned or spent in scenes is not counted, and neither are the prices of a town.
+- **SIM** Food is eaten, so a choice that costs some later on is often closed: "Share the nachos" (−1 Corn) could not be picked, because the corn was gone weeks before. Write "−10 Corn or what you have".
 - **GAME** Wear breaks about two places of the wagon every five to six days (`WagonWear` grows 3.6 a day, the limit is 20). What lay there is pushed out and has to be packed again.
 - **FILES** The sail wagon has 7 x 6 places, and its mast blocks 6 of them in the middle (value 3 in `WagonDamage`). 1 and 2 are broken places. Two sacks of flour, water, a 2 x 2 item and the small things nearly fill it.
 - **GAME** An item given by a scene that does not fit opens the same "Inventory Overflowed" page. It can be packed by hand.

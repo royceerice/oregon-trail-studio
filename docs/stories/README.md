@@ -68,6 +68,7 @@ These come from how the Studio and the game work today. Keep to them when you ch
 8. **Setbacks, not game overs.** A bad choice costs something and the story goes on.
 9. **Short pages.** A page (town, title and text) is at most 480 letters, a result page 480, and a button 64. The game's own longest pages are that long.
 10. **The text cannot know what the player did earlier,** unless the choice tests for it with "If" or "needs". So a scene everybody reaches must not mention something that only some players saw.
+11. **Feed them.** Everybody eats 4 pounds a day, and a day is 18 miles, so two people need about 600 pounds on the way. Either the party can pay for that (flour is $16 for 100 pounds), or the scenes hand it out, like *+150 Foodstuffs*. Then put it in a place that every player comes through, and in every choice there. The import works out the worst way through and says "Not enough food for the road" if somebody would go hungry. Keep in mind that the bag is small: 100 pounds of Foodstuffs take as much room as 200 of Meat.
 
 ## What the stories need from the Studio
 
@@ -121,6 +122,8 @@ On 2026-12-21 the first eight scripts were each turned into a campaign project b
 On 2026-12-22 the same eight went through the Studio's own import. They pass every check the Studio makes before staging, and a test (`work/story-import-test.mjs`) repeats this for every script in this folder. One of them, Vegas Vacation, was also imported, played to an ending, saved, staged and built through the Studio's page in a browser.
 
 Jay and Silent Bob and Harold & Kumar were written later that day, straight for the import. Both pass the same checks. In 20,000 random plays of each, nobody got stuck, every choice came up with both of its results, and all five endings were found by chance. Neither has been opened in the Studio's page yet.
+
+On 2026-12-22 food was added to four scripts that ran out of it: Beavis and Butt-Head, Jay and Silent Bob, The Last Full Tank and The Long Way North. Before that, 77 to 100 of every 100 random plays ran out, and in a typical one the party went without food for 27 to 65 days. Now nobody does in 4,000 random plays of each, even without buying anything. This was counted day by day outside the game.
 
 Each script was also read through once for scenes that mention something the player may not have done. Some will have been missed.
 
