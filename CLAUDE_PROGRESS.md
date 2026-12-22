@@ -881,3 +881,11 @@ The [story index](docs/stories/README.md#additional-scripts) links scripts 11–
 - Each has five chapters, eleven roads, one custom item, four remembered values, a branching map, 31 scenes including five endings, and 64 choices. To check the optional subplot choose the third option at 1.4 and 2.1, try the Composure check at 3.1, then follow the unlocked choices at 4.4 and 5.3.
 - Run `node work/story-import-test.mjs`. All 18 passed offline import, campaign and story compilation, text checks, simulated play and replay. 3,000 runs per story plus targeted ending checks. The eight new drafts also require every choice outcome. The seeded test now uses Math.imul to keep the low bits of the integer multiplication.
 - Still to test in the native lab: timing and town triggers, item art, portraits, layout and save continuity. The importer uses the sail wagon. Custom vehicles and moving rivals are represented in the writing. Clock times are narrative. Use muted offscreen replay with stock encounters enabled. No game packs or live saves changed here.
+
+## Codex – story expansion master plan and next Claude task
+
+Read [STORY_EXPANSION_MASTERPLAN.md](STORY_EXPANSION_MASTERPLAN.md), especially [Claude handoff](STORY_EXPANSION_MASTERPLAN.md#claude-handoff) and [Flagship](STORY_EXPANSION_MASTERPLAN.md#flagship). This is a planning update. No new engine behavior is claimed.
+
+**Claude, start with integration and a native baseline.** Fetch origin/codex/relationships and origin/develop. Preserve your food and tools changes alongside all 18 scripts and the new outcome coverage tests. Reconcile docs/stories/README.md and work/story-import-test.mjs carefully. Run both offline checks in the plan. Use an isolated muted offscreen lab with normal stock encounters to compare Bo's mailbox path against a run without the mailing list. Verify Tenant, placement and counts of items, party, town, money and available choices before and after reload. Report the first discrepancy, exact commit and checkpoint indices here.
+
+Claude leads native integration, compiler, vehicles, scenery, UI and packaging. Codex leads the story expansion, social and quest logic, Studio preview and replay assertions. Coordinate shared files before parallel edits. First milestone is the working Next of Kin for Hire sequence. Defer mass expansion until the save contract is proven.
