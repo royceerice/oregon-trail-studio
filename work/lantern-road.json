@@ -1,0 +1,100 @@
+{
+  "title": "The Lantern Road",
+  "id": "lantern-road",
+  "mode": "atlas",
+  "trail": [
+    {
+      "id": "custom-0",
+      "name": "Cedar Camp",
+      "x": 88,
+      "y": 53
+    },
+    {
+      "id": "custom-1",
+      "name": "Ash Ford",
+      "x": 77,
+      "y": 53
+    },
+    {
+      "id": "custom-2",
+      "name": "Lantern Mill",
+      "x": 66,
+      "y": 53
+    },
+    {
+      "id": "custom-3",
+      "name": "Willow Springs",
+      "x": 55,
+      "y": 53
+    },
+    {
+      "id": "custom-4",
+      "name": "Pine Fort",
+      "x": 44,
+      "y": 53
+    },
+    {
+      "id": "custom-5",
+      "name": "Slate Crossing",
+      "x": 33,
+      "y": 28
+    },
+    {
+      "id": "custom-6",
+      "name": "Granite Bluff",
+      "x": 22,
+      "y": 53
+    },
+    {
+      "id": "custom-7",
+      "name": "Copper Spire",
+      "x": 11,
+      "y": 53
+    }
+  ],
+  "routes": [
+    {
+      "from": "custom-0",
+      "to": "custom-1"
+    },
+    {
+      "from": "custom-1",
+      "to": "custom-2"
+    },
+    {
+      "from": "custom-2",
+      "to": "custom-3"
+    },
+    {
+      "from": "custom-3",
+      "to": "custom-4"
+    },
+    {
+      "from": "custom-4",
+      "to": "custom-5"
+    },
+    {
+      "from": "custom-4",
+      "to": "custom-6"
+    },
+    {
+      "from": "custom-5",
+      "to": "custom-6"
+    },
+    {
+      "from": "custom-6",
+      "to": "custom-7"
+    }
+  ],
+  "geometry": {
+    "Map_2_05_Default": {
+      "Node1b": {
+        "x": 55,
+        "y": 78
+      }
+    }
+  },
+  "map": {},
+  "scenes": [],
+  "story": []
+}

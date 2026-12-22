@@ -1,0 +1,776 @@
+-- Headless campaign probe for the isolated lab (copied into Mods/Probe/Scripts/main.lua by
+-- work/test-campaign.ps1). Writes work/native-lab/campaign-report.txt.
+-- Phases (campaign-report.txt.phase):
+--   menu    list the journeys the game offers (GetDBScenarios + journey menu panels), then stop
+--   play    open the campaign from the journey menu, press START JOURNEY, follow it into travel
+--   travel  launch the campaign through OTGameInstance.SetLaunchScenario, play leg 1 across the
+--           leg transition into leg 2, save at the first leg-2 town (campaign-report.txt.save)
+--   reload  launch the campaign again with that save, check the restored state, finish the journey
+--   stock   launch nothing (default journey) and check the stock Oregon Trail start is unchanged
+--   story   launch the campaign with morning events on and travel to the finish, logging each of the
+--           campaign's story scenes (expect story=) as it shows, and picking its first choice
+-- The expected campaign facts come from campaign-report.txt.expect (written by the runner).
+local base="C:/Users/royce/Documents/Codex/oregon-trail-modder/work/native-lab/campaign-report.txt"
+local function log(s) local f=assert(io.open(base,"a"));f:write(s,"\n");f:close() end
+local function readFile(p) local f=io.open(p,"rb");if not f then return nil end;local d=f:read("*a");f:close();return d end
+local mode=(readFile(base..".phase") or ""):match("^(%w+)")
+if mode~="menu" and mode~="play" and mode~="travel" and mode~="reload" and mode~="stock" and mode~="story" then return end
+log("boot "..mode)
+local h=require("UEHelpers")
+local expect={}
+for k,v in (readFile(base..".expect") or ""):gmatch("([%w_]+)=([^\r\n]*)") do expect[k]=v end
+local GS=StaticFindObject("/Script/Engine.Default__GameplayStatics")
+local render=os.getenv("STUDIO_CAMPAIGN_RENDER")=="1"
+local db=nil
+local n,launched,saved,done=0,false,nil,false
+local lastState,lastLoc=-1,""
+local lastMode=""
+local menuAt=nil
+local visited={}
+
+local function fail(msg) log("FAIL "..msg);log("end");done=true end
+local function str(x) local ok,s=pcall(function() return x:ToString() end);return ok and s or tostring(x) end
+local function params(path)
+ local fn=StaticFindObject(path)
+ if not fn or not fn:IsValid() then log("no function "..path);return end
+ local list={}
+ pcall(function() fn:ForEachProperty(function(p) table.insert(list,p:GetFName():ToString()..":"..p:GetClass():GetFName():ToString()) end) end)
+ log("params "..(path:match(":(.+)$") or path:match("([^.]+)$")).." "..table.concat(list,","))
+end
+local function gameInstance(gm)
+ local gi=FindFirstOf("BP_GameInstance_C")
+ if gi and gi:IsValid() then return gi end
+ return GS:GetGameInstance(gm)
+end
+
+-- Find the campaign's FScenario by its fingerprint (start date + oxen), the IDs are opaque in Lua.
+local function findScenario(gi,gm)
+ local list={}
+ gi:GetDBScenarios(list)
+ local found,count=nil,0
+ for _,o in ipairs(list) do
+  count=count+1
+  local id=type(o)=="userdata" and o.get and o:get() or o
+  local row=db:GetScenario(id,gm)
+  if row.StartYear==tonumber(expect.year) and row.StartDay==tonumber(expect.day) and row.OxenCount==tonumber(expect.oxen) and row.XPMultiplier>0 then found=id end
+ end
+ return found,count
+end
+
+-- Native IDs do not survive Lua, so the current town and leg are read from the latest GameSave.
+local townNames={}
+for k,v in (expect.towns or ""):gmatch("([%w]+):([^;]+)") do townNames[k]=v end
+local current={loc="?",leg="?"}
+local legKeys={}
+for k in (expect.legs or ""):gmatch("[^,]+") do table.insert(legKeys,k) end
+local function parseSave(str)
+ local run=str:match('"TrailRun"(.*)') or str
+ current.loc=run:match('"Location": "([^"]+)"') or current.loc
+ -- Leg n is active once n-1 legs are listed in CompletedLegs (the save names no leg ID directly).
+ local completed=run:match('"CompletedLegs": (%b[])')
+ if completed then local k=0;for _ in completed:gmatch('"Days"') do k=k+1 end;current.leg=legKeys[k+1] or ("leg"..(k+1))
+ elseif run:find('"Location"',1,true) then current.leg=legKeys[1] end
+ current.year=run:match('"StartTime": %[%s*(%d+)') or current.year
+end
+local function locName(gm) return townNames[current.loc] or current.loc end
+local function legName(gm) return current.leg end
+local function endLeg(gm)
+ local ok,r=pcall(function() local o={};local v=gm:IsCurrentLocationEndOfLeg(o);return tostring(v) end)
+ return ok and r or "?"
+end
+local function hookSave(gm)
+ local fn=gm:GetClass():GetFullName():match("^[^ ]+ (.+)$")..":GameSave"
+ RegisterHook(fn,function(self,data) saved=data:get():ToString();parseSave(saved);if saved:find('"TrailRun":%s*{%s*}') then current.complete=true end;log("save "..#saved.." at "..current.loc.." leg "..current.leg)
+  local f=io.open(base..".lastsave","wb");if f then f:write(saved);f:close() end end)
+end
+
+-- Names of the textures/sprites shown by Image widgets inside a user widget.
+-- Every Image brush resource inside a user widget, as class:name (materials included).
+function brushes(widget)
+ local key="."..widget:GetFName():ToString()..".WidgetTree."
+ local out={}
+ for _,im in ipairs(FindAllOf("Image") or {}) do
+  if im:IsValid() and im:GetFullName():find(key,1,true) then
+   pcall(function() local r=im.Brush.ResourceObject;if r and r:IsValid() then
+    local d=r:GetClass():GetFName():ToString()..":"..r:GetFName():ToString()
+    pcall(function() if r:GetClass():GetFName():ToString():find("Material") then
+     for _,tp in ipairs(r.TextureParameterValues or {}) do pcall(function() d=d.."["..tp.ParameterInfo.Name:ToString().."="..tp.ParameterValue:GetFName():ToString().."]" end) end
+    end end)
+    table.insert(out,im:GetFName():ToString().."="..d) end end)
+  end
+ end
+ table.sort(out)
+ return out
+end
+function images(widget)
+ local key="."..widget:GetFName():ToString()..".WidgetTree."
+ local out={}
+ for _,im in ipairs(FindAllOf("Image") or {}) do
+  if im:IsValid() and im:GetFullName():find(key,1,true) then
+   pcall(function() local r=im.Brush.ResourceObject;if r and r:IsValid() then local nm=r:GetFName():ToString();if nm:find("^S_Main_") or nm:find("^S_StudioCard_") or nm:find("ButtonIcon") then table.insert(out,nm) end end end)
+  end
+ end
+ table.sort(out)
+ local uniq={};for i,v in ipairs(out) do if v~=out[i-1] then table.insert(uniq,v) end end
+ return uniq
+end
+function isMine(id,gm)
+ local ok,row=pcall(function() return db:GetScenario(id,gm) end)
+ return ok and row.StartYear==tonumber(expect.year) and row.StartDay==tonumber(expect.day) and row.OxenCount==tonumber(expect.oxen)
+end
+local function menuProbe(gm,gi)
+ params("/Script/TOTSimulation.OTGameInstance:GetDBScenarios")
+ params("/Script/TOTSimulation.OTGameInstance:SetLaunchScenario")
+ params("/Script/TOTSimulation.OTGameInstance:GetScenarioDisplayDetails")
+ local scn,count=findScenario(gi,gm)
+ log("db scenarios "..count.." campaign "..tostring(scn~=nil))
+ if scn then
+  local row=db:GetScenario(scn,gm)
+  log("campaign row year="..row.StartYear.." month="..str(row.StartMonth).." unlocked="..tostring(row.IsUnlocked).." pace="..str(row.Pace))
+  local ok,v=pcall(function() local t=db:GetScenarioType(row.Type,gm);return "hidden="..tostring(t.IsHidden).." order="..t.UIOrder end)
+  log("campaign type "..tostring(v))
+ end
+ params("/Script/TOTSimulation.OTLoadSave:GetGameSaveDetails")
+ params("/Script/TOTSimulation.GameSaveDetails")
+ params("/Script/TOTSimulation.ProfileScenario")
+ params("/Game/GameloftSave/BPFL_GameloftSave.BPFL_GameloftSave_C:GetCurrentSaveGameDetails")
+ local ok,e=pcall(function()
+  local lib=StaticFindObject("/Game/GameloftSave/BPFL_GameloftSave.Default__BPFL_GameloftSave_C")
+  log("gameloft lib "..tostring(lib and lib:IsValid()))
+  local out={}
+  local r=lib:GetCurrentSaveGameDetails(gm,out)
+  log("details call ok "..type(r).." "..type(out))
+  local d=out.GameSaveDetails or r
+  local count,mine=0,0
+  if d and d.Scenarios then
+   d.Scenarios:ForEach(function(i,el) count=count+1 local p=el:get();local row=db:GetScenario(p.ScenarioID,gm);if row.StartYear==tonumber(expect.year) and row.StartDay==tonumber(expect.day) then mine=i;log("profile scenario mine index "..i.." unlocked="..tostring(p.bIsUnlocked)) end end)
+  end
+  log("profile scenarios "..count.." mine="..mine)
+ end)
+ if not ok then log("details error "..tostring(e)) end
+ -- Open the journey list the way the main menu's Journeys button does.
+ local classes={}
+ for _,w in ipairs(FindAllOf("UserWidget") or {}) do local c=w:GetClass():GetFName():ToString();if c:find("Menu",1,true) and not classes[c] then classes[c]=true end end
+ local list={};for c in pairs(classes) do table.insert(list,c) end;table.sort(list)
+ log("menu widgets "..table.concat(list,","))
+ local mm=FindFirstOf("WBP_Main_Game_Menu_C")
+ log("main menu "..tostring(mm and mm:IsValid()))
+ for _,f in ipairs({"ChangeSelectionType","PopulateScenarioPanel","SelectScenario","ScenarioIDToTypeID","OnJourneySelected"}) do params("/Game/UI/Main/WBP_Scenario_Type_Menu.WBP_Scenario_Type_Menu_C:"..f) end
+ params("/Game/UI/Main/Scenario/WBP_Base_Scenario_Panel.WBP_Base_Scenario_Panel_C:SetScenarioData")
+ params("/Game/UI/Main/Scenario/WBP_Scenario_Panel_List.WBP_Scenario_Panel_List_C:AddPanel")
+ params("/Game/UI/Base/BPFL_UI_Menu_Functions.BPFL_UI_Menu_Functions_C:GetMenuController")
+ ui.added={}
+ RegisterHook("/Game/UI/Main/Scenario/WBP_Scenario_Panel_List.WBP_Scenario_Panel_List_C:AddPanel",function(self,ps,idx)
+  local p=ps:get()
+  local row=nil
+  pcall(function() row=db:GetScenario(p.ScenarioID,gm) end)
+  local tag=row and (tostring(row.StartYear).."/"..tostring(row.StartDay).."/"..tostring(row.OxenCount)) or "?"
+  table.insert(ui.added,tag..(p.bIsUnlocked and "" or "L"))
+  if row and isMine(p.ScenarioID,gm) then log("campaign panel added unlocked="..tostring(p.bIsUnlocked).." completed="..tostring(p.bIsCompleted)) end
+ end)
+end
+
+-- Party creation after START JOURNEY, for campaigns without a fixed party: the real menus' bound
+-- click events, like a player. WBP_PartySelection_Menu shows four groups of travellers; a click on a
+-- traveller (WBP_PartySelection_Character SelectionButton) picks them for that group. Then the
+-- rename screen's ConfirmActionButton, and the contracts intro's NextButton where a journey has one.
+local function visibleOf(cls)
+ local out={}
+ for _,w in ipairs(FindAllOf(cls) or {}) do if w:IsValid() and w:IsVisible() then table.insert(out,w) end end
+ return out
+end
+-- "Name/Class" of party member i (the class field's name differs between structs; try the usual ones).
+function partyMember(gm,i)
+ local name,class="?","?"
+ local d=nil;pcall(function() d=gm:GetCharacterData(i) end)
+ if not d then return "?/?" end
+ local function str(x)
+  if type(x)=="table" then for _,k in ipairs({"RowName","Name","Value"}) do local ok,v=pcall(function() return x[k]:ToString() end);if ok and v and v~="" then return v end end return nil end
+  local ok,v=pcall(function() return x:ToString() end);if ok and v~="" then return v end
+  return nil
+ end
+ for _,f in ipairs({"Name","NameID","CharacterName_ID","FirstName"}) do local ok,v=pcall(function() return str(d[f]) end);if ok and v then name=v;break end end
+ for _,f in ipairs({"Class","CharacterClass","ClassID","CharacterClass_ID"}) do local ok,v=pcall(function() return str(d[f]) end);if ok and v then class=v;break end end
+ return name.."/"..class
+end
+function partyDrive(gm)
+ local sel=visibleOf("WBP_PartySelection_Menu_C")[1]
+ if sel then
+  ui.party=ui.party or {picked={},clicks=0,seen=0}
+  local P=ui.party
+  local chars=visibleOf("WBP_PartySelection_Character_C")
+  if P.seen==0 then
+   local groups={}
+   for _,c in ipairs(chars) do local g=c:GetFullName():match("%.(Group%d)%.") or "?";groups[g]=(groups[g] or 0)+1 end
+   local l={};for g,k in pairs(groups) do table.insert(l,g.."="..k) end;table.sort(l)
+   log("party selection open: "..#chars.." travellers "..table.concat(l," "))
+  end
+  P.seen=P.seen+1
+  local count=-1;pcall(function() count=sel.CharacterSelectedArray:GetArrayNum() end)
+  for _,pop in ipairs(visibleOf("WBP_PartySelection_Info_Popup_C")) do pcall(function() pop:GoBack() end) end
+  -- The next group without a pick: click its first traveller.
+  for _,c in ipairs(chars) do
+   local g=c:GetFullName():match("%.(Group%d)%.") or c:GetFName():ToString()
+   if not P.picked[g] then
+    P.picked[g]=true;P.clicks=P.clicks+1
+    local name="?";pcall(function() name=c.CharacterName_ID:ToString() end)
+    local ok,e=pcall(function() c:BndEvt__WBP_PartySelection_Character_SelectionButton_K2Node_ComponentBoundEvent_3_OnClicked__DelegateSignature(c.SelectionButton) end)
+    log("party pick "..g.." "..name.." "..tostring(ok)..(ok and "" or " "..tostring(e)).." selected before "..count)
+    return
+   end
+  end
+  log("party picks done "..P.clicks.." selected "..count)
+  return
+ end
+ local ren=visibleOf("WBP_PartyRename_Menu_C")[1]
+ if ren then
+  local names={}
+  for i=0,gm:GetCharacterCount()-1 do table.insert(names,partyMember(gm,i)) end
+  log("party rename screen: "..table.concat(names,","))
+  local ok,e=pcall(function() ren:BndEvt__ConfirmActionButton_K2Node_ComponentBoundEvent_5_OnClicked__DelegateSignature(ren.ContinueButton) end)
+  log("party confirmed "..tostring(ok)..(ok and "" or " "..tostring(e)))
+  return
+ end
+ local con=visibleOf("WBP_ContractsIntro_Menu_C")[1]
+ if con then
+  local ok=pcall(function() con:BndEvt__WBP_ContractsIntro_Menu_NextButton_K2Node_ComponentBoundEvent_0_OnClicked__DelegateSignature(con.NextButton) end)
+  log("contracts intro next "..tostring(ok))
+ end
+end
+
+local function panelReport(tag)
+ local panels=FindAllOf("WBP_Scenario_Default_Panel_C") or {}
+ local out={}
+ for _,p in ipairs(panels) do
+  local title=""
+  local key=p:GetFName():ToString()
+  for _,tb in ipairs(FindAllOf("TextBlock") or {}) do
+   local full=tb:GetFullName()
+   if full:find("."..key..".WidgetTree.",1,true) and full:find("Title",1,true) then title=title..tb:GetText():ToString() end
+  end
+  local yr="?"
+  pcall(function() yr=tostring(db:GetScenario(p.ScenarioID,p).StartYear) end)
+  table.insert(out,title.."/"..yr.."/"..tostring(p:IsVisible()))
+ end
+ log("panels "..tag.." "..#panels.." "..table.concat(out," | "))
+end
+
+local function dumpPanels()
+ local tm=FindFirstOf("WBP_Scenario_Type_Menu_C")
+ log("type menu "..tostring(tm and tm:IsValid()))
+ panelReport("initial")
+ if tm and tm:IsValid() then
+  for i=0,3 do
+   local ok,e=pcall(function() tm:ChangeSelectionType(i) end)
+   panelReport("type"..i.." "..tostring(ok))
+  end
+ end
+ local titles={}
+ for _,tb in ipairs(FindAllOf("TextBlock") or {}) do
+  local full=tb:GetFullName()
+  if full:find("Scenario",1,true) then local t=tb:GetText():ToString(); if t~="" and #titles<80 then table.insert(titles,t) end end
+ end
+ log("menu texts "..table.concat(titles," | "))
+end
+
+-- Drive the real front end: title -> main menu -> Journeys -> campaign card -> info -> Play.
+ui={step="title",wait=0}
+local function valid(o) return o and o:IsValid() end
+local function texts(widget)
+ local key="."..widget:GetFName():ToString()..".WidgetTree."
+ local out={}
+ for _,tb in ipairs(FindAllOf("TextBlock") or {}) do
+  if tb:GetFullName():find(key,1,true) then local t=tb:GetText():ToString(); if t~="" then table.insert(out,(t:gsub("[\r\n]+"," "))) end end
+ end
+ return out
+end
+function menuDrive(gm)
+ ui.wait=ui.wait-1
+ if ui.wait>0 then return end
+ if ui.step=="title" then
+  local t=FindFirstOf("WBP_Title_Menu_C")
+  local m=FindFirstOf("WBP_Main_Game_Menu_C")
+  if valid(m) then ui.step="main";return end
+  if valid(t) then
+   ui.tries=(ui.tries or 0)+1
+   if ui.tries==1 then for _,f in ipairs({"SkipAndContinue","LeaveMenu","OnProfileLoaded","CheckProfileExists","HardSkip","SoftSkip"}) do params("/Game/UI/Main/WBP_Title_Menu.WBP_Title_Menu_C:"..f) end
+    params("/Game/UI/Base/BP_Menu_Controller.BP_Menu_Controller_C:AddMenu") end
+   local steps={"OnProfileLoaded","SkipAndContinue","BndEvt__WBP_Title_Menu_Continue_K2Node_ComponentBoundEvent_2_OnClicked__DelegateSignature","HardSkip","LeaveMenu"}
+   local f=steps[ui.tries]
+   if f then local ok,e=pcall(function() t[f](t) end);log("title "..f.." "..tostring(ok).." "..tostring(e)) end
+   ui.wait=10
+  end
+ elseif ui.step=="main" then
+  local m=nil
+  for _,x in ipairs(FindAllOf("WBP_Main_Game_Menu_C") or {}) do if x:IsValid() and x:IsVisible() then m=x end end
+  if not m then return end
+  if not ui.shown then ui.shown=true;ui.wait=20;log("main menu visible");return end
+  ui.clicks=(ui.clicks or 0)+1
+  log("main menu texts "..table.concat(texts(m)," | "):sub(1,300))
+  ui.before={}
+  for _,w in ipairs(FindAllOf("UserWidget") or {}) do if w:IsValid() and w:IsVisible() then ui.before[w:GetClass():GetFName():ToString()]=true end end
+  local b=m.JourneyButton;if not valid(b) then b=m end
+  m:BndEvt__JourneyButton_K2Node_ComponentBoundEvent_0_OnClicked__DelegateSignature(b)
+  log("journeys clicked");ui.step="list";ui.wait=15
+ elseif ui.step=="list" then
+  local tm=FindFirstOf("WBP_Scenario_Type_Menu_C")
+  if not valid(tm) then
+   ui.miss=(ui.miss or 0)+1
+   if ui.miss==30 then
+    local ok,e=pcall(function()
+     local lib=StaticFindObject("/Game/UI/Base/BPFL_UI_Menu_Functions.Default__BPFL_UI_Menu_Functions_C")
+     local ctl=lib:GetMenuController(gm)
+     log("menu controller "..tostring(ctl and ctl:IsValid()))
+     local cls=StaticFindObject("/Game/UI/Main/WBP_Scenario_Type_Menu.WBP_Scenario_Type_Menu_C")
+     local pc=FindFirstOf("PlayerController")
+     local w=StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary"):Create(gm,cls,pc)
+     log("type menu created "..tostring(w and w:IsValid()))
+     ctl:AddMenu(w,0,0)
+     log("type menu added")
+    end)
+    if not ok then log("create error "..tostring(e)) end
+    return
+   end
+   if ui.miss%40==1 then
+    local seen={}
+    for _,w in ipairs(FindAllOf("UserWidget") or {}) do if w:IsValid() and w:IsVisible() then local c=w:GetClass():GetFName():ToString();if not (ui.before or {})[c] then seen[c]=(seen[c] or 0)+1 end end end
+    local l={};for c,k in pairs(seen) do table.insert(l,c.."x"..k) end;table.sort(l)
+    log("widgets "..table.concat(l,","))
+   end
+   return
+  end
+  for cat=0,(ui.listShot and valid(ui.card)) and -1 or 3 do
+   pcall(function() tm:ChangeSelectionType(cat) end)
+   local titles,mine={},nil
+   for _,p in ipairs(FindAllOf("WBP_Scenario_Default_Panel_C") or {}) do
+    if p:IsValid() and p:GetParent():IsValid() then
+     local ps=p.ProfileScenario
+     local t=table.concat(texts(p),"/")
+     if isMine(ps.ScenarioID,gm) then mine=p;t="*"..t;log("campaign card "..t.." unlocked="..tostring(ps.bIsUnlocked).." completed="..tostring(ps.bIsCompleted)) end
+     table.insert(titles,t:sub(1,40))
+    end
+   end
+   log("journey list "..cat.." "..#titles..": "..table.concat(titles," | "))
+   log("panels added "..#ui.added..": "..table.concat(ui.added," "));ui.added={}
+   if mine then ui.card=mine;ui.cat=cat;break end
+  end
+  if not ui.card then fail("campaign card not in the journey menu");return end
+  if not ui.brushed then ui.brushed=true;log("card brushes "..table.concat(brushes(ui.card),",")) end
+  if render and mode=="menu" and not ui.listShot then
+   -- Test-only: bring the campaign card into view and frame the journey list.
+   pcall(function() ui.card:SetKeyboardFocus() end)
+   pcall(function() local sb=ui.card:GetParent();for i=1,6 do if sb and sb:IsValid() and sb:GetClass():GetFName():ToString()=="ScrollBox" then sb:ScrollWidgetIntoView(ui.card,true,1,0);break end;sb=sb:GetParent() end end)
+   ui.listShot=1;ui.wait=40;return
+  end
+  if render and mode=="menu" and ui.listShot==1 then
+   StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):ExecuteConsoleCommand(gm,FString("Shot ShowUI"),GS:GetPlayerController(gm,0))
+   log("requested frame journey list");ui.listShot=2;ui.wait=20;return
+  end
+  local ok,e=pcall(function() tm:OnJourneySelected(ui.card.ProfileScenario,0) end)
+  log("selected "..tostring(ok).." "..tostring(e));ui.step="info";ui.wait=10
+ elseif ui.step=="info" then
+  local im=FindFirstOf("WBP_Scenario_Info_Menu_C")
+  if not valid(im) then return end
+  log("info texts "..table.concat(texts(im)," | "):sub(1,900))
+  log("info images "..table.concat(images(im),","))
+  if ui.card and ui.card:IsValid() then log("card images "..table.concat(images(ui.card),",")) end
+  if mode=="menu" and render and not ui.shot then
+   -- Let the info screen's intro animation settle, then request a game-rendered frame.
+   ui.shot=true;ui.wait=40;return
+  elseif mode=="menu" and render and ui.shot==true then
+   StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):ExecuteConsoleCommand(gm,FString("Shot ShowUI"),GS:GetPlayerController(gm,0))
+   log("requested frame info screen");ui.shot="taken";ui.wait=20;return
+  end
+  if mode=="menu" then log("menu done");log("end");done=true;return end
+  local b=im.PlayButton;if not valid(b) then b=im end
+  im:BndEvt__PlayButton_3_K2Node_ComponentBoundEvent_0_OnClicked__DelegateSignature(b)
+  log("play clicked");ui.step="launch";ui.wait=5
+ end
+end
+
+-- The native leg map, built the way WBP_Map_Menu does (see work/map-sim.lua): which layout class the
+-- current leg uses and the town names its pins show.
+-- Town pin pictures a map layout draws, read from its own town nodes (map.Locations[i].DestinationImage):
+-- sprite names (as T_ names) and the textures bound to the pin materials. No global object scan.
+function pinTextures(map)
+ local seen,out={},{}
+ local function add(n) n=n:gsub("^S_","T_");if (n:find("Map_Location",1,true) or n:find("StudioMarker",1,true)) and not seen[n] then seen[n]=true;table.insert(out,n) end end
+ pcall(function() map.Locations:ForEach(function(i,el) pcall(function()
+  local im=el:get().DestinationImage
+  if not (im and im:IsValid()) then return end
+  local r=im.Brush.ResourceObject
+  if not (r and r:IsValid()) then return end
+  add(r:GetFName():ToString())
+  pcall(function() r.TextureParameterValues:ForEach(function(j,tp) pcall(function() add(tp:get().ParameterValue:GetFName():ToString()) end) end) end)
+ end) end) end)
+ table.sort(out)
+ return out
+end
+function mapReport(gm,tag)
+ local result=nil
+ local ok,e=pcall(function()
+  local menu=FindFirstOf("WBP_Map_Menu_C")
+  if not valid(menu) then
+   pcall(function() LoadAsset("/Game/UI/Map/WBP_Map_Menu.WBP_Map_Menu") end)
+   local cls=StaticFindObject("/Game/UI/Map/WBP_Map_Menu.WBP_Map_Menu_C")
+   local pc=StaticFindObject("/Script/Engine.Default__GameplayStatics"):GetPlayerController(gm,0)
+   menu=StaticFindObject("/Script/UMG.Default__WidgetBlueprintLibrary"):Create(gm,cls,pc)
+  end
+  if render and not menu:IsInViewport() then menu:AddToViewport(500) end
+  menu:CreateMap()
+  local map=menu.CurrentMap
+  if render and tag:find("^depart") then
+   -- Test-only: attach the native layout straight to the viewport for the capture (as map-sim.lua).
+   map:RemoveFromParent();map:AddToViewport(9999);map:SetVisibility(0);map:SetRenderOpacity(1.0)
+  end
+  if #map.Locations==0 then map:CreateArrays() end
+  map.Locations:ForEach(function(i,el) el:get().OptionButton:SetVisibility(1) end)
+  map:SetData()
+  map:SetCurrentLocation()
+  -- Pin labels: each town node's own LocationName text (no global TextBlock scan, which can touch
+  -- widgets of maps built at earlier stops while they are being garbage collected).
+  local labels={}
+  local mapPath=map:GetFullName():match("^%S+ (.+)$")
+  map.Locations:ForEach(function(i,el)
+   local label=""
+   local ok,err=pcall(function()
+    local path=mapPath..".WidgetTree."..el:get():GetFName():ToString()..".WidgetTree.LocationName"
+    local tb=StaticFindObject(path)
+    if tb and tb:IsValid() then label=tb.Text:ToString() elseif i==1 then log("label not found "..path) end
+   end)
+   if not ok and i==1 then log("label error "..tostring(err)) end
+   table.insert(labels,label)
+  end)
+  local legTitle=""
+  pcall(function() legTitle=menu.LegName:GetText():ToString() end)
+  log("map "..tag.." layout "..map:GetClass():GetFName():ToString().." nodes "..#map.Locations.." labels "..table.concat(labels,"|").." title "..legTitle)
+  log("map pins "..tag.." layout "..map:GetClass():GetFName():ToString().." "..table.concat(pinTextures(map),","))
+  result=map
+  current.mapLeg=map:GetClass():GetFName():ToString():gsub("^WBP_Studio",""):gsub("_C$","")
+ end)
+ if not ok then log("map "..tag.." error "..tostring(e)) end
+ return result
+end
+
+-- Story phase: the morning event page. Visible text of the event widgets, and which of the
+-- campaign's scene titles (expect story=title|towns;...) it shows.
+-- Scene number -> title (expect story=title|number|towns;...). The compiled scenes set the morning
+-- event's local StudioCampaignScene to their number (campaign-story.mjs): under -nullrhi the event text
+-- widgets stay empty and GetEventMenuOptions reports 0, but SetMenuOption still chooses.
+local storyTitles={}
+for t,k in (expect.story or ""):gmatch("([^;|]+)|(%d+)|[^;]*") do storyTitles[tonumber(k)]=t end
+local story={seen={},age=0,count=0,chosen={}}
+local function eventText()
+ local parts={}
+ for _,cl in ipairs({"TextBlock","RichTextBlock"}) do
+  for _,w in ipairs(FindAllOf(cl) or {}) do
+   pcall(function()
+    if w:IsValid() and w:IsVisible() and w:GetFullName():lower():find("event",1,true) then
+     local txt=w:GetText():ToString()
+     if #txt>0 then table.insert(parts,txt) end
+    end
+   end)
+  end
+ end
+ return table.concat(parts," / ")
+end
+local function storyEvent(gm)
+ local menu=#gm:GetEventMenuOptions()
+ local text=eventText()
+ local scene=0
+ pcall(function() scene=gm:GetEventVariable(FName("StudioCampaignScene")) end)
+ local title=scene>0 and (storyTitles[scene] or ("scene "..scene)) or nil
+ local key=(title or "other").."#"..scene.."#"..gm:GetDaysTotal()
+ if key~=story.key then
+  story.key=key;story.age=0;story.shown=0;story.shot=nil
+  if title then
+   story.count=story.count+1
+   log(string.format("story page %d %s at %s day %d options %d text %s",story.count,title,locName(gm),gm:GetDaysTotal(),menu,text:gsub("[\r\n]+"," | "):sub(1,400)))
+  end
+ end
+ story.age=story.age+1
+ -- Other pages (the rest prompt, arrivals) continue every tick, as work/six.lua does; ending them
+ -- early cancels a rest. A story page waits a moment, then takes its first choice.
+ -- Rendered runs (-Offscreen): a game-rendered frame of each story page once it has settled.
+ -- Ticks the page's widgets have been on screen (none during the day-change transition).
+ if title and #text>0 then story.shown=story.shown+1 end
+ -- A page not on screen: which top-level widgets are (in the viewport and visible).
+ if title and story.shown==0 and (story.age==5 or story.age==40) then
+  local seen={}
+  for _,w in ipairs(FindAllOf("UserWidget") or {}) do
+   pcall(function() if w:IsValid() and w:IsInViewport() then seen[w:GetClass():GetFName():ToString()..(w:IsVisible() and "" or "(hidden)")]=true end end)
+  end
+  local l={};for c in pairs(seen) do table.insert(l,c) end;table.sort(l)
+  log("page not on screen; in viewport: "..table.concat(l,","))
+ end
+ -- (once the page has been on screen a while: a frame taken during the fade-in is black)
+ local settled=story.shown==20 or (story.shown<20 and story.age==150)
+ if title and render and settled and not story.shot then
+  StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):ExecuteConsoleCommand(gm,FString("Shot ShowUI"),GS:GetPlayerController(gm,0))
+  log("requested frame story "..title);story.shot=story.age
+ end
+ if title and story.age<(render and (story.shot or 999)+6 or 6) then return end
+ if title and not story.chosen[key] then story.chosen[key]=true;gm:SetMenuOption(0);log("story chose 1 in "..title.." (page on screen "..story.shown.." ticks)");story.shot=nil;return end
+ gm:SetEventContinue()
+ if gm:IsEventPaused() then gm:SetEventModelTravelProgress(1.0);gm:ResumeEvent() end
+ -- Any other event (a town arrival, the stock morning's speech bubbles): named in the log, continued
+ -- every tick, its first choice taken now and then, and ended only if it is still there after 40
+ -- ticks. Story pages are told apart by StudioCampaignScene, set before the page shows.
+ if not title and story.age==3 then
+  local t,d="?","?";pcall(function() t=gm:GetEventTitle():ToString() end);pcall(function() d=gm:GetEventVariable(FName("CurrentDay")) end)
+  log("other event "..t.." day "..gm:GetDaysTotal().." (morning event local CurrentDay="..tostring(d)..")")
+ end
+ if not title and story.age%10==0 then gm:SetMenuOption(0) end
+ if not title and story.age==40 then log("event stuck, ending it");gm:EndEvent() end
+end
+
+local travelLog={}
+local function drive(gm)
+ local state=gm:GetGameState()
+ local loc=locName(gm)
+ if current.complete and not travelLog.finished then
+  -- Arriving at the final town finishes the scenario: the run leaves the save and the profile
+  -- records the completed journey. The last road taken is logged so the arrival can be checked.
+  log("reached finish via "..tostring(travelLog.road).." state="..state);travelLog.finished=n;return
+ end
+ if travelLog.finished then return end
+ if travelLog.anim then
+  -- Let the wagon finish its map animation (the game pauses the departure while it plays).
+  local a=travelLog.anim
+  a.ticks=a.ticks+1
+  if render and a.ticks==12 then
+   for _,other in ipairs(FindAllOf("WBP_Map_CurrentPosition_C") or {}) do
+    if other:IsValid() and other:GetAddress()~=a.map.CurrentPosition:GetAddress() then other:SetVisibility(1) end
+   end
+   a.map.CurrentPosition:SetVisibility(4)
+  end
+  if render and a.ticks==16 then
+   local pc=GS:GetPlayerController(gm,0)
+   StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):ExecuteConsoleCommand(gm,FString("Shot ShowUI"),pc)
+   log("requested frame "..travelLog.road.." "..a.map:GetClass():GetFName():ToString())
+  end
+  local cp=a.map.CurrentPosition
+  local p="?"
+  pcall(function() local v=cp.Slot:GetPosition();local t=cp.RenderTransform.Translation;p=string.format("%.0f,%.0f",v.X+t.X,v.Y+t.Y) end)
+  if p==a.last then a.still=a.still+1 else a.still=0;table.insert(a.path,p) end
+  a.last=p
+  -- The game may pause before the wagon leaves (e.g. at a leg boundary): sample for 80 ticks from
+  -- the first movement, and give up after 400 ticks without any.
+  if #a.path==2 and not a.moved then a.moved=a.ticks end
+  if (a.moved and (a.still>=4 or a.ticks-a.moved>=80)) or a.ticks>=400 then
+   log("wagon path "..travelLog.road.." "..table.concat(a.path," "))
+   if render then pcall(function() a.map:RemoveFromParent() end) end
+   travelLog.anim=nil
+  end
+  return
+ end
+ if state~=lastState or loc~=lastLoc then
+  log(string.format("%d state=%d loc=%s leg=%s miles=%d money=%d chars=%d end=%s",n,state,loc,legName(gm),gm:GetMilesTraveled(),gm:GetMoneyAmount(),gm:GetCharacterCount(),endLeg(gm)))
+  lastState,lastLoc=state,loc
+ end
+ -- Play phase, no fixed party: the game's party selection (travel game state 1), driven through its
+ -- screens like a player (partyDrive). The API below only if the screen never comes up.
+ if state==1 and mode=="play" and (expect.party or "")=="" and not travelLog.party then
+  travelLog.partyTicks=(travelLog.partyTicks or 0)+1
+  if travelLog.partyTicks%15==0 then partyDrive(gm) end
+  if travelLog.partyTicks<(ui.party and 900 or 300) then return end
+  log(ui.party and "party selection did not finish; party made through the API" or "party selection screen not shown; party made through the API")
+ end
+ if state==1 and not travelLog.party then
+  travelLog.party=true
+  if gm:GetCharacterCount()<4 then for _,o in ipairs(gm:GetRandomCharacters(4-gm:GetCharacterCount())) do gm:AddCharacter(o:get()) end end
+  gm:CharacterSetupComplete()
+ elseif state==2 and not travelLog.shop then
+  travelLog.shop=true
+  log("shop goods "..#gm:GetShopItems().." kits "..#gm:GetShopStarterKits().." wagons "..#gm:GetShopWagons())
+  gm:ShopCheckout()
+ elseif state==3 then gm:SetSimEnabled(true)
+ elseif state==4 then
+  if not visited[loc] then
+   visited[loc]=true
+   local opts={}
+   for _,o in ipairs(gm:GetRouteOptions()) do local r=db:GetRoute(o:get(),gm);table.insert(opts,r.Name:ToString().."("..r.Distance..")") end
+   if not expect.nomap then mapReport(gm,loc) end
+   local leg=(current.mapLeg and current.mapLeg:find("ZZStudioLeg",1,true)) and current.mapLeg or legName(gm)
+   log("at "..loc.." leg="..leg.." options "..table.concat(opts,","))
+   -- START JOURNEY plays an arrival into the first town, which adds real-time miles to the
+   -- profile's lifetime TotalMilesTraveled; the run itself is checked in the first game save.
+   if mode=="play" then playWait=0;return end
+   if mode=="travel" and loc==expect.savetown then travelLog.wantSave=true end
+  end
+  if loc==expect.finish and not travelLog.finished then
+   log("reached finish "..loc);travelLog.finished=n;return
+  end
+  if travelLog.finished then return end
+  if travelLog.wantSave then
+   if saved and saved:find(expect.scenario,1,true) and saved:find('"Location": "'..expect.savekey..'"',1,true) then
+    local f=assert(io.open(base..".save","wb"));f:write(saved);f:close()
+    log("campaign saved");log("end");done=true
+   end
+   return
+  end
+  gm:SetEventsAllowed(false);gm:SetTravelEventsAllowed(false)
+  travelLog.chosen=false;gm:SetDepartLocation()
+ elseif state==5 and not travelLog.chosen then
+  travelLog.chosen=true
+  local opts=gm:GetRouteOptions()
+  local pick=nil
+  for _,o in ipairs(opts) do local r=db:GetRoute(o:get(),gm);if r.Distance<9999 and (not pick or r.Name:ToString()==expect.prefer) then pick=o:get();travelLog.road=r.Name:ToString() end end
+  if not pick then fail("no road out of "..loc);return end
+  log("select "..travelLog.road)
+  -- Choose the road the way a player does: click its destination pin on the native leg map, which
+  -- plays the wagon animation (curved roads use the patched WBP_Map_Base_Layout).
+  -- expect nomap=1: no map at all (gm:SetRoute), to tell the probe's map handling from the game's.
+  local map=not expect.nomap and mapReport(gm,"depart "..loc) or nil
+  local node=nil
+  if map then map.Locations:ForEach(function(i,el) local nd=el:get(); local ok,r=pcall(function() return db:GetRoute(nd.RouteID,gm) end); if ok and nd.OptionButton:GetVisibility()==0 and r.Name:ToString()==travelLog.road then node=nd end end) end
+  if node then
+   map:SetRouteSelected(node.RouteID)
+   travelLog.anim={map=map,ticks=0,still=0,path={}}
+   log("map pin selected "..travelLog.road)
+  else
+   log("map pin missing, using SetRoute");gm:SetRoute(pick)
+  end
+  local wp=gm:GetWaypointOptions();if #wp>0 then gm:SetWaypoint(wp[1]:get()) end
+ elseif state==5 then local walk=FindFirstOf("BP_PostLocationWalking_C"); if walk:IsValid() and walk.IsWalking then walk.DistanceToUnpause=-1.0;walk:Update() else gm:SetSimEnabled(true) end
+ elseif state==9 and mode=="story" then storyEvent(gm)
+ elseif state==9 then gm:SetEventContinue();if n%4==0 then gm:EndEvent() end
+ elseif state==8 then local wp=gm:GetWaypointOptions();if #wp>0 then gm:SetWaypoint(wp[1]:get()) end
+ elseif state==6 then
+  -- Story phase: events on, so the morning event runs; random travel events stay off (a breakdown
+  -- would stop the wagon, and they are not part of the story).
+  gm:SetEventsAllowed(mode=="story");gm:SetTravelEventsAllowed(false)
+  -- Normal speed into the save town (expect saveroads=): at 10x a fast tick can skip the arrival step,
+  -- which is where the game saves.
+  local slow=mode=="travel" and expect.saveroads and travelLog.road and (","..expect.saveroads..","):find(","..travelLog.road..",",1,true)
+  gm:SetSimTravelScale(slow and 1 or 10)
+  -- With travel events on (story phase) an event model can hold the wagon on the road.
+  if mode=="story" then
+   pcall(function() if gm:IsEventPaused() then gm:SetEventModelTravelProgress(1.0);gm:ResumeEvent() end end)
+   if n%20==0 then gm:SetSimEnabled(true) end
+   -- A wagon that stops moving on the road: log what the game is doing and nudge it.
+   local miles=gm:GetMilesTraveled()
+   if miles~=story.stallMiles then story.stallMiles=miles;story.stall=0 else story.stall=(story.stall or 0)+1 end
+   if story.stall==60 or story.stall==200 then
+    local info={}
+    for _,f in ipairs({"IsEventPaused","GetEventVisualState","GetEventsAllowed","GetTravelEventsAllowed"}) do local ok,v=pcall(function() return gm[f](gm) end);table.insert(info,f.."="..tostring(ok and v or "?")) end
+    pcall(function() table.insert(info,"title="..gm:GetEventTitle():ToString()) end)
+    log("stalled at "..miles.." miles: "..table.concat(info," "))
+    pcall(function() gm:SetEventContinue() end);pcall(function() gm:EndEvent() end);pcall(function() gm:ResumeEvent() end)
+   end
+  end
+ end
+end
+
+local function travelReport(gm)
+ local names={}
+ for i=0,gm:GetCharacterCount()-1 do pcall(function() table.insert(names,gm:GetCharacterData(i).Name:ToString()) end) end
+ log("party "..table.concat(names,","))
+end
+
+if mode=="reload" then
+ RegisterBeginPlayPreHook(function(ctx)
+  local obj=ctx:get()
+  if obj:GetFullName():find("^BP_Travel_GameMode_C ") then
+   local data=readFile(base..".save")
+   parseSave(data)
+   local function feed() obj:SetLoadGameString(FString(data));log("fed "..#data.." at "..current.loc.." "..current.leg) end
+   RegisterHook("/Game/Blueprints/Core/BP_Travel_GameMode.BP_Travel_GameMode_C:RequestLoadGameString",function() log("bp request");feed() end)
+   feed()
+  end
+ end)
+end
+
+local function scan()
+ if done then return end
+ local gm=h.GetGameModeBase()
+ if not gm or not gm:IsValid() then return end
+ n=n+1
+ local gname=gm:GetFullName()
+ if gname~=lastMode then log(n.." mode "..gname);lastMode=gname end
+ db=db or StaticFindObject("/Script/TOTSimulation.Default__DatabaseAccess")
+ local travel=gm:GetFullName():find("BP_Travel",1,true)~=nil
+ if not travel then
+  if n==5 then
+   local gi=gameInstance(gm)
+   log("game instance "..gi:GetFullName())
+   if mode=="menu" or mode=="play" then GS:OpenLevel(gm,FName("/Game/Maps/L_Main"),true,FString(""));return
+   elseif mode~="stock" and not expect.storystock then
+    local scn,count=findScenario(gi,gm)
+    if not scn then fail("campaign scenario not in GetDBScenarios ("..count..")");return end
+    gi:SetLaunchScenario(scn,false,0,gm)
+    log("launch set")
+   end
+   if mode~="menu" and mode~="play" then GS:OpenLevel(gm,FName("/Game/Maps/L_World"),true,FString("")) end
+  elseif (mode=="menu" or mode=="play") and n>5 and gname:find("L_Main",1,true) and ui.step~="launch" then
+   menuAt=menuAt or n
+   if n==menuAt+10 then menuProbe(gm,gameInstance(gm)) end
+   if n>menuAt+10 then menuDrive(gm) end
+   if n>menuAt+400 then fail("menu flow stalled at step "..ui.step) end
+  end
+  if mode=="play" and ui.step=="launch" then
+   ui.launchTicks=(ui.launchTicks or 0)+1
+   if ui.launchTicks%20==1 then
+    local seen={}
+    for _,w in ipairs(FindAllOf("UserWidget") or {}) do if w:IsValid() and w:IsVisible() then local c=w:GetClass():GetFName():ToString();if c:find("Popup",1,true) or c:find("Menu",1,true) then seen[c]=true end end end
+    local l={};for c in pairs(seen) do table.insert(l,c) end;table.sort(l)
+    log("after play "..ui.launchTicks.." "..gname:match("[^.]+$").." widgets "..table.concat(l,","))
+   end
+   if ui.launchTicks>(ui.party and 1200 or 300) then fail("START JOURNEY did not reach travel") end
+  end
+  return
+ end
+ if not launched then
+  if mode=="play" then log("travel reached from START JOURNEY") end
+  launched=n
+  for _,f in ipairs({"GetLocation","GetLocationVisuals","GetCurrentLeg","IsCurrentLocationEndOfLeg","GetScenario","GetLegData","GetDateTime","GetCharacterData","GetInfoForCurrentLeg"}) do params("/Script/TOTSimulation.OTGameMode:"..f) end
+  log("travel launched")
+  hookSave(gm)
+  if mode=="story" then
+   -- Which day changes and queued events the game runs (the morning event is Globals.StartDayEvent).
+   local cls=gm:GetClass():GetFullName():match("^[^ ]+ (.+)$")
+   for _,f in ipairs({"DayChangeStart","DayChangeEnd"}) do
+    for _,owner in ipairs({cls,"/Script/TOTSimulation.OTGameMode"}) do
+     local ok,e=pcall(function() RegisterHook(owner..":"..f,function() local d="?";pcall(function() d=gm:GetDaysTotal() end);log("hook "..f.." day "..d) end) end)
+     log("hooked "..owner..":"..f.." "..tostring(ok))
+    end
+   end
+   pcall(function() RegisterHook("/Script/TOTSimulation.OTGameMode:QueueEventFromString",function(self,s) log("queued event "..tostring(s:get():ToString())) end) end)
+   pcall(function() local t=gm:CheatGetDisabledEventTriggers();log("disabled event triggers "..#t) end)
+  end
+  gm:SetSimEnabled(true)
+ end
+ if n==launched+2 then travelReport(gm);log("travel start money="..gm:GetMoneyAmount().." miles="..gm:GetMilesTraveled()) end
+ if n==launched+3 then gm:SetSimTravelScale(10) end
+ if mode=="stock" then
+  if n==launched+4 then
+   local opts={}
+   for _,o in ipairs(gm:GetRouteOptions()) do local r=db:GetRoute(o:get(),gm);table.insert(opts,r.Name:ToString().."("..r.Distance..")") end
+   log("stock start "..locName(gm).." leg="..legName(gm).." money="..gm:GetMoneyAmount().." options "..table.concat(opts,","))
+   mapReport(gm,"stock")
+   log("stock checked");log("end");done=true
+  end
+  return
+ end
+ if playWait then
+  -- The run's own progress (OTGameMode), not GetMilesTraveled: that is the profile's lifetime total.
+  local p,r=-1,-1
+  pcall(function() p=gm:GetScenarioTravelProgress() end);pcall(function() r=gm:GetRouteProgress() end)
+  log(string.format("play run progress=%g route=%g lifetime miles=%d",p,r,gm:GetMilesTraveled()))
+  if ui.party then
+   local names={}
+   for i=0,gm:GetCharacterCount()-1 do table.insert(names,partyMember(gm,i)) end
+   log("party made in game "..#names.." "..table.concat(names,",").." money="..gm:GetMoneyAmount())
+  end
+  log("play journey started");log("end");done=true
+  return
+ end
+ if n>launched+3 then drive(gm) end
+ if travelLog.finished and n>travelLog.finished+8 then
+  local last=readFile(base..".lastsave") or ""
+  log("final state "..gm:GetGameState().." complete="..tostring(last:find('"ScenarioTypesComplete": %[[^%]]*'..expect.scenario)~=nil).." runs="..(last:match('"TrailRun": (%b{})') or "?"):gsub("%s",""))
+  if mode=="story" then log("story pages "..story.count);log("story done") else log("campaign finished") end
+  log("end");done=true
+ end
+end
+LoopAsync(150,function() ExecuteInGameThread(function() local ok,e=pcall(scan);if not ok then log("error "..tostring(e));log("end");done=true end end) end)

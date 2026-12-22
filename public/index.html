@@ -1,0 +1,2727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Oregon Trail — Mod Studio</title>
+<style>
+  :root {
+    --bg: #12110f;
+    --panel: #1b1916;
+    --card: #24211c;
+    --border: #363028;
+    --text: #f3ede2;
+    --muted: #a89f91;
+    --accent: #d98a36;
+    --accent-hover: #ea9c47;
+    --green: #4caf73;
+    --blue: #5ea3f8;
+    --purple: #b589ff;
+    --red: #d9534f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+  }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(18,17,15,0.94); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
+  .brand span { font-size: 12px; color: var(--muted); display: block; }
+  .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .badge {
+    font-size: 12px; padding: 5px 10px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+  }
+  .badge.clickable { cursor: pointer; }
+  .badge.clickable:hover { border-color: var(--accent); color: var(--text); }
+  .badge.installed { border-color: rgba(76,175,115,0.5); color: #8be0ab; background: rgba(76,175,115,0.12); }
+  .scenery-pills { padding: 0 24px 10px; display: none; flex-wrap: wrap; gap: 6px; }
+  .player-preview {
+    font-size: 12px; color: #c7e2ff; background: rgba(94,163,248,0.08);
+    border: 1px solid rgba(94,163,248,0.28); border-radius: 6px; padding: 6px 9px; margin-top: 2px;
+  }
+  .names-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px;
+  }
+  .name-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 60; display: none; justify-content: flex-end;
+  }
+  .drawer-backdrop.open { display: flex; }
+  .drawer {
+    width: 100%; max-width: 480px; background: var(--panel); border-left: 1px solid var(--border);
+    height: 100vh; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .change-item {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; display: flex; align-items: center; gap: 10px;
+  }
+  .change-item img { width: 48px; height: 48px; object-fit: contain; background: #181613; border-radius: 6px; }
+
+  /* Families & Relationships 2.0 Studio */
+  .rel-panel { padding: 6px 24px 40px; display: none; }
+  .rel-presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .rel-dashboard {
+    background: linear-gradient(135deg, rgba(217,138,54,0.1), rgba(94,163,248,0.07));
+    border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+  }
+  @media (max-width: 800px) { .rel-dashboard { grid-template-columns: 1fr; } }
+  .quest-chip {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 5px 10px;
+    border-radius: 8px; background: var(--card); border: 1px solid var(--border); margin: 3px 4px 3px 0;
+  }
+  .quest-chip.on { border-color: var(--green); color: #9df0ba; }
+  .rel-slots {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-bottom: 16px;
+  }
+  .rel-slot-box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 7px; font-size: 12px; color: var(--muted);
+  }
+  .stat-slider-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; }
+  .stat-slider-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .role-badge {
+    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+    background: rgba(217,138,54,0.18); color: var(--accent);
+  }
+  .rel-story-bar {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    margin-bottom: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;
+  }
+  .rel-pairs-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 12px; margin-bottom: 16px;
+  }
+  .rel-pair-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    display: flex; flex-direction: column; gap: 9px; transition: border-color 0.15s;
+  }
+  .rel-pair-card.active { border-color: var(--accent); background: rgba(217,138,54,0.06); }
+  .rel-pair-title { font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  .bond-meter { height: 6px; border-radius: 999px; background: #151310; overflow: hidden; border: 1px solid var(--border); }
+  .bond-fill { height: 100%; border-radius: 999px; transition: width 0.2s; }
+  .rel-pros { font-size: 12px; color: #8be0ab; line-height: 1.4; }
+  .rel-cons { font-size: 12px; color: #f29b98; line-height: 1.4; }
+  .rel-tuning {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: start;
+  }
+
+  /* Visual Story & Interaction Node Graph */
+  .vgraph-shell {
+    display: grid; grid-template-columns: 240px 1fr 310px; gap: 12px; align-items: stretch; min-height: 580px;
+  }
+  @media (max-width: 1100px) { .vgraph-shell { grid-template-columns: 1fr; } }
+  .vgraph-tracks {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .vtrack-btn {
+    text-align: left; padding: 9px 11px; border-radius: 8px; background: var(--card);
+    border: 1px solid var(--border); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .vtrack-btn.active { border-color: var(--accent); background: rgba(217,138,54,0.18); }
+  .vgraph-viewport {
+    background: radial-gradient(circle at 1px 1px, #2c2720 1px, transparent 0) 0 0 / 22px 22px, #151310;
+    border: 1px solid var(--border); border-radius: 12px; position: relative; overflow: hidden;
+    cursor: grab; min-height: 560px; user-select: none;
+  }
+  .vgraph-viewport:active { cursor: grabbing; }
+  .vgraph-toolbar {
+    position: absolute; top: 10px; left: 10px; z-index: 10; display: flex; gap: 8px; align-items: center;
+    background: rgba(27,25,22,0.92); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: 12px;
+  }
+  .vgraph-stage {
+    position: absolute; top: 0; left: 0; width: 2400px; height: 1200px; transform-origin: 0 0;
+  }
+  .vnode {
+    position: absolute; width: 235px; background: var(--card); border: 2px solid var(--border);
+    border-radius: 11px; padding: 10px 12px; box-shadow: 0 8px 22px rgba(0,0,0,0.45); cursor: pointer;
+    transition: transform 0.1s, border-color 0.15s;
+  }
+  .vnode:hover { transform: translateY(-2px); }
+  .vnode.selected { outline: 2px solid #fff; }
+  .vnode.type-trigger { border-color: var(--blue); }
+  .vnode.type-choice { border-color: var(--accent); }
+  .vnode.type-skill { border-color: var(--purple); }
+  .vnode.type-upgrade { border-color: var(--green); }
+  .vnode.type-conflict { border-color: var(--red); }
+  .vnode.type-character { border-color: #f48fb1; width: 250px; }
+  .vnode-badge {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+    color: var(--muted); margin-bottom: 4px; display: block;
+  }
+  .vnode-title { font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--text); }
+  .vnode-body {
+    font-size: 11px; color: var(--muted); line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .vgraph-inspector {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .vgraph-inspector textarea {
+    width: 100%; min-height: 120px; resize: vertical; font: inherit; font-size: 13px;
+    background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px;
+  }
+
+  /* Dedicated Family Tree Page & Character Stats Dossier */
+  .famtree-panel { padding: 8px 24px 40px; display: none; }
+  .famtree-layout { display: grid; grid-template-columns: 1fr 360px; gap: 18px; align-items: start; }
+  @media (max-width: 1024px) { .famtree-layout { grid-template-columns: 1fr; } }
+  .famtree-canvas {
+    background: radial-gradient(circle at 50% 0%, rgba(217,138,54,0.09), transparent 70%), var(--panel);
+    border: 1px solid var(--border); border-radius: 14px; padding: 22px; position: relative; min-height: 540px;
+  }
+  .famtree-gen-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--muted); text-align: center; margin: 6px 0 12px;
+  }
+  .famtree-row { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; position: relative; z-index: 2; }
+  .ft-card {
+    width: 215px; background: var(--card); border: 2px solid var(--border); border-radius: 14px;
+    padding: 12px; cursor: pointer; transition: transform 0.14s, border-color 0.15s; text-align: center;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.38);
+  }
+  .ft-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .ft-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(217,138,54,0.35); }
+  .ft-portrait {
+    width: 96px; height: 108px; margin: 0 auto 8px; border-radius: 10px; overflow: hidden;
+    background: #171512; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+  }
+  .ft-portrait img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .ft-bonds-strip {
+    margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  }
+  .ft-bond-pill {
+    font-size: 12px; padding: 6px 11px; border-radius: 999px; background: var(--card);
+    border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 6px;
+  }
+  .dossier-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .stat-bar-outer {
+    height: 8px; background: #14120f; border-radius: 999px; overflow: hidden; border: 1px solid var(--border);
+  }
+  .stat-bar-inner { height: 100%; border-radius: 999px; }
+  .char-stats-banner {
+    background: linear-gradient(135deg, rgba(217,138,54,0.11), rgba(76,175,115,0.07));
+    border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 18px;
+  }
+  button {
+    font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--border);
+    padding: 7px 13px; font-size: 13px; font-weight: 600; transition: 0.15s;
+    background: var(--card); color: var(--text);
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: #16120c; border-color: var(--accent); }
+  button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+  button.danger { background: rgba(217,83,79,0.15); color: #f28b88; border-color: rgba(217,83,79,0.4); }
+  button.danger:hover:not(:disabled) { background: rgba(217,83,79,0.28); }
+  button.sm { padding: 4px 10px; font-size: 12px; }
+
+  .toolbar {
+    padding: 14px 24px 8px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab {
+    padding: 7px 13px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    background: var(--panel); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+  }
+  .tab.active { background: rgba(217,138,54,0.18); border-color: var(--accent); color: var(--text); }
+  .filters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  input[type="search"], input[type="text"], select {
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 11px; border-radius: 8px; font-size: 13px; outline: none;
+  }
+  input[type="search"]:focus, input[type="text"]:focus, select:focus { border-color: var(--accent); }
+  label.toggle { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .cat-desc { padding: 0 24px 10px; font-size: 13px; color: var(--muted); }
+
+  .grid {
+    padding: 8px 24px 40px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; cursor: pointer; transition: transform 0.12s, border-color 0.15s;
+    display: flex; flex-direction: column; position: relative;
+  }
+  .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .card.modified { border-color: var(--green); }
+  .card .mod-pill {
+    position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 700;
+    background: var(--green); color: #0c1f13; padding: 3px 7px; border-radius: 999px;
+    text-transform: uppercase; letter-spacing: 0.4px; z-index: 2;
+  }
+  .thumb-wrap {
+    aspect-ratio: 4 / 4.4; background: repeating-conic-gradient(#1f1c18 0% 25%, #292520 0% 50%) 50% / 16px 16px;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .thumb-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .card-name {
+    padding: 8px 10px 2px; font-size: 12px; font-weight: 600; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid var(--border);
+  }
+  .card-sub {
+    padding: 0 10px 8px; font-size: 11px; color: var(--muted); text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .load-more-wrap { text-align: center; padding: 0 24px 40px; }
+
+  /* Character Detail Hub */
+  .char-detail { padding: 8px 24px 40px; display: none; }
+  .char-detail-head {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 18px;
+    padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .char-detail-head h2 { margin: 0; font-size: 20px; }
+  .section-title {
+    font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--accent); margin: 18px 0 10px;
+  }
+  .sub-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px;
+  }
+
+  /* Visual Branching Dialogue Tree */
+  .dialogue-panel { padding: 4px 24px 30px; display: none; }
+  .find-replace-bar {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  .dlg-subtabs { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; flex-wrap: wrap; }
+  .tree-workspace {
+    display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start;
+  }
+  @media (max-width: 900px) { .tree-workspace { grid-template-columns: 1fr; } }
+  .event-sidebar {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; max-height: calc(100vh - 240px); display: flex; flex-direction: column;
+  }
+  .sidebar-cats {
+    padding: 8px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 4px;
+  }
+  .pill {
+    font-size: 11px; padding: 4px 8px; border-radius: 999px; background: var(--card);
+    border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+  }
+  .pill.active { background: rgba(217,138,54,0.2); border-color: var(--accent); color: var(--text); }
+  .event-list { overflow-y: auto; flex: 1; }
+  .ev-item {
+    padding: 10px 12px; border-bottom: 1px solid rgba(54,48,40,0.6); cursor: pointer;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .ev-item:hover { background: rgba(255,255,255,0.03); }
+  .ev-item.active { background: rgba(217,138,54,0.16); border-left: 3px solid var(--accent); }
+  .ev-item-title { font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; gap: 6px; }
+  .ev-item-meta { font-size: 11px; color: var(--muted); }
+  .mod-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; margin-top: 4px; }
+
+  .flow-canvas {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; min-height: 500px;
+  }
+  .flow-stage {
+    border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 14px 16px;
+  }
+  .flow-stage.stage-start { border-top: 3px solid var(--blue); }
+  .flow-stage.stage-ingame { border-top: 3px solid var(--accent); }
+  .flow-stage.stage-ingame .gs-compare { max-width: 760px; }
+  .flow-stage.stage-ingame select { margin: 4px 0 6px; }
+  .flow-stage.stage-decision { border-top: 3px solid var(--accent); }
+  .flow-stage.stage-outcomes { border-top: 3px solid var(--green); }
+  .flow-stage.stage-bubbles { border-top: 3px solid var(--purple); }
+  .stage-header {
+    font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .stage-start .stage-header { color: var(--blue); }
+  .stage-decision .stage-header { color: var(--accent); }
+  .stage-outcomes .stage-header { color: var(--green); }
+  .stage-bubbles .stage-header { color: var(--purple); }
+  .flow-arrow {
+    text-align: center; padding: 6px 0; color: var(--muted); font-size: 18px; user-select: none;
+  }
+  .cast-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .cast-chip {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 8px; display: flex; align-items: center; gap: 6px; font-size: 12px;
+  }
+  .cast-chip input { width: 120px; padding: 4px 7px; font-size: 12px; }
+  .choices-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 8px;
+  }
+  .choice-box {
+    background: rgba(217,138,54,0.08); border: 1px solid rgba(217,138,54,0.4); border-radius: 10px; padding: 10px;
+  }
+  .branches-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px;
+  }
+  .branch-col {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .branch-title {
+    font-size: 12px; font-weight: 700; color: #8be0ab; padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .node-editor { display: flex; flex-direction: column; gap: 5px; }
+  .node-editor + .node-editor { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(54,48,40,0.8); }
+  .node-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+  .node-editor textarea {
+    width: 100%; min-height: 52px; resize: vertical; font: inherit; font-size: 13px;
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 7px 9px; outline: none;
+  }
+  .node-editor textarea:focus { border-color: var(--accent); }
+  .node-editor.modified textarea { border-color: var(--green); }
+  .node-btns { display: flex; gap: 6px; justify-content: flex-end; }
+  .locres-flat-list { display: flex; flex-direction: column; gap: 10px; }
+
+  /* Image Editor Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.74); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    width: 100%; max-width: 860px; max-height: 92vh; overflow-y: auto; padding: 20px 24px;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .modal-header h2 { margin: 0; font-size: 17px; }
+  .modal-header .dims { font-size: 12px; color: var(--muted); }
+  .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .editor-grid { grid-template-columns: 1fr; } }
+  .preview-box {
+    background: repeating-conic-gradient(#1f1c18 0% 25%, #292520 0% 50%) 50% / 16px 16px;
+    border: 1px solid var(--border); border-radius: 10px;
+    height: 340px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .preview-box img, .preview-box canvas { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .preview-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; display:flex; justify-content:space-between; }
+  .dropzone {
+    margin-top: 12px; border: 2px dashed var(--border); border-radius: 10px;
+    padding: 14px; text-align: center; font-size: 13px; color: var(--muted); cursor: pointer; transition: 0.15s;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--accent); color: var(--text); background: rgba(217,138,54,0.08); }
+  .controls {
+    margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px;
+    background: var(--card); padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+  }
+  .ctrl { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  .ctrl input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .modal-footer { margin-top: 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 100;
+    background: #23201b; border: 1px solid var(--accent); color: var(--text);
+    padding: 12px 16px; border-radius: 10px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    display: none;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Oregon Trail — Mod Studio</h1>
+    <span id="gamePathLabel">Loading game info...</span>
+  </div>
+  <div class="actions">
+    <div style="display:flex; align-items:center; gap:6px;">
+      <select id="profileSelect" title="Active Mod Profile"></select>
+      <button class="sm" id="newProfileBtn" title="Create New Mod Profile">+ Profile</button>
+    </div>
+    <span class="badge clickable" id="stagedBadge" title="Click to review all pending changes">0 modified</span>
+    <span class="badge" id="modStatusBadge">Mod not installed</span>
+    <button class="danger" id="uninstallBtn" style="display:none">Uninstall Mod</button>
+    <button class="primary" id="buildBtn" disabled>Build &amp; Install Mod</button>
+    <button id="launchBtn" style="border-color:var(--green); color:#8be0ab;">▶ Build &amp; Launch</button>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="tabs" id="tabs"></div>
+  <div class="filters">
+    <select id="folderSelect" style="max-width:220px; display:none"><option value="">All Folders</option></select>
+    <input type="search" id="searchInput" placeholder="Search characters (e.g. Banker, Farmer)..." style="width:240px" />
+    <label class="toggle"><input type="checkbox" id="modOnlyCheck" /> Modified only</label>
+  </div>
+</div>
+<div class="cat-desc" id="catDesc"></div>
+<div class="scenery-pills" id="sceneryPills">
+  <span class="pill active" data-layer="all">All Scenery</span>
+  <span class="pill" data-layer="backgrounds">Backgrounds &amp; Mountains</span>
+  <span class="pill" data-layer="sky">Sky &amp; Clouds</span>
+  <span class="pill" data-layer="trees">Trees &amp; Foliage</span>
+  <span class="pill" data-layer="ground">Ground &amp; Rocks</span>
+  <span class="pill" data-layer="buildings">Buildings, Tents &amp; Signs</span>
+  <span class="pill" data-layer="vehicles">Wagons &amp; Vehicles</span>
+  <span class="pill" data-layer="props">Props &amp; Minigames</span>
+</div>
+
+<div class="journey-panel" id="journeyPanel" style="display:none;padding:18px 24px 40px;max-width:1500px;margin:auto">
+  <div class="journey-head"><div><h2>Journey Workshop</h2><p>Design a campaign with connected story beats, trail legs, custom locations, and branching daily scenes.</p></div><div><button id="newJourneyBtn" class="primary">＋ New Journey</button><button id="saveJourneyBtn">Save Journey</button><button id="exportJourneyBtn">Export JSON</button><input id="importJourneyInput" type="file" accept="application/json" hidden><button id="importJourneyBtn">Import JSON</button></div></div>
+  <div class="journey-grid"><aside class="journey-list" id="journeyList"></aside><main class="journey-editor" id="journeyEditor"></main></div>
+</div>
+<style>
+.journey-head{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}.journey-head h2{margin:0}.journey-head p{color:var(--muted);margin:6px 0}.journey-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;margin-top:16px}.journey-list,.journey-editor{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px}.journey-list{display:flex;flex-direction:column;gap:8px}.journey-project{padding:10px;border:1px solid var(--border);border-radius:8px;cursor:pointer}.journey-project.active{border-color:var(--accent)}.journey-editor h3{margin:0 0 10px}.journey-form{display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:10px}.journey-form label,.builder-section label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:12px}.journey-form input,.journey-form textarea,.builder-section input,.builder-section textarea,.builder-section select{background:#151310;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px}.journey-form textarea{min-height:72px}.builder-section{border-top:1px solid var(--border);margin-top:16px;padding-top:14px}.builder-row{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:8px;padding:9px;background:var(--card);border-radius:8px;margin:8px 0}.journey-map{position:relative;min-height:290px;background:linear-gradient(160deg,#394936,#667047 45%,#9a875e);border:1px solid var(--border);border-radius:10px;overflow:hidden}.journey-map:before{content:'';position:absolute;inset:0;background-image:linear-gradient(30deg,transparent 48%,rgba(255,255,255,.08) 49%,transparent 50%),linear-gradient(110deg,transparent 48%,rgba(255,255,255,.07) 49%,transparent 50%);background-size:180px 130px}.map-point{position:absolute;transform:translate(-50%,-50%);background:#211c14;border:2px solid #f4cc84;border-radius:100%;padding:4px 7px;font-size:10px;z-index:1}.map-line{position:absolute;height:3px;background:#edca85;transform-origin:left center;z-index:0}@media(max-width:800px){.journey-grid{grid-template-columns:1fr}.builder-row{grid-template-columns:1fr 1fr}}
+</style><!-- Main Texture / Character Grid -->
+<div class="grid" id="grid"></div>
+<div class="load-more-wrap" id="loadMoreWrap" style="display:none">
+  <button id="loadMoreBtn">Load More</button>
+</div>
+
+<!-- Character Variations Hub -->
+<div class="char-detail" id="charDetail">
+  <div class="char-detail-head">
+    <button id="backToCharsBtn">← Back to Characters</button>
+    <div>
+      <h2 id="charDetailTitle">Character</h2>
+      <div style="font-size:12px; color:var(--muted);" id="charDetailSub"></div>
+    </div>
+  </div>
+  <div id="charDetailBody"></div>
+</div>
+
+<!-- Visual Branching Dialogue Tree & Text Editor -->
+<div class="dialogue-panel" id="dialoguePanel">
+  <div class="find-replace-bar">
+    <strong style="font-size:12px; color:var(--accent);">Global Character Name / Word Replace:</strong>
+    <input type="text" id="findNameInput" placeholder="Find name (e.g. Matt, Lucy)" style="width:185px" />
+    <input type="text" id="replaceNameInput" placeholder="Replace with..." style="width:170px" />
+    <label class="toggle"><input type="checkbox" id="wholeWordCheck" checked /> Whole word</label>
+    <button id="previewReplaceBtn">Preview Matches</button>
+    <button class="primary" id="applyReplaceBtn">Replace All</button>
+    <span id="replaceStatus" style="font-size:12px; color:var(--muted);"></span>
+  </div>
+
+  <div class="dlg-subtabs">
+    <button class="tab active" id="modeTreeBtn">Branching Event Tree (Events.locres)</button>
+    <button class="tab" id="modeGameBtn">UI, Shop &amp; Character Bios (Game.locres)</button>
+    <button class="tab" id="modeNamesBtn">Cast / Names Directory</button>
+    <label class="toggle" style="margin-left:6px;"><input type="checkbox" id="previewPlayerCheck" checked /> Preview as Player</label>
+    <span class="badge" id="locresCountBadge">Loading...</span>
+  </div>
+
+  <div class="tree-workspace" id="treeWorkspace">
+    <div class="event-sidebar">
+      <div class="sidebar-cats" id="eventCatPills">
+        <span class="pill active" data-cat="all">All</span>
+        <span class="pill" data-cat="general">Trail Events</span>
+        <span class="pill" data-cat="quest">Quests</span>
+        <span class="pill" data-cat="waypoint">Waypoints</span>
+        <span class="pill" data-cat="story">Story</span>
+      </div>
+      <div class="event-list" id="eventList"></div>
+    </div>
+    <div class="flow-canvas" id="flowCanvas">
+      <div style="color:var(--muted); text-align:center; padding:60px 20px;">
+        Select an event on the left to view and edit its branching dialogue tree from start to finish.
+      </div>
+    </div>
+  </div>
+
+  <div id="gameTextWorkspace" style="display:none">
+    <div class="locres-flat-list" id="gameTextList"></div>
+  </div>
+  <div id="namesWorkspace" style="display:none">
+    <div class="names-grid" id="namesGrid"></div>
+  </div>
+</div>
+
+<!-- Pending Changes Drawer -->
+<!-- Dedicated Family Tree Page -->
+<div class="famtree-panel" id="famTreePanel">
+  <div style="background:rgba(76,175,115,0.1); border:1px solid rgba(76,175,115,0.35); border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:12px; color:#b8f3cc;">
+    <strong>🎮 Also Available Live In-Game!</strong> Open your <strong>Morning Camp Hub</strong> (Option 1: <em>🌳 Family Tree &amp; Character Stats</em>) OR open your <strong>Wagon Inventory → Click Guidebook → Click Any Character</strong> at any time on the trail to inspect their New Stats &amp; Family Tree right inside the game!
+  </div>
+  <div class="famtree-layout">
+    <div class="famtree-canvas" id="famTreeCanvas"></div>
+    <div class="dossier-card" id="famTreeDossier"></div>
+  </div>
+</div>
+
+<!-- Families & Relationships 2.0 Studio -->
+<div class="rel-panel" id="relPanel">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+    <div style="display:flex; gap:8px;">
+      <button class="tab active" id="relViewSetupBtn">⚙️ Party, Personalities &amp; Affair Builder</button>
+      <button class="tab" id="relViewGraphBtn">🕸️ Interactive Visual Story &amp; Node Graph</button>
+    </div>
+    <div style="font-size:12px; color:var(--green); font-weight:600;">
+      ✓ Route-Tag Fix Active: Triggers every morning on ALL regions + live walking banter every 2–5 mins!
+    </div>
+  </div>
+
+  <!-- VIEW B: INTERACTIVE VISUAL STORY & NODE GRAPH -->
+  <div id="relGraphView" style="display:none;">
+    <div class="vgraph-shell">
+      <div class="vgraph-tracks" id="vgraphTracks"></div>
+      <div class="vgraph-viewport" id="vgraphViewport">
+        <div class="vgraph-toolbar">
+          <span id="vgraphTitle" style="font-weight:700; color:var(--accent);">Story Graph</span>
+          <span>• Zoom:</span>
+          <input type="range" id="vgraphZoom" min="50" max="135" value="88" style="width:90px; accent-color:var(--accent);" />
+          <button class="sm" id="vgraphResetBtn">Reset View</button>
+        </div>
+        <div class="vgraph-stage" id="vgraphStage">
+          <svg id="vgraphSvg" width="2400" height="1200" style="position:absolute; top:0; left:0; pointer-events:none;"></svg>
+          <div id="vgraphNodes"></div>
+        </div>
+      </div>
+      <div class="vgraph-inspector" id="vgraphInspector">
+        <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--accent);">Node Inspector &amp; Dialogue Editor</div>
+        <div id="vinspEmpty" style="font-size:12px; color:var(--muted); padding:20px 0;">
+          Click any node on the visual graph to read its full scene, see how choices &amp; cheating/affair stages connect, and customize its in-game dialogue!
+        </div>
+        <div id="vinspBody" style="display:none; flex-direction:column; gap:9px;">
+          <div id="vinspBadge" style="font-size:11px; color:var(--accent); font-weight:700;"></div>
+          <div id="vinspTitle" style="font-size:15px; font-weight:700;"></div>
+          <div id="vinspKey" style="font-size:11px; color:var(--muted); font-family:monospace;"></div>
+          <textarea id="vinspText"></textarea>
+          <div style="font-size:11px; color:var(--muted);">Tip: Keep <code>{CharacterName}</code> and <code>{CharacterName1}</code> to show your travelers' real names!</div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button class="sm" id="vinspResetTextBtn">Reset Default</button>
+            <button class="primary sm" id="vinspSaveTextBtn">Save Node Dialogue</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW A: PARTY & PERSONALITY BUILDER -->
+  <div id="relSetupView">
+  <div class="rel-dashboard">
+    <div>
+      <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--accent); margin-bottom:6px;">
+        Live Companion &amp; Active Multi-Stage Quests
+      </div>
+      <div id="relLiveStatus" style="font-size:12px; color:var(--muted); margin-bottom:8px;">Checking live game bridge...</div>
+      <div id="relActiveQuests"></div>
+    </div>
+    <div>
+      <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--blue); margin-bottom:6px;">
+        Party Roles (Auto-Calculated from Personality Sliders)
+      </div>
+      <div id="relRoleSummary" style="font-size:12px; color:var(--text); line-height:1.6;"></div>
+    </div>
+  </div>
+
+  <section id="familyLedger" style="margin:16px 0 22px"></section>
+  <script type="module" src="/family-dashboard.mjs"></script>
+  <div class="rel-presets">
+    <strong style="font-size:12px; color:var(--accent);">Quick Presets:</strong>
+    <button class="sm" data-preset="nuclear">👨‍👩‍👧‍👦 Frontier Family</button>
+    <button class="sm" data-preset="couples">💍 Two Couples</button>
+    <button class="sm" data-preset="siblings_parent">👫 Parent + 3 Siblings</button>
+    <button class="sm" data-preset="drama">💕⚔️ Sweethearts, Flirt &amp; Rival</button>
+    <button class="sm" data-preset="soap">🔥 Full Soap-Opera Chaos</button>
+    <button class="sm" data-preset="friends">🤝 Ride-or-Die Found Family</button>
+    <button class="danger sm" id="clearRelBtn">Disable / Clear All</button>
+  </div>
+
+  <div class="section-title" style="margin-top:4px;">1. Travelers &amp; 5 Personality Stats (Flirtiness, Loyalty, Temper, Nurturing, Mischief)</div>
+  <div class="rel-slots" id="relSlotsWrap"></div>
+
+  <div class="section-title">2. Morning Camp Hub, Backstory Hook &amp; "Spend the Night Together"</div>
+  <div class="rel-story-bar">
+    <div class="ctrl">
+      <label style="font-weight:700; color:var(--text);">🏕️ How Events Trigger While Playing</label>
+      <select id="relHubModeSelect">
+        <option value="always">Guaranteed Morning Camp Hub Every Day (Talk, Cheat, Flirt, Quests, or Hit Trail!)</option>
+        <option value="director">Percentage Roll Only (Uses Daily Trigger Frequency % Slider)</option>
+      </select>
+      <div style="font-size:11px; color:var(--muted); margin-top:4px;">Guaranteed Hub pops up every dawn so you can ALWAYS initiate conversations, secret affairs, romance, or adventures!</div>
+    </div>
+    <div class="ctrl">
+      <label style="font-weight:700; color:var(--text);">Starting Backstory Drama Hook</label>
+      <select id="relBackstorySelect"></select>
+      <div id="relBackstoryDesc" style="font-size:11px; color:var(--muted); margin-top:4px;"></div>
+    </div>
+    <div class="ctrl">
+      <label style="font-weight:700; color:var(--text);">🌙 "Spend the Night Together" (Sweethearts &amp; Spouses)</label>
+      <select id="relSpendNightSelect">
+        <option value="manual">Manual Choice Popup (Pick Romantic / Playful / Sleep)</option>
+        <option value="auto">Automatic Roll (Good / Funny / Awkward Morning Recap)</option>
+        <option value="off">Off</option>
+      </select>
+      <div style="font-size:11px; color:var(--muted); margin-top:4px;">Triggers blissful nights (+Morale/+Health), blanket-thief &amp; squeaky-wagon comedy, or elbow-to-the-ribs bad sleep!</div>
+    </div>
+  </div>
+
+  <div class="section-title">3. Party Relationship Web &amp; Starting Tiers (Evolves Over Time!)</div>
+  <div class="rel-pairs-grid" id="relPairsGrid"></div>
+
+  <div class="section-title">4. Interactive Event Packs, Co-Op Quests &amp; All Journey Side Activities</div>
+  <div class="rel-tuning">
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="ctrl">
+        <label>Daily Trigger Frequency: <strong id="relChanceVal">55%</strong></label>
+        <input type="range" id="relChanceRange" min="10" max="100" step="5" value="55" />
+      </div>
+      <div class="ctrl">
+        <label>Benefit Strength</label>
+        <select id="relBenefitScale">
+          <option value="1">1× Balanced Perks</option>
+          <option value="2">2× Strong Family Perks</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label>Con &amp; Drama Severity</label>
+        <select id="relConScale">
+          <option value="1">1× Balanced Cons</option>
+          <option value="2">2× Harsh Frontier Drama</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:7px;">
+      <strong style="font-size:12px; color:var(--accent);">Story, Infidelity, Humor &amp; Progression Packs</strong>
+      <label class="toggle"><input type="checkbox" id="relTalkCheck" checked /> 💬 Multi-Turn "Get to Know Each Other" Conversations</label>
+      <label class="toggle"><input type="checkbox" id="relCheatCheck" checked /> 🔥 4-Stage Cheating on Spouse &amp; Secret Affair System</label>
+      <label class="toggle"><input type="checkbox" id="relWalkBanterCheck" checked /> 🚶 Live Walking Trail Dialogs (Every 2–5 Mins!)</label>
+      <label class="toggle"><input type="checkbox" id="relProgCheck" checked /> 📈 Dynamic Relationship Tier Upgrades</label>
+      <label class="toggle"><input type="checkbox" id="relQuestsCheck" checked /> 📜 4 Multi-Stage Flagship Quests (Wedding, Flirt, Torch, Hatchet)</label>
+      <label class="toggle"><input type="checkbox" id="relModernCheck" checked /> 😂 Funny Modern Events Pack (Jerky, Thermostat, Influencer, Therapy)</label>
+      <label class="toggle"><input type="checkbox" id="relCoOpCheck" checked /> 🐻 Two-Person Hunting Ambush &amp; Rescue Quest</label>
+      <label class="toggle"><input type="checkbox" id="relCampActCheck" checked /> 🔥 Campfire Gift Giving, Experimental Stew &amp; Wagers</label>
+      <label class="toggle"><input type="checkbox" id="relBubblesCheck" checked /> 💬 Walking On-Trail Speech Bubbles</label>
+      <label class="toggle"><input type="checkbox" id="relGriefCheck" checked /> 🪦 Bereavement, Widow's Vow &amp; Found Family Eulogies</label>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:7px;">
+      <strong style="font-size:12px; color:var(--blue);">Co-Op Side Activities Across All Journeys</strong>
+      <label class="toggle"><input type="checkbox" id="saHuntCheck" checked /> 🎯 Hunting Waypoints (Co-Op Flush &amp; Rivalry Wagers)</label>
+      <label class="toggle"><input type="checkbox" id="saFishCheck" checked /> 🎣 Fishing Waypoints (Riverside Dates &amp; Splash Wars)</label>
+      <label class="toggle"><input type="checkbox" id="saCampCheck" checked /> 🏕️ Campsite Waypoints (Stargazing &amp; Prank Nights)</label>
+      <label class="toggle"><input type="checkbox" id="saGatherCheck" checked /> 🌿 Foraging Waypoints (Wildflowers &amp; Berry Races)</label>
+      <label class="toggle"><input type="checkbox" id="saGoldCheck" checked /> 🪙 Gold Panning (California Trail Partner Sluice)</label>
+      <label class="toggle"><input type="checkbox" id="saTradeCheck" checked /> 💘 Trading Posts (Flirty Charm &amp; Haggle Duo)</label>
+      <label class="toggle"><input type="checkbox" id="sacrossings" checked /> River crossings</label>
+      <label class="toggle"><input type="checkbox" id="sarafting" checked /> Raft launch</label>
+      <label class="toggle"><input type="checkbox" id="saforts" checked /> Fort Kearny date</label>
+      <label class="toggle"><input type="checkbox" id="sasightseeing" checked /> Chimney Rock sightseeing</label>
+      <label class="toggle"><input type="checkbox" id="saBrokenCheck" checked /> 🔧 Broken-Down Camp (Midnight Repair &amp; Truth-or-Dare)</label>
+    </div>
+  </div>
+
+  <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:12px; align-items:center; flex-wrap:wrap;">
+    <span id="relSaveStatus" style="font-size:12px; color:var(--muted);"></span>
+    <button class="primary" id="saveRelBtn" style="padding:11px 22px; font-size:14px;">Save Families &amp; Relationships 2.0 to Mod</button>
+  </div>
+  </div>
+</div>
+
+<!-- Pending Changes Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop">
+  <div class="drawer">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 style="margin:0; font-size:17px;">Pending Changes (<span id="drawerProfileName">Default</span>)</h2>
+      <button class="sm" id="closeDrawerBtn">Close</button>
+    </div>
+    <div id="drawerBody">Loading...</div>
+  </div>
+</div>
+
+<!-- Image Editor Modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 id="modalTitle">Texture</h2>
+        <div class="dims" id="modalDims">Loading...</div>
+      </div>
+      <button id="closeModalBtn">Close</button>
+    </div>
+
+    <div class="editor-grid">
+      <div>
+        <div class="preview-label">
+          <span>Original Game Image</span>
+          <a id="downloadOrigBtn" download style="color:var(--accent); text-decoration:none; cursor:pointer;">⬇ Download Original PNG</a>
+        </div>
+        <div class="preview-box"><img id="origImg" alt="Original" /></div>
+      </div>
+      <div>
+        <div class="preview-label"><span>Your Custom Replacement (Live Preview)</span></div>
+        <div class="preview-box"><canvas id="editCanvas"></canvas></div>
+      </div>
+    </div>
+
+    <div class="dropzone" id="dropzone">
+      Drop a PNG / JPG / WebP image here, or <strong>click to browse</strong>
+      <input type="file" id="fileInput" accept="image/*" style="display:none" />
+    </div>
+
+    <div class="controls">
+      <div class="ctrl">
+        <label>Fit Mode</label>
+        <select id="fitMode">
+          <option value="contain">Contain (keep full image)</option>
+          <option value="cover" selected>Cover (fill frame)</option>
+          <option value="stretch">Stretch to fit</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label>Zoom: <span id="zoomVal">100%</span></label>
+        <input type="range" id="zoomRange" min="50" max="250" value="100" />
+      </div>
+      <div class="ctrl">
+        <label>Horizontal Offset: <span id="panXVal">0</span>px</label>
+        <input type="range" id="panXRange" min="-300" max="300" value="0" />
+      </div>
+      <div class="ctrl">
+        <label>Vertical Offset: <span id="panYVal">0</span>px</label>
+        <input type="range" id="panYRange" min="-300" max="300" value="0" />
+      </div>
+      <div class="ctrl" style="flex-direction:row; align-items:center; gap:14px; grid-column:1/-1;">
+        <label class="toggle"><input type="checkbox" id="flipHCheck" /> Flip Horizontal</label>
+        <label class="toggle"><input type="checkbox" id="pixelArtCheck" /> Crisp Pixel-Art Scaling</label>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="danger" id="revertBtn" style="display:none">Revert to Original</button>
+      <div style="display:flex; gap:10px; margin-left:auto; flex-wrap:wrap;">
+        <button id="cancelBtn">Cancel</button>
+        <button id="applyAllPortraitsBtn" style="display:none; border-color:var(--accent); color:var(--accent);">Apply to All Portraits</button>
+        <button class="primary" id="saveBtn" disabled>Save Replacement</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let config = null;
+let currentTab = 'characters';
+let characters = [];
+let selectedCharId = null;
+let items = [];
+let pageLimit = 60;
+let sceneryLayer = 'all';
+
+// Dialogue state
+let dlgMode = 'tree'; // 'tree' | 'game' | 'names'
+let eventCat = 'all';
+let eventsCache = [];
+let selectedEventId = null;
+let gameTextItems = [];
+let gameTextTotal = 0;
+let gameTextOffset = 0;
+let searchTimer = null;
+
+// Image editor state
+let activeAsset = null;
+let targetW = 448, targetH = 514;
+let loadedCustomImg = null;
+let cacheBust = Date.now();
+
+const $ = id => document.getElementById(id);
+const enc = s => encodeURIComponent(s);
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3600);
+}
+
+async function loadConfig() {
+  const res = await fetch('/api/config');
+  config = await res.json();
+  $('gamePathLabel').textContent = config.pakExists
+    ? `Game: ${config.gameDir}`
+    : `Game pak not found at ${config.gameDir}`;
+  $('stagedBadge').textContent = `${config.stagedCount} modified`;
+  $('buildBtn').disabled = config.stagedCount === 0;
+  const psel = $('profileSelect');
+  psel.innerHTML = '';
+  for (const p of (config.profiles || ['Default'])) {
+    const opt = document.createElement('option');
+    opt.value = p; opt.textContent = `Profile: ${p}`;
+    if (p === config.activeProfile) opt.selected = true;
+    psel.appendChild(opt);
+  }
+  $('launchBtn').style.display = config.gameExeExists ? '' : 'none';
+  if (config.modInstalled) {
+    $('modStatusBadge').textContent = 'Mod Installed (~mods)';
+    $('modStatusBadge').classList.add('installed');
+    $('uninstallBtn').style.display = '';
+  } else {
+    $('modStatusBadge').textContent = 'Mod Not Installed';
+    $('modStatusBadge').classList.remove('installed');
+    $('uninstallBtn').style.display = 'none';
+  }
+  renderTabs();
+}
+
+function renderTabs() {
+  const wrap = $('tabs');
+  wrap.innerHTML = '';
+
+  const allTabs = [
+    { id: 'live', label: '🔴 Live On-Screen' },
+    { id: 'characters', label: 'Characters' },
+    { id: 'family_tree', label: '🌳 Family Tree' },
+    { id: 'relationships', label: '👨‍👩‍👧‍👦 Relationships & Story' },
+    { id: 'journey', label: '🧭 Story, Trail & Scene Workshop' },
+    ...config.categories.map(c => ({ id: c.id, label: c.label })),
+    { id: 'dialogue', label: 'Dialogue & Decisions' }
+  ];
+
+  for (const t of allTabs) {
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (t.id === currentTab ? ' active' : '');
+    btn.textContent = t.label;
+    btn.onclick = () => switchTab(t.id);
+    wrap.appendChild(btn);
+  }
+}
+
+let liveTimer = null;
+
+function stopLivePolling() {
+  if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+}
+
+async function loadLiveScreen() {
+  if (currentTab !== 'live') return;
+  try {
+    const res = await fetch('/api/live-screen');
+    const data = await res.json();
+    items = data.items || [];
+    const statusText = data.connected
+      ? `🟢 Game Connected — showing ${items.length} textures currently rendered on your screen (auto-updates every 2s, or press F9 in-game).`
+      : `⚪ Waiting for game... Launch The Oregon Trail (or click ▶ Build & Launch) and keep this window on the side to see textures on your screen live!`;
+    $('catDesc').textContent = statusText;
+    renderAssetGrid();
+  } catch {}
+}
+
+function switchTab(tabId) {
+  $('journeyPanel').style.display='none';
+  stopLivePolling();
+  currentTab = tabId;
+  for(const id of ['searchInput','modOnlyCheck'])$(id).disabled=tabId==='journey';
+  selectedCharId = null;
+  pageLimit = 60;
+  $('grid').style.display = 'none';
+  $('charDetail').style.display = 'none';
+  $('dialoguePanel').style.display = 'none';
+  $('relPanel').style.display = 'none';
+  $('famTreePanel').style.display = 'none';
+  $('loadMoreWrap').style.display = 'none';
+  $('folderSelect').style.display = 'none';
+  $('sceneryPills').style.display = 'none';
+  renderTabs();
+
+  if (tabId === 'live') {
+    $('grid').style.display = '';
+    $('searchInput').placeholder = 'Filter live on-screen textures...';
+    loadLiveScreen();
+    liveTimer = setInterval(loadLiveScreen, 2000);
+  } else if (tabId === 'family_tree') {
+    $('famTreePanel').style.display = 'block';
+    $('catDesc').textContent = 'Visual Family Tree & Lineage Page — click any character card to view and edit their 5 New Personality Stats, Archetype Role, Portrait assignment, and Relationships!';
+    loadFamilyTreePage();
+  } else if (tabId === 'relationships') {
+    $('relPanel').style.display = 'block';
+    $('catDesc').textContent = 'Define families, marriages, parent/child bonds, siblings, romances, friendships, and rivalries between your 4 wagon travelers (with daily benefits, drawbacks, interactive trail choices, and bereavement).';
+    loadRelationshipsUI();
+  } else if (tabId === 'journey') {
+    $('journeyPanel').style.display = 'block';
+    $('catDesc').textContent = 'Create reusable campaign projects with story arcs, routes, custom map waypoints, and scene drafts.';
+    loadJourneyProjects();
+  } else if (tabId === 'characters') {
+    $('grid').style.display = '';
+    $('searchInput').placeholder = 'Search characters (e.g. Banker, Farmer, Pioneer)...';
+    loadCharacters();
+  } else if (tabId === 'dialogue') {
+    $('dialoguePanel').style.display = 'block';
+    $('searchInput').placeholder = 'Search events, dialogue, choices, character names...';
+    $('catDesc').textContent = 'Visual branching dialogue trees (Start → Opening → Choices → Outcomes) + global name replacement.';
+    loadDialogue();
+  } else {
+    $('grid').style.display = '';
+    $('folderSelect').style.display = '';
+    if (tabId === 'scenery') {
+      sceneryLayer = 'all';
+      $('sceneryPills').style.display = 'flex';
+      for (const p of $('sceneryPills').querySelectorAll('.pill')) p.classList.toggle('active', p.dataset.layer === 'all');
+    }
+    $('searchInput').placeholder = 'Search textures in this category...';
+    loadCategoryAssets(tabId);
+  }
+}
+
+// --- FAMILIES & RELATIONSHIPS 2.0 STUDIO ---
+let relTypes = [];
+let relBackstories = [];
+let relLiveGame = { connected: false, partyActors: [] };
+let relCfg = null;
+const PAIR_KEYS = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+const PERSONALITY_STATS = [
+  { key: 'flirtiness', label: '💘 Flirtiness' },
+  { key: 'loyalty', label: '🛡️ Loyalty' },
+  { key: 'temper', label: '🔥 Temper' },
+  { key: 'nurturing', label: '🏡 Nurturing' },
+  { key: 'mischief', label: '🃏 Mischief' }
+];
+
+async function loadRelationshipsUI() {
+  const res = await fetch('/api/relationships');
+  const data = await res.json();
+  relTypes = data.types || [];
+  relBackstories = data.backstories || [];
+  relLiveGame = data.liveGame || { connected: false, partyActors: [] };
+  relCfg = data.config;
+  if (!Array.isArray(relCfg.personalities) || relCfg.personalities.length !== 4) {
+    relCfg.personalities = [
+      { flirtiness: 5, loyalty: 7, temper: 4, nurturing: 6, mischief: 5 },
+      { flirtiness: 6, loyalty: 7, temper: 5, nurturing: 7, mischief: 5 },
+      { flirtiness: 4, loyalty: 6, temper: 6, nurturing: 4, mischief: 7 },
+      { flirtiness: 3, loyalty: 8, temper: 3, nurturing: 5, mischief: 6 }
+    ];
+  }
+  renderRelationshipsUI();
+}
+
+function updateRelDashboard() {
+  window.renderFamilyLedger?.();
+  if (!relCfg) return;
+  if (relLiveGame.connected) {
+    const actors = relLiveGame.partyActors?.length ? ` • Active on trail: ${relLiveGame.partyActors.join(', ')}` : '';
+    $('relLiveStatus').innerHTML = `<span style="color:#8be0ab; font-weight:700;">🟢 Game Connected Live</span>${actors}`;
+  } else {
+    $('relLiveStatus').textContent = '⚪ Game offline — launch game to see live walking party classes here.';
+  }
+
+  const pairsVals = Object.values(relCfg.pairs || {});
+  const hasWed = pairsVals.some(v => v === 'sweethearts' || v === 'crush') || relCfg.backstoryHook === 'secret_crush';
+  const maxFlirt = Math.max(...relCfg.personalities.map(p => Number(p.flirtiness || 5)));
+  const hasFlirtQ = relCfg.backstoryHook === 'too_flirty' || relCfg.backstoryHook === 'love_triangle' || maxFlirt >= 7;
+  const hasTorch = pairsVals.some(v => v === 'parent_child' || v === 'child_parent');
+  const hasHatchet = pairsVals.some(v => v === 'rivals') || relCfg.backstoryHook === 'old_grudge';
+
+  const quests = [
+    { label: '💍 The Trail Wedding (3 Stages)', on: relCfg.dynamicProgression && relCfg.questsEnabled && hasWed },
+    { label: '💘 Too Flirty / Jealousy Arc', on: relCfg.dynamicProgression && relCfg.questsEnabled && hasFlirtQ },
+    { label: '👨‍👧 Passing the Torch', on: relCfg.dynamicProgression && relCfg.questsEnabled && hasTorch },
+    { label: '⚔️ Burying the Hatchet', on: relCfg.dynamicProgression && relCfg.questsEnabled && hasHatchet }
+  ];
+  $('relActiveQuests').innerHTML = quests.map(q =>
+    `<span class="quest-chip ${q.on ? 'on' : ''}">${q.on ? '✓' : '○'} ${q.label}</span>`
+  ).join('');
+
+  // Auto-calculated party roles
+  let flirtI = 0, peaceI = 0, mischI = 0, nurtI = 0;
+  for (let i = 1; i < 4; i++) {
+    if (relCfg.personalities[i].flirtiness > relCfg.personalities[flirtI].flirtiness) flirtI = i;
+    if (relCfg.personalities[i].temper < relCfg.personalities[peaceI].temper) peaceI = i;
+    if (relCfg.personalities[i].mischief > relCfg.personalities[mischI].mischief) mischI = i;
+    if (relCfg.personalities[i].nurturing > relCfg.personalities[nurtI].nurturing) nurtI = i;
+  }
+  const nm = i => relCfg.slotLabels?.[i] || `Slot ${i + 1}`;
+  $('relRoleSummary').innerHTML = `
+    <div>💘 <strong>Party Heartbreaker / Flirt:</strong> ${nm(flirtI)} (Flirtiness ${relCfg.personalities[flirtI].flirtiness}/10)</div>
+    <div>🕊️ <strong>Camp Peacemaker:</strong> ${nm(peaceI)} (Temper ${relCfg.personalities[peaceI].temper}/10)</div>
+    <div>🃏 <strong>Chief Prankster:</strong> ${nm(mischI)} (Mischief ${relCfg.personalities[mischI].mischief}/10)</div>
+    <div>🏡 <strong>Camp Caretaker:</strong> ${nm(nurtI)} (Nurturing ${relCfg.personalities[nurtI].nurturing}/10)</div>
+  `;
+}
+
+function renderRelationshipsUI() {
+  if (!relCfg) return;
+  const slotsWrap = $('relSlotsWrap');
+  slotsWrap.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const box = document.createElement('div');
+    box.className = 'rel-slot-box';
+    const top = document.createElement('div');
+    top.style.cssText = 'display:flex; justify-content:space-between; align-items:center; font-weight:700; color:var(--text);';
+    top.innerHTML = `<span>Party Slot ${i + 1}</span><span class="role-badge">Pick #${i + 1}</span>`;
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.value = relCfg.slotLabels?.[i] || `Traveler ${i + 1}`;
+    inp.oninput = () => {
+      relCfg.slotLabels[i] = inp.value;
+      renderRelPairCards();
+      updateRelDashboard();
+    };
+    box.append(top, inp);
+
+    for (const st of PERSONALITY_STATS) {
+      const row = document.createElement('div');
+      row.className = 'stat-slider-row';
+      const cur = Number(relCfg.personalities[i][st.key] ?? 5);
+      const lbl = document.createElement('span');
+      lbl.style.width = '88px';
+      lbl.textContent = st.label;
+      const rng = document.createElement('input');
+      rng.type = 'range'; rng.min = '1'; rng.max = '10'; rng.value = String(cur);
+      const valSpan = document.createElement('strong');
+      valSpan.style.width = '20px'; valSpan.style.textAlign = 'right'; valSpan.style.color = 'var(--text)';
+      valSpan.textContent = String(cur);
+      rng.oninput = () => {
+        relCfg.personalities[i][st.key] = Number(rng.value);
+        valSpan.textContent = rng.value;
+        updateRelDashboard();
+      };
+      row.append(lbl, rng, valSpan);
+      box.appendChild(row);
+    }
+    slotsWrap.appendChild(box);
+  }
+
+  // Backstory selector
+  const bsSel = $('relBackstorySelect');
+  bsSel.innerHTML = '';
+  for (const b of relBackstories) {
+    const opt = document.createElement('option');
+    opt.value = b.id; opt.textContent = b.label;
+    if (b.id === (relCfg.backstoryHook || 'none')) opt.selected = true;
+    bsSel.appendChild(opt);
+  }
+  const updateBsDesc = () => {
+    const found = relBackstories.find(x => x.id === bsSel.value);
+    $('relBackstoryDesc').textContent = found ? found.desc : '';
+    relCfg.backstoryHook = bsSel.value;
+    updateRelDashboard();
+  };
+  bsSel.onchange = updateBsDesc;
+  updateBsDesc();
+
+  $('relHubModeSelect').value = relCfg.hubMode || 'always';
+  $('relSpendNightSelect').value = relCfg.spendNightMode || 'manual';
+  $('relChanceRange').value = relCfg.dailyChance ?? 75;
+  $('relChanceVal').textContent = `${$('relChanceRange').value}%`;
+  $('relBenefitScale').value = String(relCfg.benefitScale ?? 1);
+  $('relConScale').value = String(relCfg.conScale ?? 1);
+
+  $('relTalkCheck').checked = relCfg.talkSystemEnabled !== false;
+  $('relCheatCheck').checked = relCfg.cheatingEnabled !== false;
+  $('relWalkBanterCheck').checked = relCfg.walkingBanterEnabled !== false;
+  $('relProgCheck').checked = relCfg.dynamicProgression !== false;
+  $('relQuestsCheck').checked = relCfg.questsEnabled !== false;
+  $('relModernCheck').checked = relCfg.modernHumor !== false;
+  $('relCoOpCheck').checked = relCfg.coOpQuests !== false;
+  $('relCampActCheck').checked = relCfg.campfireActivities !== false;
+  $('relBubblesCheck').checked = relCfg.speechBubbles !== false;
+  $('relGriefCheck').checked = relCfg.deathGrief !== false;
+
+  const sa = relCfg.sideActivities || {};
+  $('saHuntCheck').checked = sa.hunting !== false;
+  $('saFishCheck').checked = sa.fishing !== false;
+  $('saCampCheck').checked = sa.camping !== false;
+  $('saGatherCheck').checked = sa.gathering !== false;
+  $('saGoldCheck').checked = sa.goldPanning !== false;
+  $('saTradeCheck').checked = sa.trading !== false;
+  $('sacrossings').checked = sa.crossings !== false;
+  $('sarafting').checked = sa.rafting !== false;
+  $('saforts').checked = sa.forts !== false;
+  $('sasightseeing').checked = sa.sightseeing !== false;
+  $('saBrokenCheck').checked = sa.brokenDown !== false;
+
+  $('relQuestsCheck').onchange = () => { relCfg.questsEnabled = $('relQuestsCheck').checked; updateRelDashboard(); };
+
+  renderRelPairCards();
+  updateRelDashboard();
+}
+
+function renderRelPairCards() {
+  const grid = $('relPairsGrid');
+  grid.innerHTML = '';
+  const typeMap = Object.fromEntries(relTypes.map(t => [t.id, t]));
+
+  for (const [a, b] of PAIR_KEYS) {
+    const key = `${a}_${b}`;
+    const curVal = relCfg.pairs?.[key] || 'none';
+    const tInfo = typeMap[curVal] || typeMap.none || { icon: '⚪', label: 'Strangers', startBond: 10, benefits: '', cons: '' };
+    const nameA = relCfg.slotLabels?.[a] || `Traveler ${a + 1}`;
+    const nameB = relCfg.slotLabels?.[b] || `Traveler ${b + 1}`;
+
+    const card = document.createElement('div');
+    card.className = 'rel-pair-card' + (curVal !== 'none' ? ' active' : '');
+
+    const bond = Number(tInfo.startBond ?? 10);
+    const pct = Math.max(5, Math.min(100, Math.round((bond + 100) / 2)));
+    const barColor = bond < 0 ? 'var(--red)' : bond >= 60 ? 'var(--green)' : 'var(--accent)';
+
+    const head = document.createElement('div');
+    head.className = 'rel-pair-title';
+    head.innerHTML = `<span>${tInfo.icon || ''} ${nameA} ↔ ${nameB}</span><span style="font-size:11px; color:var(--muted);">Start Bond: ${bond > 0 ? '+' + bond : bond}</span>`;
+
+    const meter = document.createElement('div');
+    meter.className = 'bond-meter';
+    meter.innerHTML = `<div class="bond-fill" style="width:${pct}%; background:${barColor};"></div>`;
+
+    const sel = document.createElement('select');
+    for (const t of relTypes) {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      let label = `${t.icon} ${t.label}`;
+      if (t.id === 'parent_child') label = `${t.icon} ${nameA} is Parent of ${nameB}`;
+      if (t.id === 'child_parent') label = `${t.icon} ${nameB} is Parent of ${nameA}`;
+      opt.textContent = label;
+      if (t.id === curVal) opt.selected = true;
+      sel.appendChild(opt);
+    }
+    sel.onchange = () => {
+      relCfg.pairs[key] = sel.value;
+      renderRelPairCards();
+      updateRelDashboard();
+    };
+
+    const pros = document.createElement('div');
+    pros.className = 'rel-pros';
+    pros.innerHTML = `<strong>Good &amp; Funny:</strong> ${tInfo.benefits || ''}`;
+
+    const cons = document.createElement('div');
+    cons.className = 'rel-cons';
+    cons.innerHTML = `<strong>Problems &amp; Drama:</strong> ${tInfo.cons || ''}`;
+
+    card.append(head, meter, sel, pros, cons);
+    grid.appendChild(card);
+  }
+}
+
+$('relChanceRange').oninput = () => {
+  $('relChanceVal').textContent = $('relChanceRange').value + '%';
+};
+
+for (const btn of document.querySelectorAll('[data-preset]')) {
+  btn.onclick = () => {
+    if (!relCfg) return;
+    const p = btn.dataset.preset;
+    if (p === 'nuclear') {
+      relCfg.slotLabels = ['Pa (Parent 1)', 'Ma (Parent 2)', 'Older Child', 'Younger Child'];
+      relCfg.pairs = { '0_1': 'spouses', '0_2': 'parent_child', '0_3': 'parent_child', '1_2': 'parent_child', '1_3': 'parent_child', '2_3': 'siblings' };
+      relCfg.personalities = [
+        { flirtiness: 3, loyalty: 9, temper: 5, nurturing: 8, mischief: 4 },
+        { flirtiness: 4, loyalty: 9, temper: 3, nurturing: 10, mischief: 4 },
+        { flirtiness: 5, loyalty: 7, temper: 7, nurturing: 4, mischief: 8 },
+        { flirtiness: 2, loyalty: 8, temper: 4, nurturing: 5, mischief: 10 }
+      ];
+      relCfg.backstoryHook = 'none';
+    } else if (p === 'couples') {
+      relCfg.slotLabels = ['Partner A1', 'Partner A2', 'Partner B1', 'Partner B2'];
+      relCfg.pairs = { '0_1': 'spouses', '2_3': 'sweethearts', '0_2': 'best_friends', '1_3': 'buddies', '0_3': 'none', '1_2': 'none' };
+      relCfg.backstoryHook = 'eloped';
+    } else if (p === 'siblings_parent') {
+      relCfg.slotLabels = ['Elder Parent', 'Eldest Sibling', 'Middle Sibling', 'Youngest Sibling'];
+      relCfg.pairs = { '0_1': 'parent_child', '0_2': 'parent_child', '0_3': 'parent_child', '1_2': 'siblings', '1_3': 'siblings', '2_3': 'siblings' };
+      relCfg.backstoryHook = 'old_grudge';
+    } else if (p === 'drama') {
+      relCfg.slotLabels = ['Lead Traveler', 'Sweetheart', 'Shameless Flirt / Rival', 'Loyal Sibling'];
+      relCfg.pairs = { '0_1': 'sweethearts', '0_2': 'rivals', '1_2': 'crush', '0_3': 'siblings', '1_3': 'best_friends', '2_3': 'none' };
+      relCfg.personalities[2] = { flirtiness: 10, loyalty: 3, temper: 8, nurturing: 3, mischief: 9 };
+      relCfg.backstoryHook = 'too_flirty';
+    } else if (p === 'soap') {
+      relCfg.slotLabels = ['Betrayed Spouse', 'Cheating Spouse', 'Homewrecker Lover', 'Peacemaker Witness'];
+      relCfg.pairs = { '0_1': 'spouses', '1_2': 'affair_lovers', '0_2': 'rivals', '0_3': 'best_friends', '1_3': 'buddies', '2_3': 'buddies' };
+      relCfg.personalities = [
+        { flirtiness: 4, loyalty: 9, temper: 8, nurturing: 6, mischief: 4 },
+        { flirtiness: 9, loyalty: 3, temper: 6, nurturing: 4, mischief: 8 },
+        { flirtiness: 10, loyalty: 2, temper: 7, nurturing: 3, mischief: 10 },
+        { flirtiness: 3, loyalty: 9, temper: 1, nurturing: 9, mischief: 5 }
+      ];
+      relCfg.backstoryHook = 'cheating_temptation';
+    } else if (p === 'friends') {
+      relCfg.slotLabels = ['Comrade 1', 'Comrade 2', 'Comrade 3', 'Comrade 4'];
+      relCfg.pairs = { '0_1': 'best_friends', '0_2': 'best_friends', '0_3': 'buddies', '1_2': 'buddies', '1_3': 'best_friends', '2_3': 'best_friends' };
+      relCfg.backstoryHook = 'none';
+    }
+    renderRelationshipsUI();
+  };
+}
+
+$('clearRelBtn').onclick = async () => {
+  await fetch('/api/relationships', { method: 'DELETE' });
+  showToast('Disabled and cleared party relationships from mod.');
+  await loadConfig();
+  await loadRelationshipsUI();
+};
+
+$('saveRelBtn').onclick = async () => {
+  if (!relCfg) return;
+  relCfg.enabled = true;
+  relCfg.hubMode = $('relHubModeSelect').value;
+  relCfg.backstoryHook = $('relBackstorySelect').value;
+  relCfg.spendNightMode = $('relSpendNightSelect').value;
+  relCfg.dailyChance = Number($('relChanceRange').value);
+  relCfg.benefitScale = Number($('relBenefitScale').value);
+  relCfg.conScale = Number($('relConScale').value);
+  relCfg.talkSystemEnabled = $('relTalkCheck').checked;
+  relCfg.cheatingEnabled = $('relCheatCheck').checked;
+  relCfg.walkingBanterEnabled = $('relWalkBanterCheck').checked;
+  relCfg.dynamicProgression = $('relProgCheck').checked;
+  relCfg.questsEnabled = $('relQuestsCheck').checked;
+  relCfg.modernHumor = $('relModernCheck').checked;
+  relCfg.coOpQuests = $('relCoOpCheck').checked;
+  relCfg.campfireActivities = $('relCampActCheck').checked;
+  relCfg.speechBubbles = $('relBubblesCheck').checked;
+  relCfg.trailEvents = true;
+  relCfg.deathGrief = $('relGriefCheck').checked;
+  relCfg.sideActivities = {
+    hunting: $('saHuntCheck').checked,
+    fishing: $('saFishCheck').checked,
+    camping: $('saCampCheck').checked,
+    gathering: $('saGatherCheck').checked,
+    goldPanning: $('saGoldCheck').checked,
+    trading: $('saTradeCheck').checked,
+    crossings: $('sacrossings').checked,
+    rafting: $('sarafting').checked,
+    forts: $('saforts').checked,
+    sightseeing: $('sasightseeing').checked,
+    brokenDown: $('saBrokenCheck').checked
+  };
+
+  $('saveRelBtn').disabled = true;
+  $('saveRelBtn').textContent = 'Compiling Full 2.0 Gameplay Scripts...';
+  try {
+    const res = await fetch('/api/relationships', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(relCfg)
+    });
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.error || 'Failed to save');
+    $('relSaveStatus').textContent = `Compiled ${out.result.activeCount} bonds • ${out.result.generatedEvents} interactive menus • ${out.result.hookedWaypoints} journey side-activities • ${out.result.generatedStrings} lines!`;
+    showToast(`Saved Relationships 2.0! Click ▶ Build & Launch to play!`);
+    await loadConfig();
+  } catch (err) {
+    showToast('Error: ' + err.message);
+  } finally {
+    $('saveRelBtn').textContent = 'Save Families & Relationships 2.0 to Mod';
+    $('saveRelBtn').disabled = false;
+  }
+};
+
+// --- INTERACTIVE VISUAL STORY & NODE GRAPH ---
+let storyGraphData = null;
+let activeGraphTrackId = 'cheating_affair';
+let selectedGraphNode = null;
+let vgPanX = 20, vgPanY = 45, vgZoom = 0.88;
+let vgDragging = false, vgStartX = 0, vgStartY = 0;
+
+function applyGraphTransform() {
+  $('vgraphStage').style.transform = `translate(${vgPanX}px, ${vgPanY}px) scale(${vgZoom})`;
+}
+
+$('relViewSetupBtn').onclick = () => {
+  $('relViewSetupBtn').classList.add('active'); $('relViewGraphBtn').classList.remove('active');
+  $('relSetupView').style.display = ''; $('relGraphView').style.display = 'none';
+};
+
+$('relViewGraphBtn').onclick = async () => {
+  $('relViewGraphBtn').classList.add('active'); $('relViewSetupBtn').classList.remove('active');
+  $('relSetupView').style.display = 'none'; $('relGraphView').style.display = 'block';
+  await loadStoryGraph();
+};
+
+async function loadStoryGraph() {
+  const res = await fetch('/api/relationships/graph');
+  storyGraphData = await res.json();
+  renderGraphTrackButtons();
+  renderActiveGraphTrack();
+}
+
+function renderGraphTrackButtons() {
+  if (!storyGraphData) return;
+  const wrap = $('vgraphTracks');
+  wrap.innerHTML = '<div style="font-size:11px; font-weight:800; color:var(--accent); text-transform:uppercase; padding:4px;">Visual Story Tracks</div>';
+  const allTracks = [storyGraphData.partyWeb, ...(storyGraphData.arcs || [])];
+  for (const tr of allTracks) {
+    const btn = document.createElement('button');
+    btn.className = 'vtrack-btn' + (tr.id === activeGraphTrackId ? ' active' : '');
+    btn.textContent = tr.title;
+    btn.onclick = () => {
+      activeGraphTrackId = tr.id;
+      selectedGraphNode = null;
+      vgPanX = 20; vgPanY = 45;
+      renderGraphTrackButtons();
+      renderActiveGraphTrack();
+    };
+    wrap.appendChild(btn);
+  }
+}
+
+function renderActiveGraphTrack() {
+  if (!storyGraphData) return;
+  const allTracks = [storyGraphData.partyWeb, ...(storyGraphData.arcs || [])];
+  const tr = allTracks.find(t => t.id === activeGraphTrackId) || allTracks[0];
+  if (!tr) return;
+
+  $('vgraphTitle').textContent = tr.title;
+  const nodesWrap = $('vgraphNodes');
+  const svg = $('vgraphSvg');
+  nodesWrap.innerHTML = '';
+
+  const nodeMap = {};
+  for (const n of tr.nodes) {
+    nodeMap[n.id] = n;
+    const el = document.createElement('div');
+    el.className = `vnode type-${n.type || 'scene'}` + (selectedGraphNode?.id === n.id ? ' selected' : '');
+    el.style.left = `${n.x}px`;
+    el.style.top = `${n.y}px`;
+    el.innerHTML = `
+      <span class="vnode-badge">${n.badge || n.type}</span>
+      <div class="vnode-title">${n.title}</div>
+      <div class="vnode-body">${n.text || n.body || ''}</div>
+    `;
+    el.onmousedown = e => e.stopPropagation();
+    el.onclick = e => {
+      e.stopPropagation();
+      selectedGraphNode = n;
+      renderActiveGraphTrack();
+      openNodeInspector(n);
+    };
+    nodesWrap.appendChild(el);
+  }
+
+  // Draw SVG Bezier connectors
+  const isWeb = tr.id === 'party_web';
+  let svgHtml = `<defs>
+    <marker id="vgArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d98a36"></path>
+    </marker>
+  </defs>`;
+
+  for (const ed of (tr.edges || [])) {
+    const a = nodeMap[ed.from], b = nodeMap[ed.to];
+    if (!a || !b) continue;
+    const x1 = isWeb ? a.x + 125 : a.x + 235;
+    const y1 = a.y + 52;
+    const x2 = isWeb ? b.x + 125 : b.x;
+    const y2 = b.y + 52;
+    const dx = Math.max(60, Math.abs(x2 - x1) * 0.45);
+    const d = isWeb
+      ? `M ${x1} ${y1} Q ${(x1 + x2) / 2} ${(y1 + y2) / 2 - 35} ${x2} ${y2}`
+      : `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+    const col = ed.color || '#d98a36';
+    svgHtml += `<path d="${d}" stroke="${col}" stroke-width="2.4" fill="none" ${isWeb ? '' : 'marker-end="url(#vgArrow)"'} opacity="0.85"></path>`;
+    if (ed.label) {
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2 - (isWeb ? 18 : 6);
+      svgHtml += `<rect x="${mx - 58}" y="${my - 11}" width="116" height="19" rx="9" fill="#1b1916" stroke="${col}" stroke-width="1"></rect>`;
+      svgHtml += `<text x="${mx}" y="${my + 2}" fill="#f3ede2" font-size="10" font-weight="600" text-anchor="middle">${ed.label.slice(0, 20)}</text>`;
+    }
+  }
+  svg.innerHTML = svgHtml;
+  applyGraphTransform();
+}
+
+function openNodeInspector(n) {
+  $('vinspEmpty').style.display = 'none';
+  $('vinspBody').style.display = 'flex';
+  $('vinspBadge').textContent = n.badge || n.type;
+  $('vinspTitle').textContent = n.title;
+  $('vinspKey').textContent = n.stringKey ? `String Key: ${n.stringKey}` : 'Party Character Node';
+  $('vinspText').value = n.text || n.body || '';
+  $('vinspText').disabled = !n.stringKey;
+  $('vinspSaveTextBtn').style.display = n.stringKey ? '' : 'none';
+  $('vinspResetTextBtn').style.display = n.stringKey ? '' : 'none';
+}
+
+$('vinspSaveTextBtn').onclick = async () => {
+  if (!selectedGraphNode?.stringKey) return;
+  $('vinspSaveTextBtn').disabled = true;
+  const res = await fetch('/api/relationships/node-text', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ stringKey: selectedGraphNode.stringKey, text: $('vinspText').value })
+  });
+  const out = await res.json();
+  $('vinspSaveTextBtn').disabled = false;
+  if (res.ok) {
+    storyGraphData = out.graph;
+    selectedGraphNode.text = $('vinspText').value;
+    renderActiveGraphTrack();
+    showToast('Saved custom dialogue to story node! Click ▶ Build & Launch to play.');
+    await loadConfig();
+  }
+};
+
+$('vinspResetTextBtn').onclick = async () => {
+  if (!selectedGraphNode?.stringKey) return;
+  const res = await fetch('/api/relationships/node-text', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ stringKey: selectedGraphNode.stringKey, text: '' })
+  });
+  const out = await res.json();
+  if (res.ok) {
+    storyGraphData = out.graph;
+    renderActiveGraphTrack();
+    showToast('Reset node dialogue to default.');
+    await loadConfig();
+  }
+};
+
+$('vgraphZoom').oninput = () => {
+  vgZoom = Number($('vgraphZoom').value) / 100;
+  applyGraphTransform();
+};
+$('vgraphResetBtn').onclick = () => {
+  vgPanX = 20; vgPanY = 45; vgZoom = 0.88; $('vgraphZoom').value = '88';
+  applyGraphTransform();
+};
+$('vgraphViewport').onmousedown = e => {
+  vgDragging = true; vgStartX = e.clientX - vgPanX; vgStartY = e.clientY - vgPanY;
+};
+window.addEventListener('mousemove', e => {
+  if (!vgDragging) return;
+  vgPanX = e.clientX - vgStartX; vgPanY = e.clientY - vgStartY;
+  applyGraphTransform();
+});
+window.addEventListener('mouseup', () => { vgDragging = false; });
+
+// --- CHARACTERS HUB & DEDICATED FAMILY TREE PAGE ---
+let selectedFamilySlot = 0;
+
+function calcSlotArchetype(p) {
+  const fl = Number(p?.flirtiness ?? 5), lo = Number(p?.loyalty ?? 7), te = Number(p?.temper ?? 4), nu = Number(p?.nurturing ?? 6), mi = Number(p?.mischief ?? 5);
+  if (fl >= 8 && lo <= 4) return '🔥 Shameless Heartbreaker';
+  if (fl >= 8) return '💘 Frontier Charmer';
+  if (nu >= 8 && lo >= 8) return '🏡 Devoted Caretaker';
+  if (te <= 2) return '🕊️ Camp Peacemaker';
+  if (mi >= 8) return '🃏 Chaos Prankster';
+  if (te >= 8) return '⚡ Hot-Blooded Firebrand';
+  if (lo >= 8) return '🛡️ Steadfast Protector';
+  return '🧭 Seasoned Trail Companion';
+}
+
+function getCharImgUrlById(charId) {
+  const c = characters.find(x => x.id === charId);
+  if (!c || !c.previewPath) return '';
+  return c.previewModified
+    ? `/api/override?path=${enc(c.previewPath)}&t=${cacheBust}`
+    : `/api/texture?path=${enc(c.previewPath)}`;
+}
+
+function getSlotRelationshipsList(slotIdx) {
+  if (!relCfg) return [];
+  const typeMap = Object.fromEntries((relTypes || []).map(t => [t.id, t]));
+  const out = [];
+  for (let other = 0; other < 4; other++) {
+    if (other === slotIdx) continue;
+    const key = slotIdx < other ? `${slotIdx}_${other}` : `${other}_${slotIdx}`;
+    const raw = relCfg.pairs?.[key] || 'none';
+    if (raw === 'none') continue;
+    const tInfo = typeMap[raw] || { icon: '•', label: raw };
+    let roleLabel = tInfo.label;
+    if (raw === 'parent_child') roleLabel = slotIdx < other ? 'Parent of' : 'Child of';
+    if (raw === 'child_parent') roleLabel = slotIdx < other ? 'Child of' : 'Parent of';
+    out.push({
+      otherSlot: other,
+      otherName: relCfg.slotLabels?.[other] || `Slot ${other + 1}`,
+      icon: tInfo.icon || '•',
+      label: roleLabel,
+      raw
+    });
+  }
+  return out;
+}
+
+async function ensureRelAndCharsLoaded() {
+  const tasks = [];
+  if (!characters.length) tasks.push(fetch('/api/characters').then(r => r.json()).then(d => { characters = d.characters || []; }));
+  if (!relCfg) tasks.push(fetch('/api/relationships').then(r => r.json()).then(d => {
+    relTypes = d.types || [];
+    relBackstories = d.backstories || [];
+    relLiveGame = d.liveGame || { connected: false, partyActors: [] };
+    relCfg = d.config;
+  }));
+  if (tasks.length) await Promise.all(tasks);
+  if (!Array.isArray(relCfg.slotCharacters) || relCfg.slotCharacters.length !== 4) {
+    relCfg.slotCharacters = ['Adventurer_Female_02', 'Banker_Male_01', 'Farmer_Female_01', 'Carpenter_Male_01'];
+  }
+}
+
+async function saveRelCfgQuiet(msg) {
+  const res = await fetch('/api/relationships', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(relCfg)
+  });
+  if (res.ok) {
+    showToast(msg || 'Saved character stats & family tree to mod!');
+    await loadConfig();
+  }
+}
+
+async function loadFamilyTreePage() {
+  await ensureRelAndCharsLoaded();
+  renderFamilyTreePage();
+}
+
+function renderFamilyTreePage() {
+  const canvas = $('famTreeCanvas');
+  const dossier = $('famTreeDossier');
+  if (!relCfg) return;
+
+  // Determine Generations: anyone who is a child of someone goes to Gen 2; others Gen 1
+  const isChild = [false, false, false, false];
+  const isParent = [false, false, false, false];
+  for (const [k, v] of Object.entries(relCfg.pairs || {})) {
+    const [a, b] = k.split('_').map(Number);
+    if (v === 'parent_child') { isParent[a] = true; isChild[b] = true; }
+    if (v === 'child_parent') { isParent[b] = true; isChild[a] = true; }
+  }
+  const hasLineage = isChild.some(Boolean);
+  const gen1 = [], gen2 = [];
+  for (let i = 0; i < 4; i++) {
+    if (hasLineage && isChild[i] && !isParent[i]) gen2.push(i);
+    else gen1.push(i);
+  }
+
+  function buildTreeCardHtml(i) {
+    const p = relCfg.personalities?.[i] || {};
+    const charId = relCfg.slotCharacters?.[i] || '';
+    const imgUrl = getCharImgUrlById(charId);
+    const nm = relCfg.slotLabels?.[i] || `Traveler ${i + 1}`;
+    const role = calcSlotArchetype(p);
+    return `
+      <div class="ft-card ${selectedFamilySlot === i ? 'selected' : ''}" data-ftslot="${i}">
+        <div style="font-size:10px; font-weight:800; color:var(--accent); text-transform:uppercase; margin-bottom:5px;">Party Slot ${i + 1}</div>
+        <div class="ft-portrait">${imgUrl ? `<img src="${imgUrl}" alt="${nm}" />` : '<span style="font-size:28px;">🤠</span>'}</div>
+        <div style="font-size:14px; font-weight:700; margin-bottom:2px;">${nm}</div>
+        <div style="font-size:11px; color:var(--muted); margin-bottom:7px;">${role}</div>
+        <div style="font-size:11px; background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:4px 6px;">
+          💘${p.flirtiness ?? 5} &nbsp;🛡️${p.loyalty ?? 7} &nbsp;🔥${p.temper ?? 4} &nbsp;🏡${p.nurturing ?? 6} &nbsp;🃏${p.mischief ?? 5}
+        </div>
+      </div>
+    `;
+  }
+
+  // Active bond pills
+  const typeMap = Object.fromEntries((relTypes || []).map(t => [t.id, t]));
+  const bondPills = [];
+  for (const [a, b] of PAIR_KEYS) {
+    const v = relCfg.pairs?.[`${a}_${b}`] || 'none';
+    if (v === 'none') continue;
+    const t = typeMap[v] || { icon: '•', label: v };
+    const nA = relCfg.slotLabels?.[a] || `Slot ${a + 1}`;
+    const nB = relCfg.slotLabels?.[b] || `Slot ${b + 1}`;
+    let txt = `${t.icon} <strong>${nA}</strong> &amp; <strong>${nB}</strong>: ${t.label}`;
+    if (v === 'parent_child') txt = `👨‍👧 <strong>${nA}</strong> → Parent of <strong>${nB}</strong>`;
+    if (v === 'child_parent') txt = `👨‍👧 <strong>${nB}</strong> → Parent of <strong>${nA}</strong>`;
+    const borderCol = v === 'affair_lovers' || v === 'rivals' ? 'var(--red)' : v === 'spouses' || v === 'sweethearts' ? '#f48fb1' : 'var(--green)';
+    bondPills.push(`<span class="ft-bond-pill" style="border-color:${borderCol};">${txt}</span>`);
+  }
+
+  let html = `<div class="famtree-gen-label">${hasLineage ? 'Generation I — Heads of Family, Elders & Companions' : 'Wagon Party Roster & Relationship Web (Click Any Traveler)'}</div>`;
+  html += `<div class="famtree-row">${gen1.map(buildTreeCardHtml).join('')}</div>`;
+  if (gen2.length > 0) {
+    html += `
+      <div style="text-align:center; padding:10px 0; color:var(--accent); font-weight:700; font-size:13px;">
+        │<br>┌──────────┴──────────┐<br>▼ &nbsp; Bloodline / Mentorship &nbsp; ▼
+      </div>
+      <div class="famtree-gen-label">Generation II — Children &amp; Younger Siblings</div>
+      <div class="famtree-row">${gen2.map(buildTreeCardHtml).join('')}</div>
+    `;
+  }
+  html += `<div class="ft-bonds-strip">${bondPills.length ? bondPills.join('') : '<span style="color:var(--muted); font-size:12px;">No family bonds set yet — pick relationships on the right or in Relationships &amp; Story!</span>'}</div>`;
+  canvas.innerHTML = html;
+
+  for (const el of canvas.querySelectorAll('[data-ftslot]')) {
+    el.onclick = () => {
+      selectedFamilySlot = Number(el.dataset.ftslot);
+      renderFamilyTreePage();
+    };
+  }
+
+  // Render Right-Side Character Dossier for selectedFamilySlot
+  const s = selectedFamilySlot;
+  const p = relCfg.personalities[s];
+  const nm = relCfg.slotLabels[s] || `Traveler ${s + 1}`;
+  const charId = relCfg.slotCharacters[s] || '';
+  const imgUrl = getCharImgUrlById(charId);
+  const rels = getSlotRelationshipsList(s);
+  const statColors = { flirtiness: '#f48fb1', loyalty: '#4caf73', temper: '#ef5350', nurturing: '#5ea3f8', mischief: '#d98a36' };
+
+  dossier.innerHTML = `
+    <div style="display:flex; gap:12px; align-items:center; border-bottom:1px solid var(--border); padding-bottom:12px;">
+      <div class="ft-portrait" style="margin:0; width:74px; height:84px; flex-shrink:0;">
+        ${imgUrl ? `<img src="${imgUrl}" />` : '<span style="font-size:24px;">🤠</span>'}
+      </div>
+      <div style="flex:1; min-width:0;">
+        <div style="font-size:11px; color:var(--accent); font-weight:800; text-transform:uppercase;">Party Slot ${s + 1} Dossier</div>
+        <input type="text" id="ftNameInput" value="${nm.replace(/"/g, '&quot;')}" style="width:100%; margin:4px 0; font-weight:700;" />
+        <div style="font-size:12px; color:var(--muted);" id="ftArchetypeLabel">${calcSlotArchetype(p)}</div>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <label>Assigned Character Portrait:</label>
+      <select id="ftCharSelect"></select>
+    </div>
+
+    <div style="font-size:12px; font-weight:800; color:var(--accent); text-transform:uppercase; margin-top:4px;">New Personality Stats</div>
+    <div id="ftSlidersWrap" style="display:flex; flex-direction:column; gap:9px;"></div>
+
+    <div style="font-size:12px; font-weight:800; color:var(--blue); text-transform:uppercase; margin-top:4px;">Relationships with Party</div>
+    <div id="ftQuickBonds" style="display:flex; flex-direction:column; gap:7px;"></div>
+
+    <button class="primary" id="ftSaveBtn" style="margin-top:6px;">Save Character Stats &amp; Family Tree</button>
+  `;
+
+  const cSel = $('ftCharSelect');
+  for (const c of characters.slice(0, 90)) {
+    const opt = document.createElement('option');
+    opt.value = c.id; opt.textContent = c.displayName;
+    if (c.id === charId) opt.selected = true;
+    cSel.appendChild(opt);
+  }
+  cSel.onchange = () => { relCfg.slotCharacters[s] = cSel.value; renderFamilyTreePage(); };
+  $('ftNameInput').oninput = e => { relCfg.slotLabels[s] = e.target.value; };
+
+  const sw = $('ftSlidersWrap');
+  for (const st of PERSONALITY_STATS) {
+    const val = Number(p[st.key] ?? 5);
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `
+      <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px;">
+        <span>${st.label}</span><strong id="ftv_${st.key}">${val}/10</strong>
+      </div>
+      <div class="stat-bar-outer"><div class="stat-bar-inner" id="ftb_${st.key}" style="width:${val * 10}%; background:${statColors[st.key]};"></div></div>
+      <input type="range" min="1" max="10" value="${val}" style="width:100%; margin-top:3px; accent-color:${statColors[st.key]};" />
+    `;
+    const rng = wrap.querySelector('input');
+    rng.oninput = () => {
+      p[st.key] = Number(rng.value);
+      wrap.querySelector(`#ftv_${st.key}`).textContent = `${rng.value}/10`;
+      wrap.querySelector(`#ftb_${st.key}`).style.width = `${Number(rng.value) * 10}%`;
+      $('ftArchetypeLabel').textContent = calcSlotArchetype(p);
+    };
+    sw.appendChild(wrap);
+  }
+
+  // Direct relationship selectors from this character to the other 3 slots!
+  const qb = $('ftQuickBonds');
+  for (let other = 0; other < 4; other++) {
+    if (other === s) continue;
+    const key = s < other ? `${s}_${other}` : `${other}_${s}`;
+    const curVal = relCfg.pairs?.[key] || 'none';
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px;';
+    const lbl = document.createElement('span');
+    lbl.textContent = `↔ ${relCfg.slotLabels[other] || 'Slot ' + (other + 1)}:`;
+    const sel = document.createElement('select');
+    sel.style.flex = '1';
+    for (const t of relTypes) {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      let tLbl = `${t.icon} ${t.label}`;
+      if (t.id === 'parent_child') tLbl = s < other ? `👨‍👧 Parent of ${relCfg.slotLabels[other]}` : `🧒 Child of ${relCfg.slotLabels[other]}`;
+      if (t.id === 'child_parent') tLbl = s < other ? `🧒 Child of ${relCfg.slotLabels[other]}` : `👨‍👧 Parent of ${relCfg.slotLabels[other]}`;
+      opt.textContent = tLbl;
+      if (t.id === curVal) opt.selected = true;
+      sel.appendChild(opt);
+    }
+    sel.onchange = () => { relCfg.pairs[key] = sel.value; renderFamilyTreePage(); };
+    row.append(lbl, sel);
+    qb.appendChild(row);
+  }
+
+  $('ftSaveBtn').onclick = async () => {
+    relCfg.enabled = true;
+    await saveRelCfgQuiet('Saved character stats & family tree to mod!');
+    renderFamilyTreePage();
+  };
+}
+
+async function loadCharacters() {
+  await ensureRelAndCharsLoaded();
+  const res = await fetch('/api/characters');
+  const data = await res.json();
+  characters = data.characters || [];
+  $('catDesc').textContent = `All ${characters.length} characters — click any character to view/edit their New Personality Stats, Family Slot, Portraits, and Animation Sprites!`;
+  if (selectedCharId) renderCharDetail();
+  else renderCharactersGrid();
+}
+
+function renderCharactersGrid() {
+  $('grid').style.display = '';
+  $('charDetail').style.display = 'none';
+  const q = $('searchInput').value.trim().toLowerCase();
+  const modOnly = $('modOnlyCheck').checked;
+  const grid = $('grid');
+  grid.innerHTML = '';
+
+  const filtered = characters.filter(c => {
+    if (modOnly && c.modifiedCount === 0) return false;
+    if (q && !c.displayName.toLowerCase().includes(q) && !c.id.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div style="color:var(--muted); grid-column:1/-1; padding:30px; text-align:center;">No characters match your filter.</div>';
+    return;
+  }
+
+  for (const c of filtered) {
+    const card = document.createElement('div');
+    card.className = 'card' + (c.modifiedCount > 0 ? ' modified' : '');
+    const imgSrc = c.previewPath
+      ? (c.previewModified ? `/api/override?path=${enc(c.previewPath)}&t=${cacheBust}` : `/api/texture?path=${enc(c.previewPath)}`)
+      : '';
+    const subParts = [];
+    if (c.portraits.length) subParts.push(`${c.portraits.length} portrait${c.portraits.length > 1 ? 's' : ''}`);
+    if (c.sprites.length) subParts.push(`${c.sprites.length} sprites`);
+    const assignedSlot = relCfg?.slotCharacters ? relCfg.slotCharacters.indexOf(c.id) : -1;
+    const slotPill = assignedSlot >= 0
+      ? `<span class="mod-pill" style="left:8px; right:auto; background:var(--accent); color:#16120c;">🌳 Slot ${assignedSlot + 1}</span>`
+      : '';
+    card.innerHTML = `
+      ${slotPill}
+      ${c.modifiedCount > 0 ? `<span class="mod-pill">${c.modifiedCount} Modified</span>` : ''}
+      <div class="thumb-wrap">${imgSrc ? `<img loading="lazy" src="${imgSrc}" alt="${c.displayName}" />` : ''}</div>
+      <div class="card-name" title="${c.id}">${c.displayName}</div>
+      <div class="card-sub">${assignedSlot >= 0 ? (relCfg.slotLabels?.[assignedSlot] || 'Party Slot ' + (assignedSlot + 1)) : (subParts.join(' • ') || `${c.totalAssets} textures`)}</div>
+    `;
+    card.onclick = () => { selectedCharId = c.id; renderCharDetail(); };
+    grid.appendChild(card);
+  }
+}
+
+function renderCharDetail() {
+  const c = characters.find(x => x.id === selectedCharId);
+  if (!c) { selectedCharId = null; return renderCharactersGrid(); }
+  $('grid').style.display = 'none';
+  $('loadMoreWrap').style.display = 'none';
+  $('charDetail').style.display = 'block';
+  $('charDetailTitle').textContent = c.displayName;
+  $('charDetailSub').textContent = `${c.portraits.length} Portraits & Icons • ${c.sprites.length} Animation Sprites • ${c.textures3d.length} 3D Textures`;
+
+  const body = $('charDetailBody');
+  body.innerHTML = '';
+
+  // Render NEW STATS & FAMILY TREE SLOT PANEL right when clicking ANY character!
+  if (relCfg) {
+    const assignedSlot = (relCfg.slotCharacters || []).indexOf(c.id);
+    const banner = document.createElement('div');
+    banner.className = 'char-stats-banner';
+
+    if (assignedSlot >= 0) {
+      const p = relCfg.personalities[assignedSlot];
+      const rels = getSlotRelationshipsList(assignedSlot);
+      banner.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <span class="role-badge" style="font-size:11px;">🌳 Assigned to Party Slot ${assignedSlot + 1}</span>
+            <strong style="font-size:16px; margin-left:8px;">${relCfg.slotLabels[assignedSlot] || c.displayName}</strong>
+            <span style="font-size:13px; color:var(--accent); margin-left:8px;" id="cdRoleLbl">${calcSlotArchetype(p)}</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="sm" id="cdOpenTreeBtn">🌳 View on Family Tree</button>
+            <button class="primary sm" id="cdSaveStatsBtn">Save New Stats to Mod</button>
+          </div>
+        </div>
+        <div id="cdSlidersGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px 16px; margin-bottom:12px;"></div>
+        <div style="font-size:12px; color:var(--text);">
+          <strong>Active Family &amp; Relationships:</strong>
+          ${rels.length ? rels.map(r => `<span class="quest-chip on">${r.icon} ${r.label} ${r.otherName}</span>`).join('') : '<span style="color:var(--muted);">None set yet — click View on Family Tree to link relationships!</span>'}
+        </div>
+      `;
+      body.appendChild(banner);
+
+      const sg = banner.querySelector('#cdSlidersGrid');
+      for (const st of PERSONALITY_STATS) {
+        const val = Number(p[st.key] ?? 5);
+        const cell = document.createElement('div');
+        cell.innerHTML = `
+          <div style="display:flex; justify-content:space-between; font-size:12px;"><span>${st.label}</span><strong class="v">${val}/10</strong></div>
+          <input type="range" min="1" max="10" value="${val}" style="width:100%; accent-color:var(--accent);" />
+        `;
+        const rng = cell.querySelector('input');
+        rng.oninput = () => {
+          p[st.key] = Number(rng.value);
+          cell.querySelector('.v').textContent = `${rng.value}/10`;
+          banner.querySelector('#cdRoleLbl').textContent = calcSlotArchetype(p);
+        };
+        sg.appendChild(cell);
+      }
+      banner.querySelector('#cdOpenTreeBtn').onclick = () => {
+        selectedFamilySlot = assignedSlot;
+        switchTab('family_tree');
+      };
+      banner.querySelector('#cdSaveStatsBtn').onclick = () => {
+        relCfg.enabled = true;
+        saveRelCfgQuiet(`Saved ${c.displayName}'s new stats to mod!`);
+      };
+    } else {
+      banner.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <strong style="font-size:14px; color:var(--accent);">🌳 Family Tree &amp; New Personality Stats</strong>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">Assign ${c.displayName} to one of your 4 Wagon Party Slots to customize their Flirtiness, Loyalty, Temper, Nurturing, Mischief, and Family Tree bonds:</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="cdAssignBtns"></div>
+        </div>
+      `;
+      body.appendChild(banner);
+      const btnWrap = banner.querySelector('#cdAssignBtns');
+      for (let i = 0; i < 4; i++) {
+        const b = document.createElement('button');
+        b.className = 'sm';
+        b.textContent = `Assign to Slot ${i + 1} (${relCfg.slotLabels[i] || 'Slot ' + (i + 1)})`;
+        b.onclick = async () => {
+          relCfg.slotCharacters[i] = c.id;
+          await saveRelCfgQuiet(`Assigned ${c.displayName} to Party Slot ${i + 1}!`);
+          renderCharDetail();
+        };
+        btnWrap.appendChild(b);
+      }
+    }
+  }
+
+  function addSection(title, list) {
+    if (!list || list.length === 0) return;
+    const h = document.createElement('div');
+    h.className = 'section-title';
+    h.textContent = `${title} (${list.length})`;
+    const g = document.createElement('div');
+    g.className = 'sub-grid';
+    for (const it of list) {
+      const card = document.createElement('div');
+      card.className = 'card' + (it.modified ? ' modified' : '');
+      const imgSrc = it.modified
+        ? `/api/override?path=${enc(it.assetPath)}&t=${cacheBust}`
+        : `/api/texture?path=${enc(it.assetPath)}`;
+      card.innerHTML = `
+        ${it.modified ? '<span class="mod-pill">Modified</span>' : ''}
+        <div class="thumb-wrap"><img loading="lazy" src="${imgSrc}" alt="${it.displayName}" /></div>
+        <div class="card-name" title="${it.name}">${it.displayName}</div>
+        <div class="card-sub" title="${it.folder}">${it.folder}</div>
+      `;
+      card.onclick = () => openEditor(it);
+      g.appendChild(card);
+    }
+    body.append(h, g);
+  }
+
+  addSection('Portraits & Icons (Selection, Button, Dialog, HUD, Party)', c.portraits);
+  addSection('Animation Sprite Sheets', c.sprites);
+  addSection('3D Model Textures', c.textures3d);
+}
+
+$('backToCharsBtn').onclick = () => { selectedCharId = null; renderCharactersGrid(); };
+
+// --- OTHER TEXTURE CATEGORIES ---
+async function loadCategoryAssets(catId) {
+  const res = await fetch(`/api/assets?category=${catId}`);
+  const data = await res.json();
+  items = data.items || [];
+  const sel = $('folderSelect');
+  sel.innerHTML = `<option value="">All Folders (${data.folders?.length || 0})</option>`;
+  for (const f of (data.folders || [])) {
+    const opt = document.createElement('option');
+    opt.value = f; opt.textContent = f;
+    sel.appendChild(opt);
+  }
+  $('catDesc').textContent = `${data.category?.description || ''} (${items.length} textures)`;
+  renderAssetGrid();
+}
+
+function matchesSceneryLayer(it) {
+  if (currentTab !== 'scenery' || sceneryLayer === 'all') return true;
+  const f = (it.folder + '/' + it.name).toLowerCase();
+  if (sceneryLayer === 'backgrounds') return /background|mountain|environment/.test(f);
+  if (sceneryLayer === 'sky') return /cloud|sky|moon|sun|atmosphere/.test(f);
+  if (sceneryLayer === 'trees') return /tree|foliage|leaf|leaves|bark|birch|pine|grass|bush/.test(f);
+  if (sceneryLayer === 'ground') return /ground|rock|dirt|road|mud|sand|water|river/.test(f);
+  if (sceneryLayer === 'buildings') return /building|tent|sign|brick|wood|fort|camp|fence/.test(f);
+  if (sceneryLayer === 'vehicles') return /vehicle|wagon|ferry|train|raft|wheel/.test(f);
+  if (sceneryLayer === 'props') return /object|minigame|prop|fabric|metal|misc|vfx/.test(f);
+  return true;
+}
+
+function renderAssetGrid() {
+  const q = $('searchInput').value.trim().toLowerCase();
+  const folder = $('folderSelect').value;
+  const modOnly = $('modOnlyCheck').checked;
+  const grid = $('grid');
+  grid.innerHTML = '';
+
+  const filtered = items.filter(it => {
+    if (!matchesSceneryLayer(it)) return false;
+    if (folder && it.folder !== folder) return false;
+    if (modOnly && !it.modified) return false;
+    if (q && !it.displayName.toLowerCase().includes(q) && !it.name.toLowerCase().includes(q) && !it.folder.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div style="color:var(--muted); grid-column:1/-1; padding:30px; text-align:center;">No textures match your filter.</div>';
+    $('loadMoreWrap').style.display = 'none';
+    return;
+  }
+
+  const visible = filtered.slice(0, pageLimit);
+  for (const it of visible) {
+    const card = document.createElement('div');
+    card.className = 'card' + (it.modified ? ' modified' : '');
+    const imgSrc = it.modified
+      ? `/api/override?path=${enc(it.assetPath)}&t=${cacheBust}`
+      : `/api/texture?path=${enc(it.assetPath)}`;
+    card.innerHTML = `
+      ${it.modified ? '<span class="mod-pill">Modified</span>' : ''}
+      <div class="thumb-wrap"><img loading="lazy" src="${imgSrc}" alt="${it.displayName}" /></div>
+      <div class="card-name" title="${it.name}">${it.displayName}</div>
+      <div class="card-sub" title="${it.folder}">${it.folder}</div>
+    `;
+    card.onclick = () => openEditor(it);
+    grid.appendChild(card);
+  }
+
+  if (filtered.length > pageLimit) {
+    $('loadMoreWrap').style.display = '';
+    $('loadMoreBtn').textContent = `Load More (${visible.length} of ${filtered.length})`;
+  } else {
+    $('loadMoreWrap').style.display = 'none';
+  }
+}
+
+// --- VISUAL BRANCHING DIALOGUE TREE ---
+function renderPlayerPreviewText(txt) {
+  return txt
+    .replace(/\{Gender\d*\}\|gender\(([^,)]+),([^)]+)\)/gi, '$1')
+    .replace(/\{(?:GroupCount|Count)\}\|plural\(one=([^,)]+),other=([^)]+)\)/gi, '$2')
+    .replace(/\{CharacterName\d*\}/gi, 'Alice')
+    .replace(/\{Num\d*\}/gi, '25')
+    .replace(/\{ItemIcon\}/gi, '[Item]')
+    .replace(/\{Trait\}/gi, '(Brave)');
+}
+
+async function loadDialogue() {
+  const q = $('searchInput').value.trim();
+  const modOnly = $('modOnlyCheck').checked ? '1' : '0';
+
+  $('treeWorkspace').style.display = 'none';
+  $('gameTextWorkspace').style.display = 'none';
+  $('namesWorkspace').style.display = 'none';
+  $('loadMoreWrap').style.display = 'none';
+
+  if (dlgMode === 'tree') {
+    $('treeWorkspace').style.display = '';
+    const res = await fetch(`/api/locres/tree?q=${enc(q)}&cat=${eventCat}&modified=${modOnly}`);
+    const data = await res.json();
+    eventsCache = data.events || [];
+    $('locresCountBadge').textContent = `${data.totalEvents} events (${data.modifiedCount} edited lines)`;
+    renderEventSidebar();
+    if (selectedEventId && eventsCache.some(e => e.id === selectedEventId)) {
+      renderFlowCanvas(eventsCache.find(e => e.id === selectedEventId));
+    } else if (eventsCache.length > 0) {
+      selectedEventId = eventsCache[0].id;
+      renderEventSidebar();
+      renderFlowCanvas(eventsCache[0]);
+    } else {
+      $('flowCanvas').innerHTML = '<div style="color:var(--muted); text-align:center; padding:60px;">No events match your search.</div>';
+    }
+  } else if (dlgMode === 'game') {
+    $('gameTextWorkspace').style.display = 'block';
+    gameTextOffset = 0;
+    await loadGameText(false);
+  } else if (dlgMode === 'names') {
+    $('namesWorkspace').style.display = 'block';
+    await loadNamesDirectory();
+  }
+}
+
+async function loadNamesDirectory() {
+  const q = $('searchInput').value.trim().toLowerCase();
+  const res = await fetch('/api/locres/names');
+  const data = await res.json();
+  const names = (data.names || []).filter(n => !q || n.name.toLowerCase().includes(q));
+  $('locresCountBadge').textContent = `${names.length} recurring character/NPC names`;
+  const grid = $('namesGrid');
+  grid.innerHTML = '';
+  for (const n of names.slice(0, 150)) {
+    const card = document.createElement('div');
+    card.className = 'name-card';
+    const top = document.createElement('div');
+    top.style.cssText = 'display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700;';
+    top.innerHTML = `<span>${n.name}</span><span style="font-size:11px; color:var(--muted);">${n.count} event slot${n.count > 1 ? 's' : ''}</span>`;
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex; gap:6px;';
+    const inp = document.createElement('input');
+    inp.type = 'text'; inp.placeholder = `Rename "${n.name}" to...`; inp.style.flex = '1';
+    const btn = document.createElement('button');
+    btn.className = 'primary sm'; btn.textContent = 'Rename All';
+    btn.onclick = async () => {
+      if (!inp.value.trim()) return;
+      btn.disabled = true;
+      const r = await fetch('/api/locres/replace-all', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ find: n.name, replace: inp.value.trim(), scope: 'both', wholeWord: true, dryRun: false })
+      });
+      const out = await r.json();
+      showToast(`Renamed "${n.name}" → "${inp.value.trim()}" in ${out.matchedStrings} lines!`);
+      await loadConfig(); await loadNamesDirectory();
+    };
+    row.append(inp, btn);
+    card.append(top, row);
+    grid.appendChild(card);
+  }
+}
+
+function renderEventSidebar() {
+  const list = $('eventList');
+  list.innerHTML = '';
+  for (const ev of eventsCache.slice(0, 300)) {
+    const el = document.createElement('div');
+    el.className = 'ev-item' + (ev.id === selectedEventId ? ' active' : '');
+    el.innerHTML = `
+      <div class="ev-item-title">
+        <span>${ev.title}</span>
+        ${ev.hasModified ? '<span class="mod-dot" title="Modified"></span>' : ''}
+      </div>
+      <div class="ev-item-meta">${ev.choices.length} choices • ${ev.branches.length} branches • ${ev.id}</div>
+    `;
+    el.onclick = () => { selectedEventId = ev.id; renderEventSidebar(); renderFlowCanvas(ev); };
+    list.appendChild(el);
+  }
+}
+
+// Unsaved text typed into the event tree, by string index: the "In game" preview shows it live.
+const liveEventText = new Map();
+function createNodeEditor(node, fileId) {
+  const wrap = document.createElement('div');
+  wrap.className = 'node-editor' + (node.modified ? ' modified' : '');
+  const meta = document.createElement('div');
+  meta.className = 'node-meta';
+  meta.innerHTML = `<span>${node.nodeKey || node.key}</span>${node.modified ? '<strong style="color:#8be0ab">MODIFIED</strong>' : ''}`;
+  const ta = document.createElement('textarea');
+  ta.value = node.current;
+  if (fileId === 'events') ta.addEventListener('input', () => { liveEventText.set(node.index, ta.value); window.refreshEventShot?.(); });
+  let previewEl = null;
+  if ($('previewPlayerCheck').checked && /\{[^}]+\}/.test(node.current)) {
+    previewEl = document.createElement('div');
+    previewEl.className = 'player-preview';
+    previewEl.textContent = 'Preview: ' + renderPlayerPreviewText(ta.value);
+    ta.oninput = () => { previewEl.textContent = 'Preview: ' + renderPlayerPreviewText(ta.value); };
+  }
+  const btns = document.createElement('div');
+  btns.className = 'node-btns';
+
+  if (node.modified) {
+    const rev = document.createElement('button');
+    rev.className = 'danger sm'; rev.textContent = 'Revert';
+    rev.onclick = async () => {
+      await fetch(`/api/locres/edit?file=${fileId}&index=${node.index}`, { method: 'DELETE' });
+      showToast('Reverted line'); await loadConfig(); await loadDialogue();
+    };
+    btns.appendChild(rev);
+  }
+  const save = document.createElement('button');
+  save.className = 'primary sm'; save.textContent = 'Save';
+  save.onclick = async () => {
+    save.disabled = true;
+    const r = await fetch('/api/locres/edit', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fileId, index: node.index, text: ta.value })
+    });
+    if (r.ok) { showToast('Saved text edit'); await loadConfig(); await loadDialogue(); }
+    else { showToast('Error saving'); save.disabled = false; }
+  };
+  btns.appendChild(save);
+  wrap.append(meta, ta);
+  if (previewEl) wrap.appendChild(previewEl);
+  wrap.appendChild(btns);
+  return wrap;
+}
+
+// The event as players see it (game-screens.js): its title in the header, the opening and prompt
+// text on the page and one button per choice; or one outcome branch's text with Continue. Before is
+// the game's own text, after is the saved edits plus anything typed and not saved yet.
+function eventShot(ev, host) {
+  const box = document.createElement('div');
+  box.className = 'flow-stage stage-ingame';
+  box.innerHTML = '<div class="stage-header">IN GAME · THE GAME\'S TEXT vs YOUR EDITS</div>';
+  const pages = [['Opening & choices', null], ...ev.branches.map(b => ['Outcome · ' + b.name, b])];
+  const select = document.createElement('select');
+  pages.forEach(([label], i) => select.add(new Option(label, String(i))));
+  if (pages.length > 1) box.appendChild(select);
+  const view = document.createElement('div');
+  box.appendChild(view);
+  const note = document.createElement('p');
+  note.className = 'gs-diff';
+  note.textContent = 'Names in {braces} show as your party would see them. Layout drawn from captures of the game\'s event screen.';
+  box.appendChild(note);
+  const show = () => {
+    const branch = pages[+select.value][1];
+    const screen = side => {
+      const pick = n => side === 'before' ? n.original : (liveEventText.get(n.index) ?? n.current);
+      const say = t => renderPlayerPreviewText(t || '');
+      const heading = say(ev.titleNode ? pick(ev.titleNode) : ev.title).toUpperCase();
+      return branch
+        ? gameScreens.morning({heading, text: say(branch.nodes.map(pick).join('\n\n')), options: [], hints: false})
+        : gameScreens.morning({heading, text: say([...ev.opening, ...ev.prompts].map(pick).join('\n\n')), options: ev.choices.map(c => ({label: say(pick(c))})), hints: false});
+    };
+    view.innerHTML = '';
+    const changed = [ev.titleNode, ...ev.opening, ...ev.prompts, ...ev.choices, ...ev.branches.flatMap(b => b.nodes)].filter(n => n && (liveEventText.get(n.index) ?? n.current) !== n.original).length;
+    gameScreens.compare(view, screen('before'), screen('after'), {before: 'Game text', after: changed ? 'Your edits' : 'Your edits (none yet)'});
+  };
+  select.onchange = show;
+  let timer = null;
+  window.refreshEventShot = () => { if (!box.isConnected) return; clearTimeout(timer); timer = setTimeout(show, 200); };
+  show();
+  host.appendChild(box);
+}
+
+function renderFlowCanvas(ev) {
+  const canvas = $('flowCanvas');
+  canvas.innerHTML = '';
+  liveEventText.clear();
+  eventShot(ev, canvas);
+
+  // STAGE 0+1: START (Title, Cast, Opening)
+  const startStage = document.createElement('div');
+  startStage.className = 'flow-stage stage-start';
+  startStage.innerHTML = `<div class="stage-header">1. START OF EVENT — ${ev.title} <span style="font-weight:400; color:var(--muted); margin-left:auto;">${ev.id}</span></div>`;
+
+  if (ev.titleNode) {
+    startStage.appendChild(createNodeEditor({ ...ev.titleNode, nodeKey: 'Event Title' }, 'events'));
+  }
+
+  if (ev.cast.length > 0) {
+    const castLabel = document.createElement('div');
+    castLabel.style.cssText = 'font-size:11px; color:var(--muted); margin-top:10px; font-weight:700;';
+    castLabel.textContent = 'CHARACTERS / NPC NAMES IN THIS EVENT (editable):';
+    startStage.appendChild(castLabel);
+    const castRow = document.createElement('div');
+    castRow.className = 'cast-row';
+    for (const c of ev.cast) {
+      const chip = document.createElement('div');
+      chip.className = 'cast-chip';
+      const inp = document.createElement('input');
+      inp.type = 'text'; inp.value = c.current;
+      const b = document.createElement('button');
+      b.className = 'primary sm'; b.textContent = 'Save';
+      b.onclick = async () => {
+        await fetch('/api/locres/edit', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fileId: 'events', index: c.index, text: inp.value })
+        });
+        showToast(`Renamed ${c.nodeKey} → ${inp.value}`);
+        await loadConfig(); await loadDialogue();
+      };
+      chip.append(document.createTextNode(c.nodeKey + ':'), inp, b);
+      castRow.appendChild(chip);
+    }
+    startStage.appendChild(castRow);
+  }
+
+  for (const n of ev.opening) {
+    startStage.appendChild(createNodeEditor(n, 'events'));
+  }
+  canvas.appendChild(startStage);
+
+  // STAGE 2: DECISION & CHOICES
+  if (ev.prompts.length > 0 || ev.choices.length > 0) {
+    const arrow = document.createElement('div');
+    arrow.className = 'flow-arrow'; arrow.textContent = '↓';
+    canvas.appendChild(arrow);
+
+    const decStage = document.createElement('div');
+    decStage.className = 'flow-stage stage-decision';
+    decStage.innerHTML = `<div class="stage-header">2. DECISION &amp; PLAYER CHOICES (${ev.choices.length})</div>`;
+    for (const p of ev.prompts) {
+      decStage.appendChild(createNodeEditor({ ...p, nodeKey: 'Decision Prompt (' + p.nodeKey + ')' }, 'events'));
+    }
+    if (ev.choices.length > 0) {
+      const cg = document.createElement('div');
+      cg.className = 'choices-grid';
+      for (const ch of ev.choices) {
+        const box = document.createElement('div');
+        box.className = 'choice-box';
+        box.appendChild(createNodeEditor(ch, 'events'));
+        cg.appendChild(box);
+      }
+      decStage.appendChild(cg);
+    }
+    canvas.appendChild(decStage);
+  }
+
+  // STAGE 3: BRANCHING OUTCOMES
+  if (ev.branches.length > 0) {
+    const arrow = document.createElement('div');
+    arrow.className = 'flow-arrow'; arrow.textContent = '↙   ↓   ↘';
+    canvas.appendChild(arrow);
+
+    const outStage = document.createElement('div');
+    outStage.className = 'flow-stage stage-outcomes';
+    outStage.innerHTML = `<div class="stage-header">3. BRANCHING OUTCOMES (${ev.branches.length} branches)</div>`;
+    const bg = document.createElement('div');
+    bg.className = 'branches-grid';
+    for (const br of ev.branches) {
+      const col = document.createElement('div');
+      col.className = 'branch-col';
+      col.innerHTML = `<div class="branch-title">${br.name} (${br.nodes.length})</div>`;
+      for (const n of br.nodes) col.appendChild(createNodeEditor(n, 'events'));
+      bg.appendChild(col);
+    }
+    outStage.appendChild(bg);
+    canvas.appendChild(outStage);
+  }
+
+  // STAGE 4: SPEECH BUBBLES
+  if (ev.bubbles.length > 0) {
+    const arrow = document.createElement('div');
+    arrow.className = 'flow-arrow'; arrow.textContent = '•';
+    canvas.appendChild(arrow);
+
+    const bubStage = document.createElement('div');
+    bubStage.className = 'flow-stage stage-bubbles';
+    bubStage.innerHTML = `<div class="stage-header">IN-SCENE SPEECH BUBBLES (${ev.bubbles.length})</div>`;
+    const cg = document.createElement('div');
+    cg.className = 'choices-grid';
+    for (const b of ev.bubbles) {
+      const box = document.createElement('div');
+      box.className = 'branch-col';
+      box.appendChild(createNodeEditor(b, 'events'));
+      cg.appendChild(box);
+    }
+    bubStage.appendChild(cg);
+    canvas.appendChild(bubStage);
+  }
+}
+
+async function loadGameText(append) {
+  const q = $('searchInput').value.trim();
+  const modOnly = $('modOnlyCheck').checked ? '1' : '0';
+  const res = await fetch(`/api/locres?file=game&q=${enc(q)}&modified=${modOnly}&offset=${gameTextOffset}&limit=60`);
+  const data = await res.json();
+  gameTextTotal = data.total || 0;
+  gameTextItems = append ? gameTextItems.concat(data.items || []) : (data.items || []);
+  $('locresCountBadge').textContent = `${gameTextTotal} matching (${data.modifiedCount || 0} edited)`;
+
+  const list = $('gameTextList');
+  list.innerHTML = '';
+  for (const it of gameTextItems) {
+    const card = document.createElement('div');
+    card.className = 'flow-stage';
+    card.appendChild(createNodeEditor(it, 'game'));
+    list.appendChild(card);
+  }
+  if (gameTextItems.length < gameTextTotal) {
+    $('loadMoreWrap').style.display = '';
+    $('loadMoreBtn').textContent = `Load More (${gameTextItems.length} of ${gameTextTotal})`;
+  } else {
+    $('loadMoreWrap').style.display = 'none';
+  }
+}
+
+$('modeTreeBtn').onclick = () => {
+  dlgMode = 'tree';
+  $('modeTreeBtn').classList.add('active'); $('modeGameBtn').classList.remove('active'); $('modeNamesBtn').classList.remove('active');
+  loadDialogue();
+};
+$('modeGameBtn').onclick = () => {
+  dlgMode = 'game';
+  $('modeGameBtn').classList.add('active'); $('modeTreeBtn').classList.remove('active'); $('modeNamesBtn').classList.remove('active');
+  loadDialogue();
+};
+$('modeNamesBtn').onclick = () => {
+  dlgMode = 'names';
+  $('modeNamesBtn').classList.add('active'); $('modeTreeBtn').classList.remove('active'); $('modeGameBtn').classList.remove('active');
+  loadDialogue();
+};
+$('previewPlayerCheck').onchange = () => { if (currentTab === 'dialogue') loadDialogue(); };
+
+for (const pill of $('sceneryPills').querySelectorAll('.pill')) {
+  pill.onclick = () => {
+    sceneryLayer = pill.dataset.layer;
+    for (const p of $('sceneryPills').querySelectorAll('.pill')) p.classList.toggle('active', p === pill);
+    pageLimit = 60;
+    renderAssetGrid();
+  };
+}
+for (const pill of $('eventCatPills').querySelectorAll('.pill')) {
+  pill.onclick = () => {
+    eventCat = pill.dataset.cat;
+    for (const p of $('eventCatPills').querySelectorAll('.pill')) p.classList.toggle('active', p === pill);
+    loadDialogue();
+  };
+}
+
+async function runGlobalReplace(dryRun) {
+  const find = $('findNameInput').value;
+  const replace = $('replaceNameInput').value;
+  if (!find) return showToast('Enter a name or word to find first.');
+  const res = await fetch('/api/locres/replace-all', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ find, replace, scope: 'both', wholeWord: $('wholeWordCheck').checked, dryRun })
+  });
+  const out = await res.json();
+  if (!res.ok) return showToast('Error: ' + out.error);
+  if (dryRun) {
+    $('replaceStatus').textContent = `Found in ${out.matchedStrings} lines across the whole game.`;
+  } else {
+    $('replaceStatus').textContent = `Replaced "${find}" → "${replace}" in ${out.matchedStrings} lines!`;
+    showToast(`Replaced in ${out.matchedStrings} lines!`);
+    await loadConfig(); await loadDialogue();
+  }
+}
+$('previewReplaceBtn').onclick = () => runGlobalReplace(true);
+$('applyReplaceBtn').onclick = () => runGlobalReplace(false);
+
+// --- IMAGE EDITOR MODAL ---
+async function openEditor(item) {
+  activeAsset = item;
+  loadedCustomImg = null;
+  $('modalTitle').textContent = item.displayName;
+  $('modalDims').textContent = 'Loading texture...';
+  $('saveBtn').disabled = true;
+  $('revertBtn').style.display = item.modified ? '' : 'none';
+  $('zoomRange').value = 100; $('zoomVal').textContent = '100%';
+  $('panXRange').value = 0; $('panXVal').textContent = '0';
+  $('panYRange').value = 0; $('panYVal').textContent = '0';
+  $('flipHCheck').checked = false;
+  $('pixelArtCheck').checked = false;
+  const activeChar = selectedCharId ? characters.find(c => c.id === selectedCharId) : null;
+  const isCharPortrait = activeChar && activeChar.portraits.some(p => p.assetPath === item.assetPath) && activeChar.portraits.length > 1;
+  $('applyAllPortraitsBtn').style.display = isCharPortrait ? '' : 'none';
+  $('applyAllPortraitsBtn').disabled = true;
+  $('modalBackdrop').classList.add('open');
+
+  const res = await fetch(`/api/texture?path=${enc(item.assetPath)}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: 'Unsupported texture format' }));
+    $('modalDims').textContent = `Cannot edit: ${err.error}`;
+    $('origImg').removeAttribute('src');
+    return;
+  }
+  targetW = Number(res.headers.get('X-Texture-Width') || 448);
+  targetH = Number(res.headers.get('X-Texture-Height') || 514);
+  const fmt = res.headers.get('X-Texture-Format') || 'PF_B8G8R8A8';
+  const blob = await res.blob();
+  const origUrl = URL.createObjectURL(blob);
+  $('origImg').src = origUrl;
+  $('downloadOrigBtn').href = origUrl;
+  $('downloadOrigBtn').download = `${item.name}.png`;
+  $('modalDims').textContent = `Exact size: ${targetW} × ${targetH} px (${fmt}) • ${item.folder}`;
+
+  const canvas = $('editCanvas');
+  canvas.width = targetW; canvas.height = targetH;
+  canvas.getContext('2d').clearRect(0, 0, targetW, targetH);
+
+  if (item.modified) {
+    const img = new Image();
+    img.onload = () => { loadedCustomImg = img; drawCanvas(); $('saveBtn').disabled = false; $('applyAllPortraitsBtn').disabled = false; };
+    img.src = `/api/override?path=${enc(item.assetPath)}&t=${Date.now()}`;
+  }
+}
+
+function renderImageToContext(ctx, img, w, h) {
+  ctx.clearRect(0, 0, w, h);
+  ctx.imageSmoothingEnabled = !$('pixelArtCheck').checked;
+  const fit = $('fitMode').value;
+  const zoom = Number($('zoomRange').value) / 100;
+  const panX = Number($('panXRange').value) * (w / targetW);
+  const panY = Number($('panYRange').value) * (h / targetH);
+  const iw = img.naturalWidth, ih = img.naturalHeight;
+  let dw, dh;
+  if (fit === 'stretch') { dw = w * zoom; dh = h * zoom; }
+  else {
+    const scale = fit === 'cover' ? Math.max(w / iw, h / ih) : Math.min(w / iw, h / ih);
+    dw = iw * scale * zoom; dh = ih * scale * zoom;
+  }
+  ctx.save();
+  if ($('flipHCheck').checked) {
+    ctx.translate(w, 0);
+    ctx.scale(-1, 1);
+  }
+  ctx.drawImage(img, (w - dw) / 2 + panX, (h - dh) / 2 + panY, dw, dh);
+  ctx.restore();
+}
+
+function drawCanvas() {
+  const canvas = $('editCanvas');
+  const ctx = canvas.getContext('2d');
+  if (!loadedCustomImg) { ctx.clearRect(0, 0, targetW, targetH); return; }
+  renderImageToContext(ctx, loadedCustomImg, targetW, targetH);
+}
+
+function handleFile(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const img = new Image();
+  img.onload = () => { loadedCustomImg = img; drawCanvas(); $('saveBtn').disabled = false; $('applyAllPortraitsBtn').disabled = false; };
+  img.src = URL.createObjectURL(file);
+}
+
+$('dropzone').onclick = () => $('fileInput').click();
+$('fileInput').onchange = e => handleFile(e.target.files[0]);
+$('dropzone').ondragover = e => { e.preventDefault(); $('dropzone').classList.add('drag'); };
+$('dropzone').ondragleave = () => $('dropzone').classList.remove('drag');
+$('dropzone').ondrop = e => { e.preventDefault(); $('dropzone').classList.remove('drag'); handleFile(e.dataTransfer.files[0]); };
+
+$('fitMode').onchange = drawCanvas;
+$('flipHCheck').onchange = drawCanvas;
+$('pixelArtCheck').onchange = drawCanvas;
+$('zoomRange').oninput = () => { $('zoomVal').textContent = $('zoomRange').value + '%'; drawCanvas(); };
+$('panXRange').oninput = () => { $('panXVal').textContent = $('panXRange').value; drawCanvas(); };
+$('panYRange').oninput = () => { $('panYVal').textContent = $('panYRange').value; drawCanvas(); };
+$('closeModalBtn').onclick = $('cancelBtn').onclick = () => $('modalBackdrop').classList.remove('open');
+
+$('applyAllPortraitsBtn').onclick = async () => {
+  const c = selectedCharId ? characters.find(x => x.id === selectedCharId) : null;
+  if (!c || !loadedCustomImg) return;
+  $('applyAllPortraitsBtn').disabled = true;
+  $('applyAllPortraitsBtn').textContent = 'Applying to all...';
+  try {
+    let done = 0;
+    for (const p of c.portraits) {
+      const headRes = await fetch(`/api/texture?path=${enc(p.assetPath)}`);
+      if (!headRes.ok) continue;
+      const w = Number(headRes.headers.get('X-Texture-Width') || 0);
+      const h = Number(headRes.headers.get('X-Texture-Height') || 0);
+      if (!w || !h) continue;
+      const off = document.createElement('canvas');
+      off.width = w; off.height = h;
+      const ctx = off.getContext('2d');
+      renderImageToContext(ctx, loadedCustomImg, w, h);
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const saveRes = await fetch(`/api/override?path=${enc(p.assetPath)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/octet-stream' },
+        body: imgData.data.buffer
+      });
+      if (saveRes.ok) done++;
+    }
+    cacheBust = Date.now();
+    showToast(`Applied custom image to all ${done} portraits for ${c.displayName}!`);
+    $('modalBackdrop').classList.remove('open');
+    await loadConfig();
+    await loadCharacters();
+  } catch (err) {
+    showToast('Error: ' + err.message);
+  } finally {
+    $('applyAllPortraitsBtn').textContent = 'Apply to All Portraits';
+    $('applyAllPortraitsBtn').disabled = false;
+  }
+};
+
+$('saveBtn').onclick = async () => {
+  if (!activeAsset || !loadedCustomImg) return;
+  $('saveBtn').disabled = true; $('saveBtn').textContent = 'Saving...';
+  try {
+    const imgData = $('editCanvas').getContext('2d').getImageData(0, 0, targetW, targetH);
+    const res = await fetch(`/api/override?path=${enc(activeAsset.assetPath)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/octet-stream' },
+      body: imgData.data.buffer
+    });
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.error || 'Failed to save');
+    cacheBust = Date.now();
+    showToast(`Saved replacement for ${activeAsset.displayName}`);
+    $('modalBackdrop').classList.remove('open');
+    await loadConfig();
+    if (currentTab === 'characters') await loadCharacters();
+    else if (currentTab === 'live') await loadLiveScreen();
+    else await loadCategoryAssets(currentTab);
+  } catch (err) {
+    showToast('Error: ' + err.message);
+  } finally {
+    $('saveBtn').textContent = 'Save Replacement'; $('saveBtn').disabled = false;
+  }
+};
+
+$('revertBtn').onclick = async () => {
+  if (!activeAsset) return;
+  await fetch(`/api/override?path=${enc(activeAsset.assetPath)}`, { method: 'DELETE' });
+  cacheBust = Date.now();
+  showToast(`Reverted ${activeAsset.displayName} to original`);
+  $('modalBackdrop').classList.remove('open');
+  await loadConfig();
+  if (currentTab === 'characters') await loadCharacters();
+  else await loadCategoryAssets(currentTab);
+};
+
+$('buildBtn').onclick = async () => {
+  $('buildBtn').disabled = true; $('buildBtn').textContent = 'Building .pak...';
+  try {
+    const res = await fetch('/api/build-mod', { method: 'POST' });
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.error || 'Build failed');
+    showToast(`Mod installed! (${(out.size / 1024 / 1024).toFixed(2)} MB in ~mods)`);
+    if(out.nativeMap?.warnings.length)alert('Map built with nearby pins. Check these towns before playing.\n'+out.nativeMap.warnings.slice(0,12).join('\n'));
+    await loadConfig();
+  } catch (err) {
+    showToast('Error: ' + err.message);
+  } finally {
+    $('buildBtn').textContent = 'Build & Install Mod (.pak)';
+    $('buildBtn').disabled = config.stagedCount === 0;
+  }
+};
+
+$('uninstallBtn').onclick = async () => {
+  await fetch('/api/uninstall-mod', { method: 'DELETE' });
+  showToast('Mod uninstalled — game is back to vanilla.');
+  await loadConfig();
+};
+
+$('launchBtn').onclick = async () => {
+  $('launchBtn').disabled = true; $('launchBtn').textContent = 'Launching...';
+  try {
+    const res = await fetch('/api/launch-game', { method: 'POST' });
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.error || 'Launch failed');
+    showToast(out.built ? 'Mod built & game launched!' : 'Game launched!');
+    if(out.nativeMap?.warnings.length)alert('Map built with nearby pins. Check these towns before playing.\n'+out.nativeMap.warnings.slice(0,12).join('\n'));
+    await loadConfig();
+  } catch (err) {
+    showToast('Error: ' + err.message);
+  } finally {
+    $('launchBtn').textContent = '▶ Build & Launch'; $('launchBtn').disabled = false;
+  }
+};
+
+// Mod Profiles
+$('profileSelect').onchange = async () => {
+  const name = $('profileSelect').value;
+  await fetch('/api/profiles/select', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name })
+  });
+  cacheBust = Date.now();
+  showToast(`Switched to profile: ${name}`);
+  await loadConfig();
+  switchTab(currentTab);
+};
+
+$('newProfileBtn').onclick = async () => {
+  const name = prompt('New Mod Profile name (e.g. Friends Mod, Sci-Fi Trail):');
+  if (!name || !name.trim()) return;
+  const res = await fetch('/api/profiles', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: name.trim() })
+  });
+  const out = await res.json();
+  if (!res.ok) return showToast('Error: ' + out.error);
+  cacheBust = Date.now();
+  showToast(`Created & switched to profile: ${out.activeProfile}`);
+  await loadConfig();
+  switchTab(currentTab);
+};
+
+// Pending Changes Drawer
+async function openPendingDrawer() {
+  $('drawerBackdrop').classList.add('open');
+  $('drawerBody').innerHTML = '<div style="color:var(--muted);">Loading changes...</div>';
+  const res = await fetch('/api/changes');
+  const data = await res.json();
+  $('drawerProfileName').textContent = data.activeProfile;
+  const body = $('drawerBody');
+  body.innerHTML = '';
+
+  if(data.journey) body.textContent='Staged journey · '+data.journey;
+  if (!data.journey && data.textures.length === 0 && data.textEdits.length === 0 && (!data.relationships || data.relationships.length === 0)) {
+    body.innerHTML = '<div style="color:var(--muted); padding:20px 0;">No pending changes in this profile yet.</div>';
+    return;
+  }
+
+  if (data.relationships && data.relationships.length > 0) {
+    const h = document.createElement('div');
+    h.className = 'section-title'; h.textContent = `Active Families & Relationships (${data.relationships.length})`;
+    body.appendChild(h);
+    for (const r of data.relationships) {
+      const row = document.createElement('div');
+      row.className = 'change-item';
+      row.innerHTML = `<div style="flex:1; font-size:12px; font-weight:600;">${r.label}</div>`;
+      body.appendChild(row);
+    }
+  }
+
+  if (data.textures.length > 0) {
+    const h = document.createElement('div');
+    h.className = 'section-title'; h.textContent = `Modified Images (${data.textures.length})`;
+    body.appendChild(h);
+    for (const t of data.textures) {
+      const row = document.createElement('div');
+      row.className = 'change-item';
+      row.innerHTML = `
+        <img src="/api/override?path=${enc(t.assetPath)}&t=${cacheBust}" />
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.displayName}</div>
+          <div style="font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.folder}</div>
+        </div>
+      `;
+      const rev = document.createElement('button');
+      rev.className = 'danger sm'; rev.textContent = 'Revert';
+      rev.onclick = async () => {
+        await fetch(`/api/override?path=${enc(t.assetPath)}`, { method: 'DELETE' });
+        cacheBust = Date.now();
+        await loadConfig(); await openPendingDrawer();
+        if (currentTab === 'characters') await loadCharacters();
+        else if (currentTab !== 'dialogue') await loadCategoryAssets(currentTab);
+      };
+      row.appendChild(rev);
+      body.appendChild(row);
+    }
+  }
+
+  if (data.textEdits.length > 0) {
+    const h = document.createElement('div');
+    h.className = 'section-title'; h.textContent = `Modified Dialogue & Text (${data.textEdits.length})`;
+    body.appendChild(h);
+    for (const e of data.textEdits) {
+      const row = document.createElement('div');
+      row.className = 'change-item';
+      row.innerHTML = `
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:11px; color:var(--muted);">${e.fileId}.locres • ${e.key}</div>
+          <div style="font-size:12px; margin-top:2px;">${e.current.slice(0, 120)}</div>
+        </div>
+      `;
+      const rev = document.createElement('button');
+      rev.className = 'danger sm'; rev.textContent = 'Revert';
+      rev.onclick = async () => {
+        await fetch(`/api/locres/edit?file=${e.fileId}&index=${e.index}`, { method: 'DELETE' });
+        await loadConfig(); await openPendingDrawer();
+        if (currentTab === 'dialogue') await loadDialogue();
+      };
+      row.appendChild(rev);
+      body.appendChild(row);
+    }
+  }
+}
+$('stagedBadge').onclick = openPendingDrawer;
+$('closeDrawerBtn').onclick = () => $('drawerBackdrop').classList.remove('open');
+$('drawerBackdrop').onclick = e => { if (e.target === $('drawerBackdrop')) $('drawerBackdrop').classList.remove('open'); };
+
+$('folderSelect').onchange = () => { pageLimit = 60; renderAssetGrid(); };
+$('loadMoreBtn').onclick = () => {
+  if (currentTab === 'dialogue') { gameTextOffset += 60; loadGameText(true); }
+  else { pageLimit += 60; renderAssetGrid(); }
+};
+$('searchInput').oninput = () => {
+  if (currentTab === 'dialogue') { clearTimeout(searchTimer); searchTimer = setTimeout(loadDialogue, 200); }
+  else if (currentTab === 'characters') { selectedCharId = null; renderCharactersGrid(); }
+  else renderAssetGrid();
+};
+$('modOnlyCheck').onchange = () => {
+  if (currentTab === 'dialogue') loadDialogue();
+  else if (currentTab === 'characters') { selectedCharId = null; renderCharactersGrid(); }
+  else renderAssetGrid();
+};
+
+</script><script src="/routes.js"></script><script src="/campaign-editor.js"></script><script src="/game-screens.js"></script><script src="/story-board.js"></script><script src="/route-board.js"></script><script src="/workshop.js"></script><script>
+try { new EventSource('/api/lifecycle'); } catch {}
+loadConfig().then(() => switchTab('characters'));
+</script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+{
+  "id": "silver-creek-campaign-demo",
+  "mode": "campaign",
+  "title": "Silver Creek Road",
+  "description": "A two-leg journey from Willow Landing over Red Rock Junction to the silver camps of Silver Creek.",
+  "campaign": {
+    "start": "willow",
+    "finish": "silver",
+    "year": 1852,
+    "month": "April",
+    "day": 12,
+    "hour": 8,
+    "money": 950,
+    "supplies": [
+      {
+        "item": "Flour",
+        "count": 120
+      },
+      {
+        "item": "ItemAmmo",
+        "count": 40
+      },
+      {
+        "item": "ItemClothes",
+        "count": 4
+      }
+    ],
+    "wagon": "MurphyTypeWagon",
+    "oxen": 4,
+    "pace": "Steady",
+    "ration": "Filling",
+    "difficulty": "Easy",
+    "store": "willow",
+    "party": [
+      {
+        "name": "Hattie",
+        "gender": "F",
+        "class": "Physician",
+        "trait1": "Kind",
+        "trait2": "Brilliant"
+      },
+      {
+        "name": "Silas",
+        "gender": "M",
+        "class": "Carpenter",
+        "trait1": "Athletic",
+        "trait2": "Optimistic"
+      },
+      {
+        "name": "Mercy",
+        "gender": "F",
+        "class": "Farmer",
+        "trait1": "Neat",
+        "trait2": "Heroic"
+      },
+      {
+        "name": "Abel",
+        "gender": "M",
+        "class": "Guide",
+        "trait1": "Wily",
+        "trait2": "Funny"
+      }
+    ],
+    "objective": "Bring the party safely to Silver Creek.",
+    "success": "The wagons roll into Silver Creek.",
+    "card": "S_Main_Journey_SnakeRiver",
+    "cardArt": "demo"
+  },
+  "legs": [
+    {
+      "id": "prairie",
+      "name": "Willow Prairie",
+      "end": "redrock",
+      "map": {
+        "towns": {
+          "willow": {
+            "x": 84,
+            "y": 30
+          },
+          "cedar": {
+            "x": 62,
+            "y": 22,
+            "bend": {
+              "x": 74,
+              "y": 12
+            },
+            "art": "demo"
+          },
+          "fox": {
+            "x": 60,
+            "y": 52,
+            "marker": "Leg1_KansasRiverCrossing"
+          },
+          "redrock": {
+            "x": 20,
+            "y": 40
+          }
+        }
+      }
+    },
+    {
+      "id": "mountains",
+      "name": "Silver Mountains",
+      "end": "silver",
+      "map": {
+        "towns": {
+          "redrock": {
+            "x": 80,
+            "y": 60
+          },
+          "pine": {
+            "x": 50,
+            "y": 30,
+            "marker": "Leg1_AlcoveSprings"
+          },
+          "silver": {
+            "x": 18,
+            "y": 52,
+            "bend": {
+              "x": 30,
+              "y": 25
+            }
+          }
+        },
+        "base": "LegS05"
+      }
+    }
+  ],
+  "trail": [
+    {
+      "id": "willow",
+      "name": "Willow Landing",
+      "arrival": "A busy river landing where outfits are bought.",
+      "store": {
+        "type": "copy",
+        "percent": 100,
+        "name": "Landing Outfitters"
+      }
+    },
+    {
+      "id": "cedar",
+      "name": "Cedar Bluff",
+      "arrival": "A quiet bluff above the river.",
+      "store": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "fox",
+      "name": "Fox Hollow",
+      "arrival": "A sheltered hollow with a trading post.",
+      "store": {
+        "type": "custom",
+        "percent": 120,
+        "stock": [
+          {
+            "item": "Flour",
+            "count": 5
+          },
+          {
+            "item": "ItemCoffee",
+            "count": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "redrock",
+      "name": "Red Rock Junction",
+      "arrival": "Where the prairie road meets the mountain trail.",
+      "store": {
+        "type": "copy",
+        "percent": 130
+      }
+    },
+    {
+      "id": "pine",
+      "name": "Pine Pass",
+      "arrival": "A cold pass through the pines.",
+      "store": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "silver",
+      "name": "Silver Creek",
+      "arrival": "The silver camps at journey's end.",
+      "store": {
+        "type": "copy",
+        "percent": 150
+      }
+    }
+  ],
+  "routes": [
+    {
+      "id": "r1",
+      "from": "willow",
+      "to": "cedar",
+      "miles": 10,
+      "road": "River Road"
+    },
+    {
+      "id": "r2",
+      "from": "willow",
+      "to": "fox",
+      "miles": 12,
+      "road": "Hollow Track"
+    },
+    {
+      "id": "r3",
+      "from": "cedar",
+      "to": "redrock",
+      "miles": 8,
+      "road": "Bluff Trail"
+    },
+    {
+      "id": "r4",
+      "from": "fox",
+      "to": "redrock",
+      "miles": 9,
+      "road": "Post Road"
+    },
+    {
+      "id": "r5",
+      "from": "redrock",
+      "to": "pine",
+      "miles": 11,
+      "road": "Mountain Trail"
+    },
+    {
+      "id": "r6",
+      "from": "pine",
+      "to": "silver",
+      "miles": 9,
+      "road": "Silver Descent"
+    }
+  ]
+}

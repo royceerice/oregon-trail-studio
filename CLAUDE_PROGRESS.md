@@ -1,0 +1,479 @@
+# Claude progress: native graphical maps
+
+The assignment was custom town markers, road geometry, backgrounds, and the animated wagon following
+user-designed roads on the in-game leg map, built on the native branch system.
+
+## Status (2026-12-21, second session)
+
+All four goals work and pass headlessly in the isolated lab, from editor to pack to running game:
+
+| Goal | State |
+|---|---|
+| Town pins in the right place, order and labels | Done in session 1. Codex integrated it into `packProfile` and the editor. |
+| Backgrounds | Done. Roads are painted into `T_Map_LegS01_Background`, and an optional uploaded background is supported. |
+| **Custom marker art** | **New.** Any uploaded image becomes a real pin sprite. The game loads it and draws it at its own size. |
+| **Curved roads with the wagon following them** | **New.** Each road into a custom town can bend (a quadratic curve). The game's own tween moves the wagon along that curve. |
+
+Pixels have still never been rendered (the lab runs with NullRHI, which draws nothing). Every check works at the widget and tween level.
+
+The handoff line "Do not claim custom graphical pins … verified" in `CLAUDE_HANDOFF.md` is Codex's to update. It can now say: custom pins are verified at widget level and headlessly, not on screen.
+
+## Files changed this session
+
+| File | Change |
+|---|---|
+| `map-marker.mjs` (new) | Generates marker art. For each town with `nativeMap.towns[id].art`, it builds a Texture2D package `Content/Studio/Map/T_StudioMarker_<key>` and a PaperSprite `S_StudioMarker_<key>` (both cloned from the Fort Kearny pin). It also appends a `DT_LegLocationVisuals` row `Studio<key>`, copied from `Leg1_FortKearny` with the new Image path, keeping every stock row byte-for-byte. Exports `markerArt()` for validation. |
+| `map-curves.mjs` (new) | Curved roads. A small Kismet assembler plus `patchBaseLayout()`, which rewrites `WBP_Map_Base_Layout.PlayDepartAnimation` and `CompleteWagonAnimation`. Also exports `bendVector()` and `bezier()`. |
+| `map-asset.mjs` | Adds `renameName()`, `addImport()`, and `Vector4`/`IntPoint` struct parsing. |
+| `native-map.mjs` | Calls `compileMarkers`, and generated art takes priority over `marker`. Handles `bend`: the curve vector goes into the custom node's `RenderTransformPivot`, roads are painted as Béziers, and the patched base layout ships only when a bend exists. `paintRoads` accepts polylines with a continuous dash pattern. `ensureMapAssets` also extracts the base layout and the marker templates. `order[].visual` is now reported. |
+| `server.mjs` | Three small additions in the branch path. Stage validation checks `pin.art` with `markerArt()` and keeps `pin.bend` inside 0–100. The pack conflict check also covers `DT_LegLocationVisuals` when art is used, and `WBP_Map_Base_Layout` when bends are used. |
+| `public/workshop.js` | `branchPins` keeps `art` and `bend`. A new `markerUpload()` per branch town adds a "Custom marker image" file input (PNG/WebP, fitted inside 256 px, transparency kept) with a preview and a "Remove image" button. Each road into a custom town gets a draggable bend handle on the leg board (double-click straightens it). The preview path is drawn as the same quadratic curve the compiler uses. |
+| `work/branch-browser.cjs` | Now also uploads a marker image for Cedar Camp and drags Ash Ford's bend handle. It asserts the saved data, the packed marker and base-layout files, and the `Studio<key>` VisualLink. It also writes `pin` and curved-road expectations into `work/editor-map-expect.json`. |
+| `work/map-sim.lua` | Logs `pin i size W,H tex=<texture>` for every node, read from what `WBP_Map_Node.Draw` produced. Animation samples now report the drawn position, which is slot position plus render translation. |
+| `work/map-verify.mjs` | Strips CR from the report and uses multiline patterns. Skips `pin` lines when reading clickable pins. Checks curved roads against the painted Bézier and requires the wagon to actually bulge off the straight chord. |
+| `work/native-map-lab.mjs` | The default demo now includes a generated 72×96 teardrop pin for Cedar Camp and bends on the roads into Cedar Camp and Ash Ford. Adds `pin` patterns. |
+| `work/map-marker-test.mjs` (new) | Offline test: the generated texture, sprite and data table parse back with the exact pixels, sizes, references, absolute bulk and skip offsets, and name hashes. All stock rows are unchanged. |
+| `work/map-trial-v2Rre0/` | The latest passing lab trial. You can delete it. |
+
+`native-branch.mjs`, `native.mjs`, `trail.mjs`, `atlas.mjs` and `index.html` were not touched. No projects, staging, native-ids, saves or live-install files were touched.
+
+## Project data (branch mode, all optional)
+
+```json
+"nativeMap": {
+  "towns": {
+    "ash":   { "x": 52, "y": 70, "marker": "Leg1_KansasRiverCrossing", "bend": { "x": 65.6, "y": 83.7 } },
+    "cedar": { "x": 79, "y": 71, "art": { "width": 72, "height": 96, "pixels": "<base64 RGBA>" } }
+  },
+  "pixels": "<base64 RGBA 1024x668>"
+}
+```
+- `art`: 16–512 px on each side (the editor fits uploads inside 256 px). It overrides `marker`.
+- `bend`: the control point, in map percent, of the **first** road into that town (in route-table order). It sets that town's curve vector D, and every other road into the same town uses the same D. Roads into stock towns (the exits to Fort Kearny) stay straight.
+
+## How it works (discoveries)
+
+### Marker art
+- `WBP_Map_Node.SetLocationImage` reads `DT_LegLocationVisuals[VisualLink].Image`, which is a soft path to a PaperSprite, and calls `LoadAsset_Blocking`. `Draw()` then sets the pin image slot size to `SizeUV × SourceSize` from `GetSpriteAtlasData` and binds `AtlasTexture` to an `M_Common_ColorMaterial` instance.
+- Every stock pin is one uncompressed `PF_B8G8R8A8` texture (TC_EditorIcon, UI group, NeverStream, one inline mip) plus a full-frame sprite. In the cooked Texture2D, the inline bulk-data offset and the platform-data skip offset are **absolute file offsets** (header size plus position in `.uexp`), so they must be recomputed when the header changes length.
+- Loose packages under `/Game/Studio/Map/` load from the mod pak through the soft path. No asset-registry entry is needed.
+
+### Curved roads
+- The tween (`BP_Tween`) runs all of its easings in parallel. `BPFL_Tween_UtilityFunctions` is called by name on its CDO (`EX_LocalVirtualFunction`), so `MakeWidgetTransformEasing` needs only a new FName. The easing classes call `KismetMathLibrary.Ease(…, BlendExp=2)`, and `EEasingFunc` 5 (EaseIn) gives t².
+- A quadratic Bézier from P0 through C to P1 equals a linear slot move P0 → (P1 − D) plus a render translation 0 → D on EaseIn, where **D = P0 + P1 − 2C**.
+  - **PlayDepartAnimation** now resets the wagon translation, sets `target = target − pivot + 0.5`, and adds `MakeWidgetTransformEasing(self, CurrentPosition, {Translation: pivot − 0.5, Scale 1, Shear 0, Angle 0}, EaseIn, self)` to the tween array.
+  - **CompleteWagonAnimation** first adds the final translation to the slot position, then zeroes the translation. So the rest of the game sees the stock end state.
+- **Data carrier:** the destination node's `RenderTransformPivot` stores D + (0.5, 0.5).
+  - Map nodes never change their own render transform. Only their `OptionButton` is scaled, so the pivot has no visual effect.
+  - No stock layout (all 15 `WBP_Maps_Layout_*`) or `WBP_Map_Node` serializes a pivot or transform, so stock D = 0 on every leg.
+  - The wagon root widget has an identity transform. Only its ox and wagon child images use transforms.
+- **Cooked 4.27 Kismet sizes:** on disk, object refs are 4 bytes, FNames 8, and property paths `4 + 8n + 4`. In memory they are 8, 12 and 8. `EX_Context`'s skip field is the **in-memory** size of its r-value expression. The function header stores both sizes, and the loader reads by in-memory size, so it must be exact.
+- **`FWidgetTransform` is a UMG struct (`/Script/UMG.WidgetTransform`), not SlateCore.** The first attempt imported it from SlateCore, and the game crashed reading 0x70 (`PropertyLink` of a null struct in `execStructConst`). That crash and its minidump are in `work/native-lab/profile/Saved/Crashes/`.
+
+## Tests run this session (sequential, lab exclusive, all passing at the end)
+
+| Test | Result |
+|---|---|
+| `node work/map-marker-test.mjs` | `marker test passed 6 files` |
+| `node work/map-asset-test.mjs <scratch extraction>` | Byte-identical round trips; 795 name hashes |
+| `node work/native-map-lab.mjs` → `test-map.ps1 -Pack work/map-trial-v2Rre0/StudioMap_P.pak -Expect …` | `pin 3 size 72.0,96.0 tex=T_StudioMarker_…`; the shipped marker on Ash Ford (`pin 5 … tex=T_Map_Location_KansasRiverCrossing`); both curved departures on the road (14 and 28 samples), bulging 47.5 and 65.8 units as predicted, ending on the clicked pins; `map verification passed 2 departures` |
+| `node work/branch-browser.cjs --default` | Passed. Covers marker upload, bend drag, stage, build, unpack, original rows, and the expected conflict rejection. |
+| `test-map.ps1` on the editor pack with `work/editor-map-expect.json` | Passed. Marker pin 256×174; curved Cedar → Ash road bulged 15.8 (expected 15.9). |
+| `test-editor.ps1` (travel, buy, reload) | `arrival saved`, `checkout saved`, `reload passed` |
+| `atlas-browser.cjs`, `independent-test.cjs`, `event-browser.cjs` | All passed |
+| `node --check` on all changed modules | OK |
+
+After each lab run, the lab `StudioProbe_P.pak` and the probe `main.lua` were restored. I verified that each time.
+
+**PowerShell 7 is not installed on this machine.** `work/test-editor.ps1` uses `-Encoding utf8NoBOM`, which is PS7-only. I ran a scratch copy under Windows PowerShell 5.1 that writes the probe with `[IO.File]::WriteAllText` instead. The original script is unchanged. `work/native-lab/previous-editor.pack` is an older leftover, not created by these runs.
+
+## Limitations
+- **Bends are per destination town.** All roads into one town share its curve vector. Each road is one quadratic curve (no S-curves or multi-point polylines). Roads into stock towns cannot bend.
+- **The patched `WBP_Map_Base_Layout` is shared by every leg** and ships only when a bend exists. Stock roads are unchanged by construction (D = 0), but no stock-road departure was driven in the lab with the patch installed. A pack that also overrides `WBP_Map_Base_Layout` is now reported as a conflict.
+- `PlayArriveAnimation` (the return-to-previous move) is still straight.
+- Marker art is a single, unanimated sprite with no separate highlight or visited variant. The "not visited" desaturation is applied by the game's material as before.
+- Leg 1 only, one branch per build, and nothing has been checked on screen.
+
+## Next steps (recommended)
+1. A rendered visual check on a non-NullRHI test machine (never the live install): pins, transparency, road paint and wagon motion.
+2. Drive one stock departure (e.g. Independence → Kansas River) in the lab with a bend-bearing pack, to confirm D = 0 behaviour directly.
+3. Per-road bends, if needed. The data carrier could become a per-road table (for example a new array variable on `WBP_Maps_Layout_1` read by an override of `PlayDepartAnimation`), lifting the shared-D limitation. Multi-segment roads would need chained tweens from `CompleteWagonAnimation`.
+4. Other legs (`WBP_Maps_Layout_2…5`) once branches can start elsewhere. The marker and curve code is leg-agnostic.
+
+---
+## Independent native campaigns (Claude, session 3, 2026-12-21)
+
+### New files
+- `native-campaign.mjs`: standalone campaign DB compiler (`compileCampaign`, `campaignLegs`). It handles a custom start and finish, 1–8 connected legs, towns, roads and shops, and a scenario row and type. It also writes the scenario-finish event, a fixed party, and the starting money, supplies, wagon, oxen, pace, ration, date and difficulty. Strings go to ST_Database.csv (DBStringTable). Stock rows are verified unchanged.
+- `native-campaign-assets.mjs`: native UI assets.
+  - A DT_ScenarioVisuals row for the journey card. Its title, description, objective, success text, leg count and difficulty all use string-table references.
+  - DT_LegMapVisuals rows, one per leg.
+  - A cloned leg layout (`/Game/Studio/Map/WBP_Studio<LegKey>`) and background (`T_Studio<LegKey>`) per leg, with roads, bends and marker support.
+- `native-map.mjs`: only gained an appended `mapInternals` export of existing helpers. No behaviour change.
+- `map-asset.mjs`: FText history -1/0/11 readers and TextProperty arrays.
+- Lab: `work/campaign-demo.json` ("Silver Creek Road", 2 legs, 6 towns), `work/native-campaign-lab.mjs` (`--db-only` = stock visuals), `work/campaign-sim.lua` (probe), `work/test-campaign.ps1 -Phases menu,travel,reload,stock` and `work/campaign-verify.mjs`.
+
+### VERIFIED headlessly in work/native-lab (full pack: DB + journey card + per-leg maps)
+`work/test-campaign.ps1 -Phases menu,play,travel,reload,stock` passes all 57 checks in `work/campaign-verify.mjs` from a clean build (52 before per-leg pin checks were added). Earlier full runs also passed twice in a row, with no crash reports.
+- **Journey menu (real front end).** The probe goes title → main menu → JOURNEYS (the real bound click events) → Travel tab. The campaign card shows **SILVER CREEK ROAD**, Sightseer, unlocked. The native info screen shows "2 Legs", its own description and objective, and START JOURNEY. The info screen shows the campaign's card image (`campaign.card`, a stock `S_Main_*` sprite) and the party portraits (`S_Common_ButtonIcon_<Class>_<Female|Male>_01`, generated from `campaign.party`). Both are validated against the pak listing.
+- **START JOURNEY (play phase).** Pressing the real info-screen button goes through `L_LoadingSceen` into `L_World` with the campaign. It arrives with the fixed party, $950, the starting store, the leg-1 map and only campaign roads. The travel and reload phases still launch through `SetLaunchScenario` for speed.
+- **Custom start.** The journey starts at Willow Landing with:
+  - the fixed party Hattie/Silas/Mercy/Abel, with saved classes;
+  - $950, 1852-04-12 08:00, the Murphy wagon, 4 oxen and the custom supplies;
+  - the starting store (12 goods, 3 wagons);
+  - only the custom roads offered.
+- **Per-leg native maps.** `WBP_Map_Menu.CreateMap` loads `WBP_Studio<Leg1Key>_C` showing exactly Willow Landing | Cedar Bluff | Fox Hollow | Red Rock Junction. From Red Rock Junction on it loads `WBP_Studio<Leg2Key>_C` with Red Rock Junction | Pine Pass | Silver Creek. Roads are chosen the player's way, by clicking the destination pin (`SetRouteSelected`).
+- **Curved roads on custom legs.** The probe samples the wagon path. Bent roads curve (max offset 116 and 136 canvas units); straight roads stay straight (offset 1).
+- **Leg transition and saves.** The native leg transition shows in the save (`CompletedLegs`, `LeastDaysForEachLeg`). The campaign has its own save slot `TrailRun.ZZStudioCamp<ns>`.
+- **Reload.** The save is fed to a fresh process and resumes at Pine Pass in leg 2 on the leg-2 map. The wagon follows the curved road to Silver Creek, and the journey finishes natively: state 11, `ScenarioTypesComplete`, a high score, and the run is removed from the save.
+- **Stock preserved.** With the campaign pack installed, the default journey still starts with $600 on the stock Route01 from Independence, with no campaign roads.
+
+### Crash found and fixed
+- **Texture offsets.** A renamed texture clone changes the header size. Its inline bulk-data offset and platform-data skip offset are absolute file positions, so both now move by the size difference. `cloneBackground` asserts the result. Marker textures already did this; the leg background is now handled the same way.
+- **Probe crash, not a game crash.** The intermittent access violation came from the probe:
+  - It scanned every TextBlock (`FindAllOf`) after rebuilding the map, and could touch the previous, already-collected map. Labels are now read only from valid objects of the current map.
+  - It also no longer lets travel run while the wagon tween is still playing.
+- Bisect notes, in case it comes back:
+  - The renamed layout clone alone works.
+  - Pivots work with the stock base layout.
+  - The patched base layout is byte-identical to Codex's verified `work/map-trial-v2Rre0` build, which passes `work/test-map.ps1`.
+
+### Custom journey card art
+- Set `campaign.cardArt = {width, height, pixels}` (base64 RGBA, 64–2048 px per side). `native-campaign-assets.mjs` cover-fits it to the stock 839×839 card. It ships `/Game/Studio/Map/T_StudioCard_<scenario>` (uncompressed, one inline mip) plus a full-frame PaperSprite `S_StudioCard_<scenario>`. Both are built with the map-marker builders, now exported as `spriteBuilders` (an appended line, no behaviour change). The card row's ButtonImage points at the sprite.
+- When a picture is chosen (`cardArt` or stock `card`), the row's `AnimationClass` is set to None. The animated scene (`WBP_JourneyAnim_*`) is otherwise drawn over the image. Stock still-image journeys (S_Leg1–5, S03_Fiddle, S_TwoCamps) work the same way.
+- Verified: the info screen loads `S_StudioCard_…`. The offscreen frame `work/campaign-shots/menu-1.png` shows the art with the title, 2 Legs, Sightseer, description, objective and four party portraits. The full five-phase suite passes with the art.
+- Composition: the info screen shows a portrait crop of the square image, with the shopkeeper and portrait strip over the bottom-left. Keep the subject near the centre.
+- The journey list card draws the same sprite (`GameImage`). The probe logs the card's brushes, and the verifier checks it in every menu run. In the offscreen frame `menu-1.png`, the card is focused in Journeys - Travel, with the leg pips and Sightseer label over the art.
+- The demo art is procedural (`work/campaign-card-demo.mjs`). `campaign-demo.json` sets `"cardArt": "demo"`, and the lab script swaps in the image.
+- The studio editor's card upload stores `campaign.cardArt` (see Studio integration below).
+
+### Offscreen frames
+`test-campaign.ps1 -Phases menu,travel,reload -Offscreen` captures the info screen (menu) and one game-rendered frame per departure (`Shot ShowUI`) into `work/campaign-shots/<phase>-N.png`. As in map-sim.lua, the probe attaches the layout straight to the viewport for the capture.
+- `travel-1.png` shows the leg-1 map with only Willow Landing, Cedar Bluff, Fox Hollow and Red Rock Junction, the painted roads, and the HUD at APR 12 and $950.
+- `reload-1.png` shows the leg-2 map with the wagon mid-curve leaving Pine Pass toward Silver Creek.
+- `travel-3.png` shows the leg-2 map on its own stock base (`LegS05`, snowy pines), with the wagon leaving Red Rock Junction.
+
+### Per-leg map backgrounds
+- `legs[].map.base` picks one of 14 stock backgrounds: LegS01–05, Global, CT_Leg1–3, CT_Global, LostHollow, PushedWest, TallTales or WinterMigration. The default is LegS01, so earlier projects are unchanged. All 14 are single-export uncompressed B8G8R8A8 1024×668 textures, and `cloneBackground` clones whichever is chosen. An unknown name fails with the list. `legs[].map.pixels` still replaces the pixels entirely.
+- `native-campaign-lab.mjs` checks each built leg texture against its base. In the demo, leg 1 (LegS01) has 98.3% of pixels unchanged and leg 2 (LegS05) 99.1%; the rest are painted roads.
+
+### Play-phase start check
+`GetMilesTraveled` is the profile's lifetime `TotalMilesTraveled`, not the run's distance. Launching through START JOURNEY plays an arrival into the first town, which adds real-time miles to it. This produced 23 and 38 while Codex's family-lab game ran at the same time. The play phase now checks `OTGameMode.GetScenarioTravelProgress` and `GetRouteProgress` (both 0), plus $950 and the leg-1 starting roads. The travel phase still checks miles=0 after `SetLaunchScenario`. Native-lab and family-lab can run at once, but contention slows phases, so the runner's `-Seconds 240` is safer then. One earlier reload phase timed out that way, with no crash dump.
+
+### Studio integration (Claude, session 4, 2026-12-21; Codex paused)
+Campaigns are now a project type in the Story, Trail & Scene Workshop: **＋ Native campaign**. They save, check, stage and build through the server, with no lab scripts needed.
+
+**Changed Codex files.** Backups are in the session scratchpad only.
+- `server.mjs`:
+  - `mode:"campaign"` is kept by `normalizeStudioProject` (`campaign`, `legs` up to 8).
+  - Staging runs `checkCampaign`: `validateCampaignArt`, then a dry `compileCampaign` (ledger untouched), then `checkPinSpacing`.
+  - `packProfile` builds a staged campaign with `compileCampaign` + `compileCampaignAssets`. It then reuses the branch pack, verify and ledger-commit path.
+  - New `packConflicts` refuses a build when another pak in ~mods ships any file the build writes.
+  - New endpoints:
+    - `GET /api/campaign-catalog`: classes, traits, class starting items, items, wagons, paces, rations, difficulties, 18 card images, 14 backgrounds, markers and map node geometry.
+    - `POST /api/campaign-check`: `{ok, legs:[{members, roads}]}` or the first problem.
+- `public/workshop.js`: the list button and one dispatch line to `campaignEditor`. `public/index.html`: one script tag.
+- `map-marker.mjs`: only the appended `spriteBuilders` export.
+
+**New files.**
+- `public/campaign-editor.js`. The editor has these sections:
+  - status: a live check that shows each leg's towns, plus Save, Stage, Unstage and Copy;
+  - the journey card: title, difficulty, texts, a stock picture or a custom upload cover-fitted to 839²;
+  - the start: towns, store, date, money, oxen, wagon, pace and rations;
+  - supplies;
+  - the party: the player's choice or a fixed four with name, gender, class and traits (each class lists the items it brings);
+  - towns with shops;
+  - roads;
+  - legs: name, end town, stock background or a custom upload fitted to 1024×668, per-town stock marker or uploaded marker art, and a draggable map with pins and road-bend knobs, drawn with the builder's own geometry.
+- `work/campaign-server-test.mjs`: an API regression on port 3498 with a temporary GAME_DIR and workspace.
+- `work/campaign-browser.cjs`: Playwright drives the editor end to end, then builds, compares with the lab compiler and leaves `StudioCampaign_P.pak` and `campaign-expect.txt` in `work/trial/campaign-ui-*` for the lab.
+
+**Bugs found and fixed through the editor test.**
+- **LegLocations marker rows.** The rows were matched on compact JSON, but the DB is pretty-printed, so a stock marker on a campaign town failed the build. The match is now whitespace-tolerant.
+- **Pin pictures were per town, not per leg.** A town shared by two legs got one picture everywhere. `legs[i].map.towns[id].marker/.art` now applies to that leg only.
+- **Stacked pins.** Automatic pin positions were fixed the first time a town appeared in a leg. Editing roads or leg ends could stack two towns on one spot, and in game the wagon then had no distance to animate. Untouched pins (`auto:true`) now follow the leg's towns in the compiler's default spread; dragging a pin or bending a road into it fixes it. `checkPinSpacing` (64 canvas units) refuses stacked pins in the check, at stage and at build.
+- **Class items.** These are added on top of the campaign's money and supplies by the game itself: ClassItems, e.g. Banker brings $50, so $777 starts at $827. The lab's expectations now include them, and the editor shows them.
+- **Number fields.** These are stored as numbers.
+
+**Probe and verifier.**
+- Map labels and pin pictures are now read from the map's own `Locations` nodes: `LocationName` through `StaticFindObject` + `.Text`, and `DestinationImage`. Map reports no longer scan every TextBlock or Image.
+- A new check: each leg map draws exactly the pictures chosen for its towns (`pins=` in the expect file). The demo now uses two stock markers and one generated marker.
+- Wagon sampling waits up to 400 ticks for the wagon to start moving, then samples 80 ticks.
+
+**Verified, all sequential with the lab used exclusively.**
+- `node work/campaign-server-test.mjs`: passed. It covers the catalog, a broken campaign reported, a bad background refused, stacked pins refused, stage, build, the ledger committed, 27 files byte-identical to the lab compiler, stock rows preserved and the conflict rejected.
+- `node work/campaign-browser.cjs`: passed. The UI-built "Hawk Rest Road" covers:
+  - 4 towns, 4 roads, 2 legs;
+  - 1850-05-03 09:00, $777, 5 oxen, a Small Conestoga, Strenuous pace, Hard difficulty;
+  - extra ammo, a fixed party with a Banker;
+  - a custom card, a custom leg-1 background, LegS05 for leg 2;
+  - a stock and an uploaded marker, a dragged pin and a bent road.
+
+  The build is byte-identical to the lab compiler.
+- That editor-built pak in game: `test-campaign.ps1 -Phases menu,play,travel,reload,stock` passes all 53 checks. They cover:
+  - the list card and info card, with the custom art and portraits;
+  - START JOURNEY;
+  - $827, the date and the party;
+  - per-leg layouts, towns and pin pictures;
+  - curved roads;
+  - the leg transition, save, reload in a fresh process and the native finish;
+  - stock preserved.
+- The lab demo (`work/campaign-demo.json`) passes all 57 checks afterwards. The probe is restored (= `work/ash-sim.lua`), and `StudioProbe_P.pak` is restored from its backup.
+
+**Experimental / not verified.**
+- Build & Install against the live game was not run, by design. The server build path was exercised only with GAME_DIR in `work/trial`.
+- The editor was only driven by Playwright; there was no manual UI review.
+
+### Combined branch + campaign packs (Claude, session 5, 2026-12-21; Codex paused)
+A profile now stages its main journey (a native branch, or any other mode) **and up to 8 native campaigns**, and one Build & Install packs them all. Before this change, staging a campaign replaced the staged journey.
+
+**Changed files.**
+- Mine: `native-campaign.mjs`, `native-campaign-assets.mjs`, `public/campaign-editor.js`, `work/campaign-*`.
+- Codex's:
+  - `server.mjs`: staging and `packProfile`;
+  - `public/workshop.js`: staged campaigns;
+  - `map-marker.mjs`: the `compileMarkers` `tableDir` argument;
+  - `work/map-sim.lua`: probe fixes;
+  - `work/native-map-lab.mjs`: now uses `lab-expect.mjs`.
+- New: `work/lab-expect.mjs`, `work/native-combined-lab.mjs`, `work/combined-server-test.mjs`, `work/campaign-demo-2.json`.
+- No live install, real save, profile data or `native-ids` outside `work/trial` was written.
+
+**How the builds combine** (`packProfile`, in this order):
+1. The main journey is built as before. For a branch, that is `compileBranch` and then `compileNativeMap`.
+2. Each staged campaign, in staging order, runs `compileCampaign` and `compileCampaignAssets`, appending to what is already in the stage.
+- **Database and strings.** `compileCampaign` chains onto a staged `GameDB.json`/`ST_Database.csv` when one exists:
+  - Template rows (Route04, FortKearny, S_OregonTrail, …) always come from the stock DB, so another journey's edits never leak into a campaign.
+  - Location `UniqueID`s continue after the highest one already present. Saves and profiles store town keys, never UniqueIDs (checked in the lab saves).
+  - String-table Order numbers continue after the highest present (from 920001; branches use 910001 on).
+  - Every row already staged must be unchanged, and the staged DB's stock rows must equal stock.
+  - Built alone, a campaign is byte-identical to before (lab build compared against a build from before the change).
+- **Shared tables.** `DT_LegLocationVisuals` (markers), `DT_LegMapVisuals` (leg maps) and `DT_ScenarioVisuals` (journey cards) are read from the stage when an earlier build already wrote them, and the new rows are appended. Re-reading a `writePackage` output works through three chained builds. `compileMarkers` (`map-marker.mjs`) gained an optional `tableDir` argument for this.
+- **Curved-road base layout.** `WBP_Map_Base_Layout` is the same patch for everyone. It is written once, and a different staged copy is refused.
+- **Pack check.** `packConflicts` checks the union of all native files against other paks in ~mods. The pack is verified file by file before any ID ledger is committed, and then every ledger (the branch and each campaign) is committed.
+- **Build result.** `nativeMap` is the branch map summary (if any), plus `files` and `campaigns:[{title, scenario, legs}]`. The single `campaign` field was replaced; only the tests read it.
+
+**Staging (`server.mjs`)**
+- `<profile>/active-campaigns.json` holds the staged campaign snapshots.
+  - `stagedCampaigns(base)` also counts a campaign staged the old way, in `active-journey.json`.
+  - `mainJourney(base)` ignores that old-style campaign.
+- **Stage.** Staging a campaign adds it to the list, or updates it in place, keeping the build order. It never touches the main journey. A ninth campaign is refused.
+- **Unstage.** For a staged campaign, unstage removes it from the list. Otherwise it clears the main journey, and the campaigns stay staged.
+- **Responses.** `GET` and `POST /api/studio-projects` return `staged` (the main journey id) and `campaigns` (ids). `countStagedOverrides` counts staged campaigns.
+
+**Editor**
+- `public/workshop.js`:
+  - tracks `stagedCampaigns`;
+  - marks every staged project with ◆;
+  - the Overview lists "Native campaigns built with it";
+  - the branch confirm says that staged campaigns stay staged.
+- `public/campaign-editor.js` shows "Staged · built together with journey X and campaigns Y", with Stage or Restage and Unstage. The old "replace the staged journey" confirm is gone.
+
+**Lab and test files**
+- `work/lab-expect.mjs` (new): shared expectations, `mapExpect`, `campaignExpect`, `prepareCampaign` and the demo pins.
+  - `native-map-lab.mjs` and `native-campaign-lab.mjs` now use it.
+  - Both produce byte-identical stages and expect files to before the refactor.
+- `work/native-combined-lab.mjs` (new): builds branch + campaigns in one stage. It checks that:
+  - every build's own files are byte-identical to that build made alone;
+  - every campaign row equals its solo row (except UniqueID);
+  - stock and branch rows are unchanged;
+  - UniqueIDs and string orders are unique;
+  - each shared table holds the stock rows plus every build's rows in order;
+  - the base layout equals the patch.
+
+  It writes `map-expect.json` and `campaign-expect-<n>.txt`, including `branchroads=` and `saveroads=`.
+- `work/campaign-demo-2.json` (new): "Lantern Ridge Trail". It has 2 legs and 5 towns, LegS02 and CT_Leg2 backgrounds, a stock card, a Studebaker wagon, Meager rations, no fixed party, stock markers on both legs, one generated marker and a bend.
+- `work/combined-server-test.mjs` (new): an API regression, described under Verified.
+- `work/campaign-browser.cjs` gained a combined step:
+  - a branch is staged next to the UI-built campaign;
+  - the editor shows "built together with journey Ash Ford Branch";
+  - Restage keeps the branch staged;
+  - the combined build holds both, and the campaign's generated files are unchanged from its solo build.
+- `work/campaign-verify.mjs`:
+  - The stock phase allows the branch's own entry road (`branchroads=`) and still refuses campaign roads.
+  - Money and supplies add the class items of a party the player made, read from the save (a random Banker adds $50).
+- `work/campaign-sim.lua`: travels the roads into the save town at normal speed (`saveroads=`). At 10× a fast tick sometimes skipped the arrival step where the game saves (seen once in two runs, at the first town after a leg change). The game exposes no other save function (`OTGameMode` only has the `GameSave` event).
+- `work/map-sim.lua` (Codex's map probe) has two fixes:
+  - **Labels.** Pin labels are read by object path (`StaticFindObject` + `.Text`) instead of a `FindAllOf("TextBlock")` scan. That scan crashed UE4SS once with the bigger combined pack (EXCEPTION_ACCESS_VIOLATION inside UE4SS.dll, not the game).
+  - **Animation timing.** The wagon animation is followed from its first movement, for up to 400 ticks. Once, a loading hitch made the 4-tick still check declare the animation done before it started.
+
+  The solo branch still passes `test-map.ps1` with the fixed probe.
+
+**Verified, sequential with the lab used exclusively**
+- `node work/native-combined-lab.mjs`: Ash Ford branch + Silver Creek Road + Lantern Ridge Trail in one 18.7 MB pack with 48 files. The tables gained 3 marker rows, 4 leg-map rows and 2 card rows. All checks above pass.
+- `node work/combined-server-test.mjs`: passed.
+  - **Build:** stage branch + 2 campaigns, then one build. Its 48 files are byte-identical to the combined lab build, and all 3 ledgers are committed.
+  - **Staging changes:** unstaging a campaign rebuilds without it. Clearing the branch keeps the campaigns, which then build alone. An old-style main-slot campaign is listed, built and unstaged.
+  - **Limits and conflicts:** a ninth campaign is refused, restaging keeps the order, and a conflicting pak in ~mods is refused.
+- `node work/campaign-server-test.mjs` and `node work/campaign-browser.cjs`: passed, including the combined UI step.
+- In game, on the lab-built combined pack (same files as the server's):
+  - `test-map.ps1`: the branch's Leg 1 map passes, twice, with the fixed probe. That covers 9 pins, the generated and stock markers, and 2 departures with the curved road.
+  - Campaign 1: `menu,play,travel,reload,stock` passes 58 checks. The stock journey offers Route01 plus only the branch entry road.
+  - Campaign 2: `menu,travel,reload` passes 41 checks, and travel passed twice more.
+- **Final run, on the pack the studio server built** (`node work/combined-server-test.mjs --keep`, in `work/trial/combined-nx0nxp`):
+  - `test-map.ps1` passes: 2 departures on road, including the curved one.
+  - Campaign 1 passes 58 checks: `menu,play,travel,reload,stock`.
+  - Campaign 2 passes 41 checks: `menu,travel,reload`.
+  - With the updated probe, the editor-built solo campaign (`work/trial/campaign-ui-WBKeBI`) still passes 53 checks.
+  - No crash reports. The probe was restored to `work/ash-sim.lua` and `StudioProbe_P.pak` to its backup.
+
+**Not verified**
+- Build & Install into the live game (by design).
+- Campaign 2's `play` phase: START JOURNEY without a fixed party opens party creation, which the probe does not drive.
+- More than two campaigns in game. The 8-campaign limit was only exercised at staging.
+
+### Visual editors (Claude, session 5, 2026-12-21; Codex paused)
+The workshop gained visual, drag-and-drop editors and in-game screen previews. Every compiler is unchanged: the editors write the same project data the forms do, plus studio-only layout fields.
+
+**Story map** (`public/story-board.js`, new). The first tab of scene journeys ("Daily scenes" and "Branching scenes by mileage").
+- **Acts:** the project's story beats (`p.story`) drawn as chapter columns, plus a column for scenes in no act. The **Story** tab is renamed **Acts**, and the Scenes tab's "Story beat" is now "Act".
+- **Scenes:** cards showing the place, a text snippet and the choices. Each choice ends in a dot coloured by morale.
+- **Wiring:**
+  - drag a choice's dot onto a scene to link it;
+  - drag it onto empty space to create the next scene (named after the choice);
+  - drag it onto "End the journey here" to end there.
+- **Moving and adding:**
+  - drag a card by its title bar into another act, or onto a place chip to set where it happens;
+  - double-click empty space for a new scene;
+  - Arrange lays scenes out by depth from the opening scene;
+  - Undo (Ctrl+Z) and Delete work.
+- **View:** zoom with −/+, Fit or Ctrl+wheel, and pan by dragging. **Wide** hides the project list.
+- **Problems** mirror `validate()` in journeys.mjs: missing narration, unlabelled choices, a scene with no path from the opening scene, and loops with no way out. Each is shown on its card and in a status chip that jumps to the first one.
+- **Inspector:** edits the selected scene or act. Morale is a −2…+2 switch. It also sets the opening scene, duplicates and deletes.
+- **Stored data:** card positions are kept as `scene.board={x,y}`, relative to the act column. `compileJourney` ignores them, and a full stage and build was verified with them present.
+
+**In-game screen preview** (`public/game-screens.js`, new).
+- `gameScreens.morning()` draws the morning event ("A NEW DAY") at the game's 1280×720 layout. It's measured from Codex's native capture `work/family-release/captures/033-E_Life_Hill.png`.
+- Text and buttons follow `compileJourney`: a MenuSelect page shows the place, title and narration on separate lines, with one button per choice in three columns; a DisplayPage shows "Continue".
+- It uses the game's own fonts (Exo 2 Bold, Press Start 2P) and textures (T_Esc, and the food and cash icons tinted green).
+- A full-size render was compared with the capture by eye; it is close, but the page background is an approximation.
+- `gameScreens.compare()` switches between Before, After and a wipe slider.
+- **Before** is the staged copy of the project if it is the staged journey, else its last save. The inspector lists what changed (narration, place, choice labels, links, morale). Cards show NEW or EDITED.
+
+**Journey flow for campaigns** (`public/route-board.js`, new). It sits at the top of the campaign editor, under its status.
+- **Layout:** legs as columns (with the leg's map background as a thumbnail), towns as cards laid out by road distance from the leg start, roads as arrows labelled with miles and name. Towns no leg reaches sit in a last column, flagged.
+- **Adding:** drag a town's orange dot onto another town to add a road, or onto empty space to add a town with a road to it.
+- **Editing:** click a town, road or leg to edit it beside the board.
+  - Towns: rename, arrival text, make it the start or final town, "End leg N here" (split), "Join legs", remove the town with its roads.
+  - Roads: miles, name, reverse, remove.
+- Every change reruns the editor's server check.
+
+**Other changes**
+- `public/workshop.js` (Codex's):
+  - the Story map and Acts tabs;
+  - `stagedJourney` and `savedCopies` as "before" sources;
+  - wide-mode cleanup;
+  - one dark field style for every editor (the campaign editor's fields were browser-default white).
+- `public/campaign-editor.js`: the Journey flow section, and "1 road" grammar in the check line.
+- `server.mjs`:
+  - `GET /api/studio-projects` also returns `stagedJourney` (the staged main-journey snapshot);
+  - new `GET /api/game-font?name=Exo2|PressStart2P` extracts the .ufont from the install's pak into `cache/extracted` (read only) and serves it as font/ttf;
+  - the three new scripts are allowlisted.
+- `public/index.html`: three script tags.
+- Assets now in `cache/extracted`, copied read-only from the install's pak: the two fonts, T_Esc, T_Common_Icon_Food/Cash_Shadow, T_Messages_BG, T_Common_BG and T_Common_Popup_BG.
+- `work/preview-server.mjs` and `.claude/launch.json` (new): a UI preview server on port 3499. GAME_DIR and the workspace are a copy in `work/trial/preview`, so port 3498 stays free for the tests.
+
+**Verified** (all with a temporary GAME_DIR and workspace on port 3498, never the live install):
+- `node work/story-board-browser.cjs` (new): passed. It covers:
+  - the example opening on the Story map;
+  - Wide mode, adding and renaming an act;
+  - dragging a card into the act and onto a place;
+  - relinking a choice, which flags the unreachable scene, then Ctrl+Z restoring it;
+  - dragging a choice to empty space to create a scene;
+  - the preview text and buttons matching the scene;
+  - double-click to create and Delete to remove;
+  - save, edit, then EDITED, the diff, the "Before · last save" text and the wipe slider;
+  - the Acts and Scenes labels;
+  - stage: `stagedJourney` carries the acts, links, places and positions, the preview shows "No changes · compared with the staged build", and the build's ST_Events.csv holds the edited text;
+  - the font endpoint.
+- `node work/route-board-browser.cjs` (new): passed. On the starter campaign:
+  - a new town as a dead end, reported by the server check; then a road onward, ready again;
+  - road miles edited;
+  - split at Middle Crossing gives 2 legs and the check agrees; join;
+  - reversing River Road is refused by the check, and reversing it back fixes it;
+  - removing a town with its roads;
+  - staged with the board's towns and roads.
+- Reruns: `campaign-browser.cjs`, `campaign-server-test.mjs` and `combined-server-test.mjs` all passed.
+
+**Not verified**
+- Manual use by a person. Playwright and the preview pane only.
+- The preview's colours and layout were matched by eye against one native capture. Live game rendering of a studio scene was not captured.
+
+### Campaign stories, more game screens, Render in game (Claude, session 6, 2026-12-21; Codex paused)
+Done from the "still to do" list: story scenes inside campaigns, three more before/after screens, the optional Render in game button and the optional party-creation probe.
+
+**Story scenes inside campaigns** (`campaign-story.mjs`, new).
+- A campaign's `scenes` (the same scene/choice data as scene journeys) compile into the morning event `Trigger/E_StartDay` behind a switch on the campaign's own ScenarioType, put first after the stock gate (IfElse#4). In that campaign's runs only its scenes play; any other run passes on to what was there before.
+- A scene's `stop` (a campaign town) holds it until the party is at that town or a later one, or on a road leaving one (IsLocationCurrent / IsRoute on the compiled keys). Scenes without a stop play on the next morning. One scene per morning.
+- Text: town name, title and narration on separate lines (as journeys); choices are MenuSelect options with morale. Text keys are plain strings (stock form; stock events never use a one-item `["key"]` list).
+- A scene without choices is a menu with one "Continue" option. As a DisplayPage it was never drawn in the lab, while the one-option menu was (on a normal road, in an experiment).
+- **Key finding, the morning quest.** An event with a `Quest` runs only while that quest is active. `save-state.mjs` gives the morning event the quest `S01_Winter`, whose only start event is Winter Migration's scenario event. So the morning event never ran outside Winter Migration: in the lab not even a page put first in it showed. `installStoryQuest()` (run after `isolateState` and `installFamilyQuest`) does what `family-quest.mjs` does for the family:
+  - it appends quest `ZZStudioStory` to GameDB.json, with the morning event as its start event (QuestStartEvents) and S01_Winter's variable names;
+  - it adds an `EnableQuestEvent` first node that re-arms the morning event every day;
+  - it moves the `GetQuestValue S01_Winter` reads to the new quest.
+  It does nothing when the family quest is staged (that one already does the same with `ZZStudioFamily`, and keeps `SearchCount` for journeys). Original rows and order are kept, as in the other DB merges.
+- **This very likely affects classic scene journeys too** (`journeys.mjs` + `isolateState`, quest S01_Winter, no family): they were never seen in game. Not changed here.
+- `server.mjs`: `checkCampaign` validates the scenes; the pack loop compiles them after the assets; `installStoryQuest` runs when any staged campaign has scenes. The summary gives `scenes` per campaign.
+- `work/native-campaign-lab.mjs` compiles the same way (the editor build and the lab build are byte-identical).
+
+**Story map for campaigns** (`public/story-board.js`, campaign mode; `public/campaign-editor.js`, new "Story" section).
+- The acts are the campaign's legs (no "＋ Act"); renaming an act renames the leg. Place chips are the campaign's towns, shown as "At or after <town>". "Edit towns in Journey flow" jumps to the route board.
+- "＋ Start a story" adds an opening scene. Problems block staging with the same messages as the server check.
+
+**More before/after screens** (`public/game-screens.js`: `journeys()`, `legMap()`; `morning()` takes a heading).
+- **Journeys → Travel** (Journey card section): the real menu without and with the campaign card. Cards come from `journey-menu.mjs` (new; `GET /api/journey-menu`): DT_ScenarioVisuals + ST_UI_Scenarios, with unlocked/locked order, goals, legs icon and difficulty label and colour. The campaign card uses the uploaded art, else the chosen card, else the default.
+- **Leg maps** (Legs and maps section): "Show leg maps as the game draws them" compiles the campaign into a temp folder (`campaign-preview.mjs`, new; `POST /api/campaign-preview`) and shows, per leg, the stock map vs the compiled background with its pins and names. About 2 s per campaign.
+- **Dialogue & Decisions** (`public/index.html`): a "Game text vs Your edits" screen above the flow canvas for stock events, following the edit live; a page picker shows the opening with its choices or each outcome branch.
+
+**Render in game** (`lab-render.mjs`, new; optional item).
+- A button in the campaign editor's status box (shown only where `work/native-lab` exists). It plays the campaign in the isolated lab with offscreen rendering, never the live install: the Journeys menu phase, then the whole journey at 10x (story phase). It shows the frames the game rendered, with captions: Journeys → Travel, the info screen, each leg map as the wagon leaves a town, and each story scene.
+- One run at a time: a lock `work/native-lab/.studio-render.lock` also makes `test-campaign.ps1` refuse to start (unless it is the render's own run). Frames go to `<profile>/renders/<id>/frames`; the trial folder is removed.
+- Endpoints: `GET /api/render-in-game` (available, busy), `POST /api/render-in-game` (checks the campaign, starts), `GET /api/render-in-game?id=` (status), `GET /api/render-frame?id=&name=` (only frames of that job).
+- About 2.5 minutes for the 3-scene demo (menu phase, then the story phase at 10x). Leg maps are captioned by leg and road ("Leg map · leg 2, road 1"). A story frame under 120 KB is labelled "(not drawn in this lab run)" rather than shown as the scene (see Not verified).
+
+**Probe and runner** (`work/campaign-sim.lua`, `work/campaign-verify.mjs`, `work/lab-expect.mjs`, `work/test-campaign.ps1`).
+- New `story` phase: events on, random travel events off (a breakdown stops the wagon). It plays the journey at 10x and takes the first choice of every scene. Scenes are told apart by an event local `StudioCampaignScene` set before each page. Other events (arrivals) are named in the log and ended. The verifier checks order, each scene only at or after its town, one per morning, and the finish.
+- `play` phase without a fixed party: the party selection is part of the travel game mode (state 1), not the menu. There the probe drives the real screens: the first traveller of each group, then the rename screen's confirm. The API fallback runs only if the screen never comes up (300 ticks) or never finishes (900). The verifier checks the screens were driven, the four travellers and their classes in the run's own save (Lua cannot read the class field), and the money: the campaign's before the party, plus the classes' money after.
+- Before this, the probe filled the party through the API one tick into state 1, before the screen could open. In Lua an empty `party=` counts as true, which hid it.
+- Lab saves carry over between runs of the same campaign id (a second run starts with the first run's party). Party tests therefore build a fresh id each time.
+- Diagnostics kept in the probe: `nomap=1` in the expect file leaves towns by `SetRoute` without the leg map; a page that is not on screen logs the widgets in the viewport.
+- Runner: `-ShotDir`, and the render lock.
+
+**Files**
+- New: `campaign-story.mjs`, `journey-menu.mjs`, `campaign-preview.mjs`, `lab-render.mjs`, `work/campaign-story-browser.cjs`, `work/lab-render-test.mjs`, `work/campaign-story-demo.json`.
+- Changed: `server.mjs`, `public/campaign-editor.js`, `public/story-board.js`, `public/game-screens.js`, `public/index.html`, `public/workshop.js`, `work/native-campaign-lab.mjs`, `work/campaign-sim.lua`, `work/campaign-verify.mjs`, `work/lab-expect.mjs`, `work/test-campaign.ps1`, this file.
+- No user projects, staging, native-ids or live game files were touched. Test servers ran with GAME_DIR and STUDIO_WORKSPACE in `work/trial`.
+
+**Verified**
+- In game (isolated lab, `work/campaign-story-demo.json`: 3 scenes, now with a town Lantern Ridge between Pine Pass and Silver Creek): `story` phase passed. All three scene events ran on mornings 1, 5 and 7: "Breaking camp at Willow" at Willow Landing, "Smoke at the junction" only once at Red Rock Junction, "The lantern on the pass" at Pine Pass. Each took its first choice, and the run reached Silver Creek.
+- Drawn on screen, from the frames the game rendered: scenes 1 and 2, with their town, title, narration and both choice buttons (page widgets on screen for 26 ticks each). Scene 3 ran, but its page was not on screen (see Not verified).
+- Lab diagnosis of the quest (kept as notes): with quest S01_Winter, no page of the morning event showed even as its first node, in the campaign or in stock Oregon Trail. Removing the quest made the game exit at start (exit 3: the event uses quest variables). With `ZZStudioStory` the scenes appeared.
+- `node work/campaign-story-browser.cjs` (new): starting a story; legs as acts; dragging a scene to empty space and onto the Middle Crossing chip; splitting the leg and moving the scene to leg 2; renaming the leg; staging refused for an empty choice ("Check choices in Set out"); staged with 2 scenes; the build has the scene text, the switch, quest `ZZStudioStory` with its start node and DB rows (stock rows kept); the editor build matches the lab compiler for 17 files.
+- Final reruns after all compiler changes, sequentially on port 3498, all passed: `campaign-story-browser.cjs`, `story-board-browser.cjs`, `route-board-browser.cjs`, `campaign-browser.cjs`, `campaign-server-test.mjs`, `combined-server-test.mjs`. (Earlier in the session `combined-server-test.mjs` failed once and passed on a rerun; the final run passed first time.)
+- Preview pane (port 3499): Journeys compare (the campaign focused with Sightseer, locked Winter Migration, Oregon or Bust and Pushed West with their goals), leg maps preview (both legs with roads and pins), Dialogue & Decisions on "A FOOT BEHIND" with a live edit, and the Render in game box.
+- `node work/lab-render-test.mjs` (new) passed. It starts a render of the story demo through `lab-render.mjs` into `work/trial/render-test`: a second start is refused while it runs; done in 140 s with "All lab checks passed."; 10 frames (Journeys → Travel, the info screen, 5 leg maps, 3 story frames); every scene has a captioned frame; the drawn story pages are over 120 KB; the lock is released and frame names cannot escape the job folder.
+- Party creation (optional item; `work/campaign-demo-2.json`, Lantern Ridge Trail, no fixed party; fresh build): `play` phase passed. START JOURNEY led to the game's party selection (12 travellers, 3 per group). The probe picked one per group and confirmed the rename screen. The save holds four travellers, and the money is right for their classes. The travellers on offer are random. In the final run: Adventurer, Adventurer, Banker "John", Banker "Elizabeth", so $420 before the party and $520 with it. An earlier run got a Farmer and a Banker: $470. The first slot of two groups has no name until the player types one.
+- Lab regression on a fresh build of `work/campaign-demo.json`: phases `menu,play,travel,reload,stock` all passed (57 checks).
+
+**Not verified**
+- The morning event as a quest in a combined build with a classic journey, or with the family quest and a campaign story together (the family path rewrites the same reads; not run in game).
+- Scene text itself under -nullrhi (the widgets show placeholder text there); the rendered frames show it.
+- **Scene 3 of the demo drawn on screen.** Its event ran and took its choice, but the page's widgets were never on screen: only `WBP_Stage` was in the viewport, i.e. the lab had the whole travel screen hidden. The same thing happened to scene 1 in a run where the probe left towns by `SetRoute` instead of the leg map, and that scene draws in normal runs. So the cause is most likely how the probe drives towns, not the event, but this is not proven. Tried and ruled out, then removed from the compiler as unproven: holding the sim after departure, a "more than 4 miles past the town" guard, keeping scenes off the last road into the finish (with a new town, scene 3 played on a middle road and still did not draw). With scene 3 placeless (playing on day 6 on an earlier road) it drew. A real player run would settle it.
+- Classic scene journeys with the new quest (not changed; see Next steps).
+
+### Limitations
+- Generated marker art is one sprite per town. If two legs give the same town different uploaded pictures, the last leg's is used; stock markers are per leg.
+- Cloned layouts keep the stock Leg 1 pin widgets as orphaned exports, taken off the canvas. That's harmless, but they could be pruned.
+- Probe limitation: Lua struct IDs (`LegLocationID`, `GetLocation()`) resolve to the default row, "Alcove Springs". Read names from widget text or the save JSON instead.
+- A campaign combined with other studio modes (classic, independent, atlas, native) was not tested in game. Those modes stage no GameDB or shared tables, so a campaign builds on stock there exactly as alone.
+- The Journeys preview's order and locks follow a fresh profile (locked journeys after the unlocked ones). A player's own progress may unlock more.
+- The leg map preview draws no fog of war, and its pins are placed from the same numbers the compiler uses, not measured from a game frame.
+- The `travel` lab phase slows to 1x on the road into its save town. With long roads (40 miles) it can pass its time limit; the story phase plays at 10x.
+- Render in game needs the lab folder (`work/native-lab`); elsewhere the button is hidden.
+
+### Next steps
+- The user: try Build & Install on the real game (never run by Claude), and upload card and background artwork.
+- Classic scene journeys: very likely the same morning-quest problem (quest S01_Winter); `installStoryQuest` could be applied to them too, then checked in the lab.
+- Optional: prune the orphaned pin exports (not done: it needs every export reference in the package renumbered, for no visible change).
+
+### Notes
+- The C: drive was almost full (2 MB free) in the previous session. Only my own scratch extraction and old `work/campaign-trial-*` folders were deleted. One trial (~14 MB) remains, and it is safe to delete.

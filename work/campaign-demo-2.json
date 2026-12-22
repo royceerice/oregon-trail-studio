@@ -1,0 +1,71 @@
+{
+  "id": "lantern-ridge-campaign-demo",
+  "mode": "campaign",
+  "title": "Lantern Ridge Trail",
+  "description": "A second lab campaign, installed together with Silver Creek Road and a branch: from Dawn Crossing over the ford to Lantern Ridge.",
+  "campaign": {
+    "start": "dawn",
+    "finish": "lantern",
+    "year": 1849,
+    "month": "June",
+    "day": 10,
+    "hour": 7,
+    "money": 420,
+    "supplies": [
+      {"item": "Flour", "count": 80},
+      {"item": "ItemCoffee", "count": 6}
+    ],
+    "wagon": "StudebakerWagon",
+    "oxen": 6,
+    "pace": "Steady",
+    "ration": "Meager",
+    "difficulty": "Default",
+    "store": "dawn",
+    "party": [],
+    "objective": "Reach Lantern Ridge before the snow.",
+    "success": "The lanterns of the ridge come into view.",
+    "card": "S_Main_Journey_CaliforniaTrail"
+  },
+  "legs": [
+    {
+      "id": "flats",
+      "name": "Dawn Flats",
+      "end": "ford",
+      "map": {
+        "base": "LegS02",
+        "towns": {
+          "dawn": {"x": 85, "y": 40},
+          "mill": {"x": 55, "y": 25, "marker": "Leg1_BlueRiverCrossing"},
+          "ford": {"x": 20, "y": 55, "bend": {"x": 52, "y": 72}}
+        }
+      }
+    },
+    {
+      "id": "ridge",
+      "name": "Lantern Hills",
+      "end": "lantern",
+      "map": {
+        "base": "CT_Leg2",
+        "towns": {
+          "ford": {"x": 80, "y": 30, "marker": "Leg2_ChimneyRock"},
+          "crest": {"x": 50, "y": 62, "art": "demo"},
+          "lantern": {"x": 15, "y": 35}
+        }
+      }
+    }
+  ],
+  "trail": [
+    {"id": "dawn", "name": "Dawn Crossing", "arrival": "Wagons gather at the crossing at first light.", "store": {"type": "copy", "percent": 100, "name": "Dawn Supply"}},
+    {"id": "mill", "name": "Old Mill", "arrival": "A water mill with a small store.", "store": {"type": "copy", "percent": 115}},
+    {"id": "ford", "name": "Shallow Ford", "arrival": "The river runs wide and slow here.", "store": {"type": "none"}},
+    {"id": "crest", "name": "Windy Crest", "arrival": "The wind never stops on the crest.", "store": {"type": "none"}},
+    {"id": "lantern", "name": "Lantern Ridge", "arrival": "A ridge town lit by lanterns.", "store": {"type": "copy", "percent": 140}}
+  ],
+  "routes": [
+    {"id": "d1", "from": "dawn", "to": "mill", "miles": 11, "road": "Mill Road"},
+    {"id": "d2", "from": "mill", "to": "ford", "miles": 9, "road": "Ford Road"},
+    {"id": "d3", "from": "dawn", "to": "ford", "miles": 25, "road": "Long Flats"},
+    {"id": "d4", "from": "ford", "to": "crest", "miles": 12, "road": "Crest Climb"},
+    {"id": "d5", "from": "crest", "to": "lantern", "miles": 8, "road": "Ridge Path"}
+  ]
+}

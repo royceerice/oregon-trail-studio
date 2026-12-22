@@ -1,0 +1,122 @@
+{
+  "id": "ash-ford-native",
+  "title": "Ash Ford · Native crossing",
+  "start": "Cedar Camp",
+  "destination": "Ash Ford",
+  "mode": "native",
+  "road": "Route01",
+  "layout": "Map_2_05_Default",
+  "story": [],
+  "scenes": [],
+  "map": {},
+  "trail": [
+    {
+      "id": "Node_LocStart",
+      "nativeNode": "Node_LocStart",
+      "name": "Cedar Camp",
+      "x": 86,
+      "y": 58
+    },
+    {
+      "id": "Node0",
+      "nativeNode": "Node0",
+      "name": "Node0",
+      "x": 79,
+      "y": 65
+    },
+    {
+      "id": "Node1a",
+      "nativeNode": "Node1a",
+      "name": "Node1a",
+      "x": 65,
+      "y": 29
+    },
+    {
+      "id": "Node1b",
+      "nativeNode": "Node1b",
+      "name": "Node1b",
+      "x": 57,
+      "y": 77
+    },
+    {
+      "id": "Node2a",
+      "nativeNode": "Node2a",
+      "name": "Node2a",
+      "x": 43,
+      "y": 19
+    },
+    {
+      "id": "Node2b",
+      "nativeNode": "Node2b",
+      "name": "Node2b",
+      "x": 34,
+      "y": 43
+    },
+    {
+      "id": "Node2c",
+      "nativeNode": "Node2c",
+      "name": "Node2c",
+      "x": 29,
+      "y": 79
+    },
+    {
+      "id": "Node_LocEnd",
+      "nativeNode": "Node_LocEnd",
+      "name": "Ash Ford",
+      "x": 14,
+      "y": 49
+    }
+  ],
+  "routes": [
+    {
+      "from": "Node0",
+      "to": "Node1a",
+      "miles": 10
+    },
+    {
+      "from": "Node0",
+      "to": "Node1b",
+      "miles": 10
+    },
+    {
+      "from": "Node1a",
+      "to": "Node2a",
+      "miles": 10
+    },
+    {
+      "from": "Node1a",
+      "to": "Node2b",
+      "miles": 10
+    },
+    {
+      "from": "Node1b",
+      "to": "Node2b",
+      "miles": 10
+    },
+    {
+      "from": "Node1b",
+      "to": "Node2c",
+      "miles": 10
+    },
+    {
+      "from": "Node2a",
+      "to": "Node_LocEnd",
+      "miles": 10
+    },
+    {
+      "from": "Node2b",
+      "to": "Node_LocEnd",
+      "miles": 10
+    },
+    {
+      "from": "Node2c",
+      "to": "Node_LocEnd",
+      "miles": 10
+    },
+    {
+      "from": "Node_LocStart",
+      "to": "Node0",
+      "miles": 10
+    }
+  ]
+}
