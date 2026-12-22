@@ -1,12 +1,15 @@
 // What a story choice can do, shared by the editor (window.sceneRules, public/story-board.js) and the
-// compilers (scene-effects.mjs, journeys.mjs). No imports, no DOM.
+// compilers (scene-effects.mjs, journeys.mjs). No DOM. The rules of the minigames are in table-games.mjs.
 //
+import {GAMES,STAKE,isGame,finish} from './table-games.mjs';
 // A choice is {label, to, morale} as before, plus optional parts:
 //   effects: [effect]      what happens when the choice works out
 //   result:  text          a page shown after it
 //   needs:   [need]        who may take it; hide:true leaves it out instead of greying it
 //   chance:  {kind:'luck', percent} | {kind:'skill', stat, who, difficulty} | {kind:'if', need}
-//            plus the other outcome: {to, effects, result} when luck, the check or the test fails
+//            | {kind:'game', game, stake, percent}, a minigame (table-games.mjs): for money with a stake above 0,
+//              then it works out for those who leave with more than they put in; otherwise percent is the luck
+//            plus the other outcome: {to, effects, result} when luck, the check, the test or the game fails
 // effect: {kind:'money', value} dollars, {kind:'item', item, value}; value<0 takes, and then the choice
 //           needs that much, unless upTo:true (take what they have)
 //         {kind:'stat', stat, who:'leader'|'party'|'random', value}
@@ -46,7 +49,7 @@ export const PERSON_STATE={alive:'is alive',dead:'has died',here:'is with the pa
 
 export const newEffect=(kind,facts=[])=>({money:{kind,value:-10},item:{kind,item:'ItemCoffee',value:1},stat:{kind,stat:'Health',who:'leader',value:-1},time:{kind,value:2},wagon:{kind,value:-2},leave:{kind},return:{kind},fact:{kind,fact:facts[0]?.id||'',op:'set',value:1}})[kind];
 export const newNeed=(kind,facts=[])=>({person:{kind,person:2,state:'alive'},money:{kind,op:'atLeast',value:10},item:{kind,item:'ItemCoffee',op:'atLeast',value:1},stat:{kind,stat:'Wit',op:'atLeast',value:3},party:{kind,op:'atLeast',value:2},fact:{kind,fact:facts[0]?.id||'',op:'atLeast',value:1}})[kind];
-export const newChance=(kind,facts=[])=>kind==='luck'?{kind,percent:50,to:'',effects:[],result:''}:kind==='skill'?{kind,stat:'Wit',who:'best',difficulty:'Default',to:'',effects:[],result:''}:{kind:'if',need:newNeed(facts.length?'fact':'money',facts),to:'',effects:[],result:''};
+export const newChance=(kind,facts=[])=>kind==='luck'?{kind,percent:50,to:'',effects:[],result:''}:kind==='game'?{kind,game:'slots',stake:5,percent:50,to:'',effects:[],result:''}:kind==='skill'?{kind,stat:'Wit',who:'best',difficulty:'Default',to:'',effects:[],result:''}:{kind:'if',need:newNeed(facts.length?'fact':'money',facts),to:'',effects:[],result:''};
 
 // The ways a choice can turn out: it works, and (with a chance) it does not.
 export const outcomes=o=>[{to:o.to||'',effects:o.effects||[],result:o.result||'',morale:o.morale||0},...(o.chance?[{to:o.chance.to||'',effects:o.chance.effects||[],result:o.chance.result||'',morale:0}]:[])];
@@ -57,6 +60,7 @@ export function relink(o,from,to){let hit=false;if(o.to===from){o.to=to;hit=true
 // What a choice takes for certain in its costliest outcome, so nobody can pay with money they lack.
 export function costs(o){
  const most=new Map();
+ if(o.chance?.kind==='game'&&o.chance.stake>0)most.set('Money',o.chance.stake); // the first round
  for(const out of outcomes(o)){
   const sum=new Map();
   for(const e of out.effects)if((e.kind==='money'||e.kind==='item')&&e.value<0&&!e.upTo){const k=e.kind==='money'?'Money':e.item;sum.set(k,(sum.get(k)||0)-e.value)}
@@ -132,6 +136,11 @@ export function choiceProblems(o,facts=[],party=[],own=[]){
   if(c.kind==='luck'){if(!whole(c.percent,1,99))out.push('Luck is 1 to 99 percent.')}
   else if(c.kind==='skill'){if(!SKILLS.includes(c.stat)||!Object.hasOwn(TESTED,c.who)||!Object.hasOwn(DIFFICULTY,c.difficulty))out.push('Complete the skill check.')}
   else if(c.kind==='if'){const m=needProblem(c.need,facts,own,party);if(m)out.push(m)}
+  else if(c.kind==='game'){
+   if(!isGame(c.game))out.push('Choose a minigame.');
+   if(c.stake?!whole(c.stake,STAKE.min,STAKE.max):!whole(c.percent,1,99))out.push(c.stake?'A minigame for money costs '+STAKE.min+' to '+STAKE.max+' whole dollars a round.':'Luck is 1 to 99 percent.');
+   if(c.stake&&outcomes(o).some(x=>x.effects.some(e=>e.kind==='money'&&e.value<0&&!e.upTo)))out.push('The money can be gone after a minigame: let what it costs then take “or all they have”.');
+  }
   else out.push('Unknown kind of chance.');
  }
  return [...new Set(out)];
@@ -188,7 +197,7 @@ export function needText(n,facts=[],own=[],party=[]){
  return '?';
 }
 export function chanceText(c,facts=[],own=[],party=[]){
- return c.kind==='luck'?c.percent+'% luck':c.kind==='skill'?c.stat+' check, '+(DIFFICULTY[c.difficulty]||'?')+', '+(TESTED[c.who]||'?'):'if '+needText(c.need,facts,own,party);
+ return c.kind==='game'?(GAMES[c.game]?.name||'?')+', '+(c.stake?'$'+c.stake+' '+(GAMES[c.game]?.round||'a round'):c.percent+'% luck'):c.kind==='luck'?c.percent+'% luck':c.kind==='skill'?c.stat+' check, '+(DIFFICULTY[c.difficulty]||'?')+', '+(TESTED[c.who]||'?'):'if '+needText(c.need,facts,own,party);
 }
 // One short line for cards and previews: what a player should know about a choice.
 export function choiceText(o,facts=[],party=[],own=[]){
@@ -216,11 +225,11 @@ export function meets(n,w){
 }
 export const allowed=(o,w)=>gates(o).every(n=>meets(n,w));
 // Applies one outcome and returns the next scene. who, gone: the travelers picked at random (gone is one
-// traveler, or a list when several leave at once).
-export function apply(o,failed,w,{who=0,gone=null}={}){
+// traveler, or a list when several leave at once). money: what a minigame left them with, more or less.
+export function apply(o,failed,w,{who=0,gone=null,money=0}={}){
  const out=outcomes(o)[failed?1:0],clamp=v=>Math.max(0,Math.min(6,v)),going=[gone].flat();
  const stat=(i,k,v)=>{w.chars[i][k]=clamp(w.chars[i][k]+v)};
- w.moved=[];
+ w.moved=[];w.money=Math.max(0,w.money+money);
  if(out.morale)stat(leads(w),'Morale',out.morale);
  for(const e of out.effects){
   if(e.kind==='money')w.money=Math.max(0,w.money+e.value);
@@ -262,6 +271,7 @@ export function roll(o,w,odds,rand=Math.random){
  const step={failed:false,who:pick(here),gone:away.length>1?away:away[0]??null};
  if(c?.kind==='luck')step.failed=rand()*100>=c.percent;
  else if(c?.kind==='if')step.failed=!meets(c.need,w);
+ else if(c?.kind==='game')Object.assign(step,finish(c,w.money,rand)); // nobody at the buttons: a few rounds
  else if(c){
   const tested=c.who==='leader'?here[0]:c.who==='random'?step.who:here.reduce((m,i)=>w.chars[i][c.stat]>w.chars[m][c.stat]?i:m);
   const level=Math.floor(w.chars[tested][c.stat]-(odds?.shifts?.[c.stat+'#'+c.difficulty]||0));
@@ -269,7 +279,7 @@ export function roll(o,w,odds,rand=Math.random){
  }
  return step;
 }
-// Plays a story from its opening scene along steps [{choice, failed, who, gone}] or [{death: a place in the
+// Plays a story from its opening scene along steps [{choice, failed, who, gone, money}] or [{death: a place in the
 // party, from 1}], stopping where a step is no longer possible (the story was edited). Returns {world, scene
 // (null after the end), done:[{scene, option (none for a death), step}]}.
 export function playStory(p,steps,start){

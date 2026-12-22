@@ -17,9 +17,10 @@ import {isolateState} from '../save-state.mjs';
 import {factVariable, travelerNumber, AWAY} from '../scene-effects.mjs';
 import * as R from '../public/scene-rules.mjs';
 import {world, decodePage, apply, open} from './choice-model.mjs';
+import * as G from '../public/table-games.mjs';
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const cache = 'cache/extracted', load = f => JSON.parse(fs.readFileSync(f, 'utf8'));
-const stockDb = load(path.join(cache, DBFILE)), demo = load('work/choices-demo.json'), family = load('work/who-leaves-demo.json'), deaths = load('work/deaths-demo.json');
+const stockDb = load(path.join(cache, DBFILE)), demo = load('work/choices-demo.json'), family = load('work/who-leaves-demo.json'), deaths = load('work/deaths-demo.json'), games = load('work/games-demo.json');
 fs.mkdirSync('work/trial', {recursive: true});
 const root = fs.mkdtempSync(path.resolve('work/trial/effects-'));
 const forms = new Set(); // node forms used, compared with the stock events below
@@ -38,7 +39,7 @@ function play(sd, strings, w, save, {scenario = 'S_OregonTrail', pick, rand, log
       case 'Equal': return ev(a) === ev(b); case 'Greater': return ev(a) > ev(b); case 'GreaterOrEqual': return ev(a) >= ev(b);
       case 'Less': return ev(a) < ev(b); case 'LessOrEqual': return ev(a) <= ev(b);
       case 'Add': return ev(a) + ev(b); case 'Sub': return ev(a) - ev(b);
-      case 'RandomInt': return a + Math.floor(rand() * (b - a + 1));
+      case 'RandomInt': { const x = rand(); log.rolls?.push(x); return a + Math.floor(x * (b - a + 1)); }
       case 'GetQuestValue': assert.equal(a, sd.Quest); return save[b] ?? 0;
       case 'IsScenarioType': return scenario === a;
       case 'CountItem': return a === 'Money' ? w.money * 100 : w.items[a] || 0;
@@ -74,12 +75,16 @@ function play(sd, strings, w, save, {scenario = 'S_OregonTrail', pick, rand, log
     else if (type === 'PartyRejoin') { const i = w.left.indexOf(who(ev(n.Character))); assert(i >= 0, 'only somebody who is away comes back'); w.left.splice(i, 1); }
     else if (type === 'SkillCheck') { log.tester = ev(n.PartyMember); if (rand() < .5) id = n.OnFailed; }
     else if (type === 'MenuSelect') {
+      const said = [n.Text].flat(), shows = strings.get(said[0])?.replace(/\{(\w+)\}/g, (all, k) => { const v = said.slice(1).find(x => x[0] === k); assert(v, all + ' has no value'); return ev(v[1]); });
       const page = L.StudioCampaignScene, options = n.MenuOptions.map(o => ({text: strings.get(o.Text), on: !o.Condition || ev(o.Condition), hidden: !o.DisplayIfDisabled, id: o.NextNode}));
-      assert(strings.get(n.Text) && options.every(o => o.text), 'texts exist'); assert(options.some(o => o.on), 'never stuck');
-      log.pages.push({page, text: strings.get(n.Text), options});
+      assert(shows && options.every(o => o.text), 'texts exist'); assert(options.some(o => o.on), 'never stuck');
+      // On a minigame's pages: a round more often than not, so that long games come up too.
+      if (page >= 100000) { const on = options.filter(o => o.on), k = on.length > 1 && rand() < .25 ? on.length - 1 : 0; log.game.push({page, text: shows, options, chose: options.indexOf(on[k]), money: w.money}); id = on[k].id; continue; }
+      log.pages.push({page, text: shows, options});
       if (page >= 10000) { assert.equal(options.length, 1); id = options[0].id; }
-      else { const on = options.filter(o => o.on), o = on[pick(on.length)]; log.choice = options.indexOf(o); log.who = null; id = o.id; }
-    } else throw Error('node ' + type);
+      else { const on = options.filter(o => o.on), o = on[pick(on.length)]; log.choice = options.indexOf(o); log.who = null; log.rolls = []; id = o.id; }
+    } else if (type === 'AudioActionUI') log.sounds++;
+    else throw Error('node ' + type);
   }
   log.who = L.StudioWho ? who(L.StudioWho) : null; log.last = L.StudioCampaignScene;
 }
@@ -87,17 +92,17 @@ function play(sd, strings, w, save, {scenario = 'S_OregonTrail', pick, rand, log
 const texts = dir => new Map([...fs.readFileSync(path.join(dir, TABLE), 'utf8').matchAll(/^((?:Journey|Camp)\w+),"((?:[^"]|"")*)",,,,,,/gm)].map(m => [m[1], m[2].replace(/""/g, '"')]));
 function check(name, scenario, demo, compile, parties = [1, 2, 3, 4], dying = 0) {
   const dir = path.join(root, name); fs.mkdirSync(dir);
-  compile(dir); isolateState(dir, cache); assert(installStoryQuest(dir, cache)); assert.equal(registerFacts(dir), demo.facts.length + AWAY.length + R.afterDeath(demo).length);
+  compile(dir); isolateState(dir, cache); assert(installStoryQuest(dir, cache)); assert.equal(registerFacts(dir), demo.facts.length + (/"(leave|return)"/.test(JSON.stringify(demo.scenes)) ? AWAY.length : 0) + R.afterDeath(demo).length);
   const sd = load(path.join(dir, EVENT)), strings = texts(dir), db = load(path.join(dir, DBFILE));
   for (const f of demo.facts) assert(db.QuestVariables[STORY_QUEST + '#' + factVariable(demo.id, f.id)], f.name + ' is a variable of the story quest');
   for (const [t, rows] of Object.entries(stockDb)) if (rows && typeof rows === 'object') for (const k in rows) assert.deepEqual(db[t][k], rows[k]);
   let seed = 7; const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const seen = new Set(), answered = new Set(); let early = 0;
+  const seen = new Set(), answered = new Set(); let early = 0, pulls = 0, longest = 0;
   for (let run = 0; run < 400; run++) {
     const start = {money: [0, 5, 12, 40, 400, 2000][run % 6], party: parties[run % parties.length]}, real = world(start), model = world(start), save = {}, ended = [];
     let at = demo.scenes[0].id;
     for (let day = 0; day < 12; day++) {
-      const log = {pages: [], gone: []}, here = real.chars.map((_, i) => i).filter(i => !real.left.includes(i) && !real.dead.includes(i));
+      const log = {pages: [], gone: [], game: [], sounds: 0}, here = real.chars.map((_, i) => i).filter(i => !real.left.includes(i) && !real.dead.includes(i));
       // Somebody dies overnight: their scene is the next one, unless the story is over.
       if (rand() < dying && here.length > 1) {
         const i = here[Math.floor(rand() * here.length)], to = R.afterDeath(demo).find(x => x.person === i + 1)?.to;
@@ -117,7 +122,19 @@ function check(name, scenario, demo, compile, parties = [1, 2, 3, 4], dying = 0)
       if (log.last >= 10000) { assert.equal(decodePage(log.last).choice, log.choice); assert.equal(log.pages[1].text, R.outcomes(o)[+failed].result); }
       assert.equal(log.pages.length, R.outcomes(o)[+failed].result ? 2 : 1);
       seen.add(s.id + '/' + log.choice + (failed ? '-' : '+'));
-      at = apply(o, failed, model, {who: log.who, gone: log.gone});
+      // A minigame: the same dice and buttons give the same pages, money and end in the Studio's own version.
+      let money = 0;
+      if (o.chance?.kind === 'game') {
+        const g = G.begin(o.chance), dice = [...log.rolls], from = model.money;
+        for (const [i, shown] of log.game.entries()) {
+          const t = G.turn(g, from, () => dice.shift());
+          assert.deepEqual([shown.text, shown.options.map(x => [x.text, x.on])], [t.page, t.options.map(x => [x.text, x.open])]);
+          assert.equal(shown.money, from + g.net); assert.deepEqual(decodePage(shown.page), {...decodePage(R.outcomes(o).length ? 10000 * (log.choice + 1) + demo.scenes.indexOf(s) + 1 : 0), game: i + 1});
+          G.pick(g, t.options[shown.chose]); pulls++;
+        }
+        assert.equal(G.turn(g, from, () => dice.shift()).end, !failed); money = g.net; longest = Math.max(longest, log.game.length);
+      } else assert.equal(log.game.length, 0);
+      at = apply(o, failed, model, {who: log.who, gone: log.gone, money});
       for (const k of ['money', 'wagon', 'hours', 'left', 'dead']) assert.deepEqual(real[k], model[k], k + ' after ' + s.title);
       for (const k of new Set([...Object.keys(real.items), ...Object.keys(model.items)])) assert.equal(real.items[k] || 0, model.items[k] || 0, k);
       for (const f of demo.facts) assert.equal(save[factVariable(demo.id, f.id)] || 0, model.facts[f.id] || 0, f.name);
@@ -130,13 +147,14 @@ function check(name, scenario, demo, compile, parties = [1, 2, 3, 4], dying = 0)
   const every = demo.scenes.flatMap(s => s.options.flatMap((o, k) => R.outcomes(o).map((_, i) => s.id + '/' + k + (i ? '-' : '+'))));
   assert.deepEqual(every.filter(x => !seen.has(x)), [], 'every outcome was played');
   if (dying) assert(answered.size === R.afterDeath(demo).length && early, 'every death was answered, and one after the end was not');
-  console.log(name + ': 400 runs, all ' + every.length + ' outcomes match the model');
+  console.log(name + ': 400 runs, all ' + every.length + ' outcomes match the model' + (pulls ? ', ' + pulls + ' pages of minigames, up to ' + longest + ' in one game' : ''));
   return {sd, strings};
 }
 try {
   const asCampaign = p => dir => compileCampaignStory({...p, routes: []}, dir, cache, {scenario: 'ZZTest', ids: new Map(), routeIds: new Map()});
   check('journey', 'S_OregonTrail', demo, dir => compileJourney(demo, dir, cache));
   check('campaign', 'ZZTest', demo, asCampaign(demo));
+  check('games', 'ZZTest', games, asCampaign(games));
 
   // Named travelers: random picks first, then what cannot happen in the play-through.
   { const {sd, strings} = check('who leaves', 'ZZTest', family, asCampaign(family), [4]);
@@ -194,6 +212,13 @@ try {
   bad(p => { p.scenes[0].options[0].effects[1].item = 'Gun'; }, /Choose an item/);
   bad(p => { p.scenes[0].options[0].effects[2].fact = 'gone'; }, /what to remember/);
   bad(p => { p.scenes[2].options[0].chance.percent = 100; }, /1 to 99 percent/);
+  const game = (more, effects) => p => { const o = p.scenes[2].options[0]; if (effects) o.effects = effects; o.chance = {...o.chance, effects: [], kind: 'game', game: 'slots', stake: 5, percent: 50, ...more}; };
+  bad(game({game: 'chess'}), /Choose a minigame/); bad(game({stake: 101}), /1 to 100 whole dollars a round/); bad(game({stake: 0, percent: 0}), /1 to 99 percent/);
+  bad(game({effects: [{kind: 'money', value: -20}]}), /can be gone after a minigame/);
+  { const p = structuredClone(demo); game({})(p); validate(p); assert.deepEqual(R.gates(p.scenes[2].options[0]), [{kind: 'money', op: 'atLeast', value: 5}]); assert.equal(R.chanceText(p.scenes[2].options[0].chance), 'Slot machine, $5 a pull'); }
+  { let s = 7; const rand = () => (s = s * 16807 % 2147483647) / 2147483647, n = 20000; // what a pull pays back, and the luck of a free game
+    let net = 0, won = 0; for (let i = 0; i < n; i++) { net += G.finish({game: 'slots', stake: 1}, 1, rand, 1).money; won += !G.finish({game: 'slots', stake: 0, percent: 35}, 0, rand).failed; }
+    const back = 1 + net / n; assert(back > .85 && back < .97, 'a slot machine pays back ' + back); assert(Math.abs(won / n - .35) < .02, 'luck of 35 percent came out as ' + won / n); }
   bad(p => { p.scenes[2].options[0].chance.to = 'nowhere'; }, /Check choices/);
   bad(p => { p.scenes[3].options[0].chance.stat = 'Health'; }, /skill check/);
   bad(p => { p.scenes[1].options.length = 1; p.scenes[1].options[0].chance.effects[0].value = -30; }, /Leave one open/);

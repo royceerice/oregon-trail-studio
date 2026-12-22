@@ -12,6 +12,7 @@
 --           With expect storystock=1 (classic journeys, work/journey-server-test.mjs --keep) it plays
 --           the default Oregon Trail instead, and stops two days after the last expected scene or on
 --           day storydays=
+--           rounds=N  rounds the probe plays in a minigame for money before it walks away (5)
 --           picks=Title:2;...  takes another choice than the first on those scenes. Pages, choices and
 --           every save the game makes go to campaign-report.txt.saves in order (choices-verify.mjs).
 -- The expected campaign facts come from campaign-report.txt.expect (written by the runner).
@@ -640,7 +641,9 @@ local function storyEvent(gm)
   end
   scene=0
  end
- local title=scene>0 and (storyTitles[scene] or ("scene "..scene)) or nil
+ -- A page of a minigame (scene-effects.mjs, minigame): the first digits count its pages, the rest is its choice.
+ local game=scene>=100000 and scene//100000 or nil
+ local title=scene>0 and (storyTitles[scene] or (game and "page "..game.." of the game in "..(storyTitles[scene%100000%5000] or "?")) or ("scene "..scene)) or nil
  -- Two other events can come on one day: each time the game enters the event state counts as one.
  local key=(title or "other"..(story.visit or 0)).."#"..scene.."#"..gm:GetDaysTotal()
  if key~=story.key then
@@ -650,7 +653,10 @@ local function storyEvent(gm)
    story.count=story.count+1
    log(string.format("story page %d %s at %s day %d options %d text %s",story.count,title,locName(gm),gm:GetDaysTotal(),menu,text:gsub("[\r\n]+"," | "):sub(1,400)))
    local wagon="?";pcall(function() wagon=gm:GetWagonDamagePercent() end)
-   trace(string.format("page %d day %d money %d party %d wagon %s options %d",scene,gm:GetDaysTotal(),gm:GetMoneyAmount(),gm:GetCharacterCount(),tostring(wagon),menu))
+   if game then
+    local v={};for _,k in ipairs({"Roll","In","Out","Luck","Good","Pulls"}) do pcall(function() table.insert(v,k.." "..tostring(gm:GetEventVariable(FName("StudioGame"..k)))) end) end
+    trace(string.format("game %d money %d %s",scene,gm:GetMoneyAmount(),table.concat(v," ")))
+   else trace(string.format("page %d day %d money %d party %d wagon %s options %d",scene,gm:GetDaysTotal(),gm:GetMoneyAmount(),gm:GetCharacterCount(),tostring(wagon),menu)) end
    if scene<10000 then story.scenes=(story.scenes or 0)+1 end
    log("story page miles "..(gm:GetMilesTraveled()-(story.startMiles or 0)))
    log("story page seconds "..(os.time()-began))
@@ -663,7 +669,9 @@ local function storyEvent(gm)
  if title and story.chosen[key] and not expect.storystock then
   local since=story.age-(story.chosenAge or story.age)
   if since>=20 and since%20==0 then
-   if since==20 then local ok,e=pcall(stuckReport,gm,"choice not taken in "..title);if not ok then log("stuck report failed: "..tostring(e)) end end
+   -- In a minigame the first choice can be closed (no money for another round): then leave.
+   if game then story.choice=story.choice==0 and 1 or 0
+   elseif since==20 then local ok,e=pcall(stuckReport,gm,"choice not taken in "..title);if not ok then log("stuck report failed: "..tostring(e)) end end
    log("choice "..((story.choice or 0)+1).." in "..title.." not taken after "..since.." ticks, pressing it again")
    story.again=(story.again or 0)+1;gm:SetMenuOption(story.choice or 0)
   end
@@ -703,18 +711,18 @@ local function storyEvent(gm)
  -- (once the page has been on screen a while: a frame taken during the fade-in is black)
  -- expect linger=N: N ticks on screen first (weather takes a while to build up)
  local settled=story.shown==tonumber(expect.linger or "20") or (story.shown<20 and story.age==150)
- if title and render and settled and not story.shot then
+ if title and render and settled and not story.shot and (game or 0)<=6 then
   StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):ExecuteConsoleCommand(gm,FString("Shot ShowUI"),GS:GetPlayerController(gm,0))
   log("requested frame story "..title);story.shot=story.age
   if expect.scenery then log("world drawn "..worldDrawn(gm)) end
  end
  if title and story.age==5 and worldDrawn(gm)=="false" then log("world not drawn behind "..title.." (a menu is still open)") end
  if title and expect.scenery and story.age==5 and not story.dumped then story.dumped=true;sceneryDump(gm) end
- if title and story.age<(render and (story.shot or 999)+6 or 6) then return end
+ if title and story.age<(render and (game or 0)<=6 and (story.shot or 999)+6 or 6) then return end
  -- The travel screen can still be coming back after a town: wait (up to 6 s) until the page is there.
  if title and story.shown==0 and story.age<40 then return end
  if title and story.shown>0 and story.age>8 and not story.late and not render then story.late=true;log("page came on screen after "..(story.age-1).." ticks") end
- if title and not story.chosen[key] then story.chosen[key]=true;story.chosenAge=story.age;local k=picks[title] or 0;story.choice=k;gm:SetMenuOption(k);trace("pick "..scene.." "..k);log("story chose "..(k+1).." in "..title.." (page on screen "..story.shown.." ticks)");story.shot=nil;return end
+ if title and not story.chosen[key] then story.chosen[key]=true;story.chosenAge=story.age;local k=picks[title] or (game and game>tonumber(expect.rounds or "5") and 1) or 0;story.choice=k;if game then trace("gametext "..scene.." "..text:gsub("[\r\n]+"," | ")) end;gm:SetMenuOption(k);if not game then trace("pick "..scene.." "..k) end;log("story chose "..(k+1).." in "..title.." (page on screen "..story.shown.." ticks)");story.shot=nil;return end
  -- An event without a title is left alone: it is the game's worn wagon (Trigger/E_WagonWearFallout), a
  -- speech bubble and then a wait of 20 real seconds in which the wagon stands. Continuing or ending it
  -- during that wait leaves the wagon standing for good, on the unmodified trail too.

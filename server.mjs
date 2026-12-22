@@ -1016,7 +1016,7 @@ const server = http.createServer(async (req, res) => {
       }
       return sendJson(res,200,templates);
     }
-    if(['/family-state.mjs','/family-dashboard.mjs','/scene-rules.mjs','/item-rules.mjs'].includes(pathname)){
+    if(['/family-state.mjs','/family-dashboard.mjs','/scene-rules.mjs','/table-games.mjs','/item-rules.mjs'].includes(pathname)){
       res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});
       return res.end(fs.readFileSync(path.join(__dirname,pathname==='/family-state.mjs'?'':'public',pathname.slice(1))));
     }

@@ -908,7 +908,27 @@ The second imported story, and the first to reach Home in one unbroken run. The 
 
 **Not done:** of the ten stories only Vegas Vacation has been played with the new medicine and clothes. Of the 25 death scenes only Gonzo's has been on screen.
 
-**Next:** the minigames (gameplan step 4).
+## Session 19 (2026-12-22): the first minigame, a slot machine
+
+Step 4 of the gameplan, first half.
+
+**What it is:** a choice can now turn out by a minigame, next to luck, a skill check and "depends on something". The slot machine can be played two ways:
+- **For money:** each pull costs $1 to $100, the machine takes and pays the money itself, and the player stops when they like. The choice "works" for those who leave with more than they put in.
+- **For what the story gives:** three free pulls, with the chance to win that the story sets.
+
+**Where:** in a choice under "How it turns out → Minigame". In the play-through it is played page by page. In a script it is `slots $5` Ahead: … or `slots` Luck 35%: … (docs/stories/README.md). Beavis and Butt-Head 2.1 and Vegas Vacation 3.3 use the second kind without a change to their text. The other minigames their scripts name are still left out, with a note.
+
+**How:** the rules are written once, as steps, in `public/table-games.mjs`. The Studio plays those steps, and `scene-effects.mjs` turns the same steps into pages of the morning event. A new table game is a new entry in `GAMES` there.
+
+**Changed files:** public/table-games.mjs (new), public/scene-rules.mjs, public/choice-panel.js, public/story-play.js, public/story-board.js, scene-effects.mjs, story-import.mjs, server.mjs (serves the new file). Tests: work/games-demo.json and work/games-lab.mjs (new), scene-effects-test, story-import-test, story-import-browser, story-board-browser, choices-verify, choice-model, campaign-verify, campaign-sim.lua.
+
+**Passed:** scene-effects-test (400 plays of the demo, 1,468 game pages compared with the rules), story-import-test, own-items-test, journey-server-test, campaign-server-test (second try, see FINDINGS), combined-server-test, story-import-browser, story-board-browser.
+
+**Seen in the game (isolated lab, trial yqg2bU):** 40 pulls at $5 ($200 in, $245 out), 40 at $100 ($4,000 in, $5,400 out) and three free pulls that lost. Money, dice and totals agree on every page, the party kept what it won, and the campaign reached Home. The words were read in the frames of the first pages.
+
+**Not seen in the game:** a party that runs out of money at the machine, and leaving a money machine behind. Both are covered by the offline test only.
+
+**Next:** a hunt that starts from a scene and comes back with its result, then more table games (blackjack for Vegas Vacation, the wheel for Fear and Loathing).
 
 ## Codex handoff – silent offscreen replay
 

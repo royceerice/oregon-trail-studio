@@ -500,7 +500,7 @@ There is a folder. Of course you left a folder. It says what to do if you are si
 | Code | What it is | Kind |
 |---|---|---|
 | `blackjack` | Hit, stand or leave. Marty has a kind word for every loss | Table game made from scenes |
-| `slots` | Pull again or cash out. Shared with Beavis and Butt-Head | Table game made from scenes |
+| `slots` | Three free pulls, and three bells win the car. Shared with Beavis and Butt-Head | Built |
 | `keno` | Pick family numbers and watch them drawn | Table game made from scenes |
 | `odd-games` | Which hand, coin toss, pick a number, all against a bored dealer | Table game made from scenes |
 | `dam-maze` | Left, right, up or down for six turns. Following Rusty shows you the right way | Table game made from scenes |

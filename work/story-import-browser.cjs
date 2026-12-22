@@ -79,14 +79,15 @@ const money=()=>play.locator('dd').evaluateAll(es=>es.map(e=>e.textContent).find
 assert.equal(await money(),'$950','$900 from the script and $50 a Banker brings');
 assert.equal(await play.locator('.sp-bar b').innerText(),'Scene 1 of this play · 1.1');
 assert.equal(await story.locator('.sb-node.playing .sb-num').innerText(),'1.1');
-let scenes=1,results=0,flipped=0,greyed=0,number='';const away=[]; // [scene, who is crossed out after it]
+let scenes=1,results=0,flipped=0,greyed=0,pulls=0,number='';const away=[]; // [scene, who is crossed out after it]
 for(let n=0;n<120;n++){
  const title=await play.locator('.sp-bar b').innerText();
  if(title==='The end')break;
  const text=await play.locator('.gs-text').innerText(),after=title==='After the choice';
  assert(text.trim(),'an empty page');
  if(after)results++;else{scenes++;greyed+=await play.locator('.gs-btn.off').count()}
- if(!after)number=title.split(' · ')[1];
+ if(title==='Slot machine'){scenes--;assert(!await play.getByRole('button',{name:'dies'}).count());pulls++}
+ else if(!after)number=title.split(' · ')[1];
  {const now=(await play.locator('.sp-state s').allInnerTexts()).join();if(now!==(away.at(-1)?.[1]||''))away.push([number,now])}
  if(after&&number==='3.1')assert.match(await play.locator('.sp-last').first().innerText(),/Ellen leaves, Rusty leaves, Audrey leaves/);
  // Luck and checks can be looked at both ways, once.
@@ -102,6 +103,7 @@ for(let n=0;n<120;n++){
 assert.equal(await play.locator('.sp-bar b').innerText(),'The end');
 assert.match(await play.locator('.gs-note').innerText(),/The lawn needs cutting/);
 assert(scenes>20&&results>15&&flipped===1,JSON.stringify({scenes,results,flipped}));
+assert(pulls>1&&pulls<=5,pulls+' pages of the slot machine');
 assert.deepEqual(away,[['3.1','Ellen,Rusty,Audrey'],['4.3','Ellen'],['4.4','']],'all three leave, the children come back first, then Ellen');
 await shot('6-end',play);
 console.log('played to an ending:',scenes-1,'scenes,',results,'result pages,',away.map(([n,who])=>'after '+n+(who?' without '+who:' together again')).join(', ')+',',greyed,'greyed-out choices seen');
@@ -112,6 +114,31 @@ await story.locator('.sb-node').first().locator('.sb-text').click();
 await story.locator('.sb-insp').getByLabel('What happens').fill('A new opening line.');
 assert.match(await play.locator('.gs-text').innerText(),/A new opening line\./);
 await play.getByText('✕ Close').click();assert.equal(await play.count(),0);assert.equal(await story.locator('.sb-node.playing').count(),0);
+
+// A minigame for money: put on the first choice, then played page by page with the money it takes and pays.
+{const c=story.locator('.sb-insp .cp').first();if(await c.getAttribute('open')===null)await c.locator('summary').click();
+ const old=await c.locator('summary').innerText();
+ await c.getByLabel('How it turns out',{exact:true}).selectOption('game');
+ await c.getByLabel('What the player reads afterwards (optional)').fill('Ahead of the house.');await c.getByLabel('What the player reads then (optional)').fill('The house thanks you.');
+ assert.match(await c.locator('summary').innerText(),/Slot machine, \$5 a pull/);await shot('5-minigame-panel',c);
+ await t.evaluate(()=>{let s=11;Math.random=()=>(s=s*16807%2147483647)/2147483647});
+ await story.getByText('▶ Play',{exact:true}).click();
+ const btn=x=>play.locator('.gs-btn',{hasText:x}),text=()=>play.locator('.gs-text').innerText(),bar=()=>play.locator('.sp-bar b').innerText(),cash=async()=>+(await money()).slice(1),said=()=>play.locator('.sp-last').first().innerText();
+ const from=await cash(),first=play.locator('.gs-btn').first();await first.click();
+ assert.equal(await bar(),'Slot machine');assert.match(await text(),/Three bells pay \$75\..*\nOne pull costs \$5\./);
+ let m;for(let i=1;i<=6;i++){await btn(/Pull/).click();m=(await text()).match(/Paid in so far: \$(\d+)\. Paid out: \$(\d+)\./);assert.equal(+m[1],5*i);assert.equal(await cash(),from-m[1]+ +m[2]);if(i===3)await shot('5-minigame',play)}
+ const paid=+m[1],out=+m[2],won=out>paid,results=['The house thanks you.','Ahead of the house.'];
+ await btn('Walk away').click();
+ assert.equal(await bar(),'After the choice');assert.equal(await text(),results[+won]);
+ const end=await said();assert(end.includes(out===paid?'came out even':(won?'won $':'lost $')+Math.abs(out-paid)),end);
+ await play.getByText('See it go the other way').click();assert.equal(await text(),results[+!won]);
+ await play.getByText('See it go the other way').click();assert.equal(await text(),results[+won]);assert.equal(await said(),end,'and back to what was really won');
+ await play.getByText('← Back').click();assert.match(await text(),/A new opening line/);assert.equal(await cash(),from);
+ await first.click();await btn(/Pull/).click();await play.getByText('← Back').click();assert.match(await text(),/A new opening line/,'Back leaves the machine');assert.equal(await cash(),from);
+ await play.getByText('✕ Close').click();
+ for(let i=0;i<6&&await c.locator('summary').innerText()!==old;i++)await story.getByText('↶ Undo',{exact:true}).click();
+ assert.equal(await c.locator('summary').innerText(),old);
+ console.log('a slot machine for money: 6 pulls, $'+paid+' in, $'+out+' out, left, flipped and taken back');}
 
 // Somebody dies: their scene comes next, the cards say so, and Back undoes it.
 const tags=()=>story.locator('.sb-node .sb-tag.death').allInnerTexts();

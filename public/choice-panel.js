@@ -108,23 +108,32 @@ function panel(host,x){
   t.onfocus=()=>snapshot();t.oninput=()=>{set(t.value);refresh()};
  };
 
- el(box,'h6','When it works');
+ const played=o.chance?.kind==='game',paid4=played&&o.chance.stake>0;
+ el(box,'h6',paid4?'When they leave with more than they put in':played?'When they win':'When it works');
  // The list is stored on the choice once it holds something, so untouched stories stay as saved.
  effects(box,o.effects||[],list=>{if(list.length)o.effects=list;else delete o.effects});
  text(box,()=>o.result,v=>{if(v)o.result=v;else delete o.result},'What the player reads afterwards (optional)');
 
  el(box,'h6','How it turns out');
  const c=o.chance,row=el(box,'div',null,'cp-row');
- select(row,c?.kind||'',[['','Always works'],['luck','Luck'],['skill','Skill check'],['if','Depends on something']],shape(v=>{
+ select(row,c?.kind||'',[['','Always works'],['luck','Luck'],['skill','Skill check'],['game','Minigame'],['if','Depends on something']],shape(v=>{
   if(!v){delete o.chance;return}
-  const {to,effects,result}=c||{};o.chance={...R.newChance(v,facts()),...(c?{to,effects,result}:{})};
+  const {to,effects,result}=c||{};o.chance={...R.newChance(v,facts()),...(c?{to,effects,result}:{}),...(c?.percent&&(v==='luck'||v==='game')?{percent:c.percent}:{})};
  }),'How it turns out');
  if(c?.kind==='luck'){number(row,c.percent,1,99,edit(v=>{c.percent=v}),'Chance in percent');el(row,'span','% of the time')}
  if(c?.kind==='skill'){select(row,c.stat,R.SKILLS.map(x=>[x,R.STATS[x]]),edit(v=>{c.stat=v}),'Skill');select(row,c.difficulty,pairs(R.DIFFICULTY),edit(v=>{c.difficulty=v}),'Difficulty');el(row,'span','tried by');select(row,c.who,pairs(R.TESTED),edit(v=>{c.who=v}),'Who tries')}
+ if(c?.kind==='game'){
+  const G=window.tableGames;
+  select(row,c.game,[...(G.isGame(c.game)?[]:[[c.game,'Choose a minigame…']]),...pairs(G.GAMES).map(([k,g])=>[k,g.name])],edit(v=>{c.game=v}),'Minigame');
+  select(row,c.stake?'money':'story',[['money','for money'],['story','for what the story gives']],shape(v=>{c.stake=v==='money'?5:0;c.percent||=50}),'What they play for');
+  if(c.stake){el(row,'span','$');number(row,c.stake,G.STAKE.min,G.STAKE.max,edit(v=>{c.stake=v}),'Dollars a round');el(row,'span',G.GAMES[c.game]?.round||'a round')}
+  else{number(row,c.percent,1,99,edit(v=>{c.percent=v}),'Chance to win in percent');el(row,'span','% of the players win')}
+  el(box,'p',c.stake?'The machine takes and pays the money itself, and the player stops when they like. Add money below only for something extra.':'A few free rounds. What they win or lose is what you write below.','cp-note');
+ }
  if(c?.kind==='if'){select(row,c.need.kind,kinds,shape(v=>{c.need=R.newNeed(v,facts())}),'Depends on');need(row,c.need)}
  if(c){
   const other=el(box,'div',null,'cp-else');
-  el(other,'h6',c.kind==='if'?'Otherwise':'When it does not work');
+  el(other,'h6',c.kind==='if'||paid4?'Otherwise':played?'When they lose':'When it does not work');
   const to=el(other,'div',null,'cp-row');el(to,'span','Leads to');
   select(to,c.to||'',[['','Ends the journey'],...x.links],shape(v=>{c.to=v}),'Leads to');
   c.effects??=[];effects(other,c.effects);

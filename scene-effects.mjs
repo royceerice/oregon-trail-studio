@@ -7,15 +7,19 @@
 // The event local StudioCampaignScene is the scene's number while its page shows; on a result page it
 // is 10000 x (choice number) + scene number, and 5000 more when the choice did not work out. Only the
 // lab probe reads it. StudioWho and StudioGone hold the traveler a check or an effect picked.
+// On the pages of a minigame (public/table-games.mjs) it is 100000 x (page of this game, from 1) more than on the
+// choice's result page, so that every page has a number of its own. The game's variables are locals named StudioGame….
 // Facts are variables of the event's own quest, named StudioFact<hash of project and fact id>, so
 // renaming or reordering them keeps saves. registerFacts (campaign-story.mjs) adds them to the quest.
 import {createHash} from 'node:crypto';
 import {storageQuest} from './save-state.mjs';
 import {gates,outcomes,WEATHER} from './public/scene-rules.mjs';
+import {gameSteps} from './public/table-games.mjs';
 
 export const FACT = /^StudioFact[0-9a-f]{12}$/;
 export const factVariable = (project, fact) => 'StudioFact' + createHash('sha256').update(project + '\0' + fact).digest('hex').slice(0, 12);
 export const resultPage = (scene, choice, failed) => 10000 * (choice + 1) + (failed ? 5000 : 0) + scene;
+export const GAME_PAGE = 100000;
 
 // Balanced And of conditions (the event system's And takes two).
 export const all = list => list.length === 1 ? list[0] : ['And', all(list.slice(0, list.length >> 1)), all(list.slice(list.length >> 1))];
@@ -125,12 +129,45 @@ export function choiceCompiler({project, sd, node, str, advance, resume, items =
     return then;
   }
 
+  // A minigame between the choice and its two outcomes: won and lost are the ids of their first nodes. Paying,
+  // paying out and numbers in a text have the forms of the game's own wager (E_Way_Camp_Party), a sum in a page's
+  // text those of its gold digging, which also goes back to an earlier page as these do. Returns the first node.
+  const texts = new Map(), text = t => texts.get(t) || texts.set(t, str(t)).get(t);
+  function minigame(c, scene, k, won, lost) {
+    const steps = gameSteps(c), used = new Set(), number = '$StudioCampaignScene';
+    const own = v => { used.add(v); local('StudioGame' + v); return 'StudioGame' + v; };
+    const value = v => Array.isArray(v) ? [v[0], value(v[1]), value(v[2])] : typeof v === 'string' ? '$' + own(v.slice(1)) : v;
+    const first = new Map(), links = []; // steps lead back to earlier ones: all nodes first, then the links between them
+    const link = (id, field, step, at = sd.Nodes[id]) => links.push([at, field, step]);
+    for (const [name, s] of Object.entries(steps)) {
+      if ('end' in s) { first.set(name, s.end ? won : lost); continue; }
+      let id;
+      if (s.page) {
+        const menu = node('MenuSelect', {
+          Text: s.values ? [text(s.page), ...Object.entries(s.values).map(([key, v]) => [key, value(v)])] : text(s.page),
+          MenuOptions: s.options.map(x => ({EditorPosition: [0, 0], ...(x.money ? {Condition: ['GreaterOrEqual', ['CountItem', 'Money'], x.money * 100], DisplayIfDisabled: true} : {}), Text: text(x.text)})),
+        });
+        s.options.forEach((x, i) => link(menu, 'NextNode', x.next, sd.Nodes[menu].MenuOptions[i]));
+        id = node('SetLocal', {VariableName: number.slice(1), Value: ['Add', number, GAME_PAGE], Next: s.win ? node('AudioActionUI', {Action: 'Play_OT_UI_IG_Event_Suceed', Next: menu}) : menu});
+      } else if (s.when) { id = node('IfElse', {Condition: [s.when[0], value(s.when[1]), value(s.when[2])]}); link(id, 'SuccessNext', s.yes); link(id, 'Next', s.no); }
+      else {
+        id = s.roll ? node('SetLocal', {VariableName: own(s.roll), Value: ['RandomInt', s.from, s.to]}) : s.set ? node('SetLocal', {VariableName: own(s.set), Value: value(s.to)}) : give('Money', (s.give || -s.take) * 100);
+        link(id, 'Next', s.next);
+      }
+      first.set(name, id);
+    }
+    for (const [at, field, step] of links) if (first.get(step)) at[field] = first.get(step);
+    const start = node('SetLocal', {VariableName: number.slice(1), Value: resultPage(scene, k, false), ...next(first.get('start'))});
+    return [...used].reduce((then, v) => node('SetLocal', {VariableName: own(v), Value: 0, Next: then}), start);
+  }
+
   return function option(o, scene, k) {
     const [good, bad] = outcomes(o), c = o.chance;
     let NextNode = outcome(good, resultPage(scene, k, false));
     if (c) {
       const failed = outcome(bad, resultPage(scene, k, true));
       if (c.kind === 'luck') NextNode = node('IfElse', {Condition: ['LessOrEqual', ['RandomInt', 1, 100], c.percent], SuccessNext: NextNode, Next: failed});
+      else if (c.kind === 'game') NextNode = minigame(c, scene, k, NextNode, failed);
       else if (c.kind === 'if') NextNode = node('IfElse', {Condition: condition(c.need), SuccessNext: NextNode, Next: failed});
       else {
         const member = c.who === 'leader' ? '$Char1' : local('StudioWho');

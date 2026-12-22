@@ -98,6 +98,17 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** Moods and health hold fractions. Compare them with "at least" or "less than", never "exactly".
 - **SIM** Choices hidden instead of greyed out, wagon repair, the item variants of a requirement, and remembered facts in one build with the family quest.
 
+## Minigames
+
+- **GAME** A slot machine made of the morning event's own pages works: 80 paid pulls in one lab run (40 at $5, 40 at $100, 2026-12-22). After every pull the money on screen, the dice and the totals agreed. The game shows its own "+$25" and "−$5" beside the page. Rules: `public/table-games.mjs`. Compiler: `minigame` in `scene-effects.mjs`. Lab: `work/games-lab.mjs`.
+- **GAME** Pages of an event may lead back to earlier pages, here 40 times in a row. The original game does it too (gold digging, fishing), so there is no need to write every round out.
+- **GAME** Numbers can stand in a page's text: `"Text": ["Key", ["Num0", value]]` with `{Num0}` in the string table. The value may be a local or a sum.
+- **GAME** Money in `SetInventory` is counted in cents. `["Money", ["Sub", 0, 500]]` takes $5.
+- **SIM** The slot machine pays back about 91 cents of a dollar. Without a price it wins as often as the script's luck says.
+- **SIM** A button that needs money the player no longer has is greyed out, and "Walk away" stays open. Not seen in the game: in the lab run the party never ran out.
+- **GAME** The probe cannot read the sentence of an event page. Its text widgets give only buttons, money and "Lorem ipsum", and the game's program has no function for it. Judge the words in frames (`-Offscreen`).
+- **FILES** A hunt is the node `HuntingMinigame` with `PrimaryAnimalType` (Deer, Bison, Coyote, Rabbit, GrizzlyBear, Moose, BlackBear, Elk, Pronghorn, Raccoon, Fox, Squirrel, Beaver), two spawn rates (Few, Average) and the locals that receive meat and pelts. The one in E_Way_Camp_Rest also sets `Weather`, `HuntTime`, `Location` and `TimeOfDay`. The game shows an empty page (`DisplayBlankPage`) before it.
+
 ## Years and party size
 
 - **GAME** A campaign can start in 1971 with two travellers and be played to its finish.
@@ -240,6 +251,7 @@ Compiler: `own-items.mjs`. Rules shared with the editor: `public/item-rules.mjs`
 - **GAME** Offscreen frames carry transparency: the world part has alpha 0. In an ordinary viewer that looks white or see-through. Drop the alpha channel before judging a frame.
 - **GAME** A `RegisterHook` callback can fire in the middle of another call and break the probe's `log()` ("bad self", "attempt to index a function value"). Poll from the tick for anything that is called often.
 - **GAME** A lab run that ends with exit 1 has not passed, even when `choices-verify` agrees with the saves so far. Look for the reason in the log: too little time, an event that never starts (open question 3), or a Lua error of the probe ("error …main.lua:…"). A Lua error looks like a stall from outside.
+- **OPEN** `campaign-server-test` and `combined-server-test` sometimes stop with ECONNRESET when several tests run at once, and pass alone. Seen three times. Probably Node closes idle connections after 5 seconds while a long build holds the server up. Not proven. Run at most two server tests at once.
 - **GAME** Several original journeys share a start date, so the probe can launch the wrong one. Use `nthmatch=N` in the expect file and check the roads it offers.
 - **GAME** Lab saves carry over between runs of the same campaign id. Build a fresh id for party tests.
 - **SIM** `work/morning-browser.cjs` fails without readings from a running family lab session. `work/check.mjs` needs a folder argument. Neither is a fault in the code.

@@ -1,0 +1,35 @@
+// Minigames in the real game (isolated lab, never the live install), with work/games-demo.json: a slot machine for
+// $5, one for $100 until the money is gone, and one with free pulls. The probe plays; choices-verify.mjs then checks
+// every pull against the money, the dice and the text the game showed.
+//   node work/games-lab.mjs [trial folder of an earlier build] [--rounds=40] [--name=slots]
+// One lab run at a time: it stops when before-campaign.pack is in the lab folder (test-campaign.ps1 does too).
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {execFileSync, spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+process.chdir(fileURLToPath(new URL('..', import.meta.url)));
+let lab = 'work/native-lab';
+if (!fs.existsSync(lab)) lab = path.join(path.dirname(execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir']).toString().trim()), 'work/native-lab');
+assert(!fs.existsSync(path.join(lab, 'before-campaign.pack')), 'The lab is in use.');
+const args = process.argv.slice(2), opt = (k, d) => args.find(a => a.startsWith('--' + k + '='))?.split('=')[1] || d;
+let trial = args.find(a => !a.startsWith('--'));
+if (!trial) {
+  // An id of its own for every build: the lab keeps saves of a campaign between runs.
+  const own = {...JSON.parse(fs.readFileSync('work/games-demo.json', 'utf8')), id: 'games-' + Date.now().toString(36)}, file = 'work/trial/' + own.id + '.json';
+  fs.mkdirSync('work/trial', {recursive: true}); fs.writeFileSync(file, JSON.stringify(own));
+  trial = JSON.parse(execFileSync(process.execPath, ['work/native-campaign-lab.mjs', file, '--db-only']).toString().match(/\{[^]*\}/)[0]).trial;
+  fs.renameSync(file, path.join(trial, 'project.json'));
+}
+const name = opt('name', 'slots'), demo = path.join(trial, 'project.json'), project = JSON.parse(fs.readFileSync(demo, 'utf8'));
+const file = path.join(trial, name + '-expect.txt'), saves = path.join(trial, name + '.saves'), shots = path.resolve(trial, 'shots-' + name);
+fs.mkdirSync(shots, {recursive: true});
+fs.writeFileSync(file, fs.readFileSync(path.join(trial, 'campaign-expect.txt'), 'utf8').replace(/^story=.*$/m, 'story=' + project.scenes.map((s, i) => s.title + '|' + (i + 1) + '|*').join(';')).trimEnd() + '\nrounds=' + opt('rounds', '40') + '\n');
+const game = spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'work/test-campaign.ps1', '-Pack', path.join(trial, 'StudioCampaign_P.pak'), '-Expect', file, '-Phases', 'story', '-Seconds', opt('seconds', '300'), '-Offscreen', '-ShotDir', shots.split('\\').join('/')], {encoding: 'utf8', maxBuffer: 1 << 28});
+fs.writeFileSync(path.join(trial, name + '.log'), game.stdout + game.stderr);
+fs.copyFileSync(path.join(lab, 'campaign-report.txt.saves'), saves);
+const failed = [...(game.stdout + game.stderr).matchAll(/^(FAIL .*|error .*|FAILED:[^]*?)$/gm)].map(m => m[0]);
+console.log(trial + ': the game run ' + (game.status || failed.length ? 'did NOT pass ' + failed.join(' / ') : 'passed'));
+const check = spawnSync(process.execPath, ['work/choices-verify.mjs', demo, saves], {encoding: 'utf8'});
+console.log(check.stdout + check.stderr);
+if (game.status || failed.length || check.status) process.exitCode = 1;

@@ -42,7 +42,7 @@ So the Studio has to make whole new journeys, not only change the Oregon Trail. 
 | Vehicle | The game's own wagons | Room for a car or bus: the game's horse, sail wagon and railroad wagons are ordinary vehicle entries, and the sail wagon needs no oxen |
 | Items | The game's 51 items, and a story's own: name, text, picture, price, stack, room in the bag, which shops sell it, what using it does | An item the player opens and reads, such as a notebook |
 | People | The game's characters | Room for it: a character is one entry with portraits and walking pictures. The walking pictures are the most work |
-| Minigames | None in stories | Room for it: scenes in the original game start hunting, fishing and rafting, and can roll random numbers |
+| Minigames | A slot machine, for money or for what the story gives | Room for more: scenes in the original game start hunting, fishing and rafting, and can roll random numbers |
 | Music | The game's own | A scene can switch between the game's tracks. Adding a new song is not proven |
 | Overall look | The game's own | Room for it: the game has six picture filters, such as black and white, retro green and old paper |
 | Add-ons | Family relationships, for the whole game | Switching them on per story |
@@ -88,6 +88,8 @@ Three kinds, easiest first:
 3. **Brand-new action games,** such as a car chase. These need real game code made in Unreal Editor 4.27, so they are a separate experiment and nothing else waits for them.
 
 **Done when** a slot machine takes and pays money correctly over many spins, and a hunting game starts from a story scene and returns to the story with its result.
+
+**Status (2026-12-22):** the first half is met. The slot machine is a new way for a choice to turn out, next to luck and skill checks, in the editor, the play-through, the scripts and the game. It took and paid money correctly over 80 pulls in the lab (CLAUDE_PROGRESS.md, session 19). More table games can use the same engine. Next: a hunt that starts from a scene.
 
 ### Step 5. People and vehicles
 - Portraits first, then walking pictures, then a vehicle with its own art, storage and no oxen.
