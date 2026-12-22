@@ -2,24 +2,24 @@
 
 One full script for each of the ten stories in the [game plan](../GAMEPLAN.md#the-ten-stories). A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
 
-Played in the game so far (isolated lab): Fear and Loathing, one way through it with 30 of its 37 scenes. The other nine have only been read into the Studio and checked there.
+Played in the game so far (isolated lab): Fear and Loathing, one way through it with 30 of the 37 scenes it had then. The scenes for a death came later and have not run in the game. The other nine have only been read into the Studio and checked there.
 
 ## The ten, in suggested build order
 
 | # | Story | Chapters | Scenes | Choices | Why here |
 |---|---|---|---|---|---|
-| 1 | [Fear and Loathing](fear-and-loathing.md) | 5 | 37 | 99 | The test story. Two people, one car, one desert |
-| 2 | [Vegas Vacation](vegas-vacation.md) | 5 | 33 | 83 | Reuses Las Vegas and the desert, adds the casino games |
-| 3 | [Beavis and Butt-Head](beavis-and-butt-head.md) | 5 | 35 | 87 | Reuses Las Vegas, the dam and the slot machine |
-| 4 | [Salt and Silver](salt-and-silver.md) (Supernatural style) | 6 | 39 | 98 | Separate cases, so it can grow one town at a time. First use of hunting |
-| 5 | [The Last Full Tank](the-last-full-tank.md) (Mad Max style) | 5 | 31 | 83 | Needs fuel as an item, and chases |
-| 6 | [EuroTrip](eurotrip.md) | 6 | 41 | 111 | Simple rules, but the most new pictures: seven cities |
+| 1 | [Fear and Loathing](fear-and-loathing.md) | 5 | 39 | 99 | The test story. Two people, one car, one desert |
+| 2 | [Vegas Vacation](vegas-vacation.md) | 5 | 37 | 83 | Reuses Las Vegas and the desert, adds the casino games |
+| 3 | [Beavis and Butt-Head](beavis-and-butt-head.md) | 5 | 37 | 87 | Reuses Las Vegas, the dam and the slot machine |
+| 4 | [Salt and Silver](salt-and-silver.md) (Supernatural style) | 6 | 41 | 98 | Separate cases, so it can grow one town at a time. First use of hunting |
+| 5 | [The Last Full Tank](the-last-full-tank.md) (Mad Max style) | 5 | 35 | 83 | Needs fuel as an item, and chases |
+| 6 | [EuroTrip](eurotrip.md) | 6 | 45 | 111 | Simple rules, but the most new pictures: seven cities |
 | 7 | [The Long Way North](the-long-way-north.md) (Road 96 style) | 5 | 42 | 119 | Best once scenes can come in a random order |
-| 8 | [Blow](blow.md) | 6 | 37 | 98 | The longest road, and based on real people. It needs the most care |
-| 9 | [Jay and Silent Bob](jay-and-silent-bob.md) | 5 | 35 | 96 | Added later. Simple rules, one desert and one ape, so it could move up |
-| 10 | [Harold & Kumar](harold-and-kumar.md) | 5 | 33 | 87 | Added later. Takes one night, so it is best once scenes can follow each other within a day |
+| 8 | [Blow](blow.md) | 6 | 40 | 98 | The longest road, and based on real people. It needs the most care |
+| 9 | [Jay and Silent Bob](jay-and-silent-bob.md) | 5 | 37 | 96 | Added later. Simple rules, one desert and one ape, so it could move up |
+| 10 | [Harold & Kumar](harold-and-kumar.md) | 5 | 35 | 87 | Added later. Takes one night, so it is best once scenes can follow each other within a day |
 
-Scenes include the endings: five in every story. Together that is 363 scenes, 961 choices and about 77,000 words of game text. One play of a story shows 24 to 32 scenes at most, so nobody sees all of it the first time.
+Scenes include the endings, five in every story, and the scenes for when a traveler dies. Together that is 388 scenes, 961 choices and about 77,000 words of game text. One play of a story shows 24 to 32 scenes at most, so nobody sees all of it the first time.
 
 The three "style" stories are original, with their own names and worlds.
 
@@ -52,6 +52,8 @@ It has a number, a title, the town where it waits, the text, and up to four choi
 | [Fuel can] | An item of the story’s own. The table at the end of the script gives its price, what it does and which item of the game it looks like |
 | `slots` | A minigame. Until it exists, the choice works as written, with luck or a check |
 | Morale +1 | For everyone, unless it says leader or someone (a random traveler) |
+| Setup: If someone dies | The scene that comes the next morning when that traveler has died, such as "Gonzo → 5.9a". It has to say `road`. No choice leads to it |
+| (needs Gonzo alive), If Gonzo dead | Asks how a traveler is: alive, dead, or here (alive and not away) |
 | Ellen leaves | That person is out of the party until "Ellen returns". Anyone in the party except the leader. "Someone leaves" is a random traveler |
 
 A choice that leads straight to an ending has no result page. The ending is the result.

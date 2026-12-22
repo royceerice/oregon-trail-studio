@@ -11,14 +11,15 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | March 1971 |
 | **Party** | Duke (leader): Adventurer, Paranoid, Funny. Gonzo: Banker, Hedonist, Pugnacious |
 | **Vehicle** | Red convertible. Until cars exist: the sail wagon, which needs no oxen |
-| **Start with** | $300, Coffee, Water, Clothes, 21 Toolbox (came with the car) |
+| **Start with** | $300, Coffee, Water, 6 Clothes, 18 Toolbox (came with the car), 3 Medicine (from the hotel doctor in Los Angeles) |
+| **If someone dies** | Gonzo → 5.9a, Duke → 5.9b |
 | **Goal text** | Get the story. Get home. |
 | **Final text** | Los Angeles. The engine ticks as it cools, and nobody asks where you have been. |
 | **What makes it different** | *Haze*. The higher it is, the less a scene can be believed |
 
 **Food.** Two people eat 8 pounds a day, for about 82 days. They can pay for that at first, but from chapter 3 on the bills can take everything (3.1, 3.3, 5.3). So from there every way through the story hands out food: 150 pounds of sandwiches and cheese that Gonzo left in the car (3.1), 150 of ham at the Pink Bird (4.1) and 100 of lunches from the plane (5.1). Keep the total when you change one of these scenes.
 
-**Tools.** The wagon wears out as it goes: some 15 to 30 of its 36 places break on the way, and what lay there has to go somewhere else. Without repairs the food soon has no room, even when there is money for it. So the party starts with 21 pieces of a toolbox. Each one mends one place.
+**Tools.** The wagon wears out as it goes: some 15 to 30 of its 36 places break on the way, and what lay there has to go somewhere else. Without repairs the food soon has no room, even when there is money for it. So the party starts with 18 pieces of a toolbox. Each one mends one place. It was 21 until the medicine came, which needs the room of three.
 
 ## The heart of it
 
@@ -150,6 +151,10 @@ flowchart TD
   s5_4c(["The honest one"])
   s5_4d(["The wrong story"])
   s5_4e(["The other list"])
+  subgraph D["If someone dies"]
+    s5_9a(["5.9a For the deceased"])
+    s5_9b(["5.9b The client"])
+  end
   s1_1 --> s1_2
   s1_2 --> s1_3
   s1_3 --> s1_3a
@@ -536,6 +541,16 @@ Four pages about a race that you barely saw. It is clear, and polite, and on tim
 
 **5.4e The other list** · road
 You are on page two when somebody knocks. It is Officer Dell, with his hat in his hands. "I've got some people here who'd like a word," he says. "Quite a few, in fact. I told them you'd want to get your boots on." You ask him if he has a pencil. In the back of the car you start again from the beginning, and this time, you put it all in. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**5.9a For the deceased** · road
+The seat beside you is empty, and you keep reporting to it. "My attorney," you tell a man at a counter, and then you do not know how the sentence ends. There is a form. It has a line for what he was to you. You think about it for a long time. You write *friend*, in capitals, and you sign it. The article is four lines long, and none of them is about a race. Marge reads it twice. She does not ask for more. **Ends the story.**
+
+**5.9b The client** · road
+Gonzo speaks for you. He does it at a desk, to a woman who only wants a signature. "My client was never wrong," he says. "He was early." Then he sits down on the floor, because his legs have stopped taking instructions. He finds the notebook in your jacket. Half of it cannot be read. He mails all of it to a magazine, with a bill. It runs in June. They have spelled your name right. **Ends the story.**
 
 ## Minigames
 

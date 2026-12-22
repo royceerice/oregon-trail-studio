@@ -11,7 +11,8 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | Starts June 1968, ends in the 1990s. The game's calendar cannot jump, so each chapter opens by saying the year |
 | **Party** | Danny (leader): Banker, Charming, Optimistic. Porter: Adventurer, Funny, Slack. Beth: Physician, Kind, Heroic |
 | **Vehicle** | An old car, then small planes. Until those exist: the sail wagon |
-| **Start with** | $200, Clothes, Guitar, 24 Toolbox (his father's) |
+| **Start with** | $200, 8 Clothes, Guitar, 24 Toolbox (his father's), 3 Medicine (Beth put it in the car) |
+| **If someone dies** | Porter → 6.9a, Beth → 6.9b, Danny → 6.9c |
 | **Goal text** | Never be broke. |
 | **Final text** | A table, and two chairs. That was all of it, the whole time. |
 | **What makes it different** | *Heat* rises with every success, big money is counted apart from the wallet, and trust decides who sells you out |
@@ -154,6 +155,11 @@ flowchart TD
   s6_4c(["The ninth"])
   s6_4d(["Nobody asked"])
   s6_4e(["The other chair"])
+  subgraph D["If someone dies"]
+    s6_9a(["6.9a The last person who spoke"])
+    s6_9b(["6.9b Three plates"])
+    s6_9c(["6.9c Two columns"])
+  end
   s1_1 --> s1_2
   s1_2 --> s1_3
   s1_3 --> s1_4
@@ -527,6 +533,19 @@ It isn't Sunday, and it isn't visiting. You're telling this to a man called Leo,
 
 **6.4e The other chair** · road
 You did sit down. I told you that I'd tell it straight. They gave you eleven years, and you told the judge no speech at all. But I'd told her about Beth, you see, and that I was *there*, and she'd thought about it. She thought about it for six years. And then one Sunday I looked up. So that's all of it. That's how it was. You've got his eyes, you know that? They're going to ring the bell in a minute. You don't have to say anything. What can you see, out there? **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**6.9a The last person who spoke** · road
+I told you that he'd agree with the last person who spoke. It was me. It was always me. You stood up at the front of that church, and you'd got a good story ready, the one with the beach, and you looked at his mother, and you couldn't sell it. You went home after that. I'd like to say it was because you'd learned something. It was only that there was nobody left to tell it to. You fix sinks now, with your father. It's all right. There's lunch. **Ends the story.**
+
+**6.9b Three plates** · road
+She laughed first, and then she said the serious thing. That was how it went. This time she only got as far as the laugh. I've told you that I go quickest at the worst parts. Well, there you are. That was it. You had a bag packed for somewhere, and you unpacked it. On Sundays you drove out to your father's, and he'd put out three plates, and he'd look at them, and he'd put one back. He did that every week. He never said a word about it. **Ends the story.**
+
+**6.9c Two columns** · road
+This is where the voice stops. He told it well. He did all the people. It's Walt who comes for the car, and he won't sit in it until he's fixed it. There's a good coat on the back seat, and in the pocket there's a page with two columns: what was owed, and who to. There isn't one number in the second. It's only names. Walt reads them out at the kitchen table. He reads them again, until he's heard it. Ruth counts the chairs. **Ends the story.**
 
 ## Minigames
 

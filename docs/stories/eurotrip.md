@@ -11,7 +11,8 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | June 2004. Years after 2000 have only been simulated, so this one needs an early lab run |
 | **Party** | Scotty (leader): Guide, Kind, Paranoid. Cooper: Adventurer, Funny, Hedonist. Jenny: Musician, Heroic, Charming. Jamie: Banker, Neat, Brilliant |
 | **Vehicle** | Planes, trains, buses, thumbs. Until those exist: the sail wagon |
-| **Start with** | $600, Clothes, Guidebook, Guitar, 12 Toolbox (Jamie packed it) |
+| **Start with** | $600, 10 Clothes, Guidebook, Guitar, 12 Toolbox (Jamie packed it), 3 Medicine (with a label in Jamie's handwriting) |
+| **If someone dies** | Cooper → 6.9a, Jenny → 6.9b, Jamie → 6.9c, Scotty → 6.9d |
 | **Goal text** | Reach Rome before Mieke sails. |
 | **Final text** | Ohio. Same street, same house, different people. |
 | **What makes it different** | Every city has its own prices, and one of them makes you rich for a night |
@@ -158,6 +159,12 @@ flowchart TD
   s6_5c(["Pen pals"])
   s6_5d(["Read in order"])
   s6_5e(["The end of the pier"])
+  subgraph D["If someone dies"]
+    s6_9a(["6.9a Hear me out"])
+    s6_9b(["6.9b Play it again"])
+    s6_9c(["6.9c Tomorrow, 8:04"])
+    s6_9d(["6.9d With no reasons"])
+  end
   s1_1 --> s1_2
   s1_2 --> s1_3
   s1_3 --> s1_4
@@ -582,6 +589,22 @@ You give them to her in a stack: the clock, the statue, the windmill, the goat. 
 
 **6.5e The end of the pier** · road
 It's too far, and you're too late, and nobody's fast enough. You stand there with the letter. The ship gets smaller. Cooper sits down on one side of you, and Jenny on the other, and Jamie gives the letter to the harbor pilot, with exact instructions. "*Find some other friends*," you say, after a bit. "Well," says Cooper. No one moves until it's dark. It takes the letter five weeks to catch up with her. She reads it to the end. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**6.9a Hear me out** · road
+"Okay, so, hear me out." You say it by accident, at a ticket window, in his voice, and then all three of you have to go and sit down. There's a letter in his bag, from the college. You read it. You read it to the *end*, this time. It says no. He'd let you pick out the beds. Jenny sings something on the station steps with her eyes shut, all of it. You write and tell Mieke who he was. It's the first letter you've ever sent with no explanations. **Ends the story.**
+
+**6.9b Play it again** · road
+There's a notebook. Nobody was ever meant to hear it. It's got thirty-one songs in it, and the good ones are all about somebody who makes plans. Cooper reads one line, and shuts it, and walks round a parking lot for two hours. When he comes back he's got the chords written on his arm. "Okay, so, hear me out," he says. He's awful. In the square, people stop. An old man takes off his hat. "Again," says Jamie. "Play it *again*." **Ends the story.**
+
+**6.9c Tomorrow, 8:04** · road
+He'd corrected the whole guidebook in pencil, and on the last page he'd written out tomorrow. *8:04, platform 3. Allow eleven minutes for Cooper.* So you do tomorrow, exactly. You allow eleven minutes for Cooper, and he takes them. There's a letter as well. They wanted to give him a job. Jenny answers it. She says he'd have said yes, with two footnotes. Next year there's a page at the front with only his name on it. It's spelled right. He'd have checked. **Ends the story.**
+
+**6.9d With no reasons** · road
+They go on to Rome. It takes Cooper about four seconds, and it's the shortest plan he's ever had. On a pier there's a girl with one suitcase, who knows all three of them at once, from your letters. "He'd have explained this better," says Cooper. "It would've taken *longer*," says Jenny. Jamie's got the last one, the one you never finished. Mieke reads it to the end. Then she moves over on the suitcase, and she makes room for them. **Ends the story.**
 
 ## Minigames
 

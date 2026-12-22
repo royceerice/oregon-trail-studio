@@ -3,7 +3,8 @@
 // hundred times with random picks and dice, and compares money, items, stats, facts, party and wagon
 // with the model in choice-model.mjs after every scene. The same with work/who-leaves-demo.json, where
 // choices name who leaves and who comes back, and what happens when that person is dead, away already or
-// leading the party. Also the rules' error messages.
+// leading the party. And with work/deaths-demo.json, where travelers die at random between the scenes: choices
+// that ask who is alive, and the scenes that come for a death. Also the rules' error messages.
 //   node work/scene-effects-test.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +19,7 @@ import * as R from '../public/scene-rules.mjs';
 import {world, decodePage, apply, open} from './choice-model.mjs';
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const cache = 'cache/extracted', load = f => JSON.parse(fs.readFileSync(f, 'utf8'));
-const stockDb = load(path.join(cache, DBFILE)), demo = load('work/choices-demo.json'), family = load('work/who-leaves-demo.json');
+const stockDb = load(path.join(cache, DBFILE)), demo = load('work/choices-demo.json'), family = load('work/who-leaves-demo.json'), deaths = load('work/deaths-demo.json');
 fs.mkdirSync('work/trial', {recursive: true});
 const root = fs.mkdtempSync(path.resolve('work/trial/effects-'));
 const forms = new Set(); // node forms used, compared with the stock events below
@@ -43,6 +44,7 @@ function play(sd, strings, w, save, {scenario = 'S_OregonTrail', pick, rand, log
       case 'CountItem': return a === 'Money' ? w.money * 100 : w.items[a] || 0;
       case 'GetCharacterStat': return w.chars[who(ev(b))][a];
       case 'GroupAlive': return party();
+      case 'IsCharacterAlive': return !w.dead.includes(who(ev(a)));
       case 'GroupSubtract': return ev(a) & ~ev(b);
       case 'CountGroup': return members(ev(a)).length;
       case 'SelectCharacterIndexFromGroup': return members(ev(b))[a] || 0;
@@ -80,19 +82,25 @@ function play(sd, strings, w, save, {scenario = 'S_OregonTrail', pick, rand, log
 }
 
 const texts = dir => new Map([...fs.readFileSync(path.join(dir, TABLE), 'utf8').matchAll(/^((?:Journey|Camp)\w+),"((?:[^"]|"")*)",,,,,,/gm)].map(m => [m[1], m[2].replace(/""/g, '"')]));
-function check(name, scenario, demo, compile, parties = [1, 2, 3, 4]) {
+function check(name, scenario, demo, compile, parties = [1, 2, 3, 4], dying = 0) {
   const dir = path.join(root, name); fs.mkdirSync(dir);
-  compile(dir); isolateState(dir, cache); assert(installStoryQuest(dir, cache)); assert.equal(registerFacts(dir), demo.facts.length + AWAY.length);
+  compile(dir); isolateState(dir, cache); assert(installStoryQuest(dir, cache)); assert.equal(registerFacts(dir), demo.facts.length + AWAY.length + R.afterDeath(demo).length);
   const sd = load(path.join(dir, EVENT)), strings = texts(dir), db = load(path.join(dir, DBFILE));
   for (const f of demo.facts) assert(db.QuestVariables[STORY_QUEST + '#' + factVariable(demo.id, f.id)], f.name + ' is a variable of the story quest');
   for (const [t, rows] of Object.entries(stockDb)) if (rows && typeof rows === 'object') for (const k in rows) assert.deepEqual(db[t][k], rows[k]);
   let seed = 7; const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const seen = new Set();
+  const seen = new Set(), answered = new Set(); let early = 0;
   for (let run = 0; run < 400; run++) {
     const start = {money: [0, 5, 12, 40, 400, 2000][run % 6], party: parties[run % parties.length]}, real = world(start), model = world(start), save = {}, ended = [];
     let at = demo.scenes[0].id;
     for (let day = 0; day < 12; day++) {
-      const log = {pages: [], gone: []};
+      const log = {pages: [], gone: []}, here = real.chars.map((_, i) => i).filter(i => !real.left.includes(i) && !real.dead.includes(i));
+      // Somebody dies overnight: their scene is the next one, unless the story is over.
+      if (rand() < dying && here.length > 1) {
+        const i = here[Math.floor(rand() * here.length)], to = R.afterDeath(demo).find(x => x.person === i + 1)?.to;
+        real.dead.push(i); model.dead.push(i);
+        if (to && at) { at = to; answered.add(i); } else if (to) early++;
+      }
       play(sd, strings, real, save, {scenario, rand, log, pick: n => Math.floor(rand() * n)});
       if (!log.pages.length) { ended.push(day); continue; }
       assert(!ended.length, 'finished stays finished');
@@ -107,7 +115,7 @@ function check(name, scenario, demo, compile, parties = [1, 2, 3, 4]) {
       assert.equal(log.pages.length, R.outcomes(o)[+failed].result ? 2 : 1);
       seen.add(s.id + '/' + log.choice + (failed ? '-' : '+'));
       at = apply(o, failed, model, {who: log.who, gone: log.gone});
-      for (const k of ['money', 'wagon', 'hours', 'left']) assert.deepEqual(real[k], model[k], k + ' after ' + s.title);
+      for (const k of ['money', 'wagon', 'hours', 'left', 'dead']) assert.deepEqual(real[k], model[k], k + ' after ' + s.title);
       for (const k of new Set([...Object.keys(real.items), ...Object.keys(model.items)])) assert.equal(real.items[k] || 0, model.items[k] || 0, k);
       for (const f of demo.facts) assert.equal(save[factVariable(demo.id, f.id)] || 0, model.facts[f.id] || 0, f.name);
       // The quest variables name exactly those who are away, whoever left last first.
@@ -118,6 +126,7 @@ function check(name, scenario, demo, compile, parties = [1, 2, 3, 4]) {
   }
   const every = demo.scenes.flatMap(s => s.options.flatMap((o, k) => R.outcomes(o).map((_, i) => s.id + '/' + k + (i ? '-' : '+'))));
   assert.deepEqual(every.filter(x => !seen.has(x)), [], 'every outcome was played');
+  if (dying) assert(answered.size === R.afterDeath(demo).length && early, 'every death was answered, and one after the end was not');
   console.log(name + ': 400 runs, all ' + every.length + ' outcomes match the model');
   return {sd, strings};
 }
@@ -140,6 +149,21 @@ try {
     // Ellen is away for the game's own breakdown event: the story neither sends her away again nor brings her back.
     { const w = named({left: [1]}), save = {}; go(w, save, 0); assert.deepEqual(w.left, [1, 2, 3]); assert.deepEqual(away(save), [8, 4, 0]); }
     console.log('named, but dead, away already or leading by now: stays, and the story goes on'); }
+
+  // Travelers who die between the scenes.
+  { const {sd, strings} = check('deaths', 'ZZTest', deaths, asCampaign(deaths), [4], .25);
+    const go = (w, save, choice = 0) => { const log = {pages: [], gone: []}; play(sd, strings, w, save, {scenario: 'ZZTest', rand: () => 0, log, pick: () => choice}); return log; };
+    const page = log => deaths.scenes[log.pages[0]?.page - 1]?.id;
+    // Two in one night: one scene each, in the order of the party. Neither comes again.
+    { const w = Object.assign(world({party: 4}), {dead: [0, 1]}), save = {}; assert.equal(page(go(w, save)), 'no-clark'); assert.equal(page(go(w, save)), 'no-ellen'); assert.equal(page(go(w, save)), 'who'); assert.equal(page(go(w, save)), 'back'); assert.equal(page(go(w, save)), 'end'); assert.equal(page(go(w, save)), undefined); }
+    // Rusty has no scene: the story goes on where it was, and only the choices know.
+    { const w = Object.assign(world({party: 4}), {dead: [2]}), log = go(w, {}, 1); assert.equal(page(log), 'count'); assert.equal(log.pages[1].text, 'Nobody tells a joke.'); }
+    // Away is not dead: Ellen can be talked about, but not to.
+    { const w = Object.assign(world({party: 4}), {left: [1]}), save = {}; assert.equal(page(go(w, save, 1)), 'count'); go(w, save, 1); assert.deepEqual(go(w, save).pages[0].options.map(o => o.on), [false, true, false, true]); }
+    // The play-through does the same, and nobody dies twice, last or after the end.
+    { const steps = [{choice: 0}, {death: 2}, {choice: 0}, {death: 2}], r = R.playStory(deaths, steps, {party: 4}); assert.equal(r.scene.id, 'who'); assert.deepEqual(r.done.map(d => d.scene.id), ['count', 'walk', 'no-ellen']); assert.deepEqual(r.world.dead, [1]); assert.equal(r.world.facts.mourned, 1);
+      assert.equal(R.playStory(deaths, [{death: 1}, {death: 2}, {death: 3}, {death: 4}], {party: 4}).done.length, 3); }
+    console.log('deaths: each answered once, in order, never after the end; away is not dead'); }
 
   // A story in 1971 for two: the campaign's own towns, roads and shops are still open, the empty places
   // are filled the way the game's own journeys for two do it, and the stock rows stay as they are.
@@ -189,6 +213,19 @@ try {
     assert.deepEqual(who(0), [[[2, 0, 3]], [[0]], [[0]]]); assert.deepEqual(who(6), [[[0, 0], []], [[2, 0, 3]]]); assert.throws(() => validate(p), /no longer in the party/);
     assert.equal(R.choiceText(p.scenes[0].options[0], p.facts, R.partyOf(p)), 'Ellen leaves, ? leaves, Audrey leaves, Dinner +1'); }
   assert.equal(R.choiceText(family.scenes[1].options[1], family.facts, R.partyOf(family)), '50% luck · someone comes back · else Ellen leaves');
+  const dead = (change, message) => { const p = structuredClone(deaths); change(p); if (message) assert.throws(() => validate(p), message); else validate(p); return p; };
+  dead(p => {});
+  dead(p => { p.scenes[0].options[0].needs[0].person = 5; }, /Choose which traveler: that person is no longer/);
+  dead(p => { p.scenes[0].options[0].needs[0].state = 'ill'; }, /Choose what to ask about Rusty/);
+  dead(p => { p.campaign.party = []; }, /Only a campaign with a fixed party/);
+  dead(p => { p.campaign.party[1].death = 'gone'; }, /The scene for when Ellen dies was deleted/);
+  dead(p => { delete p.campaign.party[1].death; }, /No path from opening to Without Ellen/);
+  dead(p => { p.scenes[0].options.splice(2, 1); }); // alive or dead: one of the two is always open
+  dead(p => { p.scenes[0].options.splice(2, 1); p.scenes[0].options[1].needs[0].person = 2; }, /Leave one open/);
+  { const p = dead(() => {}); p.campaign.party.splice(1, 1); R.personRemoved(p.scenes, 2); assert.deepEqual([p.scenes[0].options[0].needs[0].person, p.scenes[0].options[2].chance.need.person, p.scenes[2].options[0].needs[0].person], [2, 2, 0]);
+    assert.deepEqual(R.afterDeath(p), [{person: 1, to: 'no-clark'}, {person: 3, to: 'no-audrey'}]); }
+  assert.equal(R.choiceText(deaths.scenes[0].options[2], deaths.facts, R.partyOf(deaths)), 'if Rusty is alive · Asked +1 · else Mourned +1');
+  assert.equal(R.choiceText(deaths.scenes[2].options[0], deaths.facts, R.partyOf(deaths)), 'needs Ellen is with the party');
   // A scene reached only when something fails is not an orphan.
   { const p = structuredClone(demo); p.scenes.push({id: 'jail', title: 'Jail', setup: 'Bars.', options: []}); p.scenes[3].options[0].chance.to = 'jail'; validate(p); }
   assert.deepEqual(R.costs(demo.scenes[1].options[0]), [{kind: 'money', op: 'atLeast', value: 30}]);

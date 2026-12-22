@@ -11,7 +11,8 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | June 2001. Years after 2000 have only been simulated, so this one needs an early lab run |
 | **Party** | Silent Bob (leader): Carpenter, Kind, Brilliant. Jay: Adventurer, Egotistical, Funny |
 | **Vehicle** | On foot, by thumb, a stolen van with a lobster on the roof. Until those exist: the sail wagon |
-| **Start with** | $11, Clothes, [First issue], 200 Foodstuffs (in the coat), 18 Toolbox (also in the coat) |
+| **Start with** | $11, 6 Clothes, [First issue], 200 Foodstuffs (in the coat), 18 Toolbox (also in the coat), 3 Medicine (the coat again) |
+| **If someone dies** | Jay → 5.9a, Silent Bob → 5.9b |
 | **Goal text** | Stop the film. Choose your words. |
 | **Final text** | The wall outside the store. It kept your place. |
 | **What makes it different** | You play the one who does not talk. Jay talks, and it costs you. You have one speech in the whole story, and who you give it to decides the ending |
@@ -158,6 +159,10 @@ flowchart TD
   s5_4c(["Eleven for the whole country"])
   s5_4d(["Both names"])
   s5_4e(["Opening night"])
+  subgraph D["If someone dies"]
+    s5_9a(["5.9a All afternoon"])
+    s5_9b(["5.9b A day and a half"])
+  end
   s1_1 --> s1_2
   s1_2 --> s1_3
   s1_3 --> s1_4
@@ -526,6 +531,16 @@ Jay takes the pen. He looks at the line, and he looks at you, and for four secon
 
 **5.4e Opening night** · road
 Jay looks at you. You do not say anything. So he signs. The film comes out in the spring, and it is not very good. You see it on a Tuesday, with a whole row to yourselves. There is a wall, and a man who talks, and a man who does not. Halfway through, Jay goes quiet. "You'd have *said*," he whispers. "Wouldn't you? If it mattered?" You look at the screen. You put your arm along the back of his seat. It is a very loud film. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**5.9a All afternoon** · road
+It has never been this quiet. You had no idea what quiet was. People ask you things, and they wait, and then they look past you for the other one. There is a wall outside a store. You go back to it, and you leave his half free. A boy comes up with a comic. He wants to know if it is you. He wants to know where the funny one is. You do not count the words. "Sit down," you tell him. You are still talking when the store shuts. **Ends the story.**
+
+**5.9b A day and a half** · road
+Jay does not say anything. It goes on for a day and a half. Strangers cross the road to ask if he is ill. He is wearing the coat. It comes down to his shoes, and there is something in every pocket. In the last one there is a bill from a dentist. It is three years old, and it has been paid. He reads it on the wall outside the store. He reads it again. He opens his mouth. Then he shuts it, and he lets you have that one. **Ends the story.**
 
 ## Minigames
 

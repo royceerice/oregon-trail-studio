@@ -18,12 +18,20 @@ export const factVariable = (project, fact) => 'StudioFact' + createHash('sha256
 export const resultPage = (scene, choice, failed) => 10000 * (choice + 1) + (failed ? 5000 : 0) + scene;
 
 // Balanced And of conditions (the event system's And takes two).
-const all = list => list.length === 1 ? list[0] : ['And', all(list.slice(0, list.length >> 1)), all(list.slice(list.length >> 1))];
+export const all = list => list.length === 1 ? list[0] : ['And', all(list.slice(0, list.length >> 1)), all(list.slice(list.length >> 1))];
 const PARTY = ['GroupAlive'];
 export const AWAY = ['#away1', '#away2', '#away3']; // three can be away from a party of four
 // The game's number for the traveler in place 1, 2, 3, 4 of the party is 1, 2, 4, 8, and a group is their
 // sum: seen in the lab, where 4 sent away the third one and 3 was nobody. 0 is nobody.
 export const travelerNumber = place => 1 << (place - 1);
+// How a traveler is, asked of the game: IsCharacterAlive as its own events do. The event's variable that holds
+// their number starts with it, because the game asks about variables, never about a bare number.
+export function personIs(sd, person, state) {
+  const name = 'StudioPerson' + person, who = '$' + name;
+  sd.Locals = {...sd.Locals, [name]: travelerNumber(person)};
+  if (state === 'here') return ['Greater', ['CountGroup', PARTY], ['CountGroup', ['GroupSubtract', PARTY, who]]];
+  return state === 'dead' ? ['Not', ['IsCharacterAlive', who]] : ['IsCharacterAlive', who];
+}
 const COMPARE = {atLeast: 'GreaterOrEqual', below: 'Less', is: 'Equal'};
 
 // The sky and weather a scene brings (scene.weather), set just before its page. They last a day unless
@@ -45,6 +53,7 @@ export function choiceCompiler({project, sd, node, str, advance, resume, items =
   const next = id => id ? {Next: id} : {};
   const fact = id => factVariable(project.id, id);
   const condition = n => {
+    if (n.kind === 'person') return personIs(sd, n.person, n.state);
     const value = n.kind === 'money' ? ['CountItem', 'Money'] : n.kind === 'item' ? ['CountItem', itemKey(n.item)] : n.kind === 'stat' ? ['GetCharacterStat', n.stat, '$Char1']
       : n.kind === 'party' ? ['CountGroup', PARTY] : ['GetQuestValue', storageQuest, fact(n.fact)];
     return [COMPARE[n.op], value, n.kind === 'money' ? n.value * 100 : n.value]; // the game counts money in cents

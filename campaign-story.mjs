@@ -16,6 +16,10 @@
 // without choices is a menu with one "Continue" (that form was seen drawn in the lab; a DisplayPage on
 // the morning event was not, though that run could not tell the page from the lab's hidden screen).
 //
+// A traveler of the fixed party can have a scene for when they have died (party[i].death). It is asked first,
+// every morning: once, in place of the scene that was due, and never after the story is over. Which deaths the
+// story has answered is remembered like a fact, by the hash of '#dead' and the place in the party.
+//
 // Each scene also sets the morning event's local StudioCampaignScene to its number (1 = first scene in
 // the project), which has no effect in game; the lab probe reads it (work/campaign-sim.lua, story phase).
 // Strings go to ST_Events.csv with keys Camp<hash>_<n>, after the highest Order already there
@@ -32,7 +36,8 @@ import assert from 'node:assert/strict';
 import {validate} from './journeys.mjs';
 import {journeySlot, storageQuest} from './save-state.mjs';
 import {UNIVERSAL_EVENT_TAGS} from './relationships.mjs';
-import {choiceCompiler, weatherNodes, FACT} from './scene-effects.mjs';
+import {choiceCompiler, weatherNodes, personIs, factVariable, all, FACT} from './scene-effects.mjs';
+import {afterDeath} from './public/scene-rules.mjs';
 import {USE_EVENT} from './own-items.mjs';
 
 export const EVENT = 'TheOregonTrail/Content/Events/Trigger/E_StartDay.json';
@@ -192,6 +197,12 @@ export function compileCampaignStory(project, stage, cache, camp) {
     const state = ['Equal', ['GetQuestValue', storageQuest, journeySlot], states.get(s.id)];
     const mark = node('SetLocal', {VariableName: 'StudioCampaignScene', Value: scenes.indexOf(s) + 1, Next: weatherNodes(s, node, page)});
     next = {Next: node('IfElse', {Condition: s.stop ? ['And', state, reached(s.stop)] : state, SuccessNext: mark, ...next})};
+  }
+  const scenesFrom = next.Next, slot = ['GetQuestValue', storageQuest, journeySlot];
+  for (const {person, to} of afterDeath(project).reverse()) {
+    const answered = factVariable(project.id, '#dead' + person);
+    const go = node('SetQuestVariable', {QuestVariable: answered, SetDataFunc: 1, Next: advance(to, scenesFrom)});
+    next = {Next: node('IfElse', {Condition: all([personIs(sd, person, 'dead'), ['Equal', ['GetQuestValue', storageQuest, answered], 0], ['Not', ['Equal', slot, stateFor('finished')]]]), SuccessNext: go, ...next})};
   }
   const sw = node('IfElse', {Condition: ['IsScenarioType', camp.scenario], SuccessNext: next.Next, ...(gate.SuccessNext ? {Next: gate.SuccessNext} : {})});
   gate.SuccessNext = sw;

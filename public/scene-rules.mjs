@@ -17,6 +17,10 @@
 //           dead, already away or leading the party by now, or one who should return is not away.
 //         {kind:'fact', fact, op:'set'|'add', value}
 // need:   {kind:'money'|'item'|'stat'|'party'|'fact', ..., op:'atLeast'|'below'|'is', value}
+//         {kind:'person', person:1..4, state:'alive'|'dead'|'here'} one of the campaign's fixed party; here is
+//           alive and not away
+// A traveler of that party can carry death: the id of the scene that comes next when they have died
+// (afterDeath). It plays once, on the next morning, in place of the scene that was due.
 // item is one of ITEMS or the id of one of the campaign's own items (item-rules.mjs); own, below, is that list.
 // Facts are the project's own remembered numbers, p.facts=[{id,name}], 0 until something sets them.
 export const STATS={Health:'Health',Morale:'Morale',Stamina:'Stamina',Hygiene:'Hygiene',Composure:'Composure',Attitude:'Attitude',Loyalty:'Loyalty',Wit:'Wit',Wayfinding:'Wayfinding',Shooting:'Shooting',Medical:'Medical',Carpentry:'Carpentry'};
@@ -37,10 +41,11 @@ export const WEATHER={
 export const LIMITS={money:9999,item:999,stat:6,time:12,wagon:10,fact:1000,effects:8,needs:4,facts:60,result:600};
 export const EFFECT_KINDS={money:'Money',item:'Item',stat:'Health, mood or skill',fact:'Remember something',time:'Time passes',wagon:'Wagon damage or repair',leave:'Someone leaves',return:'Someone comes back'};
 export const ANYONE={leave:'anyone but the leader',return:'whoever left last'}; // without a person
-export const NEED_KINDS={money:'Money',item:'Item',stat:'Leader’s stat',party:'Party size',fact:'Something remembered'};
+export const NEED_KINDS={money:'Money',item:'Item',stat:'Leader’s stat',party:'Party size',fact:'Something remembered',person:'A traveler'};
+export const PERSON_STATE={alive:'is alive',dead:'has died',here:'is with the party'};
 
 export const newEffect=(kind,facts=[])=>({money:{kind,value:-10},item:{kind,item:'ItemCoffee',value:1},stat:{kind,stat:'Health',who:'leader',value:-1},time:{kind,value:2},wagon:{kind,value:-2},leave:{kind},return:{kind},fact:{kind,fact:facts[0]?.id||'',op:'set',value:1}})[kind];
-export const newNeed=(kind,facts=[])=>({money:{kind,op:'atLeast',value:10},item:{kind,item:'ItemCoffee',op:'atLeast',value:1},stat:{kind,stat:'Wit',op:'atLeast',value:3},party:{kind,op:'atLeast',value:2},fact:{kind,fact:facts[0]?.id||'',op:'atLeast',value:1}})[kind];
+export const newNeed=(kind,facts=[])=>({person:{kind,person:2,state:'alive'},money:{kind,op:'atLeast',value:10},item:{kind,item:'ItemCoffee',op:'atLeast',value:1},stat:{kind,stat:'Wit',op:'atLeast',value:3},party:{kind,op:'atLeast',value:2},fact:{kind,fact:facts[0]?.id||'',op:'atLeast',value:1}})[kind];
 export const newChance=(kind,facts=[])=>kind==='luck'?{kind,percent:50,to:'',effects:[],result:''}:kind==='skill'?{kind,stat:'Wit',who:'best',difficulty:'Default',to:'',effects:[],result:''}:{kind:'if',need:newNeed(facts.length?'fact':'money',facts),to:'',effects:[],result:''};
 
 // The ways a choice can turn out: it works, and (with a chance) it does not.
@@ -67,6 +72,8 @@ export const itemName=(id,own=[])=>Object.hasOwn(ITEMS,id)?ITEMS[id]:own.find(i=
 const factOk=(id,facts)=>facts.some(f=>f.id===id);
 // The travelers a story can name: a campaign's fixed party. Otherwise the player makes the party.
 export const partyOf=p=>p?.mode==='campaign'&&p.campaign?.party||[];
+// The scenes that come next when somebody dies: [{person, to}] in the order of the party.
+export const afterDeath=p=>partyOf(p).length>1?partyOf(p).flatMap((m,i)=>m.death?[{person:i+1,to:m.death}]:[]):[];
 export const personName=(person,party=[])=>party[person-1]?.name||'traveler '+person;
 function personProblem(e,party){
  if(e.person==null)return '';
@@ -78,8 +85,9 @@ function personProblem(e,party){
 // A traveler was taken out of the party: those after them move up a place, and choices that named them
 // name nobody (0), which sceneProblems reports until the owner picks somebody else.
 export function personRemoved(scenes,place){
- for(const s of scenes||[])for(const o of s.options)for(const x of outcomes(o))for(const e of x.effects)
-  if(e.person===place)e.person=0;else if(e.person>place)e.person--;
+ for(const s of scenes||[])for(const o of s.options)
+  for(const e of [...outcomes(o).flatMap(x=>x.effects),...(o.needs||[]),...(o.chance?.need?[o.chance.need]:[])])
+   if(e.person===place)e.person=0;else if(e.person>place)e.person--;
 }
 function effectProblem(e,facts,party,own){
  const L=LIMITS;
@@ -94,8 +102,9 @@ function effectProblem(e,facts,party,own){
   default:return 'Unknown effect.';
  }
 }
-export function needProblem(n,facts=[],own=[]){
+export function needProblem(n,facts=[],own=[],party=[]){
  const L=LIMITS;
+ if(n?.kind==='person')return !party.length?'Only a campaign with a fixed party can ask about a traveler. Give it one under Party.':!whole(n.person,1,party.length)?'Choose which traveler: that person is no longer in the party.':Object.hasOwn(PERSON_STATE,n.state)?'':'Choose what to ask about '+personName(n.person,party)+'.';
  if(!['atLeast','below','is'].includes(n?.op))return 'Choose how to compare.';
  switch(n.kind){
   case 'money':return whole(n.value,0,L.money)?'':'Money needs are 0 to '+L.money+' dollars.';
@@ -117,21 +126,26 @@ export function choiceProblems(o,facts=[],party=[],own=[]){
   if(typeof x.result!=='string'||x.result.length>L.result)out.push('Keep the text after a choice under '+L.result+' letters.');
  }
  if(o.needs!=null&&(!Array.isArray(o.needs)||o.needs.length>L.needs))out.push('Use at most '+L.needs+' requirements.');
- else for(const n of o.needs||[]){const m=needProblem(n,facts,own);if(m)out.push(m)}
+ else for(const n of o.needs||[]){const m=needProblem(n,facts,own,party);if(m)out.push(m)}
  const c=o.chance;
  if(c){
   if(c.kind==='luck'){if(!whole(c.percent,1,99))out.push('Luck is 1 to 99 percent.')}
   else if(c.kind==='skill'){if(!SKILLS.includes(c.stat)||!Object.hasOwn(TESTED,c.who)||!Object.hasOwn(DIFFICULTY,c.difficulty))out.push('Complete the skill check.')}
-  else if(c.kind==='if'){const m=needProblem(c.need,facts,own);if(m)out.push(m)}
+  else if(c.kind==='if'){const m=needProblem(c.need,facts,own,party);if(m)out.push(m)}
   else out.push('Unknown kind of chance.');
  }
  return [...new Set(out)];
 }
+// One choice for when a traveler is alive and one for when they are not: one of the two is always open.
+const eitherWay=s=>{
+ const only=s.options.map(gates).filter(g=>g.length===1&&g[0].kind==='person').map(g=>g[0]);
+ return only.some(a=>a.state==='dead'&&only.some(b=>b.state==='alive'&&b.person===a.person));
+};
 // The same for a whole scene: with every choice locked the player would be stuck.
 export function sceneProblems(s,facts=[],party=[],own=[]){
  const out=s.options.flatMap(o=>choiceProblems(o,facts,party,own));
  if(s.weather&&!Object.hasOwn(WEATHER,s.weather))out.push('Choose the weather from the list.');
- if(s.options.length&&s.options.every(o=>gates(o).length))out.push('Every choice needs something. Leave one open to everyone, or let a cost take “what they have”.');
+ if(s.options.length&&s.options.every(o=>gates(o).length)&&!eitherWay(s))out.push('Every choice needs something. Leave one open to everyone, or let a cost take “what they have”.');
  return [...new Set(out)];
 }
 export function factProblems(facts){
@@ -161,7 +175,8 @@ export function effectText(e,facts=[],party=[],own=[]){
  }
  return '?';
 }
-export function needText(n,facts=[],own=[]){
+export function needText(n,facts=[],own=[],party=[]){
+ if(n.kind==='person')return (n.person?personName(n.person,party):'?')+' '+(PERSON_STATE[n.state]||'?');
  const v=n.op==='atLeast'?'at least '+n.value:n.op==='below'?'less than '+n.value:'exactly '+n.value;
  switch(n.kind){
   case 'money':return v.replace(/(\d+)$/,'$$$1');
@@ -172,14 +187,14 @@ export function needText(n,facts=[],own=[]){
  }
  return '?';
 }
-export function chanceText(c,facts=[],own=[]){
- return c.kind==='luck'?c.percent+'% luck':c.kind==='skill'?c.stat+' check, '+(DIFFICULTY[c.difficulty]||'?')+', '+(TESTED[c.who]||'?'):'if '+needText(c.need,facts,own);
+export function chanceText(c,facts=[],own=[],party=[]){
+ return c.kind==='luck'?c.percent+'% luck':c.kind==='skill'?c.stat+' check, '+(DIFFICULTY[c.difficulty]||'?')+', '+(TESTED[c.who]||'?'):'if '+needText(c.need,facts,own,party);
 }
 // One short line for cards and previews: what a player should know about a choice.
 export function choiceText(o,facts=[],party=[],own=[]){
  const parts=[];
- if(o.needs?.length)parts.push('needs '+o.needs.map(n=>needText(n,facts,own)).join(' and '));
- if(o.chance)parts.push(chanceText(o.chance,facts,own));
+ if(o.needs?.length)parts.push('needs '+o.needs.map(n=>needText(n,facts,own,party)).join(' and '));
+ if(o.chance)parts.push(chanceText(o.chance,facts,own,party));
  if(o.effects?.length)parts.push(o.effects.map(e=>effectText(e,facts,party,own)).join(', '));
  if(o.chance?.effects?.length)parts.push('else '+o.chance.effects.map(e=>effectText(e,facts,party,own)).join(', '));
  return parts.join(' · ');
@@ -187,13 +202,16 @@ export function choiceText(o,facts=[],party=[],own=[]){
 // ---- play -----------------------------------------------------------------------------------------
 // What choices do to a party, worked out from the project alone: the Story map's play-through
 // (story-play.js) and the tests, which compare it with the compiled event and with the game's own saves.
-// world: {money, items, facts, wagon (parts damaged), hours, chars:[{stat:number}], left:[who is away],
+// world: {money, items, facts, wagon (parts damaged), hours, chars:[{stat:number}], left:[who is away], dead:[who has died],
 //         moved:[who the last choice sent away or brought back, one per such effect, null for nobody]}
-const present=w=>w.chars.map((_,i)=>i).filter(i=>!w.left.includes(i));
-export const world=({money=400,party=4,items={},stat=3,chars}={})=>({money,items:{...items},facts:{},wagon:0,hours:0,left:[],moved:[],
+const present=w=>w.chars.map((_,i)=>i).filter(i=>!w.left.includes(i)&&!w.dead.includes(i));
+// When the leader dies, the next one who is there leads.
+const leads=w=>present(w)[0]??0;
+export const world=({money=400,party=4,items={},stat=3,chars}={})=>({money,items:{...items},facts:{},wagon:0,hours:0,left:[],dead:[],moved:[],
  chars:chars?chars.map(c=>({...c})):Array.from({length:party},()=>new Proxy({},{get:(t,k)=>t[k]??stat}))});
 export function meets(n,w){
- const v=n.kind==='money'?w.money:n.kind==='item'?w.items[n.item]||0:n.kind==='stat'?w.chars[0][n.stat]:n.kind==='party'?w.chars.length-w.left.length:w.facts[n.fact]||0;
+ if(n.kind==='person'){const i=n.person-1,dead=w.dead.includes(i);return n.state==='dead'?dead:!dead&&(n.state==='alive'||!w.left.includes(i))}
+ const v=n.kind==='money'?w.money:n.kind==='item'?w.items[n.item]||0:n.kind==='stat'?w.chars[leads(w)][n.stat]:n.kind==='party'?present(w).length:w.facts[n.fact]||0;
  return n.op==='atLeast'?v>=n.value:n.op==='below'?v<n.value:v===n.value;
 }
 export const allowed=(o,w)=>gates(o).every(n=>meets(n,w));
@@ -203,18 +221,18 @@ export function apply(o,failed,w,{who=0,gone=null}={}){
  const out=outcomes(o)[failed?1:0],clamp=v=>Math.max(0,Math.min(6,v)),going=[gone].flat();
  const stat=(i,k,v)=>{w.chars[i][k]=clamp(w.chars[i][k]+v)};
  w.moved=[];
- if(out.morale)stat(0,'Morale',out.morale);
+ if(out.morale)stat(leads(w),'Morale',out.morale);
  for(const e of out.effects){
   if(e.kind==='money')w.money=Math.max(0,w.money+e.value);
   if(e.kind==='item')w.items[e.item]=Math.max(0,(w.items[e.item]||0)+e.value);
   if(e.kind==='fact')w.facts[e.fact]=(e.op==='add'?w.facts[e.fact]||0:0)+e.value;
   if(e.kind==='wagon')w.wagon=Math.max(0,w.wagon-e.value);
   if(e.kind==='time')w.hours+=e.value;
-  if(e.kind==='stat')for(const i of e.who==='party'?present(w):[e.who==='random'?who:0])stat(i,e.stat,e.value);
+  if(e.kind==='stat')for(const i of e.who==='party'?present(w):[e.who==='random'?who:leads(w)])stat(i,e.stat,e.value);
   if(e.kind==='leave'){
    let i=null;
-   if(e.person!=null){if(e.person>1&&e.person<=w.chars.length&&!w.left.includes(e.person-1))i=e.person-1}
-   else if(w.chars.length-w.left.length>1){
+   if(e.person!=null){if(present(w).includes(e.person-1)&&e.person-1!==leads(w))i=e.person-1}
+   else if(present(w).length>1){
     while(going.length>1&&w.left.includes(going[0]))going.shift(); // somebody this choice named went first
     i=going.length>1?going.shift():going[0];
    }
@@ -245,18 +263,25 @@ export function roll(o,w,odds,rand=Math.random){
  if(c?.kind==='luck')step.failed=rand()*100>=c.percent;
  else if(c?.kind==='if')step.failed=!meets(c.need,w);
  else if(c){
-  const tested=c.who==='leader'?0:c.who==='random'?step.who:here.reduce((m,i)=>w.chars[i][c.stat]>w.chars[m][c.stat]?i:m);
+  const tested=c.who==='leader'?here[0]:c.who==='random'?step.who:here.reduce((m,i)=>w.chars[i][c.stat]>w.chars[m][c.stat]?i:m);
   const level=Math.floor(w.chars[tested][c.stat]-(odds?.shifts?.[c.stat+'#'+c.difficulty]||0));
   step.failed=rand()>=(odds?.chances?.[Math.max(0,Math.min(6,level))]??.5);
  }
  return step;
 }
-// Plays a story from its opening scene along steps [{choice, failed, who, gone}], stopping where a step
-// is no longer possible (the story was edited). Returns {world, scene (null after the end), done:[{scene,
-// option, step}]}.
+// Plays a story from its opening scene along steps [{choice, failed, who, gone}] or [{death: a place in the
+// party, from 1}], stopping where a step is no longer possible (the story was edited). Returns {world, scene
+// (null after the end), done:[{scene, option (none for a death), step}]}.
 export function playStory(p,steps,start){
  const w=world(start),done=[];let scene=p.scenes[0]||null;
  for(const step of steps){
+  if(step.death){
+   if(!scene||present(w).length<2||!present(w).includes(step.death-1))break;
+   w.dead.push(step.death-1);w.moved=[];done.push({scene,option:null,step});
+   const to=afterDeath(p).find(x=>x.person===step.death)?.to;
+   if(to)scene=p.scenes.find(s=>s.id===to)||scene;
+   continue;
+  }
   const option=scene?.options[step.choice];
   if(!option||!allowed(option,w)||step.failed&&!option.chance)break;
   const to=apply(option,step.failed,w,step);
@@ -264,4 +289,4 @@ export function playStory(p,steps,start){
  }
  return {world:w,scene,done};
 }
-if(typeof window!=='undefined')window.sceneRules={WEATHER,STATS,SKILLS,WHO,TESTED,DIFFICULTY,ITEMS,LIMITS,EFFECT_KINDS,NEED_KINDS,ANYONE,storyItems,itemName,partyOf,personName,personRemoved,newEffect,newNeed,newChance,outcomes,targets,relink,costs,gates,needProblem,choiceProblems,sceneProblems,factProblems,effectText,needText,chanceText,choiceText,allowed,playStart,roll,playStory};
+if(typeof window!=='undefined')window.sceneRules={WEATHER,STATS,SKILLS,WHO,TESTED,DIFFICULTY,ITEMS,LIMITS,EFFECT_KINDS,NEED_KINDS,PERSON_STATE,afterDeath,ANYONE,storyItems,itemName,partyOf,personName,personRemoved,newEffect,newNeed,newChance,outcomes,targets,relink,costs,gates,needProblem,choiceProblems,sceneProblems,factProblems,effectText,needText,chanceText,choiceText,allowed,playStart,roll,playStory};

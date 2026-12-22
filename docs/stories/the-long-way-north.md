@@ -13,7 +13,7 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | July to September 1991 |
 | **Party** | One traveler, called Runaway: Guide, Brilliant, Optimistic. Each chapter gives them a new name in the text. A party of one has only been simulated, so this needs an early lab run |
 | **Vehicle** | On foot, hitchhiking, bus, a borrowed car. Until those exist: the sail wagon |
-| **Start with** | $25, Clothes, Water, 100 Foodstuffs (in the bag), 18 Toolbox |
+| **Start with** | $25, 3 Clothes, Water, 100 Foodstuffs (in the bag), 18 Toolbox, 3 Medicine |
 | **Goal text** | Go north. |
 | **Final text** | On the last morning of summer, the road is full of people, and none of them are hiding. |
 | **What makes it different** | Five short runs in one journey. The country remembers everything |

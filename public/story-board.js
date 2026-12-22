@@ -58,7 +58,7 @@ const css=document.createElement('style');css.textContent=`
 .sb-head span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sb-num{flex:none;font-size:10px;font-weight:400;color:var(--muted)}
 .sb-tag{flex:none;font-size:9px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:99px;color:#0e0d0b;text-transform:uppercase}
-.sb-tag.start{background:#4caf73}.sb-tag.new{background:#5ea3f8}.sb-tag.edited{background:#b589ff}.sb-tag.warn{background:#ef6f6c}
+.sb-tag.start{background:#4caf73}.sb-tag.new{background:#5ea3f8}.sb-tag.edited{background:#b589ff}.sb-tag.warn{background:#ef6f6c}.sb-tag.death{background:#a9a39a;text-transform:none}
 .sb-where{padding:5px 10px 0;color:#e8c98f;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sb-where::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#e8c98f;margin-right:6px}
 .sb-where.any{color:var(--muted)}.sb-where.any::before{background:var(--muted)}
@@ -126,7 +126,7 @@ document.addEventListener('keydown',e=>{
 storyBoard.personRemoved=(p,place)=>{
  sceneRules.personRemoved(p.scenes,place);
  const stack=state.undo.get(p.id)||[];
- stack.forEach((v,i)=>{const x=JSON.parse(v);sceneRules.personRemoved(x.scenes,place);stack[i]=JSON.stringify(x)});
+ stack.forEach((v,i)=>{const x=JSON.parse(v);sceneRules.personRemoved(x.scenes,place);x.deaths?.splice(place-1,1);stack[i]=JSON.stringify(x)});
 };
 return storyBoard;
 function storyBoard(host,ui){
@@ -141,11 +141,13 @@ function storyBoard(host,ui){
  const change=s=>!old?'':!old.has(s.id)?'new':same(shown(s,p),shown(old.get(s.id),before.project))?'':'edited';
  if(state.sel&&state.sel.pid!==p.id)state.sel=null;
  const stack=state.undo.get(p.id)||state.undo.set(p.id,[]).get(p.id);
- function snapshot(){stack.push(JSON.stringify({story:p.story,scenes:p.scenes,facts:p.facts}));if(stack.length>60)stack.shift()}
+ function snapshot(){stack.push(JSON.stringify({story:p.story,scenes:p.scenes,facts:p.facts,deaths:R.partyOf(p).map(m=>m.death||'')}));if(stack.length>60)stack.shift()}
  function changed(){ui.mark();drawBoard();drawInspector()}
  function undo(){
   const v=stack.pop();if(!v)return ui.toast('Nothing to undo');
-  const {story,scenes,facts}=JSON.parse(v);if(facts)p.facts=facts;else delete p.facts;p.story.splice(0,p.story.length,...story);p.scenes.splice(0,p.scenes.length,...scenes);
+  const {story,scenes,facts,deaths}=JSON.parse(v);
+  R.partyOf(p).forEach((m,i)=>{if(deaths?.[i])m.death=deaths[i];else if(deaths&&i<deaths.length)delete m.death});
+  if(facts)p.facts=facts;else delete p.facts;p.story.splice(0,p.story.length,...story);p.scenes.splice(0,p.scenes.length,...scenes);
   if(state.sel?.kind==='scene'&&!scene(state.sel.id)||state.sel?.kind==='act'&&!acts.some(a=>a.id===state.sel.id))state.sel=null;
   changed();
  }
@@ -155,7 +157,11 @@ function storyBoard(host,ui){
   const d=new Map(),queue=[];
   if(p.scenes[0]){d.set(p.scenes[0].id,0);queue.push(p.scenes[0])}
   while(queue.length){const s=queue.shift();for(const o of s.options)for(const to of R.targets(o)){const t=scene(to);if(t&&!d.has(t.id)){d.set(t.id,d.get(s.id)+1);queue.push(t)}}}
-  const last=Math.max(0,...d.values())+1;
+  let last=Math.max(0,...d.values())+1;
+  // Scenes that only come when somebody has died, and what follows them, stand after the others.
+  for(const {to} of R.afterDeath(p)){const s=scene(to);if(s&&!d.has(s.id)){d.set(s.id,last);queue.push(s)}}
+  while(queue.length){const s=queue.shift();for(const o of s.options)for(const to of R.targets(o)){const t=scene(to);if(t&&!d.has(t.id)){d.set(t.id,d.get(s.id)+1);queue.push(t)}}}
+  last=Math.max(0,...d.values())+1;
   for(const s of p.scenes)if(!d.has(s.id))d.set(s.id,last);
   return d;
  }
@@ -189,19 +195,21 @@ function storyBoard(host,ui){
  // The same rules as validate() in journeys.mjs, per scene.
  function problems(){
   const out=new Map(),add=(s,m)=>{if(!out.has(s.id))out.set(s.id,[]);out.get(s.id).push(m)};
+  for(const {person,to} of R.afterDeath(p))if(!scene(to)&&p.scenes[0])add(p.scenes[0],'The scene for when '+R.personName(person,R.partyOf(p))+' dies was deleted. Choose another one in the panel on the right, with no scene selected.');
   for(const s of p.scenes){
    if(!s.setup?.trim())add(s,'Write what happens in this scene.');
    for(const m of R.sceneProblems(s,p.facts||[],R.partyOf(p),R.storyItems(p)))add(s,m);
    if(s.options.some(o=>R.targets(o).some(to=>to&&!scene(to))))add(s,'A choice leads to a scene that was deleted.');
   }
   const seen=new Set(),visit=s=>{if(!s||seen.has(s.id))return;seen.add(s.id);for(const o of s.options)for(const to of R.targets(o))if(to)visit(scene(to))};
-  visit(p.scenes[0]);
+  visit(p.scenes[0]);for(const {to} of R.afterDeath(p))visit(scene(to));
   for(const s of p.scenes)if(!seen.has(s.id))add(s,'No choice leads here from the opening scene.');
   const done=new Set();
   for(let i=0;i<p.scenes.length;i++)for(const s of p.scenes)if(!s.options.length||s.options.some(o=>R.targets(o).some(to=>!to||done.has(to))))done.add(s.id);
   for(const s of p.scenes)if(seen.has(s.id)&&!done.has(s.id))add(s,'These scenes loop forever. Give one choice a way out.');
   return out;
  }
+ const diedTag=s=>{const who=R.partyOf(p).filter((m,i)=>R.afterDeath(p).some(x=>x.person===i+1&&x.to===s.id)).map(m=>m.name);return who.length?'If '+who.join(' or ')+(who.length>1?' die':' dies'):''};
  const milesTo=i=>p.trail.slice(0,i+1).reduce((n,l)=>n+(parseFloat(l.distance)||0),0);
  const placeName=s=>{const i=p.trail.findIndex(l=>l.id===s.stop);return i<0?null:(camp?'At or after ':'')+p.trail[i].name+(p.mode==='miles'?' · mile '+milesTo(i):'')};
  function select(sel){state.sel=sel&&{pid:p.id,...sel};for(const n of board.querySelectorAll('.sb-node'))n.classList.toggle('sel',state.sel?.kind==='scene'&&n.dataset.id===state.sel.id);for(const n of board.querySelectorAll('.sb-lane-head'))n.classList.toggle('sel',state.sel?.kind==='act'&&n.dataset.id===state.sel.id);drawEdges();drawInspector()}
@@ -309,6 +317,7 @@ function storyBoard(host,ui){
    if(s.number)h(head,'small','sb-num',s.number).title='The scene’s number in the script';
    h(head,'span',null,s.title||'Untitled scene');
    if(i===0)h(head,'b','sb-tag start','Opening');
+   const mourns=diedTag(s);if(mourns)h(head,'b','sb-tag death',mourns).title='This scene comes next when that has happened, in place of the one that was due.';
    if(what)h(head,'b','sb-tag '+what,what);
    if(bad)h(head,'b','sb-tag warn','!').title=bad.join('\n');
    const where=placeName(s);
@@ -460,6 +469,7 @@ function storyBoard(host,ui){
   h(insp,'h5',null,'How to build the story');
   for(const t of [camp?'Acts are the campaign’s legs. Click a leg’s title to rename it; drag scenes between legs. Add or join legs in Journey flow.':'Acts are chapters. Click an act’s title to rename it; drag scenes between acts.','Each choice has a dot on the right edge of its scene. Drag the dot onto another scene to link them, or onto empty space to create the next scene.','The opening scene (green) plays first. Every other scene needs a path to it.',(camp?'Drop a scene on a town above to hold it until the party reaches that town or a town after it. Scenes with no town play on the next morning. One scene plays per morning, only in this campaign.':'Drop a scene on a place above to set where it happens.')+(p.mode==='miles'?' In branching-by-mileage, a scene waits until the party reaches that place’s mile.':''),'Click a scene to edit it and see it on the game’s morning screen, before and after your edits.'])h(insp,'p',null,'• '+t);
   choicePanel.facts(insp,{p,uid,snapshot,refresh:()=>{ui.mark();drawBoard()},redraw:changed});
+  if(camp&&p.scenes.length)choicePanel.deaths(insp,{p,snapshot,redraw:changed});
   if(before)h(insp,'p',null,'Cards marked NEW or EDITED differ from the '+before.label+'.');
  }
  function actInspector(a){
@@ -495,6 +505,7 @@ function storyBoard(host,ui){
   const i=p.scenes.indexOf(s);
   const head=h(insp,'h4',null,s.title||'Untitled scene');
   if(i===0)h(head,'b','sb-tag start','Opening');
+  if(diedTag(s))h(head,'b','sb-tag death',diedTag(s));
   if(change(s))h(head,'b','sb-tag '+change(s),change(s));
   const ul=h(insp,'ul');
   const listProblems=()=>{ul.replaceChildren();for(const m of issues.get(s.id)||[])h(ul,'li',null,m);ul.hidden=!ul.children.length};
@@ -549,10 +560,11 @@ function storyBoard(host,ui){
   drawPreview();
  }
  function remove(s){
-  const into=p.scenes.filter(t=>t.options.some(o=>R.targets(o).includes(s.id)));
-  if(!confirm('Delete “'+(s.title||'this scene')+'”?'+(into.length?' '+into.length+' choice'+(into.length>1?'s':'')+' leading here will end the journey instead.':'')))return;
+  const into=p.scenes.filter(t=>t.options.some(o=>R.targets(o).includes(s.id))),after=R.partyOf(p).filter(m=>m.death===s.id);
+  if(!confirm('Delete “'+(s.title||'this scene')+'”?'+(into.length?' '+into.length+' choice'+(into.length>1?'s':'')+' leading here will end the journey instead.':'')+(after.length?' It will no longer come when '+after.map(m=>m.name).join(' or ')+' dies.':'')))return;
   snapshot();
   for(const t of into)for(const o of t.options)R.relink(o,s.id,'');
+  for(const m of after)delete m.death;
   p.scenes.splice(p.scenes.indexOf(s),1);state.sel=null;changed();
  }
  // Keyboard: one listener for whichever board is on screen.

@@ -4,7 +4,8 @@
 // game's own odds for skill checks (/api/campaign-catalog, "play").
 //   const play=storyPlay(host, {p, show, close})
 //     show(scene) marks the scene on the board; play.draw() after an edit: the steps so far are replayed.
-// Not here: travel between scenes, food, illness and shops. The party only changes by its choices.
+// Not here: travel between scenes, food, illness and shops. The party only changes by its choices, and by the
+// button "dies" next to a traveler: a step {death: place in the party}, to see what the story does then.
 const storyPlay=(()=>{
 document.head.append(Object.assign(document.createElement('style'),{textContent:`
 .sp{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;font-size:13px}
@@ -16,6 +17,7 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 .sp-state h5{margin:0 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .sp-state dl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:0 0 12px}.sp-state dt,.sp-state dd{margin:0;padding:1px 4px}
 .sp-state dd{text-align:right;font-variant-numeric:tabular-nums}.sp-state .new{background:#4b3a1c;border-radius:4px;color:#ffe0a0}
+.sp-state .dead{color:#ef9a94}.sp-state li button{margin:0 0 0 6px!important;padding:1px 7px!important;font-size:11px}.sp-state ul{list-style:none;margin:0 0 12px;padding:0}.sp-state li{padding:1px 4px}
 .sp-state .zero{color:var(--muted)}.sp-state s{color:var(--muted)}
 .sb-node.playing{box-shadow:0 0 0 3px #5fe36a,0 6px 18px rgba(0,0,0,.5)}
 `}));
@@ -45,18 +47,18 @@ return function(host,{p,show,close}){
   let now=at(run.steps);
   if(now.done.length<run.steps.length){run.steps=run.steps.slice(0,now.done.length);run.page=run.over=false} // the story was edited
   if(now.scene?.options.length||run.page)run.over=false;
-  const w=now.world,s=run.over?null:now.scene,last=now.done.at(-1),way=last&&R.outcomes(last.option)[last.step.failed?1:0];
+  const w=now.world,s=run.over?null:now.scene,last=now.done.at(-1),died=last?.step.death,way=last&&!died?R.outcomes(last.option)[last.step.failed?1:0]:null,party=R.partyOf(p);
   if(run.page&&!way?.result.trim())run.page=false;
   const here=run.page?last.scene:s;
   show(here);
   const bar=el(main,'div',null,'sp-bar');
-  el(bar,'b',!p.scenes.length?'No scenes yet':run.page?'After the choice':s?'Scene '+(now.done.length+1)+' of this play'+(s.number?' · '+s.number:''):'The end');
-  const back=button(bar,'← Back',()=>{if(run.over)run.over=false;else if(run.page||!R.outcomes(last.option)[last.step.failed?1:0].result.trim()){run.steps.pop();run.page=false}else run.page=true;draw()});back.disabled=!last&&!run.over;
+  el(bar,'b',!p.scenes.length?'No scenes yet':run.page?'After the choice':s?'Scene '+(now.done.filter(d=>d.option).length+1)+' of this play'+(s.number?' · '+s.number:''):'The end');
+  const back=button(bar,'← Back',()=>{if(run.over)run.over=false;else if(run.page||!way?.result.trim()){run.steps.pop();run.page=false}else run.page=true;draw()});back.disabled=!last&&!run.over;
   button(bar,'Restart',restart).disabled=!last&&!run.over;
   button(bar,'✕ Close',close);
 
   const place=x=>p.trail.find(t=>t.id===x.stop)?.name||x.location||'';
-  const money='$ '+w.money,date='Morning '+Math.max(1,run.page?now.done.length:now.done.length+1);
+  const money='$ '+w.money,mornings=now.done.filter(d=>d.option).length,date='Morning '+Math.max(1,run.page?mornings:mornings+1);
   let frame,shown=[];
   if(run.page)frame=gameScreens.morning({text:way.result,options:[{label:'Continue'}],hints:false,money,date});
   else if(s){
@@ -70,15 +72,16 @@ return function(host,{p,show,close}){
   else if(s&&!s.options.length)act(buttons[0],()=>{run.over=true;draw()});
   else buttons.forEach((b,k)=>{
    const {o,i,open}=shown[k];
-   if(!open){b.classList.add('off');b.setAttribute('role','button');b.setAttribute('aria-disabled','true');b.title='Needs '+R.gates(o).map(n=>R.needText(n,p.facts,R.storyItems(p))).join(' and ');return}
+   if(!open){b.classList.add('off');b.setAttribute('role','button');b.setAttribute('aria-disabled','true');b.title='Needs '+R.gates(o).map(n=>R.needText(n,p.facts,R.storyItems(p),party)).join(' and ');return}
    act(b,()=>{run.steps.push({choice:i,...R.roll(o,w,game)});run.page=true;draw()});
   });
   if(!run.page&&s){
    const shut=shown.filter(x=>!x.open);
    if(s.options.length&&shut.length===shown.length)el(main,'p','Every choice is greyed out. A player would be stuck here.','sp-last').style.color='#ffb37a';
-   for(const {o} of shut)el(main,'p','Greyed out: “'+o.label+'” needs '+R.gates(o).map(n=>R.needText(n,p.facts,R.storyItems(p))).join(' and ')+'.','sp-last');
+   for(const {o} of shut)el(main,'p','Greyed out: “'+o.label+'” needs '+R.gates(o).map(n=>R.needText(n,p.facts,R.storyItems(p),party)).join(' and ')+'.','sp-last');
   }
-  if(last){
+  if(died)el(main,'p',names[died-1]+' has died. '+(R.afterDeath(p).some(x=>x.person===died)?'This scene comes for it.':'No scene is set for it, so the story goes on as written.'),'sp-last');
+  if(last&&!died){
    const line=el(main,'p',null,'sp-last'),c=last.option.chance;
    line.append('Last choice: ');el(line,'b','“'+last.option.label+'”');
    // Who really left or came back: a named person can be away already.
@@ -89,7 +92,7 @@ return function(host,{p,show,close}){
     return i!=null?who+(leaves?' leaves':' comes back'):who?who+(leaves?' was away already':' was not away'):leaves?'nobody is left to leave':'nobody was away';
    });
    if(way.morale)parts.unshift((way.morale>0?'+':'−')+Math.abs(way.morale)+' Morale');
-   line.append((c?' · '+R.chanceText(c,p.facts,R.storyItems(p))+': '+(last.step.failed?(c.kind==='if'?'no':'it did not work'):(c.kind==='if'?'yes':'it worked')):'')+' · '+(parts.join(', ')||'nothing changed'));
+   line.append((c?' · '+R.chanceText(c,p.facts,R.storyItems(p),party)+': '+(last.step.failed?(c.kind==='if'?'no':'it did not work'):(c.kind==='if'?'yes':'it worked')):'')+' · '+(parts.join(', ')||'nothing changed'));
    // Luck is only a roll of the dice: look at the other way without starting over.
    if(c&&c.kind!=='if')button(line,'See it go the other way',()=>{last.step.failed=!last.step.failed;run.page=true;draw()});
   }
@@ -101,8 +104,12 @@ return function(host,{p,show,close}){
   table('The party has',[['Money','$'+w.money,'$'+was.money],...Object.keys({...was.items,...w.items}).filter(k=>w.items[k]||was.items[k]).map(k=>[R.itemName(k,R.storyItems(p))||k,w.items[k]||0,was.items[k]||0]),
    ...asked().map(k=>['Leader’s '+k,w.chars[0][k],was.chars[0][k]]),
    ...(w.wagon||was.wagon?[['Damaged wagon parts',w.wagon,was.wagon]]:[]),...(w.hours?[['Hours spent',w.hours,was.hours]]:[])]);
-  el(side,'h5','Party');const who=el(side,'p');who.style.margin='0 0 12px';
-  names.forEach((n,i)=>{if(i)who.append(', ');el(who,w.left.includes(i)?'s':'span',n)});
+  el(side,'h5','Party');const who=el(side,'ul'),there=names.map((_,i)=>i).filter(i=>!w.left.includes(i)&&!w.dead.includes(i));
+  names.forEach((n,i)=>{
+   const li=el(who,'li'),dead=w.dead.includes(i);el(li,dead||w.left.includes(i)?'s':'span',n,dead?'dead':'');
+   if(dead)li.append(' died');else if(w.left.includes(i))li.append(' is away');
+   else if(party.length>1&&there.length>1&&s&&!run.page){const b=button(li,'dies',()=>{run.steps.push({death:i+1});run.page=false;draw()});b.title='See what the story does when '+n+' dies now'}
+  });
   el(side,'p','Travel, food, illness and shops are not played here.').style.cssText='color:var(--muted);margin:0';
  }
  draw();

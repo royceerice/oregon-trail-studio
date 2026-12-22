@@ -13,7 +13,8 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | 2087. Years after 2000 have only been simulated, so this one needs an early lab run |
 | **Party** | Wren (leader): Carpenter, Heroic, Pessimistic. Tick: Prospector, Wily, Messy. Mother Oda: Physician, Religious, Kind. Boone: Trapper, Athletic, Pugnacious |
 | **Vehicle** | One armored car, called the Widow. Until it exists: the sail wagon, which honestly fits |
-| **Start with** | $0, Water, Ammunition, 12 Toolbox, 300 Hardtack |
+| **Start with** | $0, Water, Ammunition, 12 Toolbox, 300 Hardtack, 3 Medicine (Oda's own) |
+| **If someone dies** | Tick → 5.9a, Mother Oda → 5.9b, Boone → 5.9c, Wren → 5.9d |
 | **Goal text** | Find the crew. Find the green. |
 | **Final text** | You switch the engine off. For the first time in years, you can hear water. |
 | **What makes it different** | Fuel replaces food. Every stranger can be helped, robbed or left, and word gets around |
@@ -152,6 +153,12 @@ flowchart TD
   s5_4c(["A new crown"])
   s5_4d(["One night"])
   s5_4e(["The full tank"])
+  subgraph D["If someone dies"]
+    s5_9a(["5.9a Thank the engine"])
+    s5_9b(["5.9b The list"])
+    s5_9c(["5.9c Four words"])
+    s5_9d(["5.9d Long road"])
+  end
   s1_1 --> s1_2
   s1_2 --> s1_3
   s1_3 --> s1_4
@@ -471,6 +478,22 @@ You sleep under the tree. All of you, in a heap, like dogs. In the morning you w
 
 **5.4e The full tank** · road
 They let you stay. It's very green. In the evenings they all sit out by the river, and somebody plays something, and you sit in the Widow with the door open. You found a drum of fuel in a shed there. She's full to the brim, and she's never been full before. You check it every night. You could go anywhere. You turn the key, just to hear the third cylinder, and then you turn it off. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**5.9a Thank the engine** · road
+He used to thank her. Every night, with both hands on the hood: *thank you, that was very good.* You bury him deep, with the small wrench. Then you sit in the Widow, and she won't start. You try everything you know. You try it all again. In the end you get out, and you put both your hands on the hood. "He was good at it," you say. "I never told him." She starts on the first turn. **Ends the story.**
+
+**5.9b The list** · road
+She had a prayer for it and a swear word, and she'd say both of them in one breath. You don't know the prayer. So you take off your hat, and you say the other one, quite quietly. There's a list in her bag. It's everybody she ever buried, with the dates. There's one line left at the bottom. You sharpen the pencil. You were never good at letters. It takes you until dark, and nobody says hurry. **Ends the story.**
+
+**5.9c Four words** · road
+Boone counted his words. Some days he used four. You try to think what the last four were, and you can't, and then you can. *Go on. I'm coming.* You cut his name into a post by the road, and under it an arrow, for anybody who's looking for him. It points north. You leave a full can beside it. That's a stupid thing to do with fuel. It's a hundred miles before you stop looking in the mirror. **Ends the story.**
+
+**5.9d Long road** · road
+They find your half of the map in your boot, and a page with it that's nearly all crossed out. What's left says *It was me he wanted.* They hand it round. Nobody talks for a mile. "She could've gone alone," somebody says at last. "She didn't." So they fill up the Widow, and they go the way that you were going. At every crossroads, whoever's driving says "Long road" to the empty seat. Then they all say the answer. **Ends the story.**
 
 ## Minigames
 

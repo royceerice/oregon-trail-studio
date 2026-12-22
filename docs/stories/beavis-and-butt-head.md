@@ -11,7 +11,8 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | August 1996 |
 | **Party** | Butt-Head (leader): Adventurer, DimWitted, Slack. Beavis: Prospector, DimWitted, Pugnacious |
 | **Vehicle** | On foot, tour bus, the trunk of a car. Until those exist: the sail wagon |
-| **Start with** | $3, 200 Corn (as nachos), 18 Toolbox (from shop class) |
+| **Start with** | $3, 200 Corn (as nachos), 18 Toolbox (from shop class), 3 Medicine (from the school nurse) |
+| **If someone dies** | Beavis → 5.9a, Butt-Head → 5.9b |
 | **Goal text** | Find the TV. |
 | **Final text** | The couch is where you left it. |
 | **What makes it different** | Being clever is no help. Low Wit opens choices, and *Dumb luck* solves what brains cannot |
@@ -144,6 +145,10 @@ flowchart TD
   s5_5c(["The walk"])
   s5_5d(["Tonight at eight"])
   s5_5e(["Thirty-one inches"])
+  subgraph D["If someone dies"]
+    s5_9a(["5.9a Shut up, Beavis"])
+    s5_9b(["5.9b The whole sentence"])
+  end
   s1_1 --> s1_2
   s1_2 --> s1_3
   s1_3 --> s1_4
@@ -489,6 +494,16 @@ A crowbar, a button, a rock, a needle, a small dam. The man at the pawnshop pick
 
 **5.5e Thirty-one inches** · road
 "I've been up and down this road for two *days*," says Mrs. Applewhite. She has a spare room, and in it there's a chair with a dent. "And that was Harold's." It's huge. It's thirty-one inches. She sits down in between you, with the bag on her knee, and hands you something in a box with a ribbon on it. It's the remote. Nobody's ever *given* it to you before. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**5.9a Shut up, Beavis** · road
+It's, like, really quiet. You say something stupid, and nobody says it back. You wait. You say it louder. "He's, like, asleep or something," you tell a lady. She sits down next to you. She doesn't say anything clever. There's a TV on in a window across the street, and it's a good one, and a truck is blowing up on it. You watch that for a while. Then you move over on the wall, so there's room. **Ends the story.**
+
+**5.9b The whole sentence** · road
+Beavis talks all the way home. He starts a sentence, and he gets to the part where you tell him to shut up, and nobody does. So he has to finish it. He's never finished one before. It's about the couch. It's about how your end has, like, a dent in it. A man gives him a TV for nothing, because of his face. Beavis carries it by himself. He puts it where it goes. Then he sits down, at his end. **Ends the story.**
 
 ## Minigames
 
