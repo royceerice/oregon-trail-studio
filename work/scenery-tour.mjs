@@ -5,6 +5,7 @@
 //   options: --batch N (towns in one lab run, default 8)   --list (what is missing)   --keep (leave the trial folder)
 //            --miles N (length of the roads)   --steps 0.25,0.5 (where along a road to take frames; the last one counts)
 //            --clock N (how much faster the game's clock runs between frames, default 6)
+//            --wear (let the wagon wear out; without it the roads cause no wear, see native-campaign-lab.mjs)
 //
 // One lab run at a time: do not start this while another lab test runs. Each batch is a campaign without maps
 // or story whose towns and roads each have another look. The probe (work/campaign-sim.lua, tour=1) takes a frame
@@ -51,7 +52,7 @@ const project = {
 const src = path.join('work', 'trial', 'scenery-tour.json');
 fs.mkdirSync(path.dirname(src), {recursive: true});
 fs.writeFileSync(src, JSON.stringify(project));
-const built = JSON.parse(execFileSync('node', ['work/native-campaign-lab.mjs', src, '--db-only'], {encoding: 'utf8'}).match(/\{\n[\s\S]*\}/)[0]);
+const built = JSON.parse(execFileSync('node', ['work/native-campaign-lab.mjs', src, '--db-only', ...(opt('wear') ? [] : ['--no-wear'])], {encoding: 'utf8'}).match(/\{\n[\s\S]*\}/)[0]);
 fs.rmSync(src);
 const expect = path.join(built.trial, 'tour-expect.txt'), shots = path.join(built.trial, 'shots');
 fs.writeFileSync(expect, fs.readFileSync(path.join(built.trial, 'campaign-expect.txt'), 'utf8').trimEnd() + '\ntour=1\nnomap=1\nroadshots=' + steps + '\nclock=' + clock + '\n');

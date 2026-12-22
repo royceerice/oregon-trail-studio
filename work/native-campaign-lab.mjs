@@ -1,10 +1,12 @@
 // Isolated lab build of a native campaign.
-//   node work/native-campaign-lab.mjs [project.json] [--db-only]
+//   node work/native-campaign-lab.mjs [project.json] [--db-only] [--no-wear]
 // Compiles the campaign database (native-campaign.mjs) and, unless --db-only, its journey card and
 // leg maps (native-campaign-assets.mjs), packs work/campaign-trial-*/StudioCampaign_P.pak, verifies the
 // pack and writes campaign-expect.txt for work/test-campaign.ps1. The ID ledger lives in the trial
 // folder: nothing is written to the live game, the profile, or the project file.
 // --db-only reuses the stock S_Default journey card and the Leg1/Leg2 maps (simulation-only check).
+// --no-wear puts the campaign's own roads in the game's Tutorial region, where the wagon takes no wear. For
+// lab runs only: wear is suspected of making the wagon stand still (docs/FINDINGS.md, open question 2).
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -31,7 +33,7 @@ const camp = compileCampaign(project, stage, 'cache/extracted', path.join(trial,
 let files = [...camp.files], assets = null;
 if (!dbOnly) {
   const {compileCampaignAssets} = await import('../native-campaign-assets.mjs');
-  assets = compileCampaignAssets(project, camp, stage, 'cache/extracted', {pak: 'work/native-lab/TheOregonTrail/Content/Paks/pakchunk0-WindowsNoEditor.pak'});
+  assets = compileCampaignAssets(project, camp, stage, 'cache/extracted', {pak: ['work', '../oregon-trail-modder/work'].map(d => d + '/native-lab/TheOregonTrail/Content/Paks/pakchunk0-WindowsNoEditor.pak').find(f => fs.existsSync(f))});
   files.push(...assets.files);
   // Each leg's background must be its chosen stock base plus painted roads: most pixels unchanged.
   const {readPackage} = await import('../map-asset.mjs');
@@ -51,6 +53,18 @@ if (!dbOnly) {
 // to every build (save-state.mjs).
 const story = compileCampaignStory(project, stage, 'cache/extracted', camp);
 if (story) { files.push(...story.files); isolateState(stage, 'cache/extracted'); installStoryQuest(stage, 'cache/extracted'); registerFacts(stage); console.log('story scenes', story.scenes, 'switch', story.switch); }
+if (args.includes('--no-wear')) {
+  // On the text, so every number keeps the form the game wrote it in.
+  const at = path.join(stage, camp.dbfile);
+  let text = fs.readFileSync(at, 'utf8');
+  for (const id of camp.routeIds.values()) {
+    const row = new RegExp('("' + id + '"\\s*:\\s*\\{[^{}]*"Region"\\s*:\\s*")[^"]*(")', 'g'), found = [...text.matchAll(row)];
+    assert.equal(found.length, 1, 'one road row for ' + id);
+    text = text.replace(row, '$1Tutorial$2');
+  }
+  JSON.parse(text);
+  fs.writeFileSync(at, text);
+}
 const pack = path.join(trial, 'StudioCampaign_P.pak');
 execFileSync('tools/repak.exe', ['pack', '--version', 'V11', stage, pack]);
 const check = path.join(trial, 'unpacked');
