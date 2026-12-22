@@ -16,6 +16,8 @@ Stories to recreate:
 6. A story in the style of Mad Max
 7. A story in the style of Supernatural, the TV show
 8. A story in the style of Road 96, the game
+9. Jay and Silent Bob (added 2026-12-22; taken to mean *Jay and Silent Bob Strike Back*, 2001)
+10. Harold & Kumar (added 2026-12-22; taken to mean *Harold & Kumar Go to White Castle*, 2004)
 
 So the Studio has to make whole new journeys, not only change the Oregon Trail. Each story has its own places, people, vehicle, items, look, music, minigames and rules.
 
@@ -77,7 +79,7 @@ Fear and Loathing is the suggested test story. It is short, it is mostly one car
 
 ### Step 4. Minigames
 Three kinds, easiest first:
-1. **Table games made from scenes:** slot machine, blackjack, roulette, dice, trivia, haggling, talking your way past a guard. These use the game's own pages, buttons and random numbers. Three of the eight stories need a casino.
+1. **Table games made from scenes:** slot machine, blackjack, roulette, dice, trivia, haggling, talking your way past a guard. These use the game's own pages, buttons and random numbers. Three of the ten stories need a casino.
 2. **The game's hunting, fishing and rafting with a new coat:** started from a scene, with the story's own targets and rewards.
 3. **Brand-new action games,** such as a car chase. These need real game code made in Unreal Editor 4.27, so they are a separate experiment and nothing else waits for them.
 
@@ -97,11 +99,11 @@ Three kinds, easiest first:
 ### Step 7. Story kits
 - Start from a blank story, a template or a copy of another story.
 - One theme page per story, a checklist of missing pictures and text, and export and import as a single file.
-- Then finish the eight stories, using what Fear and Loathing already proved.
+- Then finish the ten stories, using what Fear and Loathing already proved.
 
-## The eight stories
+## The ten stories
 
-**Full scripts (chapters, scenes, dialogue, choices and their results, branches, missions, endings) are in [stories/](stories/README.md).** The table below is the short version: first drafts, written from memory of the originals, for the owner to change. Where the two differ, the script is newer. "Own changes" are what make each one play differently.
+**Full scripts (chapters, scenes, dialogue, choices and their results, branches, missions, endings) of the first eight are in [stories/](stories/README.md).** Jay and Silent Bob and Harold & Kumar have no script yet. The table below is the short version: first drafts, written from memory of the originals, for the owner to change. Where the two differ, the script is newer. "Own changes" are what make each one play differently.
 
 | Story | Route | Vehicle and supplies | Minigames | Own changes |
 |---|---|---|---|---|
@@ -113,10 +115,15 @@ Three kinds, easiest first:
 | **Mad Max style** | Ruined outpost → salt flats → canyon → refinery → dust storm → a green refuge | One armored car. Fuel, water, ammunition and salvaged parts | Scavenging wrecks, raider chases, a fuel heist | Fuel replaces food, and running dry strands you. Every stranger can be helped, robbed or recruited |
 | **Supernatural style** | Kansas → a new small town and a new case each leg → a final showdown | Black classic car. The trunk holds salt, silver, holy water and fake badges | Monster hunts, research clues, hustling pool | Each town is an episode. The clues you remember decide which weapon works. The brothers' bond uses the relationships add-on |
 | **Road 96 style** | Home → highway stops in a changing order → the border | On foot, hitchhiking, bus or a borrowed car. Very little money and energy | Hiding from police, arcade games, the border crossing | Several short runs, each with a different runaway teen. What you did in earlier runs changes later ones |
+| **Jay and Silent Bob** | New Jersey → a bus station → hitchhiking west → a lab in Colorado → the desert → Hollywood | On foot, by thumb, a stolen van. No money and a very noticeable ape | Talking a driver into a lift, breaking into the lab, running from a wildlife marshal across a film studio | Jay talks and it costs you. Silent Bob gets one speech in the whole story, and when you spend it decides the ending |
+| **Harold & Kumar** | Hoboken → a burger place that closed → Princeton → a hospital → the back roads → Cherry Hill | Harold's car, until it is gone. Cash, and work due in the morning | Hang gliding, a duel of nerves with the campus guard, getting out of a cell | One night, not a season. Hunger replaces food, and the hours until morning are the enemy |
 
-The last three add two needs to the plan:
+The three "style" stories add two needs to the plan:
 - **Scenes in a random order** (Road 96, and monster cases in Supernatural): pick the next scene by chance from a group. Follows step 1.
 - **Memory between runs** (Road 96): remembered facts belong to one run today. Whether anything can carry over to the next run has to be tested.
+
+Harold & Kumar adds one more:
+- **A story that takes one night.** The game plays one scene per morning, so a story of 25 scenes takes 25 days on its calendar. Either the text treats each day as an hour, or scenes learn to follow each other on the road within a day. Not tried yet.
 
 "Meters" such as sanity or heat are remembered numbers shown in scene text at first. A bar on the travel screen is a later test.
 

@@ -1,6 +1,6 @@
 # Story scripts
 
-One full script for each of the eight stories in the [game plan](../GAMEPLAN.md#the-eight-stories): what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
+One full script for each of the first eight stories in the [game plan](../GAMEPLAN.md#the-ten-stories). The two added on 2026-12-22, Jay and Silent Bob and Harold & Kumar, have none yet. A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
 
 ## The eight, in suggested build order
 
@@ -80,6 +80,7 @@ These come from how the Studio and the game work today. Keep to them when you ch
 | Hunting started from a scene | Salt and Silver, later Last Full Tank | Step 4 |
 | Scenes in a random order | Long Way North | After step 1 |
 | **A new traveler name halfway** | Long Way North | **Not in the plan yet.** The text can carry the names |
+| **A story that takes one night** | Harold & Kumar (no script yet) | **Not in the plan yet.** The game plays one scene per morning |
 | **Jumping the calendar by years** | Blow | **Not in the plan yet.** The text can say the year |
 | Reading a script into the Studio | All eight | **Done** on 2026-12-22. See [Starting a story in the Studio](#starting-a-story-in-the-studio) |
 | A lab run after the year 2000 | EuroTrip, Last Full Tank | Only simulated so far |
