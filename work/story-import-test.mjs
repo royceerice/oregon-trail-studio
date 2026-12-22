@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {importStory, listScripts, readScript} from '../story-import.mjs';
+import {startRoom} from './wagon-room.mjs';
 import {campaignCatalog, campaignLegs, compileCampaign} from '../native-campaign.mjs';
 import {compileCampaignStory, installStoryQuest, registerFacts, TABLE} from '../campaign-story.mjs';
 import {validateCampaignArt, checkPinSpacing} from '../native-campaign-assets.mjs';
@@ -32,7 +33,7 @@ if (!only) {
   console.log(failed.length ? 'FAILED: ' + failed.join(', ') : 'story import test passed');
   process.exit(failed.length ? 1 : 0);
 }
-const game = campaignCatalog(cache).play;
+const game = campaignCatalog(cache).play, rows = JSON.parse(fs.readFileSync(path.join(cache, 'TheOregonTrail/Content/DB/GameDB.json'), 'utf8'));
 fs.mkdirSync('work/trial', {recursive: true});
 const root = fs.mkdtempSync(path.resolve('work/trial/import-'));
 // The index promises how many chapters, scenes and choices each script has.
@@ -53,6 +54,12 @@ try {
     // What staging also asks for (checkCampaign in server.mjs): portraits for the party, room for the pins.
     validateCampaignArt(p, {cache}); checkPinSpacing(p, campaignLegs(p));
     validateCampaignArt({...p, campaign: {...p.campaign, party: p.campaign.party.map(m => ({...m, gender: 'F'}))}}, {cache});
+
+    // The starting supplies leave room for food (they once did not: a traveler starved in the lab). A party that starts
+    // with food for less than two weeks can take at least one sack of flour from the first shop.
+    const start = startRoom(p, rows, game);
+    assert.deepEqual(start.left, file === 'the-last-full-tank.md' ? ['ItemTrap'] : [], file + ': everything has room at the start'); // the class brings the trap
+    if (start.food < 14 * start.eats) assert(start.sacks > 0, file + `: ${start.food} pounds of food at the start and no room for flour`);
 
     const stage = path.join(root, file.slice(0, -3)); fs.mkdirSync(stage);
     const camp = compileCampaign(p, stage, cache, path.join(root, 'ledger'));

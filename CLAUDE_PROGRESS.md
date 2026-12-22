@@ -902,7 +902,11 @@ The second imported story, and the first to reach Home in one unbroken run. The 
 
 **Also:** more clothes, because dirt brings the dysentery that kills people (found by the Vegas Vacation session). Four stories had none. Salt and Silver starts with 15 tools instead of 21 to make room for medicine and clothes. Two faults of the test player are fixed (`work/campaign-sim.lua`): picks for scenes with a colon in the title, and it now treats the weakest traveler first instead of the first one.
 
-**Not done:** none of the ten stories has been played with the new medicine and clothes, so whether fewer people die is not known. Of the 25 death scenes only Gonzo's has been on screen.
+**A fault of my own, found by playing it:** the new medicine left no room for flour in Vegas Vacation and Blow, and Audrey starved on day 39. This is in develop since pull request 3 (1dedd4f). Fixed on claude/native-trails with fewer tools at the start (15 and 21), and there is a test for it now (`work/wagon-room.mjs`, `work/food-room.mjs`, `work/story-import-test.mjs`). Vegas Vacation was then played from Chicago to Home with the new amounts (trial 3gwm1L): 28 scenes, all as in the saves, everybody alive, health 6, 3, 6 and 2 at the end and never below 2, 8 Clothes and 11 Medicine used (some of it bought). One run, so luck has its part. Blow has not been played.
+
+**The test player** (`work/campaign-sim.lua`) uses clothes before medicine now and looks after people every day on the road. The Vegas Vacation session noticed that it left the clothes in the bag.
+
+**Not done:** of the ten stories only Vegas Vacation has been played with the new medicine and clothes. Of the 25 death scenes only Gonzo's has been on screen.
 
 **Next:** the minigames (gameplan step 4).
 

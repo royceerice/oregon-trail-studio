@@ -930,11 +930,14 @@ function items.restock(gm)
  end
  if items.visit>90 then fail("the town shop did not close");items.visit=nil end
 end
--- With expect care: medicine for a traveler at health 3 or less, fresh clothes at hygiene 1 or less, one a call.
+-- With expect care: fresh clothes at hygiene 1 or less, medicine for a traveler at health 3 or less, one a call.
+-- Clothes first and each with a wait of its own: somebody is ill nearly all the time once they are dirty, and then
+-- medicine took every turn and the clothes stayed in the bag.
 -- Both are asked of the game by their number (the order of EStat, items.stats).
+items.nursed={}
 function items.nurse(gm)
  if not expect.care then return false end
- for _,m in ipairs({{"Medicine",8,3,"health"},{"Clothes",10,1,"hygiene"}}) do
+ for _,m in ipairs({{"Clothes",10,1,"hygiene"},{"Medicine",8,3,"health"}}) do
   for _,o in ipairs(gm:GetInventoryItems()) do local id=o:get().Item
    if items.name(id,gm)==m[1] then
     -- The one who needs it most, as a player would choose.
@@ -944,8 +947,8 @@ function items.nurse(gm)
      local can=false;pcall(function() can=gm:GetCanCharacterUseItem(id,c,{}) end)
      if ok and can and tonumber(v) and v<=m[3] and (not low or v<low) then who,low=c,v end
     end
-    if who and (items.nursed or -99)<n-60 then
-     items.nursed=n;gm:UseItemID(id,who)
+    if who and (items.nursed[m[1]] or -99)<n-60 then
+     items.nursed[m[1]]=n;gm:UseItemID(id,who)
      log(string.format("day %d: %s for traveler %d, %s %s -> %s",gm:GetDaysTotal(),m[1],who+1,m[4],tostring(low),tostring(gm:GetCharacterStat(who,m[2],false))));return true
     end
     break
@@ -1048,7 +1051,9 @@ local function drive(gm)
   gameClock(gm,1.0,"inventory")
   return
  end
- if state==6 and n%20==0 and mode=="story" and (items.care(gm,false) or items.nurse(gm)) then return end
+ if state==6 and n%20==0 and mode=="story" and items.care(gm,false) then return end
+ -- A day with a scene has only some six ticks on the road.
+ if state==6 and n%3==0 and mode=="story" and items.nurse(gm) then return end
  if expect.widgets then widgetLog(state) end
  local loc=locName(gm)
  if current.complete and not travelLog.finished then
