@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import {validate} from '../journeys.mjs';
 import {routeConditions,distances,mapPath,targets} from '../trail.mjs';
 const cache='cache/extracted', check=routeConditions(cache);
-const db=JSON.parse(fs.readFileSync(cache+'/TheOregonTrail/Content/DB/GameDB.json'));
+// The pack's own database: it registers the quest that holds the progress.
+const db=JSON.parse(fs.readFileSync(process.argv[2]+'/miles/TheOregonTrail/Content/DB/GameDB.json'));
 const sd=JSON.parse(fs.readFileSync(process.argv[2]+'/miles/TheOregonTrail/Content/Events/Trigger/E_StartDay.json'));
 const nodes=sd.Nodes, entry=nodes['IfElse#4'].SuccessNext;
 let progress=0, distance=0;
@@ -23,18 +24,18 @@ function run([op,a,b]){
 }
 function play(){
  let id=entry;
- while(id?.startsWith('IfElse#')&&+id.split('#')[1]>=19999){
- const n=nodes[id];id=run(n.Condition)?n.SuccessNext:n.Next;
+ while(/^(IfElse|SetLocal)#/.test(id)&&+id.split('#')[1]>=19999){
+ const n=nodes[id];id=n.Condition&&run(n.Condition)?n.SuccessNext:n.Next;
  }
  return id
 }
 for(const i of [0,1]){
- progress=0;distance=13;assert(!play()?.startsWith('MenuSelect#2'+'000'));
+ progress=0;distance=13;assert(!/^MenuSelect#2\d{4}$/.test(play()||''));
  distance=14;const menu=nodes[play()];let id=menu.MenuOptions[i].NextNode;
  if(i===0){assert.equal(nodes[id].Value,1);id=nodes[id].Next}
  progress=nodes[id].SetDataFunc;
- distance=22;const ending=nodes[play()];assert(ending.Text);progress=nodes[ending.Next].SetDataFunc;
- assert(!play()?.startsWith('DisplayPage'));
+ distance=22;const ending=nodes[play()];assert(ending.Text);assert.equal(ending.MenuOptions.length,1);progress=nodes[ending.MenuOptions[0].NextNode].SetDataFunc;
+ assert(!/^MenuSelect#2\d{4}$/.test(play()||''));
 }
 for(const slot of targets)assert(fs.existsSync(cache+'/'+mapPath(slot)+'.uexp'));
 assert.throws(()=>check(99999));assert.throws(()=>distances({trail:[{name:'a',distance:-1}]}));

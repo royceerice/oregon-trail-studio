@@ -122,6 +122,14 @@ for (const phase of phaseList.split(',')) {
       const t = want.map(w => w.title).filter(t => m[2].startsWith(t + ' at ')).sort((a, b) => b.length - a.length)[0] ?? m[2].slice(0, m[2].lastIndexOf(' at '));
       return {title: t, at: m[2].slice(t.length + 4), day: +m[3], options: +m[4], text: m[5]};
     });
+    const over = log.match(/^story over on day (\d+) after (\d+) miles, last scene day (\S+)$/m);
+    const save = () => JSON.parse(fs.readFileSync(path.join(dir, 'campaign-report.txt.lastsave'), 'utf8')).TrailRun?.[E.scenario];
+    if (E.storynone) {
+      // Controls (work/journey-server-test.mjs --keep): the same journey on quest S01_Winter, and the stock trail.
+      need(!pages.length && over, 'control (' + E.storynone + '): no scene in ' + (over ? over[1] : '?') + ' days');
+      need(!save()?.Quests?.[E.storyquest], 'control: no ' + E.storyquest + ' progress in the save');
+      continue;
+    }
     need(pages.length === want.length && want.every((w, i) => pages[i]?.title === w.title), 'story scenes show in order: ' + pages.map(p => p.title).join(' > '));
     for (const [i, w] of want.entries()) {
       const p = pages[i];
@@ -134,8 +142,19 @@ for (const phase of phaseList.split(',')) {
       const shown = log.match(new RegExp('^story chose 1 in ' + w.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\(page on screen (\\d+) ticks\\)$', 'm'));
       console.log('note ' + w.title + ': page on screen ' + (shown ? shown[1] : '?') + ' ticks' + (shown && +shown[1] === 0 ? ' (the lab had the travel screen hidden)' : ''));
     }
-    need(pages.every((p, i) => i === 0 || p.day > pages[i - 1].day), 'one story scene per morning (days ' + pages.map(p => p.day).join(',') + ')');
-    need(/^story done$/m.test(log) && /^reached finish/m.test(log), 'story run reached ' + E.finish);
+    const days = 'days ' + pages.map(p => p.day).join(',');
+    if (E.storymulti) need(pages.every((p, i) => i === 0 || p.day >= pages[i - 1].day), 'story trail pages in day order (' + days + ')');
+    else need(pages.every((p, i) => i === 0 || p.day > pages[i - 1].day), 'one story scene per morning (' + days + ')');
+    if (E.storymiles) {
+      // Scenes that wait for a mile: the miles travelled when each page opened.
+      const miles = [...log.matchAll(/^story page miles (\d+)$/gm)].map(m => +m[1]);
+      for (const x of E.storymiles.split(';')) { const [t, m] = x.split('|'), i = pages.findIndex(p => p.title === t); need(i >= 0 && miles[i] >= +m - 1, t + ' waits for mile ' + m + ' (shown at ' + miles[i] + ')'); }
+    }
+    if (E.storystock) {
+      need(over && over[3] !== 'nil' && +over[1] >= +over[3] + 2, 'no scene repeats in the two days after the last one (day ' + over?.[3] + ' to ' + over?.[1] + ')');
+      const kept = save()?.Quests?.[E.storyquest]?.Variables?.SearchCount;
+      need(kept === +E.storyend, 'the save holds the finished journey (' + E.storyquest + ' SearchCount ' + kept + ')');
+    } else need(/^story done$/m.test(log) && /^reached finish/m.test(log), 'story run reached ' + E.finish);
   }
   if (phase === 'stock') {
     const start = (log.match(/^stock start.*$/m) || [''])[0];

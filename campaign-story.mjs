@@ -65,6 +65,8 @@ export function downstream(project, town) {
 // S01_Winter's variable names; its GetQuestValue reads follow. The quest, its start event and
 // variables are appended to GameDB.json (no row changed or reordered). When the family quest is
 // staged it has already done this with its own quest (sd.Quest is then not S01_Winter): nothing to do.
+// Scene journeys (journeys.mjs) and story trails (trail-events.mjs) use the same morning event and
+// need the same: server.mjs runs this for every build that stages the event.
 // Returns true when it changed the stage.
 export function installStoryQuest(root, cache) {
   const daily = path.join(root, EVENT);

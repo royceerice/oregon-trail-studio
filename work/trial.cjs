@@ -26,11 +26,11 @@ for(const mode of ['daily','trail','miles']){
  assert(result.project.trail[0].x!==74);
  if(mode==='miles')fs.cpSync('workspace/profiles/Default/staging',path.join(root,'workspace/profiles/Default/staging'),{recursive:true});
  let out=await (await t.request.post('http://localhost:3498/api/build-mod')).json();assert(out.ok,out.error);
- const files=execFileSync('tools/repak.exe',['list',out.outPak],{encoding:'utf8'});assert(!/GameDB/i.test(files));assert(files.includes('T_Map_Global_Background.uexp'));
+ const files=execFileSync('tools/repak.exe',['list',out.outPak],{encoding:'utf8'});assert(/GameDB/i.test(files));assert(files.includes('T_Map_Global_Background.uexp'));
  const unpack=path.join(root,mode);execFileSync('tools/repak.exe',['unpack','--output',unpack,out.outPak]);
  const base=path.join(unpack,'TheOregonTrail/Content/');
  const sd=JSON.parse(fs.readFileSync(base+'Events/Trigger/E_StartDay.json'));assert.equal(sd.Tags.length,20);
- assert.equal(sd.Quest,'S01_Winter');assert(!JSON.stringify(sd).includes('TheBand'));assert(JSON.stringify(sd).includes('SearchCount'));
+ assert.equal(sd.Quest,'ZZStudioStory');assert(!JSON.stringify(sd).includes('TheBand'));assert(JSON.stringify(sd).includes('SearchCount'));
  assert.deepEqual(sd.Nodes['IfElse#19999'].Condition,['Not',['IsScenarioType','S01_Winter']]);
  const csv=fs.readFileSync(base+'StringTables/Events/ST_Events.csv','utf8');assert(csv.includes('Ash Ford'));
  assert.equal(JSON.stringify(sd).includes('GetLocationPreviousDistance'),mode!=='daily');

@@ -5,7 +5,11 @@ param([Parameter(Mandatory=$true)][string]$Pack,[Parameter(Mandatory=$true)][str
 $ErrorActionPreference='Stop'
 $Phases=@($Phases | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
 Set-Location (Split-Path $PSScriptRoot -Parent)
-$dir=(Resolve-Path 'work/native-lab').Path
+# The lab (game copy, probe, saves) is not in git. A worktree uses the main checkout's, which is also
+# where campaign-sim.lua writes. One run at a time over all worktrees (before-campaign.pack below).
+$lab='work/native-lab'
+if(!(Test-Path $lab)){$lab=Join-Path (Split-Path (git rev-parse --path-format=absolute --git-common-dir)) 'work/native-lab'}
+$dir=(Resolve-Path $lab).Path
 $bin="$dir/TheOregonTrail/Binaries/Win64"
 $env:APPDATA="$dir/profile/Roaming"
 $env:LOCALAPPDATA="$dir/profile/Local"

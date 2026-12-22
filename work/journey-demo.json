@@ -1,0 +1,25 @@
+{
+ "id": "journey-demo",
+ "title": "The Lamp at Miller's Ferry",
+ "description": "Lab demo for scene journeys on the stock Oregon Trail: three scenes, the last without choices.",
+ "mode": "daily",
+ "start": "Independence, Missouri",
+ "destination": "Oregon City",
+ "story": [{"id": "a", "title": "The lamp", "trigger": "First morning", "summary": "A light on the river."}],
+ "trail": [
+  {"id": "ferry", "name": "Millers Ferry", "terrain": "River", "distance": 5, "x": 20, "y": 50, "arrival": "A lamp burns on the landing.", "shopItem": "ItemCoffee", "price": 3},
+  {"id": "mill", "name": "Old Mill", "terrain": "Woods", "distance": 20, "x": 45, "y": 40, "arrival": "The wheel has stopped."},
+  {"id": "hill", "name": "Lookout Hill", "terrain": "Ridge", "distance": 20, "x": 70, "y": 45, "arrival": "The whole valley lies below."}
+ ],
+ "routes": [
+  {"id": "r1", "from": "ferry", "to": "mill", "miles": 20, "road": "Mill Road"},
+  {"id": "r2", "from": "ferry", "to": "hill", "miles": 30, "road": "High Road"},
+  {"id": "r3", "from": "mill", "to": "hill", "miles": 20, "road": "Hill Path"}
+ ],
+ "scenes": [
+  {"id": "lamp", "title": "The lamp on the landing", "stop": "ferry", "beat": "a", "setup": "Someone has left a lamp burning where the ferry used to land.", "options": [{"label": "Follow the light", "to": "keeper", "morale": 1}, {"label": "Leave it be", "to": "valley", "morale": 0}]},
+  {"id": "keeper", "title": "The ferry keeper", "stop": "mill", "setup": "The old keeper thanks you and asks for news from home.", "options": [{"label": "Tell a cheerful story", "to": "valley", "morale": 1}, {"label": "Say little", "to": "valley", "morale": 0}]},
+  {"id": "valley", "title": "Smoke in the valley", "stop": "hill", "setup": "Chimney smoke rises far ahead. The road looks shorter today.", "options": []}
+ ],
+ "map": {"slot": "", "points": []}
+}

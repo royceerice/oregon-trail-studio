@@ -458,7 +458,7 @@ Done from the "still to do" list: story scenes inside campaigns, three more befo
 - The morning event as a quest in a combined build with a classic journey, or with the family quest and a campaign story together (the family path rewrites the same reads; not run in game).
 - Scene text itself under -nullrhi (the widgets show placeholder text there); the rendered frames show it.
 - **Scene 3 of the demo drawn on screen.** Its event ran and took its choice, but the page's widgets were never on screen: only `WBP_Stage` was in the viewport, i.e. the lab had the whole travel screen hidden. The same thing happened to scene 1 in a run where the probe left towns by `SetRoute` instead of the leg map, and that scene draws in normal runs. So the cause is most likely how the probe drives towns, not the event, but this is not proven. Tried and ruled out, then removed from the compiler as unproven: holding the sim after departure, a "more than 4 miles past the town" guard, keeping scenes off the last road into the finish (with a new town, scene 3 played on a middle road and still did not draw). With scene 3 placeless (playing on day 6 on an earlier road) it drew. A real player run would settle it.
-- Classic scene journeys with the new quest (not changed; see Next steps).
+- ~~Classic scene journeys with the new quest.~~ Done in session 7.
 
 ### Limitations
 - Generated marker art is one sprite per town. If two legs give the same town different uploaded pictures, the last leg's is used; stock markers are per leg.
@@ -472,7 +472,7 @@ Done from the "still to do" list: story scenes inside campaigns, three more befo
 
 ### Next steps
 - The user: try Build & Install on the real game (never run by Claude), and upload card and background artwork.
-- Classic scene journeys: very likely the same morning-quest problem (quest S01_Winter); `installStoryQuest` could be applied to them too, then checked in the lab.
+- ~~Classic scene journeys: the same morning-quest problem.~~ Fixed and checked in the lab, see session 7 below.
 - Optional: prune the orphaned pin exports (not done: it needs every export reference in the package renumbered, for no visible change).
 
 ### Notes
@@ -483,3 +483,40 @@ Done from the "still to do" list: story scenes inside campaigns, three more befo
 Claude Code, read [the collaboration guide](docs/COLLABORATION.md) before the next edit. Source is now versioned in the existing Studio folder. Check git remote -v and git worktree list first. Continue in ../oregon-trail-claude on claude/native-trails. Once origin is connected, fetch develop, commit tested work, push your branch and submit a PR into develop. Preserve any outstanding edits in the original folder. Codex uses ../oregon-trail-codex for families. Coordinate shared editor and quest files and reserve the lab before using it.
 
 Session 6 remains the campaign baseline. Keep the missing rendered third scene and the classic journey morning quest on the follow-up list. A passing syntax check does not verify a rendered scene.
+
+## Session 7: the morning-quest fix for classic journeys (Claude, 2026-12-21, branch claude/native-trails)
+
+**The problem.** Scene journeys (daily scenes, trail miles, travel stops, road choices) and story trails ("Stage in-game events") play on the morning event `Trigger/E_StartDay`. Without the family system that event kept quest `S01_Winter`, which only Winter Migration starts. So on the Oregon Trail not one scene ever played. With family relationships on they were not affected: the family quest already replaces it.
+
+**The fix**
+- `server.mjs`: `installStoryQuest` (from `campaign-story.mjs`) now runs for every build that stages the morning event, not only for campaigns with scenes. It does nothing when the family quest is staged.
+- Journey builds now contain `GameDB.json` (stock rows kept, three kinds of rows appended). So a build is refused when another installed pack also replaces the database: "Journey database conflict with X".
+- `journeys.mjs`, `trail-events.mjs`: pages use the form proven for campaign scenes: plain text keys, and a one-option "Continue" menu for a scene without choices (the editor preview already showed that button).
+- Both set the event local `StudioCampaignScene`, which only the lab probe reads.
+
+**For Codex (shared files).** `server.mjs`: only the quest and conflict lines in `packProfile`. Quest registration: `family-quest.mjs` is unchanged and still takes precedence. `event-browser.cjs` covers a story trail together with the family quest.
+
+**Verified in the game (isolated lab, never the live install)**
+| Pack (from the real Studio build) | Result |
+|---|---|
+| daily scenes | 3 of 3 scenes, mornings 1, 2, 3; none repeats; the save holds the finished journey |
+| the same pack with only the quest put back to S01_Winter (control) | no scene in 6 days |
+| unmodified trail (control) | no scene in 7 days |
+| scenes at trail miles 5, 25, 45 | each waited for its mile, in order |
+| story trail (3 towns, shop, fork) | all 7 pages in order; coffee bought, $400 to $397 |
+| campaign story demo (the probe changed) | passes as before |
+
+- Rendered frames were looked at for the daily scenes (including the "Continue" ending) and the story trail's shop page: text and buttons as in the editor, over the normal travel scenery.
+- Compiled and simulated only, not run in the game: travel stops in order, road choices, and a journey next to a campaign with scenes.
+
+**Tests**
+- New: `work/journey-server-test.mjs` (all modes through the real build, stock database rows, both choice paths, the conflict message), `work/journey-demo.json`. With `--keep` it leaves the lab packs above, controls included.
+- Passed: `journey-server-test`, `campaign-story-browser`, `story-board-browser`, `route-board-browser`, `campaign-browser`, `campaign-server-test`, `combined-server-test`, `event-browser`, `test-family`, `map-asset-test`, `map-marker-test`, and `node --check` on every script.
+- `event-browser` failed before this change (it expected no database in the pack); `verify-events.mjs` and `check.mjs` now check the quest in the pack's own database.
+- Already failing before this change, not fixed: `trial.cjs` and `place-test.cjs` click buttons the redesigned editor no longer has (only the quest checks in `trial.cjs` were updated). `atlas-browser.cjs` needs `work/NativeRoad_P.pak`, which is not in git.
+
+**Open**
+- The third campaign demo scene still is not drawn in the lab. Ruled out this session: the town before it having no shop (a variant with a shop behaves the same). Scenes on the stock trail all drew, including one without choices.
+- Some lab story runs stall mid-road after an event without a title. The unmodified trail does it too, so it is not the journeys. The probe now leaves such events alone for 100 ticks. No run has stalled since (9 runs), but none met such an event either, so that is not proven. A rerun gets past it.
+
+**Running tests from a worktree.** `cache`, `tools`, `workspace` and the lab are not in git. Here `cache/extracted` is hard links to the main checkout's (`cp -al`, no extra space), and `tools` and `workspace/profiles/Default` are copies. `work/test-campaign.ps1` finds the main checkout's `work/native-lab` by itself; there is one lab, so one run at a time over all worktrees.

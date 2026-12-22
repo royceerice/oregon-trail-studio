@@ -35,6 +35,10 @@ export function validate(p){
 }
 
 // Apply to a disposable copy so rebuilding never accumulates nodes or CSV rows.
+// The morning event only runs with a quest of its own: installStoryQuest (campaign-story.mjs) must
+// follow, after isolateState and installFamilyQuest. Pages have the form seen drawn in game for
+// campaign scenes: plain text keys, and a one-option "Continue" menu for a scene without choices.
+// The event local StudioCampaignScene holds the scene's number (1 = first), for the lab probe only.
 export function compileJourney(p,root,cache){
   validate(p);
   const content='TheOregonTrail/Content/';
@@ -49,6 +53,7 @@ export function compileJourney(p,root,cache){
   sd.Tags=UNIVERSAL_EVENT_TAGS;
   sd.Quest ||= storageQuest;
   sd.DefaultStringTablePrefix='';
+  sd.Locals={...sd.Locals,StudioCampaignScene:0};
   const hash=x=>createHash('sha256').update(x).digest('hex').slice(0,12);
   const key='Journey'+hash(p.id);
   const variable=journeySlot;
@@ -58,7 +63,7 @@ export function compileJourney(p,root,cache){
   function str(t){
     const k=key+'_'+rows.length;
     rows.push(k+',"'+t.replace(/"/g,'""')+'",,,,,,'+(180000+rows.length)+',BASE,');
-    return [k];
+    return k;
   }
   let n=20000;
   function node(type,data){
@@ -80,10 +85,11 @@ export function compileJourney(p,root,cache){
       let NextNode=advance(o.to);
       if(o.morale) NextNode=node('SetStat',{Character:'$Char1',Stat:'Morale',Value:o.morale,Type:'Add',Next:NextNode});
       return {EditorPosition:[0,0],Text:str(o.label),NextNode};
-    })}):node('DisplayPage',{Text,Next:advance('')});
+    })}):node('MenuSelect',{Text,MenuOptions:[{EditorPosition:[0,0],Text:str('Continue'),NextNode:advance('')}]});
+    const mark=node('SetLocal',{VariableName:'StudioCampaignScene',Value:p.scenes.indexOf(s)+1,Next:page});
     const state=['Equal',['GetQuestValue',storageQuest,variable],states.get(s.id)];
     const Condition=timed?['And',state,trigger(miles.get(s.stop)||0)]:p.mode==='routes'?['And',state,['IsScenarioType','S_OregonTrail']]:state;
-    next={Next:node('IfElse',{Condition,SuccessNext:page,...next})};
+    next={Next:node('IfElse',{Condition,SuccessNext:mark,...next})};
   }
   gate.SuccessNext=next.Next;
   write(event,JSON.stringify(sd,null,2));

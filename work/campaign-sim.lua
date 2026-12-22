@@ -8,7 +8,10 @@
 --   reload  launch the campaign again with that save, check the restored state, finish the journey
 --   stock   launch nothing (default journey) and check the stock Oregon Trail start is unchanged
 --   story   launch the campaign with morning events on and travel to the finish, logging each of the
---           campaign's story scenes (expect story=) as it shows, and picking its first choice
+--           campaign's story scenes (expect story=) as it shows, and picking its first choice.
+--           With expect storystock=1 (classic journeys, work/journey-server-test.mjs --keep) it plays
+--           the default Oregon Trail instead, and stops two days after the last expected scene or on
+--           day storydays=
 -- The expected campaign facts come from campaign-report.txt.expect (written by the runner).
 local base="C:/Users/royce/Documents/Codex/oregon-trail-modder/work/native-lab/campaign-report.txt"
 local function log(s) local f=assert(io.open(base,"a"));f:write(s,"\n");f:close() end
@@ -69,7 +72,7 @@ local function parseSave(str)
  -- Leg n is active once n-1 legs are listed in CompletedLegs (the save names no leg ID directly).
  local completed=run:match('"CompletedLegs": (%b[])')
  if completed then local k=0;for _ in completed:gmatch('"Days"') do k=k+1 end;current.leg=legKeys[k+1] or ("leg"..(k+1))
- elseif run:find('"Location"',1,true) then current.leg=legKeys[1] end
+ elseif run:find('"Location"',1,true) then current.leg=legKeys[1] or "leg1" end
  current.year=run:match('"StartTime": %[%s*(%d+)') or current.year
 end
 local function locName(gm) return townNames[current.loc] or current.loc end
@@ -480,12 +483,15 @@ local function storyEvent(gm)
  local scene=0
  pcall(function() scene=gm:GetEventVariable(FName("StudioCampaignScene")) end)
  local title=scene>0 and (storyTitles[scene] or ("scene "..scene)) or nil
- local key=(title or "other").."#"..scene.."#"..gm:GetDaysTotal()
+ -- Two other events can come on one day: each time the game enters the event state counts as one.
+ local key=(title or "other"..(story.visit or 0)).."#"..scene.."#"..gm:GetDaysTotal()
  if key~=story.key then
   story.key=key;story.age=0;story.shown=0;story.shot=nil
   if title then
    story.count=story.count+1
    log(string.format("story page %d %s at %s day %d options %d text %s",story.count,title,locName(gm),gm:GetDaysTotal(),menu,text:gsub("[\r\n]+"," | "):sub(1,400)))
+   log("story page miles "..(gm:GetMilesTraveled()-(story.startMiles or 0)))
+   local d="?";pcall(function() d=gm:GetEventVariable(FName("CurrentDay")) end);log("story page CurrentDay="..tostring(d))
   end
  end
  story.age=story.age+1
@@ -510,7 +516,15 @@ local function storyEvent(gm)
   log("requested frame story "..title);story.shot=story.age
  end
  if title and story.age<(render and (story.shot or 999)+6 or 6) then return end
- if title and not story.chosen[key] then story.chosen[key]=true;gm:SetMenuOption(0);log("story chose 1 in "..title.." (page on screen "..story.shown.." ticks)");story.shot=nil;return end
+ if title and not story.chosen[key] then story.chosen[key]=true;story.chosenAge=story.age;gm:SetMenuOption(0);log("story chose 1 in "..title.." (page on screen "..story.shown.." ticks)");story.shot=nil;return end
+ -- An event without a title is left alone for a while: continuing it at once left the wagon standing
+ -- for good, on the unmodified trail too (work/journey-server-test.mjs --keep, stock.pak).
+ local untitled=false
+ if not title then pcall(function() untitled=gm:GetEventTitle():ToString()=="" end) end
+ if untitled and story.age<100 then
+  if story.age==1 then log("untitled event day "..gm:GetDaysTotal().." left to play") end
+  return
+ end
  gm:SetEventContinue()
  if gm:IsEventPaused() then gm:SetEventModelTravelProgress(1.0);gm:ResumeEvent() end
  -- Any other event (a town arrival, the stock morning's speech bubbles): named in the log, continued
@@ -520,8 +534,10 @@ local function storyEvent(gm)
   local t,d="?","?";pcall(function() t=gm:GetEventTitle():ToString() end);pcall(function() d=gm:GetEventVariable(FName("CurrentDay")) end)
   log("other event "..t.." day "..gm:GetDaysTotal().." (morning event local CurrentDay="..tostring(d)..")")
  end
- if not title and story.age%10==0 then gm:SetMenuOption(0) end
- if not title and story.age==40 then log("event stuck, ending it");gm:EndEvent() end
+ -- After a journey's scene the same event goes on with the stock morning: treated the same way.
+ local age=title and story.age-(story.chosenAge or story.age)-20 or story.age
+ if age>0 and age%10==0 then gm:SetMenuOption(0) end
+ if age>0 and age%40==0 then log("event stuck, ending it");gm:EndEvent() end
 end
 
 local travelLog={}
@@ -564,6 +580,7 @@ local function drive(gm)
   end
   return
  end
+ if state==9 and lastState~=9 then story.visit=(story.visit or 0)+1 end
  if state~=lastState or loc~=lastLoc then
   log(string.format("%d state=%d loc=%s leg=%s miles=%d money=%d chars=%d end=%s",n,state,loc,legName(gm),gm:GetMilesTraveled(),gm:GetMoneyAmount(),gm:GetCharacterCount(),endLeg(gm)))
   lastState,lastLoc=state,loc
@@ -736,11 +753,16 @@ local function scan()
     end
    end
    pcall(function() RegisterHook("/Script/TOTSimulation.OTGameMode:QueueEventFromString",function(self,s) log("queued event "..tostring(s:get():ToString())) end) end)
+   if expect.functions then
+    local names={}
+    pcall(function() StaticFindObject("/Script/TOTSimulation.OTGameMode"):ForEachFunction(function(f) local s=f:GetFName():ToString();if s:find("Event",1,true) or s:find("Dialog",1,true) or s:find("Bubble",1,true) or s:find("Sim",1,true) or s:find("Wagon",1,true) then table.insert(names,s) end end) end)
+    table.sort(names);log("functions "..table.concat(names," "))
+   end
    pcall(function() local t=gm:CheatGetDisabledEventTriggers();log("disabled event triggers "..#t) end)
   end
   gm:SetSimEnabled(true)
  end
- if n==launched+2 then travelReport(gm);log("travel start money="..gm:GetMoneyAmount().." miles="..gm:GetMilesTraveled()) end
+ if n==launched+2 then travelReport(gm);story.startMiles=gm:GetMilesTraveled();log("travel start money="..gm:GetMoneyAmount().." miles="..gm:GetMilesTraveled()) end
  if n==launched+3 then gm:SetSimTravelScale(10) end
  if mode=="stock" then
   if n==launched+4 then
@@ -766,6 +788,15 @@ local function scan()
   return
  end
  if n>launched+3 then drive(gm) end
+ if mode=="story" and expect.storystock and not travelLog.finished then
+  local day,want,took=gm:GetDaysTotal(),0,0
+  for _ in pairs(storyTitles) do want=want+1 end
+  for _ in pairs(story.chosen) do took=took+1 end
+  if took>=want and not story.lastDay then story.lastDay=day end
+  if (story.lastDay and day>=story.lastDay+2) or day>=tonumber(expect.storydays or "12") then
+   log("story over on day "..day.." after "..(gm:GetMilesTraveled()-(story.startMiles or 0)).." miles, last scene day "..tostring(story.lastDay));travelLog.finished=n
+  end
+ end
  if travelLog.finished and n>travelLog.finished+8 then
   local last=readFile(base..".lastsave") or ""
   log("final state "..gm:GetGameState().." complete="..tostring(last:find('"ScenarioTypesComplete": %[[^%]]*'..expect.scenario)~=nil).." runs="..(last:match('"TrailRun": (%b{})') or "?"):gsub("%s",""))

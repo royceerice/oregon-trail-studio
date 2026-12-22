@@ -804,14 +804,16 @@ async function packProfile(outPak){
     if(built.length)await packConflicts(native.files,outPak,built.length>1||branch?'Combined':'Campaign');
     isolateState(temp,CACHE_DIR,p?.mode==='independent');
     const family=installFamilyQuest(temp,CACHE_DIR);
-    // Campaign story scenes: the morning event needs a quest of its own (campaign-story.mjs).
-    if(built.some(b=>b.summary.scenes))installStoryQuest(temp,CACHE_DIR);
-    if(family&&!native&&fs.existsSync(MODS_DIR)){
+    // Scene journeys, story trails and campaign scenes play on the morning event, which needs a quest of
+    // its own to run outside Winter Migration (campaign-story.mjs). A staged family quest already is one.
+    const story=installStoryQuest(temp,CACHE_DIR);
+    // Both add rows to the game database, and two packs with a database cannot be stacked.
+    if((family||story)&&!native&&fs.existsSync(MODS_DIR)){
       for(const entry of fs.readdirSync(MODS_DIR,{recursive:true})){
         const file=path.join(MODS_DIR,entry);
         if(!/\.pak$/i.test(entry)||file.toLowerCase()===outPak.toLowerCase())continue;
         const {stdout}=await runRepak(['list',file]);
-        if(/GameDB.*\.json$/im.test(stdout))throw Error('Family quest database conflict with '+entry+'. Build the trail and family together in one profile.');
+        if(/GameDB.*\.json$/im.test(stdout))throw Error(family?'Family quest database conflict with '+entry+'. Build the trail and family together in one profile.':'Journey database conflict with '+entry+'. Disable the overlapping pack, or build both together in one profile.');
       }
     }
     const trial=path.join(MODS_DIR,'NativeRoad_P.pak');

@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const root=process.argv[2]+'/TheOregonTrail/Content/';
-assert(!fs.existsSync(root+'DB/GameDB.json'));
 const sd=JSON.parse(fs.readFileSync(root+'Events/Trigger/E_StartDay.json'));
 assert.equal(sd.Tags.length,20);
-assert.equal(sd.Quest,'S01_Winter');
+// The morning event runs as a quest of its own (the story quest, or the family quest when staged),
+// registered in the pack's database and started and re-armed by the event itself.
+assert(['ZZStudioStory','ZZStudioFamily'].includes(sd.Quest),sd.Quest);
+const db=JSON.parse(fs.readFileSync(root+'DB/GameDB.json','utf8'));
+assert(db.Quests[sd.Quest]&&db.QuestStartEvents[sd.Quest+'#Trigger/E_StartDay']);
+for(const v of ['SearchCount','PlayIntro'])assert(db.QuestVariables[sd.Quest+'#'+v],v);
+assert.equal(sd.Nodes[sd.StartNode].NextEvent,'Trigger/E_StartDay');
+assert(!JSON.stringify(sd.Nodes).includes('"GetQuestValue","S01_Winter"'));
 const strings=new Map([...fs.readFileSync(root+'StringTables/Events/ST_Events.csv','utf8').matchAll(/^(Trail\w+),"(.*)",,,,,,/gm)].map(m=>[m[1],m[2]]));
 let save={SearchCount:0,PlayIntro:0,Money:300,ItemCoffee:0};
 function morning(route,position,choices=[],scenario='S_OregonTrail'){
@@ -41,9 +47,9 @@ function morning(route,position,choices=[],scenario='S_OregonTrail'){
    case 'SetQuestVariable':save[n.QuestVariable]=ev(n.SetDataFunc);break;
    case 'SetInventory':for(const [key,num] of n.Items)save[key]+=ev(num);break;
    case 'MenuSelect':{
-    pages.push(strings.get(n.Text[0]));
+    pages.push(strings.get(n.Text));
     const options=n.MenuOptions.filter(o=>!o.Condition||ev(o.Condition));
-    const labels=options.map(o=>strings.get(o.Text[0]));
+    const labels=options.map(o=>strings.get(o.Text));
     const pattern=choices.shift();assert(pattern,labels.join(','));
     const index=labels.findIndex(x=>pattern.test(x));assert(index>=0,labels.join(','));
     id=options[index].NextNode;break;

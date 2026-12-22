@@ -1,7 +1,7 @@
 // In-game screen previews for the Studio, drawn at the game's 1280×720 layout and scaled to fit.
 // gameScreens.morning(opts) is the morning event ("A NEW DAY"), the screen a journey scene plays
 // on: compileJourney (journeys.mjs) turns a scene into a MenuSelect page (text = place, title and
-// narration on separate lines; one button per choice) or a DisplayPage when it has no choices.
+// narration on separate lines; one button per choice) or a single "Continue" when it has no choices.
 // Measured from a native capture of that screen (work/family-release/captures). Fonts are the
 // game's own (Exo 2 Bold, Press Start 2P) read from the player's install by /api/game-font; the
 // ESC key and HUD icons are game textures from /api/texture. Morale and links are studio-only.
