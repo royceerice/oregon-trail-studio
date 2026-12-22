@@ -47,3 +47,11 @@ node work/test-family.mjs --pairs covers 120 directed cases, a menu exploration 
 - work/screen-pack.mjs and work/screens.ps1 exercise forced pages in the disposable lab. work/family-release/review.html contains 105 native 720p frames including 19 quest screens. The gallery assembler uses this run's capture indices. Forced options include mutually exclusive choices. Pixel checks are smoke tests only.
 - node work/family-matrix.mjs six --normal then pwsh -File work/six.ps1 and node work/verify-six.mjs checked all pairs after 12 saves. pwsh -File work/six-reload.ps1 reload loaded pair12 in a new process. Deep equality passed for TrailRun.S_OregonTrail.Quests.ZZStudioFamily.Variables in report.txt.pair12 and report.txt.check-six. The simulation drives quest actions directly.
 - Restored node work/family-pack.mjs --profile after fixtures. Unpacked release matched production inputs, 214 menus within six choices. Normal morning and dashboard passed with Bond 80 to 88. Use a combined Studio build for overlapping mods.
+
+## Codex – native family + story regression
+
+Use pwsh -NoProfile -File work/test-family-story.ps1 from the configured worktree. Requires the extracted cache, repak, port 3498 and exclusive access to the disposable native lab. The two processes use the same combined Studio pack. The second loads the first native save following the final choice. Run logs are kept in the generated choices folder. No live installation required beyond local lab setup.
+
+The suitcase, clerk and dice scenes passed on days 1, 2 and 4 with all six pairs, then two days without repeats. The clerk honored the suitcase, money went 400 → 450 → 430 → 450, and the two remembered facts ended at 1 and 2. Reloading the day 4 save in a new process restored the hub on day 5 and continued 47 miles to day 6. Both runs passed campaign-verify. Removing one pair or a fact from separate copies of the trace caused rejection. Offline scene-effects-test passed 400 journey and 400 campaign runs.
+
+This is an English null-renderer regression with automated choices. The driver can end unrelated stock events after a timeout. It does not establish every natural branch or rendered layout. See docs/FINDINGS.md for the two distinct lab stalls.

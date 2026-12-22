@@ -19,17 +19,17 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 ## Open questions
 
 1. **OPEN** In the lab the party stands still during the walk out of a town (`walk=1`, 200 ticks, distance unchanged), so the probe skips it. What the walk is waiting for is not known.
-2. **OPEN** Lab story runs sometimes stand still for good after `E_WagonWearFallout`. The simulation says it is running, there is no breakdown and the event is over, but no miles pass. The unmodified trail does it too, so it is not our packs.
+2. **GAME** The displaced cargo case below is fixed in the probe. Other causes remain open. Lab story runs sometimes stand still for good after `E_WagonWearFallout`. The simulation says it is running, there is no breakdown and the event is over, but no miles pass. The unmodified trail does it too, so it is not our packs.
    - Correction: this was marked solved on 2026-12-21 (by leaving the event page alone). Two runs stalled again afterwards, both at 114 miles, so that was not the whole cause.
    - **OUT** A broken wagon: the event that breaks it (`E_WagonWearBreakdown`) has a title, and the save shows only the fallout's normal damage.
-   - Being tried: touching nothing during the 20 seconds after the bubble. A rerun usually gets past it.
+   - **OUT** The 20-second grace period alone did not solve the cargo problem.
 3. **OPEN** On the original trail (`S_OregonTrail`) a lab run can hang right after a day change: the game goes to its event screen with an event waiting that never starts. Whether a player can meet this is not known. Nobody has tried it by hand.
    - **GAME** While it hangs, `HasPendingEvents` is true, the event is not paused, and every local of the event is 0. Other mornings show the same state for a tick or two and then go on, so the state is normal and only staying in it is the fault.
    - **GAME** The title reads "Reunited" then. That is only leftover text: no such event is running. Correction: this was first recorded as a random event of the Inventor quest that would not close. The Inventor's events have other titles, and the one event really called "Reunited" (`E_Breakdown_00_ReturnHelpChar`) belongs to a breakdown.
    - **OUT** Our story pack as the cause: a pack that changes nothing hung in the same way on day 8. It is frequent: all four long runs of the choices pack on 2026-12-21 (days 5 to 7) and one of three runs of the empty pack. That is too few to say whether our pack makes it more likely.
    - Not seen in the 1971 and 1852 campaigns. In the 1971 run, mornings without a scene passed in one tick.
    - Which event is waiting is not proven. It comes straight after `DayChangeEnd`, so the morning event `E_StartDay` is the first suspect.
-   - Try next: leave the game alone while an event is waiting. The probe calls `SetEventContinue` every tick and `EndEvent` every 40, which may be what blocks it. `eventinfo=1` in the expect file logs what is running.
+   - **GAME** See the day 4 queue recovery below. Keep eventinfo=1 for evidence on other trails.
 
 ## Family and story regression (Codex)
 
@@ -37,7 +37,9 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** Loading the day 3 Kansas River save in a fresh process retained both facts, story position and six pairs. The day 4 hub opened and mileage passed 104. A separate run hung there before reload.
 - **GAME** GetEventMenuOptions can report zero during a visible choice. The English button widgets distinguish the morning hub from the previous story result, whose scene number can still be set.
 - **OUT** Leaving the pending queue alone and calling NotifySpeechBubblesFinished did not release the day 4 queue at mile 104. Sim was disabled, events allowed, game unpaused. The same notification after wagon wear at mile 99 did not restart travel either (travel scale 4, route progress fixed at 21.13).
-- **OPEN** A pass without a stall does not prove a recovery. Look for the actual resume log and subsequent mileage or a new menu.
+- **GAME** Cargo recovery confirmed on two unmodified lab saves. Both had a Fiddle outside the wagon grid after damage. Reloading the mile 99 save without moving it stayed at 21.13 route progress. GetHasInventoryUnplaced reported true. DoesInventoryFit and MoveInventoryItem put the fiddle at (7,0), still count 1, and the game ran 53 more miles. The mile 98 save also recovered at (7,0), continued 94 miles and completed the three remaining scenes. Never discard displaced cargo. Only the disposable story driver does this.
+- **GAME** On the day 4 Kansas River replay, the queue had no active morning, no party local and no menu. After ten ticks, sim=false, paused=false, allowed=true. The driver called SetSimEnabled(true), the family hub opened and the game advanced to day 5. Passive reload also worked once, so the resume call alone is not proven necessary. A five-scene run advanced 143 miles through day 7.
+- **OPEN** This is lab evidence only. If a new stall occurs, inspect unplaced inventory, simulation state, queue and pause flags before ending events. Other causes and behavior in interactive play remain unverified.
 
 ## Story pages and the morning event
 

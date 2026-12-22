@@ -1,5 +1,6 @@
 // Lab packs for choices that matter, built by the real Studio build from work/choices-demo.json (a
 // disposable server on port 3498, never the live install), each with the choices the probe takes:
+//   --family builds the first three scenes with all six pairs and the daily hub.
 //   win    take the suitcase, luck 99%, easy check, sell the fiddle
 //   lose   leave the suitcase, luck 1%, hard check, keep what there is
 //   road   the second half from day 1: drive on through the dust (wagon, 3 hours), somebody leaves
@@ -28,7 +29,8 @@ const part = (p, from, to) => { p.scenes = p.scenes.slice(from, to); const ids =
 // The patrol five times over, hard and tried by anyone, so that some checks fail.
 const checks = part(variant(50, 'Hard'), 3, 4);
 checks.scenes = Array.from({length: 5}, (_, i) => { const s = structuredClone(checks.scenes[0]); s.id += i; s.title += ' ' + (i + 1); s.options[0].chance.who = 'random'; for (const x of [...s.options, s.options[0].chance]) x.to = i < 4 ? 'patrol' + (i + 1) : ''; return s; });
-const packs = {
+const family = process.argv.includes('--family');
+const packs = family ? {family: [part(variant(99, 'Easy'),0,3), {}]} : {
   win: [part(variant(99, 'Easy'), 0, 5), {'A buyer for the fiddle': 2}],
   lose: [part(variant(1, 'Hard'), 0, 5), {'The suitcase': 2}],
   road: [part(variant(50, 'Default'), 5, 9), {}],
@@ -39,14 +41,24 @@ const packs = {
 try {
   await new Promise(r => server.stdout.once('data', r));
   for (const [name, [project, picks]] of Object.entries(packs)) {
+    if(family){
+      const rel=await api('/api/relationships',{enabled:true,hubMode:'always', pairs:{'0_2':'siblings'}});
+      assert(rel.ok,rel.error);
+    }
     const staged = await api('/api/studio-projects', {...project, profile: 'Default', action: 'stage'}); assert(staged.ok, staged.error);
     const built = await api('/api/build-mod', {}); assert(built.ok, built.error);
     fs.copyFileSync(built.outPak, path.join(root, name + '.pak'));
-    fs.writeFileSync(path.join(root, name + '.json'), JSON.stringify({project, picks}, null, 1));
+    fs.writeFileSync(path.join(root, name + '.json'), JSON.stringify({project, picks,...(family?{quest:'ZZStudioFamily'}:{})}, null, 1));
+    if(family) {
+      fs.writeFileSync(path.join(root,'reload-expect.txt'),[
+        'scenario=S_OregonTrail','towns=','legs=','storystock=1','storyquest=ZZStudioFamily','familyhub=1',
+        'eventinfo=1','speed=4','loadsave=1','familyreload=1','story=','storydays=30',''
+      ].join('\n'));
+    }
     // The scenes met with those choices (every demo chance leads on to the same scene either way).
     const story = [];
     for (let s = project.scenes[0]; s; s = project.scenes.find(x => x.id === s.options[(picks[s.title] || 1) - 1].to)) story.push(s.title + '|' + (project.scenes.indexOf(s) + 1) + '|*');
-    fs.writeFileSync(path.join(root, name + '-expect.txt'), Object.entries({scenario: 'S_OregonTrail', towns: '', legs: '', storystock: 1, storyquest: 'ZZStudioStory', story: story.join(';'), storydays: story.length + 5,
+    fs.writeFileSync(path.join(root, name + '-expect.txt'), Object.entries({scenario: 'S_OregonTrail', towns: '', legs: '', storystock: 1, storyquest: family?'ZZStudioFamily':'ZZStudioStory', ...(family?{familyhub:1,eventinfo:1,speed:4}:{}), story: story.join(';'), storydays: story.length + 5,
       storychoices: 1, picks: Object.entries(picks).map(([t, k]) => t + ':' + k).join(';')}).map(([k, v]) => k + '=' + v).join('\n') + '\n');
   }
   console.log(root);
