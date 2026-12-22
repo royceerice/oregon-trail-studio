@@ -21,7 +21,7 @@ const api = async (p, body, method = body ? 'POST' : 'GET') => {
   return {status: res.status, json: await res.json()};
 };
 try {
-  await new Promise(r => server.stdout.once('data', r));
+  await new Promise((r, no) => { server.stdout.once('data', r); server.once('exit', () => no(Error('The test server did not start. Is its port in use?'))); });
   const {demoCardArt, demoMarkerArt} = await import('./campaign-card-demo.mjs');
   const project = JSON.parse(fs.readFileSync('work/campaign-demo.json'));
   Object.assign(project, {id: 'server-campaign-test', story: [], scenes: [], profile: 'Default'});

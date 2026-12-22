@@ -94,7 +94,7 @@ function morning(sd, strings, save, {route = 'Route01', miles = 0, scenario = 'S
 const expectFile = (name, lines) => fs.writeFileSync(path.join(root, name + '-expect.txt'), Object.entries({scenario: 'S_OregonTrail', towns: '', legs: '', storystock: 1, storyquest: QUEST, ...lines}).map(([k, v]) => k + '=' + v).join('\n') + '\n');
 
 try {
-  await new Promise(r => server.stdout.once('data', r));
+  await new Promise((r, no) => { server.stdout.once('data', r); server.once('exit', () => no(Error('The test server did not start. Is its port in use?'))); });
   fs.mkdirSync(mods, {recursive: true});
   const demo = load('work/journey-demo.json');
   const build = async (name, project) => {

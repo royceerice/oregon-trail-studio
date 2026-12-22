@@ -9,12 +9,12 @@ process.chdir(path.join(__dirname,'..'));
 fs.mkdirSync('work/trial',{recursive:true});
 const root=fs.mkdtempSync(path.resolve('work/trial/items-ui-'));
 const shots=process.argv.includes('--shots')?process.argv[process.argv.indexOf('--shots')+1]:null;
-const URL0='http://localhost:3598';
-const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'3598',GAME_DIR:root,STUDIO_WORKSPACE:path.join(root,'workspace')},stdio:['ignore','pipe','inherit']});
+const PORT=process.env.STUDIO_TEST_PORT||'3598',URL0='http://localhost:'+PORT;
+const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT,GAME_DIR:root,STUDIO_WORKSPACE:path.join(root,'workspace')},stdio:['ignore','pipe','inherit']});
 (async()=>{
 let b;
 try{
-await new Promise(r=>server.stdout.once('data',r));
+await new Promise((r,no)=>{server.stdout.once('data',r);server.once('exit',()=>no(Error('The test server did not start. Is its port in use?')))});
 const {prepareCampaign}=await import('./lab-expect.mjs');
 const post=async(u,body)=>{const r=await fetch(URL0+u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return r.json()};
 const project=prepareCampaign({story:[],...JSON.parse(fs.readFileSync('work/items-demo.json','utf8'))});

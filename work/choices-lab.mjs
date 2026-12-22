@@ -39,7 +39,7 @@ const packs = family ? {family: [part(variant(99, 'Easy'),0,3), {}]} : {
   gate: [part(variant(50, 'Default'), 2, 3), {'Dice behind the barn': 3}],
 };
 try {
-  await new Promise(r => server.stdout.once('data', r));
+  await new Promise((r, no) => { server.stdout.once('data', r); server.once('exit', () => no(Error('The test server did not start. Is its port in use?'))); });
   for (const [name, [project, picks]] of Object.entries(packs)) {
     if(family){
       const rel=await api('/api/relationships',{enabled:true,hubMode:'always', pairs:{'0_2':'siblings'}});

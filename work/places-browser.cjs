@@ -9,12 +9,12 @@ process.chdir(path.join(__dirname,'..'));
 fs.mkdirSync('work/trial',{recursive:true});
 const root=fs.mkdtempSync(path.resolve('work/trial/places-ui-'));
 const shots=process.argv.includes('--shots')?process.argv[process.argv.indexOf('--shots')+1]:null;
-const URL0='http://localhost:3599';
-const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'3599',GAME_DIR:root,STUDIO_WORKSPACE:path.join(root,'workspace')},stdio:['ignore','pipe','inherit']});
+const PORT=process.env.STUDIO_TEST_PORT||'3599',URL0='http://localhost:'+PORT;
+const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT,GAME_DIR:root,STUDIO_WORKSPACE:path.join(root,'workspace')},stdio:['ignore','pipe','inherit']});
 (async()=>{
 let b;
 try{
-await new Promise(r=>server.stdout.once('data',r));
+await new Promise((r,no)=>{server.stdout.once('data',r);server.once('exit',()=>no(Error('The test server did not start. Is its port in use?')))});
 const post=async(u,body)=>{const r=await fetch(URL0+u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return r.json()};
 const project={story:[],...JSON.parse(fs.readFileSync('work/places-demo.json','utf8'))};
 project.scenes.find(s=>s.title==='A familiar hat').weather='heat'; // an old choice, no longer in the menu
@@ -40,7 +40,7 @@ await looks('town').first().click();
 assert.equal(await t.locator('.looks .look-card').count(),61);assert.equal(await t.locator('.look-card.on').getAttribute('data-id'),'CT_LakeTahoe');
 if(shots)await t.screenshot({path:path.join(shots,'town-looks.png')});
 await t.locator('.look-card[data-id=ChimneyRock]').click();
-assert.match(await looks('town').first().innerText(),/Chimney Rock/);assert.equal(await t.locator('.looks').count(),0);
+assert.match(await looks('town').first().innerText(),/Chimney Rock/);await t.locator('.looks').waitFor({state:'detached'});
 await looks('road').first().click();
 if(shots)await t.screenshot({path:path.join(shots,'road-looks.png')});
 await t.locator('.look-card[data-id=PrairiesFlat]').click();

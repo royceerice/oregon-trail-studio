@@ -15,7 +15,7 @@ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:pro
 (async()=>{
 let b;
 try{
-await new Promise(r=>server.stdout.once('data',r));
+await new Promise((r,no)=>{server.stdout.once('data',r);server.once('exit',()=>no(Error('The test server did not start. Is its port in use?')))});
 fs.mkdirSync(path.join(root,'TheOregonTrail/Content/Paks/~mods'),{recursive:true});
 b=await chromium.launch({channel:'chrome',headless:true});
 const t=await b.newPage({viewport:{width:1700,height:1000}});t.setDefaultTimeout(8000);

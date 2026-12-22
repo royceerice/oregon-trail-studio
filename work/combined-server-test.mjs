@@ -32,7 +32,7 @@ const rows = (dir, rel) => dataTableRows(readPackage(path.join(dir, rel + '.uass
 const DT = 'TheOregonTrail/Content/DataTables/';
 const unpack = (pak, dir) => { fs.rmSync(dir, {recursive: true, force: true}); execFileSync('tools/repak.exe', ['unpack', '-q', '--output', dir, pak]); return dir; };
 try {
-  await new Promise(r => server.stdout.once('data', r));
+  await new Promise((r, no) => { server.stdout.once('data', r); server.once('exit', () => no(Error('The test server did not start. Is its port in use?'))); });
   const mods = path.join(root, 'TheOregonTrail/Content/Paks/~mods'); fs.mkdirSync(mods, {recursive: true});
   const base = path.join(root, 'workspace/profiles/Default');
 
