@@ -1,6 +1,6 @@
 # Story scripts
 
-One full script for each of the ten stories in the [game plan](../GAMEPLAN.md#the-ten-stories). A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
+The plan covers 18 stories. There is one full draft for each of the first ten stories in the [game plan](../GAMEPLAN.md#the-ten-stories). A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
 
 ## The ten, in suggested build order
 
@@ -20,6 +20,21 @@ One full script for each of the ten stories in the [game plan](../GAMEPLAN.md#th
 Scenes include the endings: five in every story. Together that is 363 scenes, 961 choices and about 77,000 words of game text. One play of a story shows 24 to 32 scenes at most, so nobody sees all of it the first time.
 
 The three "style" stories are original, with their own names and worlds.
+
+## Planned stories
+
+These eight selections have no scripts yet and are excluded from the totals above. The gameplay ideas are suggestions.
+
+| # | Movie reference | Possible gameplay |
+|---|---|---|
+| 11 | We're the Millers (2013) | Keep a cover story consistent as trust changes inside the RV. |
+| 12 | Dumb and Dumber (1994) | Choose between saving money and taking absurd detours on the way to Aspen. |
+| 13 | The Hangover (2009) | Reconstruct a missing night in Vegas by following clues in any order. |
+| 14 | Pineapple Express (2008) | Balance friendship and pursuit as safe places become risky. |
+| 15 | Rat Race (2001) | Race rival teams whose positions change while the party rests or takes shortcuts. |
+| 16 | Cheech & Chong's Up in Smoke (1978) | Keep a battered vehicle running while dealing with roadside misunderstandings. |
+| 17 | Road Trip (2000) | Beat a delivery deadline with limited cash and unreliable transportation. |
+| 18 | Paul (2011) | Choose who can be trusted with a secret passenger on a desert road trip. |
 
 ## How to read a script
 
