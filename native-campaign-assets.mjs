@@ -158,10 +158,12 @@ export function validateCampaignArt(project, {cache, pak, markers} = {}) {
   }
 }
 const softPath = (dir, name) => '/Game/' + dir + name + '.' + name;
-// Portraits for the card: the party's class and gender (S_Common_ButtonIcon_<Class>_<Female|Male>_01).
+// Portraits for the card: the party's class and gender (S_Common_ButtonIcon_<Class>_<Female|Male>_01, or
+// _02 for a class without a first one: the game has only _02 for Adventurers, and its own cards use it).
 export function partyIcons(party, art) {
   return (party || []).map(p => {
-    const name = 'S_Common_ButtonIcon_' + p.class + '_' + (p.gender === 'F' ? 'Female' : 'Male') + '_01';
+    const names = ['_01', '_02'].map(n => 'S_Common_ButtonIcon_' + p.class + '_' + (p.gender === 'F' ? 'Female' : 'Male') + n);
+    const name = names.find(n => art?.icons.has(n)) || names[0];
     if (art) assert(art.icons.has(name), 'No stock portrait for a ' + (p.gender === 'F' ? 'female ' : 'male ') + p.class);
     return softPath(CHARACTER_ICONS, name);
   });

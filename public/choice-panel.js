@@ -41,7 +41,7 @@ function panel(host,x){
  const R=window.sceneRules,{p,s,o,k,snapshot,refresh,redraw}=x,facts=()=>p.facts||[];
  const id=s.id+'#'+k,box=el(host,'details',null,'cp'),head=el(box,'summary');
  box.open=open.has(id);head.onclick=()=>box.open?open.delete(id):open.add(id); // before the click opens or closes it
- const title=()=>{head.replaceChildren('What it does ');el(head,'small',R.choiceText(o,facts())||'· nothing beyond morale yet')};
+ const title=()=>{head.replaceChildren('What it does ');el(head,'small',R.choiceText(o,facts(),R.partyOf(p))||'· nothing beyond morale yet')};
  title();
  const edit=fn=>v=>{snapshot();fn(v);title();refresh()};      // a value
  const shape=fn=>v=>{snapshot();fn(v);redraw()};               // adds, removes or changes controls
@@ -58,6 +58,15 @@ function panel(host,x){
   if(f&&/^Fact \d+$/.test(f.name)){ // just made: name it here (later: the list under the story's own panel)
    const n=el(row,'input');n.value=f.name;n.placeholder='Name';n.setAttribute('aria-label','Name');n.oninput=()=>{f.name=n.value;title();refresh()}}
  };
+ // Who leaves or comes back: by name when the campaign has a fixed party, otherwise the game picks.
+ const personPick=(row,e)=>{
+  const party=R.partyOf(p),named=e.person!=null,gone=named&&!(e.person>1&&e.person<=party.length);
+  if(party.length>1||named)select(row,e.person??'',[...(gone?[[e.person,'Choose who…']]:[]),['',R.ANYONE[e.kind]],...party.slice(1).map((m,i)=>[i+2,R.personName(i+2,party)])],
+   shape(v=>{if(v==='')delete e.person;else e.person=+v}),e.kind==='leave'?'Who leaves':'Who comes back');
+  else el(row,'span',R.ANYONE[e.kind]);
+  if(e.kind==='return')el(row,'span','if they left earlier');
+  if(p.mode==='campaign'&&!party.length)el(row,'span','· give the campaign a fixed party to choose who').style.color='var(--muted)';
+ };
  function effects(host,list,store=()=>{}){
   list.forEach((e,i)=>{
    const row=el(host,'div',null,'cp-row');
@@ -71,8 +80,7 @@ function panel(host,x){
    if(e.kind==='stat'){signed(row,e,['raises','lowers']);select(row,e.stat,pairs(R.STATS),edit(v=>{e.stat=v}),'Stat');el(row,'span','by');amount(row,e,R.LIMITS.stat);el(row,'span','for');select(row,e.who,pairs(R.WHO),edit(v=>{e.who=v}),'Who')}
    if(e.kind==='time'){amount(row,e,R.LIMITS.time);el(row,'span','hours')}
    if(e.kind==='wagon'){signed(row,e,['repairs','damages']);amount(row,e,R.LIMITS.wagon);el(row,'span','parts')}
-   if(e.kind==='leave')el(row,'span','anyone but the leader');
-   if(e.kind==='return')el(row,'span','if someone left earlier');
+   if(e.kind==='leave'||e.kind==='return')personPick(row,e);
    if(e.kind==='fact'){factPick(row,e);select(row,e.op,[['set','becomes'],['add','changes by']],edit(v=>{e.op=v}),'How');number(row,e.value,-R.LIMITS.fact,R.LIMITS.fact,edit(v=>{e.value=v}),'Number')}
    remove(row,shape(()=>{list.splice(i,1);store(list)}));
   });

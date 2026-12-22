@@ -4,8 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import {createHash} from 'crypto';
 import {UNIVERSAL_EVENT_TAGS} from './relationships.mjs';
-import {choiceCompiler} from './scene-effects.mjs';
-import {factProblems,sceneProblems,targets} from './public/scene-rules.mjs';
+import {choiceCompiler,weatherNodes} from './scene-effects.mjs';
+import {factProblems,partyOf,sceneProblems,targets} from './public/scene-rules.mjs';
 
 export function selected(base){
   const file=path.join(base,'active-journey.json');
@@ -24,7 +24,7 @@ export function validate(p){
     for(const o of s.options){
       if(!o.label?.trim() || !Number.isInteger(o.morale) || Math.abs(o.morale)>2 || targets(o).some(to=>to!==''&&!ids.has(to))) throw Error('Check choices in '+s.title);
     }
-    const bad=sceneProblems(s,facts);
+    const bad=sceneProblems(s,facts,partyOf(p));
     if(bad.length) throw Error((s.title||'A scene')+': '+bad[0]);
   }
   const seen=new Set(), done=new Set();
@@ -89,7 +89,7 @@ export function compileJourney(p,root,cache){
     const leg=p.trail.find(l=>l.id===s.stop);
     const Text=str([leg?.name||s.location,s.title,s.setup].filter(Boolean).join('\n'));
     const page=s.options.length?node('MenuSelect',{Text,MenuOptions:s.options.map((o,k)=>option(o,p.scenes.indexOf(s)+1,k))}):node('MenuSelect',{Text,MenuOptions:[{EditorPosition:[0,0],Text:str('Continue'),NextNode:advance('',resume.Next)}]});
-    const mark=node('SetLocal',{VariableName:'StudioCampaignScene',Value:p.scenes.indexOf(s)+1,Next:page});
+    const mark=node('SetLocal',{VariableName:'StudioCampaignScene',Value:p.scenes.indexOf(s)+1,Next:weatherNodes(s,node,page)});
     const state=['Equal',['GetQuestValue',storageQuest,variable],states.get(s.id)];
     const Condition=timed?['And',state,trigger(miles.get(s.stop)||0)]:p.mode==='routes'?['And',state,['IsScenarioType','S_OregonTrail']]:state;
     next={Next:node('IfElse',{Condition,SuccessNext:mark,...next})};

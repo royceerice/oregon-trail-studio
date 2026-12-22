@@ -573,6 +573,20 @@ local function repack(gm)
  fail("unplaced cargo blocks travel and no upright slot was found")
 end
 
+-- expect places=1 or tour=1 (-Offscreen): a frame of a place. A tour leaves out the HUD: its frames are the
+-- editor's previews (work/scenery-tour.mjs).
+function placeShot(gm,what)
+ StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):ExecuteConsoleCommand(gm,FString(expect.tour and "Shot" or "Shot ShowUI"),GS:GetPlayerController(gm,0))
+ log("requested frame "..what)
+end
+-- expect clock=N: the whole game N times as fast (SetGlobalTimeDilation), so the picture and the miles stay in
+-- step; SetSimTravelScale speeds up the miles only.
+local clockNow=1.0
+function gameClock(gm,want,why)
+ if want==clockNow then return end
+ clockNow=want
+ log(string.format("clock x%g (%s) %s",want,why,tostring(pcall(function() GS:SetGlobalTimeDilation(gm,want) end))))
+end
 local function storyEvent(gm)
  local menu=#gm:GetEventMenuOptions()
  local text=eventText()
@@ -607,6 +621,7 @@ local function storyEvent(gm)
   end
  end
  story.age=story.age+1
+ if title then gameClock(gm,1.0,"story page") end
  if not title then eventInfo(gm,story.age) end
  if not title and menu==0 and gm:GetEventVariable(FName("Party"))==0 and gm:HasPendingEvents() and not gm:IsEventPaused() and gm:GetEventVariable(FName("CurrentDay"))==0 then
   -- Pending is not a page. Never send a choice or EndEvent to a queued morning.
@@ -637,7 +652,8 @@ local function storyEvent(gm)
   log("page not on screen; in viewport: "..table.concat(l,","))
  end
  -- (once the page has been on screen a while: a frame taken during the fade-in is black)
- local settled=story.shown==20 or (story.shown<20 and story.age==150)
+ -- expect linger=N: N ticks on screen first (weather takes a while to build up)
+ local settled=story.shown==tonumber(expect.linger or "20") or (story.shown<20 and story.age==150)
  if title and render and settled and not story.shot then
   StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):ExecuteConsoleCommand(gm,FString("Shot ShowUI"),GS:GetPlayerController(gm,0))
   log("requested frame story "..title);story.shot=story.age
@@ -659,6 +675,55 @@ local function storyEvent(gm)
   if story.age==1 then log("untitled event day "..gm:GetDaysTotal().." left to play") end
   story.handsOff=n+150;story.handsMiles=gm:GetMilesTraveled()
   return
+ end
+ -- expect places=1: the campaign's own pages for arriving and leaving are logged, photographed (-Offscreen)
+ -- and left on screen long enough for that, instead of being pressed away at once.
+ if (expect.places or expect.tour) and not title then
+  local t="";pcall(function() t=gm:GetEventTitle():ToString() end)
+  if t:find("^ARRIVING AT ") or t:find("^LEAVING ") then
+   if story.placeKey~=key then story.placeKey=key;story.place=0 end
+   -- The leaving event waits (TryMoving) for the party to walk out of town, which stands still in the lab
+   -- (docs/FINDINGS.md, open question 1): skip the walk, then the event asks for the road and shows its page.
+   if t:find("^LEAVING ") then
+    -- The game's leaving events hide the HUD for 65 real seconds (PostLocationHideHUDTime) while the party walks
+    -- out, then ask for the road (SelectRoute), then show the page. Continue cuts the wait short.
+    if story.place==0 and story.age>=20 and story.age%5==0 then gm:SetEventContinue() end
+    if story.place==0 and story.age==60 then
+     local pick=nil
+     for _,o in ipairs(gm:GetRouteOptions()) do local r=db:GetRoute(o:get(),gm);if r.Distance<9999 and (not pick or r.Name:ToString()==expect.prefer) then pick=o:get();placeRoad={r.Name:ToString(),r.Distance,gm:GetMilesTraveled()} end end
+     if pick then gm:SetRoute(pick);log(t.." chose "..placeRoad[1]) else log(t.." has no road to choose") end
+    end
+    if story.place==0 and story.age%10==5 then
+     local l={}
+     for _,f in ipairs({"IsSimEnabled","IsEventPaused","GetEventVisualState","GetGameState","HasPendingEvents"}) do local ok,v=pcall(function() return gm[f](gm) end);table.insert(l,f.."="..tostring(ok and v)) end
+     if story.age%50==5 then log(t.." at "..story.age.." ticks: "..table.concat(l," ").." transition "..transitionState()) end
+     pcall(function() gm:SetSimEnabled(true) end)
+     pcall(function() if gm:IsEventPaused() then gm:ResumeEvent() end end)
+    end
+    pcall(function() local w=FindFirstOf("BP_PostLocationWalking_C");if valid(w) and w.IsWalking then w.DistanceToUnpause=-1.0;w:Update();if not story.walkOut then story.walkOut=true;log("walk out of town skipped for "..t) end end end)
+   end
+   -- The page's own words are not in eventText (nor are a story page's); its Continue button is.
+   if text:find("CONTINUE",1,true) then story.place=story.place+1 end
+   -- The wagon walks up to the town in its own time (over 20 s) before the page comes.
+   if story.place==0 then gameClock(gm,tonumber(expect.clock or "1")*1.0,"approach") else gameClock(gm,1.0,"page") end
+   -- Not pushed along: the approach to the town is part of the picture.
+   if story.place==1 then log("place page "..t.." after "..story.age.." ticks") end
+   if render and expect.places and story.place==14 then placeShot(gm,"place "..t) end
+   if story.place<(expect.places and 20 or 2) and story.age<150 then return end
+   -- After its Continue: a second page, if there is one (a town that lets one traveler get well).
+   if expect.places and t:find("^ARRIVING AT ") and (story.place2 or 0)<20 then
+    if story.place2Key~=key then story.place2Key=key;story.place2=0;gm:SetEventContinue();return end
+    story.place2=story.place2+1
+    if story.place2==14 then
+     log("after "..t.." the page shows "..text:gsub("[\r\n]+"," | "):sub(1,200))
+     if render then placeShot(gm,"place 2 "..t) end
+    end
+    if story.place2<20 then return end
+   end
+   if story.place==0 and story.age==150 then
+    if gm:IsEventPaused() then gm:SetEventModelTravelProgress(1.0);gm:ResumeEvent() end
+    log("place page "..t.." never on screen; text "..text:sub(1,300)) end
+  end
  end
  gm:SetEventContinue()
  if gm:IsEventPaused() then gm:SetEventModelTravelProgress(1.0);gm:ResumeEvent() end
@@ -801,20 +866,40 @@ local function drive(gm)
   -- ticks later; states 1-4, then 9 = resting in town; 10 = none; leaving plays 5 and ends at 10). Leaving in
   -- the middle of it leaves the paper over the road, with the travel screen and every page after it hidden.
   if mode=="story" then
+   gameClock(gm,1.0,"town")
+   -- The end of a leg opens "<leg> COMPLETED!" (WBP_Leg_Complete_Menu) and waits for its Continue button.
+   -- Leaving town behind it left the next event waiting for ever (docs/FINDINGS.md, open question 3).
+   local done;pcall(function() for _,m in ipairs(FindAllOf("WBP_Leg_Complete_Menu_C") or {}) do if m:IsValid() and m:IsInViewport() and m:IsVisible() then done=m end end end)
+   if done then
+    travelLog.legDone=(travelLog.legDone or 0)+1
+    if travelLog.legDone%30==20 then
+     local ok,e=pcall(function() done:BndEvt__ContinueButton_1_K2Node_ComponentBoundEvent_1_OnClicked__DelegateSignature(done.ContinueButton) end)
+     log("leg completed screen at "..loc..", pressed Continue "..tostring(ok)..(ok and "" or " "..tostring(e)))
+    end
+    if travelLog.legDone<200 then return end
+   end
    travelLog.townWait=(travelLog.townWait or 0)+1
    local ts=transitionState()
    travelLog.townStill=(ts=="9" or ts=="10" or ts=="none") and (travelLog.townStill or 0)+1 or 0
    if (travelLog.townStill<8 or travelLog.townWait<30) and travelLog.townWait<240 then return end
+   -- expect places=1: a frame of the town once the camera has come to rest.
+   if (expect.places or expect.tour) and render and travelLog.townShot~=loc then
+    travelLog.townPose=(travelLog.townPose or 0)+1
+    if travelLog.townPose==20 then placeShot(gm,"town "..loc) end
+    if travelLog.townPose<24 then return end
+    travelLog.townShot=loc;travelLog.townPose=0
+   end
    log("town "..loc.." settled after "..travelLog.townWait.." ticks, transition "..ts)
    travelLog.townWait=0;travelLog.townStill=0
   end
-  gm:SetEventsAllowed(false);gm:SetTravelEventsAllowed(false)
-  travelLog.chosen=false;travelLog.walk=0;travelLog.out=0;travelLog.settle=0;travelLog.walked=false;gm:SetDepartLocation()
+  -- expect places=1 keeps events on, or the town's leaving page would never come.
+  gm:SetEventsAllowed(expect.places~=nil);gm:SetTravelEventsAllowed(false);placeRoad=nil
+  travelLog.roadShot=nil;travelLog.chosen=false;travelLog.walk=0;travelLog.out=0;travelLog.settle=0;travelLog.walked=false;gm:SetDepartLocation()
  elseif state==5 and not travelLog.chosen then
   travelLog.chosen=true
   local opts=gm:GetRouteOptions()
   local pick=nil
-  for _,o in ipairs(opts) do local r=db:GetRoute(o:get(),gm);if r.Distance<9999 and (not pick or r.Name:ToString()==expect.prefer) then pick=o:get();travelLog.road=r.Name:ToString() end end
+  for _,o in ipairs(opts) do local r=db:GetRoute(o:get(),gm);if r.Distance<9999 and (not pick or r.Name:ToString()==expect.prefer) then pick=o:get();travelLog.road=r.Name:ToString();travelLog.roadLength=r.Distance;travelLog.roadFrom=gm:GetMilesTraveled() end end
   if not pick then fail("no road out of "..loc);return end
   log("select "..travelLog.road)
   -- Choose the road the way a player does: click its destination pin on the native leg map, which
@@ -862,7 +947,8 @@ local function drive(gm)
   if mode=="story" and travelLog.settle and travelLog.settle>0 then log("the game went on by itself after "..travelLog.settle.." ticks");travelLog.settle=nil end
   -- Story phase: events on, so the morning event runs; random travel events stay off (a breakdown
   -- would stop the wagon, and they are not part of the story).
-  gm:SetEventsAllowed(mode=="story");gm:SetTravelEventsAllowed(false)
+  gm:SetEventsAllowed(mode=="story" and not expect.tour);gm:SetTravelEventsAllowed(false)
+  if placeRoad then travelLog.road,travelLog.roadLength,travelLog.roadFrom=placeRoad[1],placeRoad[2],placeRoad[3];placeRoad=nil end
   if not travelLog.noBreakdowns then travelLog.noBreakdowns=true;log("breakdowns off "..tostring(pcall(function() gm:SetBreakdownsAllowed(false) end))) end
   -- Normal speed into the save town (expect saveroads=): at 10x a fast tick can skip the arrival step,
   -- which is where the game saves.
@@ -871,14 +957,46 @@ local function drive(gm)
   -- once suspected of leaving pages undrawn; it is not the cause, see docs/FINDINGS.md.)
   travelLog.out=(travelLog.out or 0)+1
   if mode=="story" and travelLog.out<=tonumber(expect.slowstart or "0") then slow=true end
+  -- Frames of places need the game's own speed all the way: at 10x the wagon arrives in the books while the
+  -- picture still shows the town before (seen 2026-12-22). The road's frame is taken halfway.
+  if (expect.places or expect.tour) and render then
+   slow=true
+   local part=(gm:GetMilesTraveled()-(travelLog.roadFrom or 0))/math.max(1,travelLog.roadLength or 1)
+   -- expect clock=N runs the whole game N times as fast between frames, so the picture and the miles stay in
+   -- step (SetSimTravelScale speeds up the miles only). Back to normal well before each frame.
+   local fast=tonumber(expect.clock or "1")
+   if fast>1 then
+    local near=false
+    for at in (expect.roadshots or "0.8"):gmatch("[%d%.]+") do local d=tonumber(at)-part;if d>-0.02 and d<0.06 then near=true end end
+    gameClock(gm,near and 1.0 or fast,string.format("%.0f miles",part*(travelLog.roadLength or 0)))
+   end
+   -- expect roadshots=0.25,0.5,...: where along the road (default: once, at 0.8).
+   local k=0
+   for at in (expect.roadshots or "0.8"):gmatch("[%d%.]+") do
+    k=k+1
+    if part>=tonumber(at) and (travelLog.roadShot or 0)<k then
+     travelLog.roadShot=k;log(string.format("%s: %.0f miles in, %d ticks",tostring(travelLog.road),part*(travelLog.roadLength or 0),travelLog.out));placeShot(gm,"road "..tostring(travelLog.road).." "..at)
+     break
+    end
+   end
+   -- The arrival event brings the town into the picture. A tour has events only for that, so no morning pages.
+   local last=0;for at in (expect.roadshots or "0.8"):gmatch("[%d%.]+") do last=tonumber(at) end
+   if expect.tour and part>=last+0.03 then gm:SetEventsAllowed(true) end
+  end
   gm:SetSimTravelScale(slow and 1 or tonumber(expect.speed or "10"))
   -- With travel events on (story phase) an event model can hold the wagon on the road.
   if mode=="story" then
-   pcall(function() if gm:IsEventPaused() then gm:SetEventModelTravelProgress(1.0);gm:ResumeEvent() end end)
+   -- (not for frames of places: the approach to the town is part of the picture)
+   if not (expect.places or expect.tour) then pcall(function() if gm:IsEventPaused() then gm:SetEventModelTravelProgress(1.0);gm:ResumeEvent() end end) end
    if n%20==0 then gm:SetSimEnabled(true) end
    -- Cargo has to be placed before the map can advance. Leave the event itself alone.
    local miles=gm:GetMilesTraveled()
-   if miles~=story.stallMiles then story.stallMiles=miles;story.stall=0 else story.stall=(story.stall or 0)+1 end
+   if miles~=story.stallMiles then
+    if (story.stall or 0)>60 then log("the wagon moves again at "..miles.." miles after "..story.stall.." ticks"..(story.stall>90 and ", resumed" or "")) end
+    story.stallMiles=miles;story.stall=0
+   else story.stall=(story.stall or 0)+1 end
+   -- Frames of places leave a paused event alone (above), so one that is still paused here is never resumed.
+   if story.stall==90 then pcall(function() if gm:IsEventPaused() then log("resuming the paused event");gm:SetEventModelTravelProgress(1.0);gm:ResumeEvent() end end) end
    if story.stall>=12 and story.stall%4==0 then repack(gm) end
    if story.stall==60 or story.stall==260 then
     local info={}

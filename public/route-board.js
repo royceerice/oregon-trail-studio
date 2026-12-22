@@ -203,7 +203,7 @@ return function routeBoard(host,ui){
    if(!confirm('Remove '+(t.name||'this town')+(n?' and its '+n+' road'+(n>1?'s':''):'')+'?'))return;
    a.routes=a.routes.filter(r=>r.from!==t.id&&r.to!==t.id);towns.splice(towns.indexOf(t),1);for(const l of a.legs)delete l.map?.towns?.[t.id];commit(null);
   });
-  h(insp,'p',null,'Shop, prices and stock are in the Towns section below.');
+  h(insp,'p',null,'Look, leaving text, shop and prices are in the Towns section below.');
  }else if(sel?.kind==='road'&&a.routes.some(r=>r.id===sel.id)){
   const r=a.routes.find(x=>x.id===sel.id);
   h(insp,'h4',null,name(r.from)+' → '+name(r.to));

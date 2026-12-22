@@ -32,7 +32,7 @@ import assert from 'node:assert/strict';
 import {validate} from './journeys.mjs';
 import {journeySlot, storageQuest} from './save-state.mjs';
 import {UNIVERSAL_EVENT_TAGS} from './relationships.mjs';
-import {choiceCompiler, FACT} from './scene-effects.mjs';
+import {choiceCompiler, weatherNodes, FACT} from './scene-effects.mjs';
 
 export const EVENT = 'TheOregonTrail/Content/Events/Trigger/E_StartDay.json';
 export const DBFILE = 'TheOregonTrail/Content/DB/GameDB.json';
@@ -181,7 +181,7 @@ export function compileCampaignStory(project, stage, cache, camp) {
     const Text = str([town(s.stop)?.name || s.location, s.title, s.setup].filter(Boolean).join('\n'));
     const page = s.options.length ? node('MenuSelect', {Text, MenuOptions: s.options.map((o, k) => option(o, scenes.indexOf(s) + 1, k))}) : node('MenuSelect', {Text, MenuOptions: [{EditorPosition: [0, 0], Text: str('Continue'), NextNode: advance('')}]});
     const state = ['Equal', ['GetQuestValue', storageQuest, journeySlot], states.get(s.id)];
-    const mark = node('SetLocal', {VariableName: 'StudioCampaignScene', Value: scenes.indexOf(s) + 1, Next: page});
+    const mark = node('SetLocal', {VariableName: 'StudioCampaignScene', Value: scenes.indexOf(s) + 1, Next: weatherNodes(s, node, page)});
     next = {Next: node('IfElse', {Condition: s.stop ? ['And', state, reached(s.stop)] : state, SuccessNext: mark, ...next})};
   }
   const sw = node('IfElse', {Condition: ['IsScenarioType', camp.scenario], SuccessNext: next.Next, ...(gate.SuccessNext ? {Next: gate.SuccessNext} : {})});

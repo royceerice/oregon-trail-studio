@@ -4,8 +4,8 @@
 // Works for a campaign's own project file too (work/modern-demo.json).
 import fs from 'node:fs';
 import {slots,unpack} from '../family-state.mjs';
-import {STATS, outcomes, choiceText} from '../public/scene-rules.mjs';
-import {factVariable} from '../scene-effects.mjs';
+import {STATS, outcomes, choiceText, partyOf} from '../public/scene-rules.mjs';
+import {factVariable, AWAY} from '../scene-effects.mjs';
 import {decodePage} from './choice-model.mjs';
 const [spec, file] = process.argv.slice(2), parsed = JSON.parse(fs.readFileSync(spec, 'utf8')), project = parsed.project ?? parsed;
 let bad = 0;
@@ -15,6 +15,11 @@ const time = run => run.DateTime[1], wagon = run => run.WagonDamage.reduce((a, b
 const vars = run => run.Quests?.[parsed.quest ?? "ZZStudioStory"]?.Variables || {};
 const stat = (c, k) => c.Stats?.[k]?.[0];
 const away = run => run.Characters.filter(c => c.AbandonState && c.AbandonState !== 'NotPresent').map(c => c.Name + ' ' + c.AbandonState);
+// Who the story's own list says is away, last one first, and who the game's save says is away, as places in
+// the party. In the list a traveler is 1, 2, 4 or 8 (travelerNumber in scene-effects.mjs).
+const list = run => AWAY.map(a => vars(run)[factVariable(project.id, a)] || 0).filter(Boolean).map(n => Math.log2(n) + 1);
+const gone = run => run.Characters.map((c, i) => c.AbandonState && c.AbandonState !== 'NotPresent' ? i + 1 : 0).filter(Boolean);
+const names = (run, l) => l.map(i => run.Characters[i - 1].Name).join(', ') || 'nobody';
 const steps = []; let last = null;
 for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
   if (line.startsWith('save ')) { const j = JSON.parse(line.slice(5)); last = Object.values(j.TrailRun || {})[0] ?? last; if (steps.length) steps.at(-1).saves.push(last); continue; }
@@ -25,7 +30,7 @@ for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
 }
 for (const [i, s] of steps.entries()) {
   const scene = project.scenes[s.scene - 1], o = scene.options[s.pick], failed = !!s.result?.failed;
-  console.log(`\n${scene.title} (day ${s.day}): ${o ? o.label : 'Continue'}${o?.chance ? failed ? ' - fails' : ' - works' : ''}   [${o ? choiceText(o, project.facts) : ''}]`);
+  console.log(`\n${scene.title} (day ${s.day}): ${o ? o.label : 'Continue'}${o?.chance ? failed ? ' - fails' : ' - works' : ''}   [${o ? choiceText(o, project.facts, partyOf(project)) : ''}]`);
   if (!o) { need(!scene.options.length && !s.result, 'the last page has only Continue'); continue; }
   if (o.chance?.kind === 'if' && o.chance.need.kind === 'party' && s.before) { const n = s.before.Characters.filter(c => !c.AbandonState).length; need(failed === !(o.chance.need.op === 'below' ? n < o.chance.need.value : n >= o.chance.need.value), 'party of ' + n + ' counted right'); }
   const out = outcomes(o)[+failed], after = s.saves.at(-1), before = s.before;
@@ -38,8 +43,18 @@ for (const [i, s] of steps.entries()) {
     if (e.kind === 'fact') { const v = factVariable(project.id, e.fact), a = vars(before)[v] || 0, b = vars(after)[v], w = (e.op === 'add' ? a : 0) + e.value; need(b === w, `remembers ${project.facts.find(f => f.id === e.fact).name}: ${a} -> ${b} (expected ${w})`); }
     if (e.kind === 'wagon') { const a = wagon(before), b = wagon(after); need(e.value < 0 ? b > a : b <= a, `wagon damage ${a} -> ${b} (${e.value})`); }
     if (e.kind === 'time') console.log(`note clock ${time(before) / 3600} h -> ${time(after) / 3600} h; the scene adds ${e.value} h`);
-    if (e.kind === 'leave') need(away(after).length === away(before).length + 1, 'somebody left: ' + (away(after).join(', ') || 'nobody'));
-    if (e.kind === 'return') need(away(after).length === Math.max(0, away(before).length - 1), 'away afterwards: ' + (away(after).join(', ') || 'nobody'));
+  }
+  const moves = out.effects.filter(e => e.kind === 'leave' || e.kind === 'return');
+  if (moves.length) {
+    // Replayed on the list from before; a random traveler (0) can be anyone who left in the save.
+    let want = list(before); const now = list(after);
+    for (const e of moves) {
+      if (e.kind === 'return') want = e.person ? want.filter(i => i !== e.person) : want.slice(1);
+      else if (!e.person) { if (want.length < before.Characters.filter(c => c.AbandonState !== 'NotPresent').length - 1) want = [0, ...want]; }
+      else if (!want.includes(e.person)) want = [e.person, ...want];
+    }
+    need(now.length === want.length && want.every((i, n) => !i || i === now[n]), `away: ${names(before, list(before))} -> ${names(after, now)} (expected ${want.map(i => i ? after.Characters[i - 1].Name : 'anyone').join(', ') || 'nobody'})`);
+    need([...now].sort().join() === gone(after).join(), 'the game has the same people away: ' + (away(after).join(', ') || 'nobody'));
   }
   const moved = after.Characters.flatMap((c, n) => Object.keys(STATS).filter(k => stat(c, k) !== stat(before.Characters[n], k)).map(k => `${n + 1}.${k} ${stat(before.Characters[n], k)}->${stat(c, k)}`));
   console.log('note stats changed: ' + (moved.join(', ') || 'none') + (out.morale ? ` (choice: morale ${out.morale})` : ''));

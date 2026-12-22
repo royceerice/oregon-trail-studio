@@ -2,7 +2,7 @@ const {chromium}=require('C:/Users/royce/.cache/codex-runtimes/codex-primary-run
 const {spawn,execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),assert=require('assert');
 const root=fs.mkdtempSync(path.resolve('work/trial/test-'));
 console.log(root);
-const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'3498',GAME_DIR:root,STUDIO_WORKSPACE:path.join(root,'workspace')},stdio:['ignore','pipe','inherit']});
+const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:process.env.STUDIO_TEST_PORT||'3498',GAME_DIR:root,STUDIO_WORKSPACE:path.join(root,'workspace')},stdio:['ignore','pipe','inherit']});
 (async()=>{
 let b;
 try{
@@ -10,7 +10,7 @@ await new Promise(r=>server.stdout.once('data',r));
 b=await chromium.launch({channel:'chrome',headless:true});
 let t=await b.newPage();t.setDefaultTimeout(4500);
 t.on('pageerror',e=>console.log('PAGE',e.message));t.on('dialog',d=>d.accept());
-await t.goto('http://localhost:3498');
+await t.goto('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'');
 const click=x=>t.getByText(x,{exact:true}).first().click();
 await t.getByText(/Story, Trail & Scene Workshop/).first().click();
 await click('＋ Playable example');await click('Preview');await click('Unhitch the team and take the skiff');await t.getByText('The ferryman',{exact:true}).waitFor();await click('Back');await click('Climb the ridge to scout');await click('Restart');
@@ -25,7 +25,7 @@ for(const mode of ['daily','trail','miles']){
  await click('Save & stage for build');let result=await (await response).json();assert(result.ok,result.error);
  assert(result.project.trail[0].x!==74);
  if(mode==='miles')fs.cpSync('workspace/profiles/Default/staging',path.join(root,'workspace/profiles/Default/staging'),{recursive:true});
- let out=await (await t.request.post('http://localhost:3498/api/build-mod')).json();assert(out.ok,out.error);
+ let out=await (await t.request.post('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'/api/build-mod')).json();assert(out.ok,out.error);
  const files=execFileSync('tools/repak.exe',['list',out.outPak],{encoding:'utf8'});assert(/GameDB/i.test(files));assert(files.includes('T_Map_Global_Background.uexp'));
  const unpack=path.join(root,mode);execFileSync('tools/repak.exe',['unpack','--output',unpack,out.outPak]);
  const base=path.join(unpack,'TheOregonTrail/Content/');
@@ -49,7 +49,7 @@ await click('Create new journey from layout');await click('Preview');await click
 await click('Overview');
 const staged=t.waitForResponse(r=>r.url().endsWith('studio-projects')&&r.request().method()==='POST');
 await click('Save & stage for build');const report=await (await staged).json();assert(report.ok,report.error);assert.equal(report.project.routes.length,10);
-const packed=await (await t.request.post('http://localhost:3498/api/build-mod')).json();assert(packed.ok,packed.error);
+const packed=await (await t.request.post('http://localhost:'+(process.env.STUDIO_TEST_PORT||3498)+'/api/build-mod')).json();assert(packed.ok,packed.error);
 console.log('UI and forked route build passed')
 }finally{await b?.close();server.kill()}
 })().catch(e=>{console.error(e);process.exitCode=1})

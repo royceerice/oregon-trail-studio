@@ -6,7 +6,7 @@
 
 Stories to recreate: Blow, Fear and Loathing in Las Vegas, National Lampoon's Vegas Vacation, Beavis and Butt-Head travel America, and EuroTrip. Added the same day: stories in the style of Mad Max, Supernatural (the TV show) and Road 96 (the game).
 
-The plan, its order and who does what are in [docs/GAMEPLAN.md](docs/GAMEPLAN.md). Step 1, choices that matter, is built (session 9, at the end of this file). **Next up: step 2, places.** What is already known, ruled out or still open is in [docs/FINDINGS.md](docs/FINDINGS.md): read it before investigating, and add to it every time something is settled.
+The plan, its order and who does what are in [docs/GAMEPLAN.md](docs/GAMEPLAN.md). Step 1, choices that matter, is built (session 9, at the end of this file). Step 2, places, is built too (session 13). **Next up: step 3, items.** What is already known, ruled out or still open is in [docs/FINDINGS.md](docs/FINDINGS.md): read it before investigating, and add to it every time something is settled.
 
 The assignment was custom town markers, road geometry, backgrounds, and the animated wagon following
 user-designed roads on the in-game leg map, built on the native branch system.
@@ -598,6 +598,177 @@ Campaigns also accept the years 1800–2100 and a fixed party of one to four.
 **Tests passed:** `scene-effects-test` (800 played journeys, 22 outcomes), `test-family`, `journey-server-test`, `campaign-server-test`, `combined-server-test`, `story-board-browser`, `campaign-story-browser`, `route-board-browser`, `campaign-browser`, `event-browser`, `map-asset-test`, `map-marker-test` and `node --check` on every script. `morning-browser` fails without live readings from a family lab session, as before.
 
 **Next:** step 2 of the gameplan, Places: let each town and road pick its own scenery. Then the Fear and Loathing test story with placeholder art.
+
+## Session 10: outlines for the eight stories (Claude, 2026-12-21)
+
+No code changed. New: [docs/stories/](docs/stories/README.md), one outline per story in the gameplan, with chapters, scenes, choices, missions, minigames, items, pictures and endings, plus an index with a build order and what the stories still need from the Studio.
+
+- **Checked offline only.** A throwaway script turned each outline into a campaign project. All eight pass `campaignLegs`, `compileCampaign` and `compileCampaignStory`, and 20,000 random plays of each reach every choice and every ending. Nothing was run in the game.
+- **Missing from the gameplan, found while writing:** choosing which traveler leaves or comes back (Vegas Vacation, Blow, The Last Full Tank), a new traveler name halfway (The Long Way North), and jumping the calendar by years (Blow).
+- Five engine facts that shape stories were added to [docs/FINDINGS.md](docs/FINDINGS.md).
+
+## Session 11: the eight outlines became full scripts (Claude, 2026-12-21)
+
+No code changed. Every file in [docs/stories/](docs/stories/README.md) was rewritten. Each now has a theme, a voice for every person, narration and dialogue, a written result for every choice (both ways where there are two), side scenes that only some players see, five endings and a drawn story map. Together: 295 scenes, 778 choices, 40 endings, about 61,000 words of game text.
+
+- **Checked offline only.** All eight pass `campaignLegs`, `compileCampaign` and `compileCampaignStory`. In 20,000 random plays of each, nobody got stuck and every choice came up with both results. Every ending can be reached by aiming at it. Nothing was run in the game.
+- Also checked: page, result and button lengths, miles per scene, scenes in the order of the towns, and no remembered number that is never changed or never tested.
+- **Rule 10 in the stories index is new:** the text cannot know what the player did earlier unless the choice tests for it. Several scenes broke this and were fixed by reading them through. No tool checks it.
+- Changed on purpose since the outlines: Blow lost its flying minigame (it made the smuggling the fun part), the EuroTrip duel is now standing still, its ship leaves from a harbor instead of an airport, and its name for sharing is "Dear Max".
+- **Still missing for these stories:** a way to read a script into the Studio, and choosing which traveler leaves or comes back.
+- The page lengths of the game's own events are in [docs/FINDINGS.md](docs/FINDINGS.md).
+
+## Session 12: reading a story script into the Studio (Claude, 2026-12-22)
+
+The eight scripts in [docs/stories/](docs/stories/README.md) no longer have to be typed in by hand. In the workshop, **＋ Story from a script** lists them, and one press makes a campaign: setup, party, remembered facts, towns, roads, miles, chapters and every scene with its choices, both outcomes, result pages and arrows. A script file of the owner's own works too.
+
+- **Notes stay with the campaign** until the owner hides them. They say what the script could not settle: which scenes send away or bring back a person (picked by chance, see below), portraits to check, minigames left out, stand-ins for new items, and scenes the player can miss.
+- **A script with mistakes is not imported.** All mistakes are listed at once, with the scene number, the line and the choice, and what was probably meant.
+- **▶ Play in the Story map is new, for every campaign.** The story plays on the game's morning screen, starting with the campaign's money, items and party. Choices the player cannot take are greyed out with the reason, luck and checks are rolled with the game's own odds, and "See it go the other way" shows the other result. Back and Restart work, and edits made while playing show at once. Travel, food, illness and shops are not played.
+
+**Files**
+
+| File | What |
+|---|---|
+| `story-import.mjs` (new) | Reads a script, makes the project, writes the mistakes and notes. No page or server code in it |
+| `public/story-import.js` (new) | The page with the list of scripts, and the notes at the top of a campaign |
+| `public/story-play.js` (new) | The play-through |
+| `public/scene-rules.mjs` | Now also holds the model of what a choice does and who may choose it. It was in `work/choice-model.mjs`, which uses it from here, so the play-through and the lab's check of the saves share one model |
+| `native-campaign.mjs` | The catalog also gives starting stats and check odds |
+| `native-campaign-assets.mjs` | Adventurers have a portrait again: five of the eight stories could not be staged without this |
+| `public/story-board.js`, `public/campaign-editor.js`, `public/workshop.js` | Play button, script numbers on the cards, the notes, the import button. Renaming a journey updates the right button in the list |
+| `work/story-import-test.mjs`, `work/story-import-browser.cjs` (new) | Tests, see below |
+
+**Shared files changed, for Codex:** `server.mjs` (`GET /api/story-scripts`, `POST /api/story-import`, two more served files) and `public/index.html` (two script tags). No change to pack generation, quests or events.
+
+**Tests passed (offline and in a browser, nothing in the game)**
+
+- `story-import-test`: all eight scripts. Scene and choice counts match the index, `campaignLegs`, `compileCampaign`, `compileCampaignStory` and the staging checks pass, every text is in the built text table, 3,000 random plays of each never get stuck, and every ending is reached. Also 27 broken scripts, each with a readable message.
+- `story-import-browser`: a broken script is refused on the page. Vegas Vacation is imported, opened in the Story map, played to an ending, saved, reloaded, staged and built.
+- Unchanged and still passing: `scene-effects-test`, `journey-server-test`, `campaign-server-test`, `combined-server-test`, `story-board-browser`, `campaign-story-browser`, `campaign-browser`, `route-board-browser`, `branch-browser`, `event-browser`.
+
+**Limits**
+
+- **Who leaves is still picked by chance.** "Ellen leaves" becomes the existing random effect, on purpose. This matters in Vegas Vacation, Blow and The Last Full Tank. In Salt and Silver there are only two people, so it is always the right one.
+- Road scenery is kept but not built (step 2 of the gameplan). Shops are standard, apart from the prices EuroTrip names. The sail wagon stands in for every vehicle.
+- A Mountain Man in the party still stops staging. No script has one. See [docs/FINDINGS.md](docs/FINDINGS.md).
+
+**Next:** choosing which traveler leaves and comes back, then a first lab run of an imported story.
+
+## Session 13: places (Claude, 2026-12-22)
+
+Step 2 of the gameplan. Every road and every town of a campaign can have its own look, taken from the game's own 38 road looks and 62 town looks. Towns greet the party with their own name and words. Scenes can bring weather.
+
+**In the Studio**
+
+- **Towns** and **Roads** have a **Looks like** button. It opens all looks in groups, with a picture from the running game where one has been taken (see Limits).
+- A town has its own page for arriving and, if you like, for leaving. A checkbox lets one traveler get well on arrival, as in the game's forts.
+- A scene in the Story map has **Sky and weather**: heavy rain, thunderstorm, snow, blizzard, mist, dream sky, overcast, a dusty haze and a faint rainbow. It lasts about a day.
+- Imported stories already have the road looks from their scripts.
+
+**Changed on purpose:** campaign towns no longer show "ENTERING FORT KEARNY", and no longer heal somebody unless the box is ticked. A town with another look keeps the services but not the people of Fort Kearny, because those talk about Fort Kearny.
+
+**Not possible with story files, see [docs/FINDINGS.md](docs/FINDINGS.md):** a picture filter for one story (it is a setting of the player's profile) and setting the clock (only the start hour and "hours pass").
+
+**Files**
+
+| File | What |
+|---|---|
+| `scenery.mjs` (new) | All looks with plain names, what belongs to each landscape, and the arriving and leaving events |
+| `native-campaign.mjs` | Builds the looks, the people of a town and its two events. Their texts go to `ST_Events.csv` |
+| `public/scene-rules.mjs`, `scene-effects.mjs` | The list of weathers and the event steps for them |
+| `campaign-story.mjs`, `journeys.mjs` | Put the weather before a scene's page |
+| `public/campaign-editor.js`, `public/story-board.js`, `public/route-board.js` | The pickers and the weather menu |
+| `story-import.mjs` | Road looks are checked against `scenery.mjs`. The note about prairie roads is gone |
+| `work/scenery-tour.mjs` (new) | Takes the pictures of the looks in the lab. They go to `cache/scenery`, stay on this computer and are not in git |
+| `work/places-demo.json`, `work/places-browser.cjs` (new) | The demo and the browser test |
+| `work/campaign-sim.lua` | New expect options `places=1`, `tour=1`, `clock=N`, `roadshots=0.5,0.8`, `linger=N`. It closes the "COMPLETED!" screen at the end of a leg and chooses the road in a leaving event |
+
+**Shared files changed, for Codex:** `server.mjs` (`GET /api/scenery`, `pictures` in the campaign catalog) and `.gitignore` (one more demo).
+
+**Tests can run side by side now.** Every server and browser test takes its port from `STUDIO_TEST_PORT` (3498 if not set). Lab runs still go one at a time.
+
+**Seen in the game (isolated lab, rendered frames, never the live install)**
+
+| What | Result |
+|---|---|
+| Different towns in one story (`work/places-demo.json`) | Lake Tahoe, Sutter's Mill and City of Rocks looks, each at the right time |
+| Different roads in one story | California forest and desert, each at the right time |
+| A town's own arriving page | Own title and text: "ARRIVING AT GAS STOP", "ARRIVING AT DRY LAKE" |
+| The page that lets one traveler get well | Shown, with the living travelers as buttons |
+| A town's own leaving page | "LEAVING HARBOR CITY" with its own text, in two runs |
+| Weather from a scene | Heavy rain on the page, on the road after it and in the next town that day. Thunderstorm, snow, blizzard, mist and dream sky on the page |
+
+**Only built or simulated, not seen in the game**
+
+- That the traveler chosen on the arriving page really gets better.
+- The services of a town standing in the right spot in looks other than Fort Kearny's.
+
+**Limits**
+
+- **Preview pictures: 12 of 100 looks.** The others say "No picture yet". `node work/scenery-tour.mjs` takes the missing ones, eight towns and eight roads per run if the wagon does not stall. The pictures are in this folder's `cache/scenery`; another checkout needs its own.
+- **Roads under about 80 miles may never show their look.** The picture changes late on the road. The Studio says so next to the button.
+- **Some towns and roads do not meet at the same height.** City of Rocks onto the desert road left a piece of the town hanging in the sky for a while.
+- **No real dust storm on a scene's page.** The game's strongest dust is only a slight warm haze there. Dust in the air, heat, rainbow, shooting stars and northern lights do not show at all, so the menu no longer offers them. Stories that already use one keep it and still build. Two choices are renamed after what they really show: "Light rain" is now "Faint rainbow" and "Dust storm" is "Dusty haze".
+- No picture of the owner's own as a town's backdrop yet ("later" in the gameplan).
+
+**Tests passed:** `scene-effects-test`, `story-import-test`, `atlas-test`, `map-asset-test`, `test-family`, `campaign-server-test`, `journey-server-test`, `combined-server-test`, `independent-test`, and in a browser `places`, `campaign`, `campaign-story`, `story-board`, `story-import`, `route-board`, `branch` and `event`.
+
+**Tests that fail, both from before this step:** `place-test.cjs` clicks buttons the redesigned editor no longer has. `atlas-browser.cjs` expects a Default profile without the family quest.
+
+**No lab run of this step reached its finish.** One run of the demo ended during the third scene's day when its time was up. The next one, all three weather tests and the picture tour stalled on the road, at 105, 218, 305, 349 and 413 miles. That is open question 2 in the findings, which now has a lead: wear on the wagon. It also happens without our mods, but five in a row is more than before.
+
+**Next:** the missing preview pictures, then step 3 of the gameplan, items.
+
+## Session 14: naming who leaves and who comes back (Claude, 2026-12-22)
+
+A choice can say **Ellen leaves** and **Ellen comes back** instead of leaving it to chance. It works in the Studio, in story scripts, in the Story map's play-through and in the real game.
+
+- **In the Studio:** under "What it does", *Someone leaves* and *Someone comes back* have a list with the names of the party. "Anyone but the leader" and "whoever left last" are still there and work as before. Naming people needs a fixed party. Without one the panel says so.
+- **The leader can never leave.** The Studio refuses it with a message.
+- **Taking a traveler out of the party** keeps everybody else's name right, also after Undo. Choices that named the one who is gone ask for somebody else.
+- **In a script,** "Ellen leaves" is Ellen. Part of a name is enough when only one traveler has it ("Oda" for Mother Oda). An unknown name, the leader, or a name two travelers share gives a message with the scene number and the line. "Someone leaves" is a random traveler. The warning about people picked by chance is gone.
+- **What happens when it cannot:** see [docs/FINDINGS.md](docs/FINDINGS.md), "What a choice can do". In short: nobody moves, and the rest of the choice happens.
+
+**The lab found a mistake the offline tests could not.** The project's notes said travelers are numbered from 1. In the game they are 1, 2, 4 and 8. The first pack sent away Ellen and Rusty and left Audrey behind. The offline test now counts the way the game does.
+
+**Files**
+
+| File | What |
+|---|---|
+| `public/scene-rules.mjs` | `person` on the leave and return effects (place 2 to 4 in the party), its messages and words, and the model. `partyOf`, `personName` and `personRemoved` are new |
+| `scene-effects.mjs` | The event steps for a named person. `travelerNumber` turns a place into the game's number |
+| `public/choice-panel.js`, `public/story-board.js`, `public/story-play.js`, `public/campaign-editor.js`, `public/workshop.js` | The list of names, the names on the cards, who really left in the play-through, taking somebody out of the party |
+| `story-import.mjs`, `journeys.mjs` | Names in scripts, the check before staging |
+| `work/who-leaves-demo.json`, `work/who-leaves-lab.mjs` (new) | A family of four who leave and return in another order, and the lab check: play it, then go on from the game's own save in a fresh process |
+| `work/choices-verify.mjs` | Says by name who is away, and compares the story's list with the game's own |
+
+**Seen in the game (isolated lab, never the live install)**
+
+`node work/who-leaves-lab.mjs` builds the demo, plays it, then goes on from the game's own save in a fresh process. Both runs reached the finish. After every choice, the people away in the game's save were the ones the story says.
+
+| Scene | What the choice does | Away after it, in the game's save |
+|---|---|---|
+| Seven o'clock | Ellen, Rusty and Audrey leave | Ellen, Rusty, Audrey |
+| Still gone | Rusty leaves again | No change |
+| Rusty first | Rusty comes back, from the middle of the list | Ellen, Audrey |
+| Whoever left last | Someone comes back | Ellen |
+| One more bet | Rusty leaves again | Ellen, Rusty |
+| The song | Ellen comes back | Rusty |
+| A table for four | Rusty comes back, twice in one choice | Nobody |
+
+**After a save and a load** (from the morning when all three were away, with other choices): Audrey and Rusty come back in one choice and Ellen stays away. Then "whoever left last" brings Ellen. Bringing Ellen back once more changes nothing, and Rusty stays away until he is named.
+
+**Tests passed**, all after the last change: `scene-effects-test`, `story-import-test`, `atlas-test`, `map-asset-test`, `map-marker-test`, `test-family`, `campaign-server-test`, `journey-server-test`, `combined-server-test`, and in a browser `story-import`, `story-board`, `campaign-story`, `campaign`, `route-board`, `branch`, `event` and `places`. The older projects in `work/` compile to exactly the same files as before this step.
+
+**Limits**
+
+- Campaigns imported from a script before today keep their random travelers. Import the script again, or pick the names in the Story map.
+- Someone who died, a new leader, and somebody away for the game's own breakdown event are only simulated.
+- The demo does not use a random leave, so this run did not show one.
+- **No imported story has run in the game yet.** The lab run used the demo.
+
+**Next:** a first lab run of an imported story, Vegas Vacation.
 
 
 ## Codex handoff – silent offscreen replay
