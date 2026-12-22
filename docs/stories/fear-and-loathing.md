@@ -11,12 +11,14 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | March 1971 |
 | **Party** | Duke (leader): Adventurer, Paranoid, Funny. Gonzo: Banker, Hedonist, Pugnacious |
 | **Vehicle** | Red convertible. Until cars exist: the sail wagon, which needs no oxen |
-| **Start with** | $300, Coffee, Water, Clothes, 18 Toolbox (came with the car) |
+| **Start with** | $300, Coffee, Water, Clothes, 21 Toolbox (came with the car) |
 | **Goal text** | Get the story. Get home. |
 | **Final text** | Los Angeles. The engine ticks as it cools, and nobody asks where you have been. |
 | **What makes it different** | *Haze*. The higher it is, the less a scene can be believed |
 
-**Tools.** The wagon wears out as it goes: some 15 to 30 of its 36 places break on the way, and what lay there has to go somewhere else. Without repairs the food soon has no room, even when there is money for it. So the party starts with 18 pieces of a toolbox. Each one mends one place.
+**Food.** Two people eat 8 pounds a day, for about 82 days. They can pay for that at first, but from chapter 3 on the bills can take everything (3.1, 3.3, 5.3). So from there every way through the story hands out food: 150 pounds of sandwiches and cheese that Gonzo left in the car (3.1), 150 of ham at the Pink Bird (4.1) and 100 of lunches from the plane (5.1). Keep the total when you change one of these scenes.
+
+**Tools.** The wagon wears out as it goes: some 15 to 30 of its 36 places break on the way, and what lay there has to go somewhere else. Without repairs the food soon has no room, even when there is money for it. So the party starts with 21 pieces of a toolbox. Each one mends one place.
 
 ## The heart of it
 
@@ -329,13 +331,13 @@ You left him alone for one hour. There is water coming under the bathroom door, 
 
 **3.1 The bill** · Big Top Casino
 Quiet. The first quiet morning. His bed is empty and his bag is gone. There is a note, in court language: "Counsel has withdrawn." Under the door is the bill. It goes on for three pages. You did not know that a person could order forty club sandwiches. Somewhere below, a man in a blazer is getting into a lift.
-- **Pay it. All of it. Like a citizen.** −$100, *Angry hotel* = 0
-  - The cashier counts the money and then counts you. "We hope you enjoyed your stay," she says. You find that you want to tell her about it. There is a queue.
-- **Walk out as if you owned the building.** `front-desk` Wit check: *Angry hotel* +1; otherwise −$50 or what you have, *Angry hotel* +2
-  - Works: "Tell Harold the pillows are better," you say to the desk without stopping. There is always a Harold. In the glass door you see her write it down.
-  - Fails: "Sir? Sir. *Sir.*" Each one is closer. You give them what is in your left pocket and run with what is in your right.
-- **The window. The ledge. The awning. The car.** *Angry hotel* +2, Stamina −1, Morale +1
-  - It is only the second floor. You land in a flower bed between two honeymooners. "Is it always like this?" the bride asks. "No," you tell her. "Yesterday was busy."
+- **Pay it. All of it. Like a citizen.** −$100, *Angry hotel* = 0, +150 Foodstuffs
+  - The cashier counts the money and then counts you. "We hope you enjoyed your stay," she says. You find that you want to tell her about it. There is a queue. In the car are the forty sandwiches, and all of page two, which was cheese. He has left them for you.
+- **Walk out as if you owned the building.** `front-desk` Wit check: *Angry hotel* +1, +150 Foodstuffs; otherwise −$50 or what you have, *Angry hotel* +2, +150 Foodstuffs
+  - Works: "Tell Harold the pillows are better," you say to the desk without stopping. There is always a Harold. In the glass door you see her write it down. In the car are the forty sandwiches, and all of page two, which was cheese. He has left them for you.
+  - Fails: "Sir? Sir. *Sir.*" Each one is closer. You give them what is in your left pocket and run with what is in your right. The forty sandwiches are already in the car. So is page two, which was cheese.
+- **The window. The ledge. The awning. The car.** *Angry hotel* +2, Stamina −1, Morale +1, +150 Foodstuffs
+  - It is only the second floor. You land in a flower bed between two honeymooners. "Is it always like this?" the bride asks. "No," you tell her. "Yesterday was busy." The car is full. It is the forty sandwiches, and all of page two, which was cheese. He has left them for you.
 
 **3.2 Marge** · road
 You call her from a gas station, collect. She accepts, which costs you more than money. "Read me what you've got," she says, chewing. There is a truck idling, and a boy filling a tire. You turn the pages. A race, or the noise of one. A lot about the light. "I'm waiting, Duke." You hear her put the sandwich down.
@@ -391,13 +393,13 @@ Thirty miles toward home, a taxi overtakes you on the shoulder with its horn dow
 
 **4.1 The suite** · Pink Bird Hotel
 The suite is perfect. White carpet, white phone, a bowl of real peaches. You both stand in the doorway like burglars. "Nobody touch anything," you say. "How long do we give it?" says Gonzo. There is a gold card on the pillow: THE PINK BIRD WELCOMES OUR FRIENDS IN LAW ENFORCEMENT.
-- **"Shoes off. We're going to be good guests."** *Haze* −1, Hygiene +1, *Gonzo* +1
-  - It lasts nine hours, and they are nine of the best. You eat a peach over the sink. Gonzo irons. He irons his shirt, then yours, then a pillowcase. "I used to be good at this," he says.
-- **Order everything on the card. Twice.** Health +1, *Angry hotel* +1
-  - A man brings it all in on three trolleys and stands with his hands folded. "Will the rest of the officers be joining you?" "They're in the bathroom," says Gonzo. "They're shy."
-- **Work out who is really paying.** Wit check: *Notes* +1, *Loose end* −1; otherwise *Loose end* +1
-  - Works: You find it on the third call. The room is in the name of a deputy from Idaho who has the flu. You send him the peaches.
-  - Fails: "And who may I say is asking?" says the voice. You put the phone back, very gently, as if it were asleep.
+- **"Shoes off. We're going to be good guests."** *Haze* −1, Hygiene +1, *Gonzo* +1, +150 Meat
+  - It lasts nine hours, and they are nine of the best. You eat a peach over the sink. A man brings up ten hams, for the officers, and you thank him like good guests. Gonzo irons. He irons his shirt, then yours, then a pillowcase. "I used to be good at this," he says.
+- **Order everything on the card. Twice.** Health +1, *Angry hotel* +1, +150 Meat
+  - A man brings it all in on three trolleys and stands with his hands folded. Ten of the things are hams. "Will the rest of the officers be joining you?" "They're in the bathroom," says Gonzo. "They're shy."
+- **Work out who is really paying.** Wit check: *Notes* +1, *Loose end* −1, +150 Meat; otherwise *Loose end* +1, +150 Meat
+  - Works: You find it on the third call. The room is in the name of a deputy from Idaho who has the flu. You send him the peaches. You keep his hams. The hotel gives ten to every officer.
+  - Fails: "And who may I say is asking?" says the voice. You put the phone back, very gently, as if it were asleep. There is a knock. It is ten hams, for the officers. You sign for them as somebody else.
 
 **4.2 Nina** · Pink Bird Hotel
 There is a stranger on the white couch, with paint on her hands and a flat black suitcase. "This is Nina," says Gonzo, too loudly. "Nina paints. I told her about our friend. The *star*. How we're having dinner with her." There is no star, and there is no dinner. Nina has sold her car to get here. She looks at Gonzo, then at you. She is not stupid. She is asking.
@@ -473,13 +475,13 @@ You have it on the seat beside you, and the road is empty. Doors. A crash. Gonzo
 
 **5.1 Late for the plane** · The Airstrip
 He has a ticket, a clean shirt and a court date on Monday. The plane is already rolling. "I can make that," says Gonzo. There is a fence, and a gate in the fence, and a man in the gate with two orange paddles, waving them at you in what is probably a message. "Or," says Gonzo. He is not looking at you. "Or I could miss it."
-- **"Hold on to your hat." Take the runway.** If *Fast car* at least 1: *Notes* +1, *Gonzo* +1 → 5.2a; otherwise vehicle −3, *Loose end* +1 → 5.2a
-  - If so: You draw level at ninety. The pilot looks down at you with a sandwich in his mouth. The door opens, and somebody lets down the steps out of pure astonishment. Gonzo goes up them like a king. He does not look back. Then he does.
-  - If not: You hit the gate, the man's chair and a very small windsock. But the plane has stopped, because the pilot wants to see what happens next. Gonzo climbs up, brushing off glass. "Same time next year?" he shouts.
-- **Turn the engine off. "So miss it."** *Gonzo* +1 → 5.2b
-  - You both sit and watch the plane lift up, and turn, and become a bright dot. "I had a window seat," says Gonzo. "You've got one now," you say.
-- **Shake hands at the gate like normal people.** Composure +1 → 5.2a
-  - It is a dreadful handshake. Neither of you has ever done it before. "Counselor," you say. "Client," says Gonzo. He walks across the tarmac with his bag, a large man getting smaller, and the man with the paddles salutes.
+- **"Hold on to your hat." Take the runway.** If *Fast car* at least 1: *Notes* +1, *Gonzo* +1, +100 Foodstuffs → 5.2a; otherwise vehicle −3, *Loose end* +1, +100 Foodstuffs → 5.2a
+  - If so: You draw level at ninety. The pilot looks down at you with a sandwich in his mouth. The door opens, and somebody lets down the steps out of pure astonishment. They pass you all of the lunches, to make room for him. Gonzo goes up like a king. He does not look back. Then he does.
+  - If not: You hit the gate, the man's chair and a very small windsock. But the plane has stopped, because the pilot wants to see what happens next. They pass you all of the lunches, to make room for him. Gonzo climbs up, brushing off glass. "Same time next year?" he shouts.
+- **Turn the engine off. "So miss it."** *Gonzo* +1, +100 Foodstuffs → 5.2b
+  - You both sit and watch the plane lift up, and turn, and become a bright dot. It has left without its lunches. They are standing on a cart, and nobody seems to want them. "I had a window seat," says Gonzo. "You've got one now," you say.
+- **Shake hands at the gate like normal people.** Composure +1, +100 Foodstuffs → 5.2a
+  - It is a dreadful handshake. Neither of you has ever done it before. "Counselor," you say. "Client," says Gonzo. He walks across the tarmac with his bag, a large man getting smaller, and the man with the paddles salutes. Then he wheels over the lunches for the whole plane. There was only room for them or for Gonzo.
 
 **5.2a The empty seat** · road
 It is remarkable how much room there is in this car. You have the radio to yourself. You keep starting to say things. On the floor on his side you find a grapefruit, a tie clip, and one of your own pages, folded small. It is the one about the floor in San Francisco. He has corrected the spelling. At the bottom he has written: *This one. Print this one.*
