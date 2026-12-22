@@ -9,7 +9,7 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | | |
 |---|---|
 | **When** | June 1997 |
-| **Party** | Clark (leader): Banker, Optimistic, Heroic. Ellen: Missionary, Kind, Refined. Rusty: Adventurer, Wily, Funny. Audrey: Musician, Charming, Pessimistic |
+| **Party** | Clark (leader): Banker, Optimistic, Heroic. Ellen: Missionary, Kind, Refined, woman. Rusty: Adventurer, Wily, Funny. Audrey: Musician, Charming, Pessimistic, woman |
 | **Vehicle** | Family station wagon. Until cars exist: the sail wagon |
 | **Start with** | $900, Foodstuffs, 10 Clothes, Coffee, 18 Toolbox (Clark's own), 6 Medicine (Ellen packed it) |
 | **If someone dies** | Ellen → 5.9a, Rusty → 5.9b, Audrey → 5.9c, Clark → 5.9d |

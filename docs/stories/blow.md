@@ -9,7 +9,7 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | | |
 |---|---|
 | **When** | Starts June 1968, ends in the 1990s. The game's calendar cannot jump, so each chapter opens by saying the year |
-| **Party** | Danny (leader): Banker, Charming, Optimistic. Porter: Adventurer, Funny, Slack. Beth: Physician, Kind, Heroic |
+| **Party** | Danny (leader): Banker, Charming, Optimistic. Porter: Adventurer, Funny, Slack. Beth: Physician, Kind, Heroic, woman |
 | **Vehicle** | An old car, then small planes. Until those exist: the sail wagon |
 | **Start with** | $200, 8 Clothes, Guitar, 24 Toolbox (his father's), 3 Medicine (Beth put it in the car) |
 | **If someone dies** | Porter → 6.9a, Beth → 6.9b, Danny → 6.9c |

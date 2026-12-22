@@ -896,7 +896,7 @@ The second imported story, and the first to reach Home in one unbroken run. The 
 
 **Passed:** scene-effects-test, story-import-test, campaign-server-test, journey-server-test, combined-server-test, own-items-test, story-import-browser, story-board-browser, campaign-story-browser.
 
-**Seen in the game (isolated lab):** Gonzo's scene, from a save after his death (to Home) and from a save of the evening before it (cut off by the time limit after the next town). Then `work/deaths-demo.json` with `work/deaths-lab.mjs`: Ellen away, Rusty dead, Clark and Ellen dead. All three reached Home and every choice matches the saves.
+**Seen in the game (isolated lab):** Gonzo's scene, from a save after his death (to Home) and from a save of the evening before it (cut off by the time limit after the next town). Then `work/deaths-demo.json` with `work/deaths-lab.mjs`: Ellen away, Rusty dead, Clark and Ellen dead. All three reached Home and every choice matches the saves. Then Vegas Vacation, built from 45fc234, from a save of day 34 with Ellen, Rusty and Audrey away until days 46 and 47: no death scene. The run reached Home on day 66 and all 14 choices match the saves. At the end Clark had 3 health and the others 2, with the old amount of medicine and clothes.
 
 **The lab found a fault that no offline test could:** `IsCharacterAlive` says no about somebody who is away, so a death scene came when somebody had only left. That would have ended Vegas Vacation, Blow, Salt and Silver and The Last Full Tank too early. Fixed, and the offline test now fails with the old way of asking.
 

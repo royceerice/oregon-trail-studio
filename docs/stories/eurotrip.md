@@ -9,7 +9,7 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | | |
 |---|---|
 | **When** | June 2004. Years after 2000 have only been simulated, so this one needs an early lab run |
-| **Party** | Scotty (leader): Guide, Kind, Paranoid. Cooper: Adventurer, Funny, Hedonist. Jenny: Musician, Heroic, Charming. Jamie: Banker, Neat, Brilliant |
+| **Party** | Scotty (leader): Guide, Kind, Paranoid. Cooper: Adventurer, Funny, Hedonist. Jenny: Musician, Heroic, Charming, woman. Jamie: Banker, Neat, Brilliant |
 | **Vehicle** | Planes, trains, buses, thumbs. Until those exist: the sail wagon |
 | **Start with** | $600, 10 Clothes, Guidebook, Guitar, 12 Toolbox (Jamie packed it), 3 Medicine (with a label in Jamie's handwriting) |
 | **If someone dies** | Cooper → 6.9a, Jenny → 6.9b, Jamie → 6.9c, Scotty → 6.9d |
