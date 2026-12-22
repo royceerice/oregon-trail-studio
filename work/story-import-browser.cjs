@@ -22,7 +22,7 @@ const workshop=async()=>{await t.goto(home);await t.getByText(/Story, Trail & Sc
 
 // All eight through the server, with the check that staging uses (art, pins and scenes).
 const {scripts}=await (await t.request.get(home+'/api/story-scripts')).json();
-assert.equal(scripts.length,8);
+assert.equal(scripts.length,10);
 await Promise.all(scripts.map(async s=>{
  const r=await (await t.request.post(home+'/api/story-import',{data:{file:s.file}})).json();
  assert(r.ok,s.file+': '+r.problems.join('\n'));assert.equal(r.project.scenes.length,s.scenes);
@@ -34,7 +34,7 @@ await workshop();
 await t.getByText('＋ Story from a script',{exact:true}).click();
 const page=t.locator('[data-section="Import"]');
 await page.locator('.si-row').first().waitFor();
-assert.equal(await page.locator('.si-row').count(),8);
+assert.equal(await page.locator('.si-row').count(),10);
 await shot('1-pick');
 const projects=()=>t.locator('#journeyList .journey-project').allInnerTexts();
 const before=await projects();

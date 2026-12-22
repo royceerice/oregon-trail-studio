@@ -20,7 +20,7 @@ const cache = 'cache/extracted', folder = 'docs/stories', PLAYS = 3000, only = p
 const read = f => fs.readFileSync(path.join(folder, f), 'utf8');
 const files = fs.readdirSync(folder).filter(f => f.endsWith('.md') && f !== 'README.md');
 if (!only) {
-  assert.equal(files.length, 8);
+  assert.equal(files.length, 10);
   const parts = [...files, 'broken'], failed = [];
   await Promise.all(Array.from({length: Math.max(1, Math.min(4, os.availableParallelism() >> 1))}, async () => {
     for (let part; (part = parts.shift());) await new Promise(done => {
