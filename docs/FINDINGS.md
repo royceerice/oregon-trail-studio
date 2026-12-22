@@ -18,18 +18,18 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 
 ## Open questions
 
-1. **OPEN** The third scene of the 1852 campaign demo ("The lantern on the pass") runs and takes its choice, but its page was never on screen in the lab. Only `WBP_Stage` was in the viewport.
-   - **OUT** The town before it having no shop, holding the simulation after departure, a minimum distance past the town, the last road into the finish, a slow start out of town (50 ticks), waiting 19 seconds.
-   - Known: it draws on long roads and when the game leaves the town by itself. It does not draw when the probe cuts short the walk out of town (`BP_PostLocationWalking`).
-   - Next: play it again with the shop fix below, which may share its cause.
-2. **OPEN** In the lab the party stands still during the walk out of a town (`walk=1`, 200 ticks, distance unchanged), so the probe skips it. What the walk is waiting for is not known.
+1. **OPEN** In the lab the party stands still during the walk out of a town (`walk=1`, 200 ticks, distance unchanged), so the probe skips it. What the walk is waiting for is not known.
+2. **OPEN** Lab story runs sometimes stand still for good after `E_WagonWearFallout`. The simulation says it is running, there is no breakdown and the event is over, but no miles pass. The unmodified trail does it too, so it is not our packs.
+   - Correction: this was marked solved on 2026-12-21 (by leaving the event page alone). Two runs stalled again afterwards, both at 114 miles, so that was not the whole cause.
+   - **OUT** A broken wagon: the event that breaks it (`E_WagonWearBreakdown`) has a title, and the save shows only the fallout's normal damage.
+   - Being tried: touching nothing during the 20 seconds after the bubble. A rerun usually gets past it.
 
 ## Story pages and the morning event
 
 - **GAME** An event with a `Quest` runs only while that quest is active. The morning event `Trigger/E_StartDay` was given `S01_Winter`, which only Winter Migration starts, so scenes never played on other journeys. The fix is our own quest `ZZStudioStory` (`installStoryQuest`), or `ZZStudioFamily` when families are on. Control: the same pack with the quest put back shows no scene in 6 days.
 - **GAME** One story page per morning. The morning event sometimes skips a day around arriving in a town, so never count on a page on an exact date.
 - **GAME** A scene without choices must be a menu with one "Continue" option. As a `DisplayPage` it was never drawn.
-- **GAME** Untitled events such as `E_WagonWearFallout` show a speech bubble and then wait 20 real seconds. Cutting that short leaves the wagon standing for good. This was the "stalls mid-road" problem, and it was the probe's fault, not the story's.
+- **GAME** The untitled event on the road is `E_WagonWearFallout` (worn wagon): a speech bubble, then a wait of 20 real seconds. See open question 2.
 
 ## What a choice can do
 
@@ -59,6 +59,11 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
   - A player has to click the checkout button on the open shop, so this should not happen in a normal game. That part is reasoned, not tested by hand.
   - **OUT** The picture of the scene (neither page had one), the fog tables, the Fort Kearny scenery (the original journey from Fort Kearny draws it), the trail tiles, sky and camera (the same in both runs), 10x travel speed (still black at normal speed).
   - Correction: the shop was first marked ruled out, because waiting 12 ticks changed nothing. 12 ticks is exactly how long the animation takes. When a test is about timing, wait for the state, not for a number of ticks.
+- **GAME** **Solved: a story page after a town was never on screen, or sat on blank paper** (scene 3 of the 1852 demo, open since session 6). It was the lab probe, not the story.
+  - Cause: arriving in a town can play a paper transition (`BP_TransitionLoader`). It starts about 16 ticks after arriving and takes up to 95. The probe left after 1 tick, and the transition then stayed over the road with the travel screen hidden.
+  - `BP_TransitionLoader.State`: 10 = none, 1 to 4 = arriving, 9 = resting in the town, 5, 7 or 8 = leaving.
+  - Fix: the probe leaves a town only when the state has rested at 9 or 10 for 8 ticks, and never before 30 ticks. All three scenes are then drawn over scenery, and the run reaches its finish.
+  - **OUT** No shop in the town before it, holding the simulation after departure, a minimum distance past the town, the last road into the finish, a slow start out of town, waiting 19 seconds on the page, cutting short the walk out of town (still cut short in the run that works).
 - **FILES** `WBP_Pause_Menu` is not only a pause screen. It is also the "Choose your route" screen. It holds the Map, Party, Inventory and Journal tabs.
 
 ## Maps and artwork
