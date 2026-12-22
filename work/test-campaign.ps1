@@ -3,6 +3,7 @@
 # Temporarily replaces the lab's StudioProbe_P.pak and probe main.lua; always restores both.
 param([Parameter(Mandatory=$true)][string]$Pack,[Parameter(Mandatory=$true)][string]$Expect,[string[]]$Phases=@('menu','travel','reload','stock'),[int]$Seconds=150,[switch]$Offscreen,[string]$ShotDir='')
 $ErrorActionPreference='Stop'
+. "$PSScriptRoot/lab-audio.ps1"
 $Phases=@($Phases | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
 Set-Location (Split-Path $PSScriptRoot -Parent)
 # The lab (game copy, probe, saves) is not in git. A worktree uses the main checkout's, which is also
@@ -37,11 +38,12 @@ try{
   [IO.File]::WriteAllText("$report.phase",$phase)
   if(Test-Path $report){Remove-Item -LiteralPath $report}
   $before=@{};if(Test-Path $shots){Get-ChildItem $shots -Filter *.png | ForEach-Object {$before[$_.Name]=1}}
+  $audio=[LabAudio]::new()
   $p=Start-Process -FilePath "$bin/TheOregonTrail_Win64_Shipping.exe" -WorkingDirectory $bin -ArgumentList "/Game/Maps/L_World $render -nosound -unattended -NoSplash -NoCrashDialog -UserDir=$dir/profile" -PassThru -WindowStyle Hidden
   try{
-   for($i=0;$i -lt ($Seconds*2);$i++){if($p.WaitForExit(500)){break};if((Test-Path $report) -and (Select-String -Path $report -Pattern '^end$')){break}}
+   Wait-LabGame $p $audio $Seconds $report
    if($p.HasExited){"exit "+$p.ExitCode}
-  }finally{if(!$p.HasExited){$p.Kill();$p.WaitForExit()}}
+  }finally{if(!$p.HasExited){$p.Kill();$p.WaitForExit()};$audio.Dispose()}
   $log=if(Test-Path $report){Get-Content $report -Raw}else{'(no report)'}
   Copy-Item -LiteralPath $report -Destination "$dir/campaign-$phase.log" -ErrorAction SilentlyContinue
   if($Offscreen -and (Test-Path $shots)){

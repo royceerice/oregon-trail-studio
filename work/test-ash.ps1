@@ -14,12 +14,14 @@ foreach($phase in 'travel','buy','reload'){
  Set-Content -LiteralPath "$dir/report.txt.phase" -Value $phase -Encoding ascii
  try{
  if(Test-Path "$dir/report.txt"){Rename-Item -LiteralPath "$dir/report.txt" -NewName ("report-"+[guid]::NewGuid()+".txt")}
+. "$PSScriptRoot/lab-audio.ps1"
+$audio=[LabAudio]::new()
 $p=Start-Process -FilePath "$bin/TheOregonTrail_Win64_Shipping.exe" -WorkingDirectory $bin -ArgumentList "/Game/Maps/L_World -nullrhi -nosound -unattended -NoSplash -NoCrashDialog -UserDir=$dir/profile" -PassThru -WindowStyle Hidden
 try{
-for($i=0;$i -lt 36;$i++){if($p.WaitForExit(500)){break};if((Test-Path "$dir/report.txt") -and (Select-String -Path "$dir/report.txt" -Pattern '^end$')){break}}
+Wait-LabGame $p $audio 18 "$dir/report.txt"
 if($p.HasExited){$p.ExitCode}
 
-}finally{if(!$p.HasExited){$p.Kill();$p.WaitForExit()}}
+}finally{if(!$p.HasExited){$p.Kill();$p.WaitForExit()};$audio.Dispose()}
  $report=Get-Content "$dir/report.txt" -Raw
  Copy-Item -LiteralPath "$dir/report.txt" -Destination "$dir/$phase.log"
  if(!$report.Contains($expected[$phase])){throw $report}

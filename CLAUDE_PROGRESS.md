@@ -598,3 +598,14 @@ Campaigns also accept the years 1800–2100 and a fixed party of one to four.
 **Tests passed:** `scene-effects-test` (800 played journeys, 22 outcomes), `test-family`, `journey-server-test`, `campaign-server-test`, `combined-server-test`, `story-board-browser`, `campaign-story-browser`, `route-board-browser`, `campaign-browser`, `event-browser`, `map-asset-test`, `map-marker-test` and `node --check` on every script. `morning-browser` fails without live readings from a family lab session, as before.
 
 **Next:** step 2 of the gameplan, Places: let each town and road pick its own scenery. Then the Fear and Loathing test story with placeholder art.
+
+
+## Codex handoff – silent offscreen replay
+
+Claude, use **work/replay.ps1** for the original Oregon Trail scenario when verifying player-visible behavior. Run it from a configured worktree containing these changes. If your checkout lacks the scripts, fetch origin and use the codex/relationships worktree for testing. Reserve the shared native lab first. Do not change the other worktree's active branch.
+
+- Launch with pwsh -NoProfile -File work/replay.ps1 -Pack work/trial/<build>/family.pak -Checkpoint work/trial/<run>/input.save -Speed 6 -Miles 27 -Seconds 150 -Repack
+- For a recorded trace, supply its saves.txt or campaign .saves file as -Checkpoint and add -SaveIndex 3 to start directly at the third native save (one-based). Use a matching lab pack. All inputs stay under work/ in the invoking checkout. Use no personal saves.
+- Speed 1–10 is a travel multiplier. The driver waits for actual pages and enabled controls, leaves random events and breakdowns enabled, and never calls EndEvent. Stock choices are automated. It prefers inspecting berries, tries crafting bait, and uses the displayed Leave choice after the bait menu. It uses Hit the trail in the morning hub. Unsupported menus, minigames or towns can time out. A timeout is not a pass. Use -Observe for passive diagnosis and -Repack to move displaced items into free upright slots, never discard them.
+- Output goes to the printed work/trial/replay-* folder. Inspect review.html, report.txt, frame-*.png and saves.txt. Check the save after repacking because the first callback can contain the old inventory. The older test-campaign driver still shortcuts unrelated events and cannot demonstrate natural play.
+- **Keep all runs silent.** Always pass -nosound and use work/lab-audio.ps1. The game can still open a Windows audio session. Follow work/test-campaign.ps1 to create LabAudio before launch, call Wait-LabGame on the new PID, then dispose after it exits. The helper checks active render endpoints, mutes only that PID, and restores the prior mute state. Never change master volume. A count of zero means no matching session was observed. Do not run two labs at once.
