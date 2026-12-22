@@ -155,3 +155,11 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** Several original journeys share a start date, so the probe can launch the wrong one. Use `nthmatch=N` in the expect file and check the roads it offers.
 - **GAME** Lab saves carry over between runs of the same campaign id. Build a fresh id for party tests.
 - **SIM** `work/morning-browser.cjs` fails without readings from a running family lab session. `work/check.mjs` needs a folder argument. Neither is a fault in the code.
+
+
+## Offscreen checkpoint replays (Codex, 2026-12-22)
+
+- **GAME** The mile 99 checkpoint displays Inventory Overflowed with a Repack decision. It is a normal pause, invisible to a simulation-only runner. The offscreen replay selected Repack, moved the fiddle to (7,0), closed the inventory and reached 108 miles. A subsequent native save confirmed the fiddle and six relationships. Do not bypass this player decision in a shipped mod.
+- **GAME** The Fishing Hole buttons are compacted. A visual slot can differ from its simulation index. SelectOption on the live widget handled Craft some bait, Reconsider and Leave. At Lost Wagon the timed Miss text is not a reliable choice. Stabilize the wagon was selectable.
+- **GAME** The original trail replay handled Berry Full, An Unfortunate Soul, the morning hub and Graze with normal events enabled. The former queue stall did not recur in that replay. Campaign stalls on different routes still need independent evidence. Log GetHasInventoryUnplaced and the inventory positions before attributing them to wear.
+- **GAME** Windows reported a game audio session despite -nosound. The helper verified mute for the launched process and releases it after exit. See CLAUDE_PROGRESS.md for the runner and options.

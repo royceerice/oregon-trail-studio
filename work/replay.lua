@@ -12,7 +12,7 @@ local f=assert(io.open(dir.."/input.save","rb"));local data=f:read("*a");f:close
 RegisterBeginPlayPreHook(function(ctx)
  local obj=ctx:get()
  if obj:GetFullName():find("^BP_Travel_GameMode_C ") then
-  local function feed() obj:SetLoadGameString(FString(data));log("loaded") end
+  local function feed() if first then return end;obj:SetLoadGameString(FString(data));log("loaded") end
   RegisterHook("/Game/Blueprints/Core/BP_Travel_GameMode.BP_Travel_GameMode_C:RequestLoadGameString",feed)
   feed()
   RegisterHook("/Game/Blueprints/Core/BP_Travel_GameMode.BP_Travel_GameMode_C:GameSave",function(_,d)
@@ -30,11 +30,18 @@ local function visible(cl)
  end
 end
 local speed=tonumber(os.getenv("OT_SPEED"))
+-- Accelerate animations between pages. Never synthesize a continue to clear a wait.
+local clock=tonumber(os.getenv("OT_CLOCK")) or 1
+local rate=1
+local function tempo(g,desired)
+ if desired~=rate then GS:SetGlobalTimeDilation(g,desired);rate=desired end
+end
 local observe=os.getenv("OT_OBSERVE")=="1"
 local allowPack=os.getenv("OT_REPACK")=="1"
 local target=tonumber(os.getenv("OT_MILES"))
 local previous,ready,acted,stage,packTick=nil,0,nil,nil,0
 local function settle(g,key)
+ tempo(g,1)
  if previous~=key then previous=key;ready=0 end
  ready=ready+1
  if ready==13 then log(key);shot(g) end
@@ -133,10 +140,11 @@ local function scan()
  if ticks>=30 and state==6 and not g:GetHasInventoryUnplaced() and g:IsSimEnabled() then
   if g:GetSimTravelScale()~=speed then g:SetSimTravelScale(speed) end
  end
- if g:GetHasInventoryUnplaced() or stage=="grid" then cargo(g);return end
+ if g:GetHasInventoryUnplaced() or stage=="grid" then tempo(g,1);cargo(g);return end
+ if ticks>30 and (state==6 or (state==9 and not previous and not g:HasPendingEvents())) then tempo(g,clock) else tempo(g,1) end
  if state==9 then acted=nil;event(g);return end
  previous=nil
- if state==6 and not g:HasPendingEvents() and miles>=first+target then
+ if state==6 and g:IsSimEnabled() and not g:HasPendingEvents() and miles>=first+target then
   if not acted then shot(g);acted=ticks end
   if ticks>=acted+3 then finish("PASS advanced "..(miles-first).." miles") end
  end
