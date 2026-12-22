@@ -573,6 +573,7 @@ local function repack(gm)
    end end
   end
  end
+ if items.care(gm,true) then return end
  fail("unplaced cargo blocks travel and no upright slot was found")
 end
 
@@ -631,7 +632,7 @@ local function storyEvent(gm)
   story.waiting=(story.waiting or 0)+1
   if not render and story.waiting>=12 and story.waiting%4==0 then repack(gm) end
   if story.waiting==10 then log("pending sim="..tostring(gm:IsSimEnabled()).." paused="..tostring(GS:IsGamePaused(gm)).." allowed="..tostring(gm:GetEventsAllowed())) end
-  if story.waiting==10 and not gm:IsSimEnabled() and gm:GetEventsAllowed() and not GS:IsGamePaused(gm) then
+  if story.waiting==tonumber(expect.resumeafter or "10") and not gm:IsSimEnabled() and gm:GetEventsAllowed() and not GS:IsGamePaused(gm) then
    log("resuming disabled simulation for queued event")
    gm:SetSimEnabled(true)
   end
@@ -786,11 +787,113 @@ function items.shop(gm)
  table.sort(cost);log("shop prices "..table.concat(cost," "))
  if not expect.buy then return end
  for key,count in expect.buy:gmatch("([%w_]+):(%d+)") do
+  ids[key]=ids[key] or ids[(key:gsub("^Item",""))] -- the game's own answer with their name on the screen
   if not ids[key] then fail("the shop does not sell "..key);return end
   local total=gm:GetShoppingCartTotal()
   for i=1,tonumber(count) do gm:ShopAddItem(ids[key]) end
   log("cart "..count.." x "..key.." costs "..(gm:GetShoppingCartTotal()-total).." dollars")
  end
+end
+-- expect care=N (how many places wide the wagon is): look after the wagon as a player does. Wear breaks places
+-- and pushes out what lay there. A toolbox repairs one place per piece. When nothing fits (stuck), turn the loose
+-- thing or make room by shifting one other thing, and only then leave it behind. One step per call.
+function items.care(gm,stuck)
+ local wide=tonumber(expect.care or "");if not wide then return false end
+ local damage=gm:GetWagonDamage({});local list={}
+ for i=1,#damage do local v=damage[i];if type(v)~="number" then v=v:get() end;list[i]=v end
+ local shown=table.concat(list,"");if shown~=items.damage then items.damage=shown;log("wagon places "..shown) end
+ for k,v in ipairs(list) do if v==1 or v==2 then -- 3 is a place this wagon never had, such as the foot of a mast
+  for i,o in ipairs(gm:GetInventoryItems()) do if items.name(o:get().Item,gm)=="Toolbox" then
+   local before=o:get().Count
+   gm:UseWagonRepairItem(i-1,(k-1)%wide,(k-1)//wide)
+   local now=gm:GetWagonDamage({})[k];if type(now)~="number" then now=now:get() end
+   log(string.format("repaired place %d,%d of the wagon: %s -> %s, toolbox had %d",(k-1)%wide,(k-1)//wide,tostring(v),tostring(now),before))
+   if now~=v then return true end
+   items.noRepair=(items.noRepair or 0)+1;break
+  end end
+ end end
+ if not stuck then return false end
+ local all={}
+ for i,o in ipairs(gm:GetInventoryItems()) do local x=o:get();table.insert(all,{i=i-1,x=x.Position.X,y=x.Position.Y,name=items.name(x.Item,gm),count=x.Count}) end
+ local high=#list//wide
+ local function room(i) for r=0,3 do for y=0,high-1 do for x=0,wide-1 do if gm:DoesInventoryFit(i,{X=x,Y=y},r) then return x,y,r end end end end end
+ for _,a in ipairs(all) do if a.x<0 or a.y<0 then
+  local x,y,r=room(a.i)
+  if x then gm:MoveInventoryItem(a.i,{X=x,Y=y},r);log("turned "..a.name.." by "..r.." and put it at "..x..","..y);return true end
+  for _,b in ipairs(all) do if b.x>=0 and b.y>=0 then
+   for r2=0,1 do for y2=0,high-1 do for x2=0,wide-1 do
+    if (x2~=b.x or y2~=b.y) and gm:DoesInventoryFit(b.i,{X=x2,Y=y2},r2) then
+     gm:MoveInventoryItem(b.i,{X=x2,Y=y2},r2)
+     x,y,r=room(a.i)
+     if x then log("shifted "..b.name.." to "..x2..","..y2.." to make room");gm:MoveInventoryItem(a.i,{X=x,Y=y},r);log("put "..a.name.." at "..x..","..y);return true end
+     gm:MoveInventoryItem(b.i,{X=b.x,Y=b.y},0)
+    end
+   end end end
+  end end
+ end end
+ local l={};for _,a in ipairs(all) do if a.x<0 or a.y<0 then table.insert(l,a.count.." "..a.name) end end
+ log("left behind, no room: "..table.concat(l,", "));gm:DiscardUnpackedInventory()
+ return true
+end
+-- expect restock=Flour:pounds,Toolbox:pieces,keep:dollars: in a later town, buy up to that many when half of it is
+-- gone, and keep some money back for the story. Returns true while the shop is being visited.
+function items.wants(gm)
+ local have,want={},{}
+ for _,o in ipairs(gm:GetInventoryItems()) do local x=o:get();local k=items.name(x.Item,gm);have[k]=(have[k] or 0)+x.Count end
+ for k,v in (expect.restock or ""):gmatch("(%w+):(%d+)") do if k=="keep" then items.keep=tonumber(v) elseif (have[k] or 0)<tonumber(v)/2 then table.insert(want,{k,tonumber(v)-(have[k] or 0),have[k] or 0}) end end
+ return want
+end
+function items.enter(gm,loc)
+ if not expect.restock or loc==expect.start or (items.stocked or {})[loc] then return false end
+ items.stocked=items.stocked or {};items.stocked[loc]=true
+ local want=items.wants(gm);if #want==0 then return false end
+ log(string.format("day %d, %s: into the shop with $%d for %s",gm:GetDaysTotal(),loc,gm:GetMoneyAmount(),want[1][1].." (has "..want[1][3]..")"))
+ items.visit=0;gm:SetLocationShopEnter();return true
+end
+function items.restock(gm)
+ items.visit=items.visit+1
+ if items.visit==16 and render then placeShot(gm,"town shop") end
+ if items.visit==24 then
+  local ids={};for _,o in ipairs(gm:GetShopItems()) do local id=o:get().Item;ids[items.name(id,gm)]=id end
+  for _,w in ipairs(items.wants(gm)) do
+   local id,got,left=ids[w[1]],0,w[2]
+   while id and left>0 do
+    local before=gm:GetShoppingCartTotal()
+    if gm:GetMoneyAmount()-before-gm:GetShopItemStackCost(id)<(items.keep or 0) then log("no money for more "..w[1]);break end
+    gm:ShopAddItem(id)
+    if gm:GetShoppingCartTotal()==before then log("no room or no stock for more "..w[1]);break end
+    got=got+1;left=left-(({Flour=175,Clothes=10,Medicine=3,Toolbox=3})[w[1]] or 1)
+   end
+   log(id and ("cart "..got.." x "..w[1]) or ("the shop has no "..w[1]))
+  end
+ end
+ if items.visit==30 then
+  local total=gm:GetShoppingCartTotal()
+  if total>0 then gm:ShopCheckout();trace("shop "..total) else gm:ShopCancel() end -- (choices-verify.mjs takes it off the money)
+  log("left the shop after paying $"..total..", state "..gm:GetGameState().." bag "..items.bag(gm))
+ end
+ if items.visit>90 then fail("the town shop did not close");items.visit=nil end
+end
+-- With expect care: medicine for a traveler at health 2 or less, fresh clothes at hygiene 1 or less, one a call.
+-- Both are asked of the game by their number (the order of EStat, items.stats).
+function items.nurse(gm)
+ if not expect.care then return false end
+ for _,m in ipairs({{"Medicine",8,2,"health"},{"Clothes",10,1,"hygiene"}}) do
+  for _,o in ipairs(gm:GetInventoryItems()) do local id=o:get().Item
+   if items.name(id,gm)==m[1] then
+    for c=0,gm:GetCharacterCount()-1 do
+     local ok,v=pcall(function() return gm:GetCharacterStat(c,m[2],false) end)
+     local can=false;pcall(function() can=gm:GetCanCharacterUseItem(id,c,{}) end)
+     if ok and can and tonumber(v) and v<=m[3] and (items.nursed or -99)<n-60 then
+      items.nursed=n;gm:UseItemID(id,c)
+      log(string.format("day %d: %s for traveler %d, %s %s -> %s",gm:GetDaysTotal(),m[1],c+1,m[4],tostring(v),tostring(gm:GetCharacterStat(c,m[2],false))));return true
+     end
+    end
+    break
+   end
+  end
+ end
+ return false
 end
 function items.describe()
  for _,f in ipairs({"UseItem","UseItemID","GetItemUseOptions","GetCanCharacterUseItem","GetCharacterStat","GetShopItemStackCost"}) do params("/Script/TOTSimulation.OTGameMode:"..f) end
@@ -878,7 +981,7 @@ function widgetLog(state)
  local t=table.concat(l,",")
  if t~=shownWidgets then shownWidgets=t;log("widgets "..n.." state="..state.." "..t) end
 end
-local handleOverflow=inventoryRecovery(log,fail,function() end)
+local handleOverflow=inventoryRecovery(log,fail,function() end,function(g,stuck) return items.care(g,stuck) end)
 local function drive(gm)
  local state=gm:GetGameState()
  if (state==4 or state==6) and mode=="story" and items.use(gm) then return end
@@ -886,6 +989,7 @@ local function drive(gm)
   gameClock(gm,1.0,"inventory")
   return
  end
+ if state==6 and n%20==0 and mode=="story" and (items.care(gm,false) or items.nurse(gm)) then return end
  if expect.widgets then widgetLog(state) end
  local loc=locName(gm)
  if current.complete and not travelLog.finished then
@@ -950,6 +1054,7 @@ local function drive(gm)
   travelLog.party=true
   if gm:GetCharacterCount()<4 then for _,o in ipairs(gm:GetRandomCharacters(4-gm:GetCharacterCount())) do gm:AddCharacter(o:get()) end end
   gm:CharacterSetupComplete()
+ elseif state==2 and travelLog.shop and items.visit then items.restock(gm)
  elseif state==2 and not travelLog.shop then
   -- The shop screen stops the world being drawn at the end of its opening animation (about 12 ticks) and
   -- starts it again when it closes. Checking out during that animation leaves the world undrawn and the
@@ -1036,6 +1141,7 @@ local function drive(gm)
     if travelLog.townPose<24 then return end
     travelLog.townShot=loc;travelLog.townPose=0
    end
+   if items.visit then items.visit=nil elseif items.enter(gm,loc) then return end
    log("town "..loc.." settled after "..travelLog.townWait.." ticks, transition "..ts)
    travelLog.townWait=0;travelLog.townStill=0
   end
@@ -1223,6 +1329,8 @@ local function scan()
   if mode=="play" then log("travel reached from START JOURNEY") end
   launched=n
   for _,f in ipairs({"GetLocation","GetLocationVisuals","GetCurrentLeg","IsCurrentLocationEndOfLeg","GetScenario","GetLegData","GetDateTime","GetCharacterData","GetInfoForCurrentLeg"}) do params("/Script/TOTSimulation.OTGameMode:"..f) end
+  -- expect describe=Name,...: what these functions of the game take.
+  for f in (expect.describe or ""):gmatch("[%w_]+") do params("/Script/TOTSimulation.OTGameMode:"..f) end
   log("travel launched")
   hookSave(gm)
   if mode=="story" then

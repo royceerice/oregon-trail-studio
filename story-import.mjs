@@ -340,6 +340,14 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
   if (silent.length) note('info', 'Choices without a page after them', 'The next scene follows at once.', silent);
   if (unsaid.size) note('info', 'Check the portraits', 'The script does not say who is a man and who is a woman. These travelers have a man’s portrait until you change it under Party, or write "woman" after their traits in the script.', party.filter(p => unsaid.has(p)).map(p => p.name));
   if (items.length) note('info', 'New items', 'Each has the picture and size of an item of the game. Under Items you can give it its own picture, sell it in shops and say what using it does.', items.map(i => i.name + ' looks like ' + R.ITEMS[i.looks]));
+  // Food for the shortest way to the end: a day has as many hours on the road as the pace says (18 miles at the
+  // normal one), and everybody eats their ration every day. Flour is what the shops sell at the best price.
+  const {pace, ration, supplies: given0} = project.campaign, p0 = db.Paces[pace], miles = left.get(start) || 0;
+  const days = Math.ceil(miles / (p0.MaxSpeedMPH * (p0.EndHour - p0.StartHour))), eaten = days * db.Rations[ration].FoodPerDay * party.length;
+  const isFood = id => (db.Items[id]?.Type ?? (items.find(i => i.id === id)?.kind === 'food' ? 'Food' : '')) === 'Food';
+  const packed = given0.filter(s => isFood(s.item)).reduce((n, s) => n + +s.count, 0), about = n => Math.round(n / 10) * 10;
+  const purse = money + party.reduce((n, m) => n + (db.ClassItems[m.class + '#Money']?.Amount || 0), 0), price = Math.ceil(Math.max(0, eaten - packed) * db.Items.Flour.BaseCost / 100);
+  if (price) note('info', price > purse ? 'Not enough food for the road' : 'Food for the road', `At the normal pace this journey takes about ${days} days. ${party.length === 1 ? 'One traveler eats' : party.length + ' travelers eat'} about ${about(eaten)} pounds of food on the way and ${party.length === 1 ? 'starts' : 'start'} with ${packed || 'none'}. The rest costs about $${price} in the shops, and the journey starts with $${purse}.` + (price > purse ? ' Add food or money at the start, or let the story hand some out on the way.' : ''));
   if (minigames.length) note('info', 'Minigames are left out', 'These choices work as written, with luck, a check or a plain result.', minigames);
   note('info', 'Set for you', 'You can change all of this below.', [
     'The vehicle is the sail wagon, which needs no oxen.',

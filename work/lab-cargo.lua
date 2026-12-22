@@ -1,6 +1,8 @@
 -- Prepended to both offscreen probes by their launchers. Never dismiss another
 -- pause screen or discard cargo. One move per update, then reacquire the grid.
-local function inventoryRecovery(log,fail,capture)
+-- mend(g,stuck), optional: does one more thing a player would do (repair, turn, shift) and says whether it did;
+-- stuck is true when nothing fits any more.
+local function inventoryRecovery(log,fail,capture,mend)
  local phase,opened,ready=nil,0,0
  local function visible(name)
   for _,w in ipairs(FindAllOf(name) or {}) do
@@ -32,6 +34,7 @@ local function inventoryRecovery(log,fail,capture)
    capture(g);m:GoBack({});phase=nil;log("closed inventory")
    return true
   end
+  if mend and mend(g,false) then opened=tick;return true end
   for i,o in ipairs(g:GetInventoryItems()) do
    local pos=o:get().Position
    if pos.X<0 or pos.Y<0 then
@@ -46,6 +49,7 @@ local function inventoryRecovery(log,fail,capture)
     end end
    end
   end
+  if mend and mend(g,true) then opened=tick;return true end
   fail("no free upright cargo space")
   return true
  end

@@ -45,6 +45,7 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
    - Not seen in the 1971 and 1852 campaigns. In the 1971 run, mornings without a scene passed in one tick.
    - Which event is waiting is not proven. It comes straight after `DayChangeEnd`, so the morning event `E_StartDay` is the first suspect.
    - **GAME** Seen in a campaign too, on 2026-12-22: at the end of a leg, with the "leg COMPLETED" map still open, the leaving event was waiting and never started. So the open map is a new suspect.
+   - **GAME** Seen in an imported story on 2026-12-22, one time in the first 35 days: the scene's page was up, its choice was taken, and nothing followed. The day had changed two miles after leaving a town. **OUT** The scene, its choice (4 hours pass) and the probe switching the simulation back on: the same save, loaded again, played the same scene and choice to the end with the same switch.
    - **GAME** See the day 4 queue recovery below. Keep eventinfo=1 for evidence on other trails.
 
 ## Family and story regression (Codex)
@@ -92,6 +93,7 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** A campaign can start in 1971 with two travellers and be played to its finish.
 - **FILES** The game's roads, shops and town events end in the year 2000 or earlier. Campaigns starting in 1890 or later get their copied rows extended to 9999.
 - **GAME** Empty places in the party are `NotPresent`. `GetCharacterCount` still answers 4, as it does for the game's own small parties.
+- **GAME** The game hands out class items to empty places too: a party of Duke and one Banker started with $150 of banker money instead of $50. Fixed: an empty place has a character type of its own with `AddCharacterItems` 0, as in all of the game's own small parties. Seen again after the fix: $50.
 - **SIM** Years after 2000, and parties of one or three.
 
 ## Story scripts
@@ -99,6 +101,17 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **SIM** All ten scripts in `docs/stories` can be read into campaign projects (`story-import.mjs`) and pass everything the Studio checks before staging. None of these campaigns has run in the game.
 - **FILES** A script does not say who is a man and who is a woman, and nothing in the game's tables can fill that in. The import gives everybody a man's portrait and says so.
 - **SIM** Road scenery from a script is kept with the road (`route.scenery`), but nothing builds from it yet. See Scenery.
+
+### The road under a story (from the lab run of Fear and Loathing, 2026-12-22)
+
+- **GAME** The wagon makes 18.4 miles a day at the Steady pace (2.3 mph from 9:00 to 17:00). 1300 miles are about 71 days, with some 30 scenes on them.
+- **GAME** Everybody eats 4 pounds a day at the ration "Filling". Travelers who are `NotPresent` do not eat.
+- **SIM** Four scripts cannot pay for the food their journey takes: Beavis and Butt-Head, Jay and Silent Bob, The Last Full Tank and The Long Way North. The import now says for every script how long the journey takes, how much is eaten and what that costs ("Food for the road"). The scripts themselves are not changed yet.
+- **GAME** Wear breaks about two places of the wagon every five to six days (`WagonWear` grows 3.6 a day, the limit is 20). What lay there is pushed out and has to be packed again.
+- **FILES** The sail wagon has 7 x 6 places, and its mast blocks 6 of them in the middle (value 3 in `WagonDamage`). 1 and 2 are broken places. Two sacks of flour, water, a 2 x 2 item and the small things nearly fill it.
+- **GAME** An item given by a scene that does not fit opens the same "Inventory Overflowed" page. It can be packed by hand.
+- **GAME** For probes: `UseWagonRepairItem(place in the bag, x, y)` repairs one place with one piece of a Toolbox. `GetWagonDamage({})` answers with one number per place, row by row. `SetLocationShopEnter()` opens the shop of a town the party is in, then `ShopAddItem` and `ShopCheckout` work as in the first shop.
+- **OUT** `InventoryAutoPack` and its neighbours: names in the program file, but not functions a probe can call.
 
 ## Scenery
 

@@ -57,6 +57,9 @@ try {
     const stage = path.join(root, file.slice(0, -3)); fs.mkdirSync(stage);
     const camp = compileCampaign(p, stage, cache, path.join(root, 'ledger'));
     const story = compileCampaignStory(p, stage, cache, camp);
+    // Four places in the party: everybody brings the things of their class, an empty place brings nothing.
+    const seats = [1, 2, 3, 4].map(i => ({away: camp.out.ScenarioCharacters[camp.scenario]['Character' + i + 'Status'] === 'NotPresent', items: camp.out.ScenarioCharacterTypes[camp.out.ScenarioCharacters[camp.scenario]['Character' + i]].AddCharacterItems}));
+    assert.deepEqual(seats, [1, 2, 3, 4].map(i => i > p.campaign.party.length ? {away: true, items: 0} : {away: false, items: 1}), file + ' party of ' + p.campaign.party.length);
     assert.equal(story.scenes, p.scenes.length);
     assert(installStoryQuest(stage, cache));
     assert.equal(registerFacts(stage) >= p.facts.length, true, 'everything remembered is used');
@@ -78,6 +81,8 @@ try {
     assert.equal(moving, {'blow.md': 8, 'salt-and-silver.md': 4, 'the-last-full-tank.md': 18, 'vegas-vacation.md': 19}[file] || 0, file + ' people who leave or come back');
     assert.deepEqual(notes.filter(n => n.level === 'warning').map(n => n.title), [], file + ' warnings');
     assert.deepEqual(p.campaign.script, {file, notes});
+    const food = notes.find(n => /ood for the road$/.test(n.title)); assert(food, file + ' says how much food the journey takes');
+    console.log(file + ': ' + food.text.replace(/^At the normal pace this journey takes about/, 'food:'));
 
     // Played with random choices: always to an ending, and never stuck. An ending that chance does not find
     // is then aimed at, by taking whatever moves the remembered numbers its choices ask for.

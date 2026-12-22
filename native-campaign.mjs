@@ -302,8 +302,11 @@ export function compileCampaign(project, stage, cache, ledger) {
       Object.assign(row, {[`Character${i + 1}`]: type, [`Character${i + 1}Effects`]: 'None', [`Character${i + 1}Reveals`]: 'Default', [`Character${i + 1}Status`]: 'Healthy'});
     });
     // Empty places repeat the last traveller with status NotPresent, as the game's own journeys for two
-    // or three do (ScenarioCharacters S_Pawnee1, S_FurTrade).
-    for (let i = c.party.length; i < 4; i++) Object.assign(row, {[`Character${i + 1}`]: scenario + 'P' + c.party.length, [`Character${i + 1}Effects`]: 'None', [`Character${i + 1}Reveals`]: 'Default', [`Character${i + 1}Status`]: 'NotPresent'});
+    // or three do (ScenarioCharacters S_Pawnee1, S_FurTrade). A type of their own without the class's items: the
+    // game hands those out to empty places too (seen in the lab: two bankers' $50 too many).
+    const empty = scenario + 'P0';
+    if (c.party.length < 4) put('ScenarioCharacterTypes', empty, {...added.ScenarioCharacterTypes[scenario + 'P' + c.party.length], AddCharacterItems: 0});
+    for (let i = c.party.length; i < 4; i++) Object.assign(row, {[`Character${i + 1}`]: empty, [`Character${i + 1}Effects`]: 'None', [`Character${i + 1}Reveals`]: 'Default', [`Character${i + 1}Status`]: 'NotPresent'});
     put('ScenarioCharacters', scenario, row);
   }
   if (year >= 1890) for (const rows of Object.values(added)) for (const [k, v] of Object.entries(rows)) if (v.EndYear >= 1900) rows[k] = {...v, EndYear: LAST_YEAR};

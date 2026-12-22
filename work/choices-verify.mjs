@@ -23,7 +23,8 @@ const names = (run, l) => l.map(i => run.Characters[i - 1].Name).join(', ') || '
 const steps = []; let last = null;
 for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
   if (line.startsWith('save ')) { const j = JSON.parse(line.slice(5)); last = Object.values(j.TrailRun || {})[0] ?? last; if (steps.length) steps.at(-1).saves.push(last); continue; }
-  const p = line.match(/^page (\d+) day (\d+) money (\d+) party (\d+) wagon (\S+) options (\d+)/), k = line.match(/^pick (\d+) (\d+)/);
+  const p = line.match(/^page (\d+) day (\d+) money (\d+) party (\d+) wagon (\S+) options (\d+)/), k = line.match(/^pick (\d+) (\d+)/), bought = line.match(/^shop (\d+)/);
+  if (bought && steps.length) steps.at(-1).bought = (steps.at(-1).bought || 0) + +bought[1]; // the probe shopped after this scene
   if (p && +p[1] < 10000) steps.push({scene: +p[1], day: +p[2], money: +p[3], party: +p[4], before: last, saves: []});
   else if (p) Object.assign(steps.at(-1), {result: decodePage(+p[1]), moneyAfter: +p[3], partyAfter: +p[4]});
   else if (k && +k[1] < 10000) steps.at(-1).pick = +k[2];
@@ -36,7 +37,7 @@ for (const [i, s] of steps.entries()) {
   const out = outcomes(o)[+failed], after = s.saves.at(-1), before = s.before;
   need(!!out.result === !!s.result && (!s.result || s.result.choice === s.pick), out.result ? 'the text after the choice was shown' : 'no text after this choice');
   if (!before || !after) { console.log('note no save on both sides'); continue; }
-  const money = out.effects.filter(e => e.kind === 'money').reduce((n, e) => Math.max(0, n + e.value), item(before, 'Money'));
+  const money = out.effects.filter(e => e.kind === 'money').reduce((n, e) => Math.max(0, n + e.value), item(before, 'Money')) - (s.bought || 0);
   need(item(after, 'Money') === money, `money ${item(before, 'Money')} -> ${item(after, 'Money')} (expected ${money})`);
   for (const e of out.effects) {
     if (e.kind === 'item') { const a = item(before, e.item), b = item(after, e.item), w = Math.max(0, a + e.value); need(b === w, `${e.item} ${a} -> ${b} (expected ${w})`); }
