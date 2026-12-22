@@ -191,7 +191,7 @@ try {
     const n = road(jay.replaceAll(from, to)); assert.equal(n.title, 'Not enough food for the road', from + ': ' + n.text); assert.match(n.text, expected);
   };
   assert.match(road(jay).text, /start with 200\. The scenes hand out the rest, whichever way the story goes\.$/);
-  without(', +200 Fish', '', /With what the scenes hand out, \d+ pounds are still missing/);
+  without(', +200 Fish', '', /With what the scenes hand out, about \d+0 pounds are still missing/);
   without('*Marshal* +1, Morale +1, +200 Fish', '*Marshal* +1, Morale +1', /pounds are still missing/); // one choice of three
   without(', 200 Foodstuffs (in the coat)', '', /start with none\. With what the scenes hand out/);
   assert.equal(road(jay.replace(', 200 Foodstuffs (in the coat)', '').replaceAll('+100 Foodstuffs', '+300 Foodstuffs')).title, 'Not enough food for the road', 'food at the very end comes too late');
