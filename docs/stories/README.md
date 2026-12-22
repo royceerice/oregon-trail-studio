@@ -1,8 +1,8 @@
 # Story scripts
 
-One full script for each of the ten stories in the [game plan](../GAMEPLAN.md#the-ten-stories). A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
+There is one draft for each of the 18 stories in the [game plan](../GAMEPLAN.md#the-ten-stories). A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
 
-Played in the game so far (isolated lab): Fear and Loathing, one way through it with 30 of the 37 scenes it had then. Of the scenes for a death, which came later, Gonzo's has run too. The other nine have only been read into the Studio and checked there.
+Played in the game so far (isolated lab): Fear and Loathing, one way through it with 30 of the 37 scenes it had then. Of the scenes for a death, which came later, Gonzo's has run too. Vegas Vacation has been played to its end as well, with two different endings. The other sixteen have only been read into the Studio and checked there.
 
 ## The ten, in suggested build order
 
@@ -22,6 +22,21 @@ Played in the game so far (isolated lab): Fear and Loathing, one way through it 
 Scenes include the endings, five in every story, and the scenes for when a traveler dies. Together that is 388 scenes, 961 choices and about 77,000 words of game text. One play of a story shows 24 to 32 scenes at most, so nobody sees all of it the first time.
 
 The three "style" stories are original, with their own names and worlds.
+
+## Additional scripts
+
+These eight original road stories use the selected films as references. Each has five endings and a scene for every traveler who can die (rule 13 below), and every party starts with tools, medicine and spare clothes (rules 11 and 12). The counts above cover only the first ten. None of the eight has been played in the game yet.
+
+| # | Story | Chapters | Scenes | Choices | Movie reference |
+|---|---|---|---|---|---|
+| 11 | [Next of Kin for Hire](next-of-kin.md) | 5 | 40 | 78 | We're the Millers |
+| 12 | [This Side Uphill](uphill-delivery.md) | 5 | 33 | 64 | Dumb and Dumber |
+| 13 | [Lost Property at Noon](lost-property.md) | 5 | 33 | 64 | The Hangover |
+| 14 | [Dead Air Buddies](dead-air.md) | 5 | 33 | 64 | Pineapple Express |
+| 15 | [Photo Finish](photo-finish.md) | 5 | 33 | 64 | Rat Race |
+| 16 | [High Fidelity Mufflers](high-fidelity.md) | 5 | 33 | 64 | Cheech & Chong's Up in Smoke |
+| 17 | [Rush Copy](rush-copy.md) | 5 | 34 | 64 | Road Trip |
+| 18 | [Please Hold for Earth](please-hold.md) | 5 | 33 | 64 | Paul |
 
 ## How to read a script
 
@@ -126,6 +141,8 @@ It is now a normal campaign. Changing it does not change the script, and picking
 
 ## How these were checked
 
+Stories 11–18 add 248 scenes, 512 choices and 40 endings. Each has a side story that begins in 1.4. See Remembered for the steps to finish it. The importer test compiles each script and checks coverage of the new choices, including both outcomes of the Composure check and the final risk choice. A 3,000-play simulation for each of the 18 drafts passed. This tests Studio rules and compilation. Native gameplay remains untested for the new drafts.
+
 On 2026-12-21 the first eight scripts were each turned into a campaign project by a throwaway tool and passed the Studio's own checks (`campaignLegs`, `compileCampaign`, `compileCampaignStory`). Each story was then played 20,000 times with random choices: nobody got stuck, and every choice came up with both of its results. It was also played 2,000 times for each ending, choosing whatever helps to reach it, and every ending can be reached.
 
 On 2026-12-22 the same eight went through the Studio's own import. They pass every check the Studio makes before staging, and a test (`work/story-import-test.mjs`) repeats this for every script in this folder. One of them, Vegas Vacation, was also imported, played to an ending, saved, staged and built through the Studio's page in a browser.
@@ -138,11 +155,11 @@ The other five scripts then got tools as well. With a player who buys flour but 
 
 Each script was also read through once for scenes that mention something the player may not have done. Some will have been missed.
 
-**None of it has run in the game.**
+The tests described here are offline.
 
 The hardest endings to find are *A full table* in Salt and Silver, which needs all three monsters spared, *The road south* in The Long Way North, and *Thirty each* in Harold & Kumar, which needs you to say no to almost everybody who offers you food. They are meant to be the reward for a second play.
 
-The film plots were checked against their Wikipedia summaries. The dialogue is new.
+For the original batch, the film plots were checked against their Wikipedia summaries. The dialogue is new.
 
 ## Before sharing
 

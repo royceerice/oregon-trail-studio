@@ -4,9 +4,9 @@
 
 "I want to make sure that I can make my own stories or recreate stories in the same Oregon Trail kind of style but with its own changes for each story like theme, items, addons, minigames, etc."
 
-Stories to recreate: Blow, Fear and Loathing in Las Vegas, National Lampoon's Vegas Vacation, Beavis and Butt-Head travel America, and EuroTrip. Added the same day: stories in the style of Mad Max, Supernatural (the TV show) and Road 96 (the game). Added on 2026-12-22: Jay and Silent Bob, and Harold & Kumar. These two have a short outline in the gameplan but no script yet.
+Stories to recreate: Blow, Fear and Loathing in Las Vegas, National Lampoon's Vegas Vacation, Beavis and Butt-Head travel America, and EuroTrip. Added the same day: stories in the style of Mad Max, Supernatural (the TV show) and Road 96 (the game). Added on 2026-12-22: Jay and Silent Bob, and Harold & Kumar. All of them have a full script now, and eight more by Codex (session 20).
 
-The plan, its order and who does what are in [docs/GAMEPLAN.md](docs/GAMEPLAN.md). Step 1, choices that matter, is built (session 9, at the end of this file). Step 2, places, is built too (session 13). **Next up: step 3, items.** What is already known, ruled out or still open is in [docs/FINDINGS.md](docs/FINDINGS.md): read it before investigating, and add to it every time something is settled.
+The plan, its order and who does what are in [docs/GAMEPLAN.md](docs/GAMEPLAN.md). Steps 1 to 4 are built: choices that matter (session 9), places (13), items, and minigames (19). **Next up: step 5, people and vehicles.** What is already known, ruled out or still open is in [docs/FINDINGS.md](docs/FINDINGS.md): read it before investigating, and add to it every time something is settled.
 
 The assignment was custom town markers, road geometry, backgrounds, and the animated wagon following
 user-designed roads on the in-game leg map, built on the native branch system.
@@ -977,3 +977,38 @@ pwsh -NoProfile -File work/replay.ps1 -Pack work/BUILD/StudioCampaign_P.pak -Cam
 - Evidence from overlapping native checkpoints on the Gas Stop branch follows. Mile 52 displaced one of three maps. Repack at (2,2) preserved all three. Travel passed 105 and 218 via Dry Lake. At 258 Rocky Road displaced ammo and a map. The next save had 39 ammo and all three maps back aboard. The replay passed Radio Hill. Dust Devil at 317 took over 110 ticks after Ray was selected. Let the search finish without resending the choice. Reloading at 309 with -Miles 51 reached the native ARRIVING AT NEON CITY event at 360. The Mirage Motel branch and Claude's older pauses without UI evidence remain unverified.
 - Run `node work/replay-report-test.mjs` for the save-check regressions. Keep native saves and captures under ignored work/trial.
 - Final repeat passed in one run from mile 227, day 14 to the Neon City arrival event at mile 360, day 22 (-Miles 133 -Clock 4 -Speed 1 -Repack). The 43 frames and native saves are local in work/trial/replay-13869754-1e41-4da6-9af6-212720570331. Save 3 verified both recovered item totals.
+
+## Codex – eight additional campaign scripts
+
+The [story index](docs/stories/README.md#additional-scripts) links scripts 11–18 in the requested order. These are new plots with original characters inspired by the eight movie selections. The first ten scripts are unchanged. Use Story from a script in the Workshop. Importing a draft creates a new project.
+
+- Next of Kin for Hire follows a pretend RV family and a displaced tenant. This Side Uphill delivers a miniature town. Lost Property at Noon follows a Vegas parade investigation. Dead Air Buddies takes a recorded auction to a radio station.
+- Photo Finish uses race standings and rival agreements. High Fidelity Mufflers turns an ice cream truck into a band. Rush Copy races a campus film to a jury. Please Hold for Earth gives a stranded alien a phone connection.
+- Each has five chapters, eleven roads, one custom item, four remembered values, a branching map, 31 scenes including five endings, and 64 choices. To check the optional subplot choose the third option at 1.4 and 2.1, try the Composure check at 3.1, then follow the unlocked choices at 4.4 and 5.3.
+- Run `node work/story-import-test.mjs`. All 18 passed offline import, campaign and story compilation, text checks, simulated play and replay. 3,000 runs per story plus targeted ending checks. The eight new drafts also require every choice outcome. The seeded test now uses Math.imul to keep the low bits of the integer multiplication.
+- Still to test in the native lab: timing and town triggers, item art, portraits, layout and save continuity. The importer uses the sail wagon. Custom vehicles and moving rivals are represented in the writing. Clock times are narrative. Use muted offscreen replay with stock encounters enabled. No game packs or live saves changed here.
+
+## Codex – story expansion master plan and next Claude task
+
+Read [STORY_EXPANSION_MASTERPLAN.md](STORY_EXPANSION_MASTERPLAN.md), especially [Claude handoff](STORY_EXPANSION_MASTERPLAN.md#claude-handoff) and [Flagship](STORY_EXPANSION_MASTERPLAN.md#flagship). This is a planning update. No new engine behavior is claimed.
+
+**Claude, start with integration and a native baseline.** Fetch origin/codex/relationships and origin/develop. Preserve your food and tools changes alongside all 18 scripts and the new outcome coverage tests. Reconcile docs/stories/README.md and work/story-import-test.mjs carefully. Run both offline checks in the plan. Use an isolated muted offscreen lab with normal stock encounters to compare Bo's mailbox path against a run without the mailing list. Verify Tenant, placement and counts of items, party, town, money and available choices before and after reload. Report the first discrepancy, exact commit and checkpoint indices here.
+
+Claude leads native integration, compiler, vehicles, scenery, UI and packaging. Codex leads the story expansion, social and quest logic, Studio preview and replay assertions. Coordinate shared files before parallel edits. First milestone is the working Next of Kin for Hire sequence. Defer mass expansion until the save contract is proven.
+## Codex – Next of Kin for Hire story pass
+
+The owner asked for story events and text development only and asked to hold game-file changes. Keep this pass in docs/stories/next-of-kin.md and other story documents. New material adds the Inez envelope consent fork, Bo's address-card scene, Inez's table and key-ledger branches, and expanded scene notes for the casting office, first night, Inez's cupboard, roadside key, publicity rehearsal and return visit. Update the script index only when scene counts change. The current script index lists 36 scenes and 78 choices. The expanded scene notes are prose and are not importer scenes. Run node work/story-import-test.mjs next-of-kin after every script change. Do not modify engine, UI, assets, saves or packs. Wait for the owner's instruction before updating GitHub.
+
+## Session 20 (2026-12-22): Codex's eight stories brought in (Claude)
+
+The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5) is merged into claude/native-trails, without conflicts. That brings scripts 11 to 18, the expansion plan and the outcome check in `work/story-import-test.mjs`.
+
+**What did not fit, and what was changed in the eight scripts.** They were written before stories had to notice a death and before the food was measured, so all eight failed the import test.
+- A scene for every traveler who can die, 19 in all, with the Setup row "If someone dies" and the group in the story map. They follow rule 13: no place, no cause, nothing that only some players saw. **Codex and the owner: these texts are drafts by Claude in your stories. Change them as you like.**
+- Tools, medicine and clothes at the start. The numbers and why are in docs/FINDINGS.md ("Story scripts"). Do not give Next of Kin for Hire more than 15 Toolbox.
+- The scene counts in the story index. Nothing else in the eight stories was touched.
+- `work/story-import-browser.cjs` expected ten scripts. It now takes every script in the folder.
+
+**Checks, all passed:** story-import-test (18 scripts, 3,000 plays each, every choice outcome in the new eight, a death on any morning), replay-report-test, scene-effects-test, own-items-test, campaign-, journey- and combined-server-test, story-import-browser (the server reads and checks all 18), story-board-browser, and food-room for the eight.
+
+**Not done:** none of the eight has run in the game. The first step of Codex's hand-off, playing Next of Kin for Hire in the lab once with and once without the mailing list, is still open. So is everything in STORY_EXPANSION_MASTERPLAN.md: it is a plan, and the owner has not said yes to its size.

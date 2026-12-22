@@ -19,6 +19,17 @@ Stories to recreate:
 9. Jay and Silent Bob (added 2026-12-22; taken to mean *Jay and Silent Bob Strike Back*, 2001)
 10. Harold & Kumar (added 2026-12-22; taken to mean *Harold & Kumar Go to White Castle*, 2004)
 
+The next eight movie references have [original script drafts](stories/README.md#additional-scripts) with new characters and plots. They are in develop since 2026-12-22, load into the Studio and pass all its checks. None has been played in the game yet.
+
+11. We're the Millers (2013)
+12. Dumb and Dumber (1994)
+13. The Hangover (2009)
+14. Pineapple Express (2008)
+15. Rat Race (2001)
+16. Cheech & Chong's Up in Smoke (1978)
+17. Road Trip (2000)
+18. Paul (2011)
+
 So the Studio has to make whole new journeys, not only change the Oregon Trail. Each story has its own places, people, vehicle, items, look, music, minigames and rules.
 
 **The goal is met when** someone can start a new story in the Studio, fill in all of those parts without editing files, build it, and pick it from the game's journey menu next to the original Oregon Trail, which still plays exactly as before.
@@ -107,7 +118,7 @@ Three kinds, easiest first:
 ### Step 7. Story kits
 - Start from a blank story, a template or a copy of another story.
 - One theme page per story, a checklist of missing pictures and text, and export and import as a single file.
-- Then finish the ten stories, using what Fear and Loathing already proved.
+- Then finish the first ten stories, using what Fear and Loathing already proved.
 
 ## The ten stories
 
