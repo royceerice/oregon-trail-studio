@@ -45,7 +45,12 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
    - Not seen in the 1971 and 1852 campaigns. In the 1971 run, mornings without a scene passed in one tick.
    - Which event is waiting is not proven. It comes straight after `DayChangeEnd`, so the morning event `E_StartDay` is the first suspect.
    - **GAME** Seen in a campaign too, on 2026-12-22: at the end of a leg, with the "leg COMPLETED" map still open, the leaving event was waiting and never started. So the open map is a new suspect.
-   - **GAME** Seen in an imported story on 2026-12-22, one time in the first 35 days: the scene's page was up, its choice was taken, and nothing followed. The day had changed two miles after leaving a town. **OUT** The scene, its choice (4 hours pass) and the probe switching the simulation back on: the same save, loaded again, played the same scene and choice to the end with the same switch.
+   - **GAME** Solved for campaigns on 2026-12-22: **the lab probe caused it**, not the game and not the story. Six long runs of Fear and Loathing stopped at a scene whose page was up and took no choice (days 23, 35, 36, 36, 36 and 47). In all six the probe had forced its way out of the last town. Never after a town the game had left by itself.
+     - How it happens: the game counts open pauses (`BP_SimulationPausingController`, `GetActiveTokensCount`). Leaving some towns, it keeps one open for about 40 seconds and then goes on by itself. The probe waited 9 seconds and called `SetSimEnabled(true)`. That looks as if it worked, but the pause stays open. The next time any pause opens or closes, the game counts again and stops the simulation. A page behind which the simulation stands takes no choice.
+     - Fixed: the probe waits up to 60 seconds. Twice from the same save before Baker, the game left the town by itself after 275 and 270 ticks, and the scenes that follow took their choices.
+     - **OUT** What it is not: the scene, its choice, a fixed time, a lost click (20 more presses changed nothing), the open map (its own pause was closed), the wagon's load, the profile save two minutes later (`RequestLoadGameString`, only a consequence).
+     - **OPEN** Whether a player waits these 40 seconds too. In the cases seen there was no `BP_PostLocationWalking_C`, the party that walks out of town. With one, the probe cuts the walk short.
+     - **OPEN** Whether the hang on the original trail is the same thing. The signs match (simulation off, nothing paused), and the probe of that time left towns the same way. Not run again yet.
    - **GAME** See the day 4 queue recovery below. Keep eventinfo=1 for evidence on other trails.
 
 ## Family and story regression (Codex)
@@ -102,6 +107,13 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **FILES** A script does not say who is a man and who is a woman, and nothing in the game's tables can fill that in. The import gives everybody a man's portrait and says so.
 - **SIM** Road scenery from a script is kept with the road (`route.scenery`), but nothing builds from it yet. See Scenery.
 
+### The lab's loop
+
+- **FILES** `LoopAsync` of the mod loader (UE4SS 4.0.0) runs its function on a second thread. Nearly all probes in `work` start their scan that way, with `ExecuteInGameThread` inside.
+- **GAME** After a pause of the game (another program had the processor) all the scans that had piled up run in one frame, 22 and 39 of them in one run.
+- **GAME** One crash (access violation inside UE4SS, on the game thread), 2 seconds after a second `LoopAsync` that wrote to the log. **OPEN** That the two threads got in each other's way is likely, not proven.
+- **GAME** `LoopInGameThreadWithDelay(150, scan)` does the same work on the game's own thread. `work/campaign-sim.lua` uses it now. The other probes are unchanged.
+
 ### The road under a story (from the lab run of Fear and Loathing, 2026-12-22)
 
 - **GAME** The wagon makes 18.4 miles a day at the Steady pace (2.3 mph from 9:00 to 17:00). 1300 miles are about 71 days, with some 30 scenes on them.
@@ -113,6 +125,9 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **SIM** So 15 to 25 of the 36 places are broken after 70 to 85 days if nobody mends them, and a load that fits at the start does not fit at the end. This is true for every story. A party with money can buy a Toolbox. The four stories without money start with 12 to 18 pieces. Not known: what `SlotDamageLimit` (20 for the sail wagon) does when it is reached.
 - **FILES** The sail wagon has 7 x 6 places, and its mast blocks 6 of them in the middle (value 3 in `WagonDamage`). 1 and 2 are broken places. Two sacks of flour, water, a 2 x 2 item and the small things nearly fill it.
 - **GAME** An item given by a scene that does not fit opens the same "Inventory Overflowed" page. It can be packed by hand.
+- **GAME** The first shop's cart takes only what fits: of three sacks of flour (175 pounds each) two went in, beside a 2 x 2 item, water, coffee and clothes. So a party cannot pack food for 71 days on the first day. It has to buy some on the way.
+- **GAME** Without food (from day 45 on) the two travelers made about 8 miles a day instead of 18. Morale was 0 after 4 days, health went down by 1 every few days, and on day 71 the journey was over, about 35 miles short of the next town.
+- **GAME** A lost journey looks like an arrival to a probe: game state 11 and a save without a journey, both times. Only the profile tells: `ScenarioTypesComplete` names the campaign after an arrival. The probe and `work/campaign-verify.mjs` look at that now. Before, a starved party counted as "reached Home".
 - **GAME** For probes: `UseWagonRepairItem(place in the bag, x, y)` repairs one place with one piece of a Toolbox. `GetWagonDamage({})` answers with one number per place, row by row. `SetLocationShopEnter()` opens the shop of a town the party is in, then `ShopAddItem` and `ShopCheckout` work as in the first shop.
 - **OUT** `InventoryAutoPack` and its neighbours: names in the program file, but not functions a probe can call.
 

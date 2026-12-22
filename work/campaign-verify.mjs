@@ -190,7 +190,7 @@ for (const phase of phaseList.split(',')) {
       need(over && over[3] !== 'nil' && +over[1] >= +over[3] + 2, 'no scene repeats in the two days after the last one (day ' + over?.[3] + ' to ' + over?.[1] + ')');
       const kept = save()?.Quests?.[E.storyquest]?.Variables?.SearchCount;
       if (E.storyend) need(kept === +E.storyend, 'the save holds the finished journey (' + E.storyquest + ' SearchCount ' + kept + ')');
-    } else need(/^story done$/m.test(log) && /^reached finish/m.test(log), 'story run reached ' + E.finish);
+    } else need(/^story done$/m.test(log) && /^reached finish/m.test(log) && !/^final state \d+ complete=false/m.test(log), 'story run reached ' + E.finish);
   }
   if (phase === 'stock') {
     const start = (log.match(/^stock start.*$/m) || [''])[0];
