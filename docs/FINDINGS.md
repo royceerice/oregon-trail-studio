@@ -1,0 +1,79 @@
+# Findings: what is known, what is ruled out, what is still open
+
+Read this before you investigate anything about the game, the lab or the Studio. It is shared by Claude, Codex and any other AI on the project, so nobody has to repeat work that is already done.
+
+## Rules
+
+1. **Look here first.** If the answer is here, use it. If a theory is listed as ruled out, do not test it again unless you have new evidence.
+2. **Update it every time you settle something**, right or wrong, and push it then, not at the end of the session. A dead end is worth writing down.
+3. **Say how you know.** Every line has one of these marks:
+   - **GAME**: seen in the real game in the isolated lab.
+   - **FILES**: read from the game's own files. Not run.
+   - **SIM**: only compiled, simulated or tested offline.
+   - **OUT**: tested and wrong. Say what the test was.
+   - **OPEN**: not settled. Say what is known and what to try next.
+4. If a finding turns out to be wrong, correct the line and say so. Do not quietly delete it.
+
+Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMILY_PROGRESS.md. The plan is in [GAMEPLAN.md](GAMEPLAN.md).
+
+## Open questions
+
+1. **OPEN** The third scene of the 1852 campaign demo ("The lantern on the pass") runs and takes its choice, but its page was never on screen in the lab. Only `WBP_Stage` was in the viewport.
+   - **OUT** The town before it having no shop, holding the simulation after departure, a minimum distance past the town, the last road into the finish, a slow start out of town (50 ticks), waiting 19 seconds.
+   - Known: it draws on long roads and when the game leaves the town by itself. It does not draw when the probe cuts short the walk out of town (`BP_PostLocationWalking`).
+   - Next: play it again with the shop fix below, which may share its cause.
+2. **OPEN** In the lab the party stands still during the walk out of a town (`walk=1`, 200 ticks, distance unchanged), so the probe skips it. What the walk is waiting for is not known.
+
+## Story pages and the morning event
+
+- **GAME** An event with a `Quest` runs only while that quest is active. The morning event `Trigger/E_StartDay` was given `S01_Winter`, which only Winter Migration starts, so scenes never played on other journeys. The fix is our own quest `ZZStudioStory` (`installStoryQuest`), or `ZZStudioFamily` when families are on. Control: the same pack with the quest put back shows no scene in 6 days.
+- **GAME** One story page per morning. The morning event sometimes skips a day around arriving in a town, so never count on a page on an exact date.
+- **GAME** A scene without choices must be a menu with one "Continue" option. As a `DisplayPage` it was never drawn.
+- **GAME** Untitled events such as `E_WagonWearFallout` show a speech bubble and then wait 20 real seconds. Cutting that short leaves the wagon standing for good. This was the "stalls mid-road" problem, and it was the probe's fault, not the story's.
+
+## What a choice can do
+
+- **GAME** Money, items, stats, remembered facts, wagon damage, hours, luck, skill checks, "depends on" and result pages all work, both ways where there are two ways.
+- **GAME** A choice whose requirement is not met is greyed out, and the game refuses it even when it is pressed through the API.
+- **GAME** Remembered facts are quest variables (`StudioFact…`). They and the person who left survive a save and a load in a fresh process.
+- **GAME** Someone who leaves is `AbandonState: "Away"` in the save and is **not** in `GroupAbandoned`. Store who left in a quest variable, as the game's own breakdown event does, or they cannot be brought back.
+- **GAME** Travellers are numbered from 1. 0 means nobody.
+- **GAME** Moods and health hold fractions. Compare them with "at least" or "less than", never "exactly".
+- **SIM** Choices hidden instead of greyed out, wagon repair, the item variants of a requirement, and remembered facts in one build with the family quest.
+
+## Years and party size
+
+- **GAME** A campaign can start in 1971 with two travellers and be played to its finish.
+- **FILES** The game's roads, shops and town events end in the year 2000 or earlier. Campaigns starting in 1890 or later get their copied rows extended to 9999.
+- **GAME** Empty places in the party are `NotPresent`. `GetCharacterCount` still answers 4, as it does for the game's own small parties.
+- **SIM** Years after 2000, and parties of one or three.
+
+## Scenery
+
+- **FILES** Every campaign road copies `Route04` and every town copies `FortKearny`, which is why they look alike. Scenery is chosen by `VisualLink`, a row name in `DT_RouteTableData` or `DT_LocationTableData`. The game has 39 road sceneries and 63 town scenes.
+- **FILES** The fog tables (`DT_RouteFog`, `DT_LocationFog`) are keyed by those same scenery names, not by road or town ids. New roads and towns need no fog rows of their own.
+- **GAME** World drawing can be switched off as a whole: `BPFL_UI_Menu_Functions.SetGameRendering`, which calls the engine's `SetEnableWorldRendering`. Read it with `GameplayStatics:GetEnableWorldRendering`. The shop, map, party, contracts, hunting and pause screens use it.
+- **GAME** **Solved: story pages over black instead of scenery, in campaigns only.** It was the lab probe, not the campaign.
+  - Cause: the opening shop switches world drawing off at the end of its opening animation, about 12 ticks after it appears, and on again when it closes. The probe checked out at once, so "off" came after "on" and stayed for the whole run. The road screen never opened either.
+  - Fix: the probe waits until drawing is off (the shop is really open) before `ShopCheckout()`. The same pack then shows scenery behind every page. The probe now logs "world not drawn behind …" if it happens again.
+  - A player has to click the checkout button on the open shop, so this should not happen in a normal game. That part is reasoned, not tested by hand.
+  - **OUT** The picture of the scene (neither page had one), the fog tables, the Fort Kearny scenery (the original journey from Fort Kearny draws it), the trail tiles, sky and camera (the same in both runs), 10x travel speed (still black at normal speed).
+  - Correction: the shop was first marked ruled out, because waiting 12 ticks changed nothing. 12 ticks is exactly how long the animation takes. When a test is about timing, wait for the state, not for a number of ticks.
+- **FILES** `WBP_Pause_Menu` is not only a pause screen. It is also the "Choose your route" screen. It holds the Map, Party, Inventory and Journal tabs.
+
+## Maps and artwork
+
+- **GAME** Loose packages under `/Game/Studio/Map/` load from the mod pak through a soft path. No asset registry entry is needed.
+- **GAME** Offsets of inline texture data in a cooked `Texture2D` are absolute file positions. Move them when the header changes length, or the game crashes.
+- **GAME** `FWidgetTransform` is in `/Script/UMG`, not SlateCore. Importing it from SlateCore crashes the game.
+- **GAME** A journey card with a picture needs `AnimationClass` set to None, or the animated scene is drawn over it.
+
+## The lab and its probe
+
+- **GAME** Lua struct ids (`GetLocation()`, `LegLocationID`) resolve to the wrong row. Read names from widget text or from the save.
+- **GAME** With `-nullrhi` the event text is placeholder text and `GetEventMenuOptions` answers 0. Use `-Offscreen` to judge how a page looks.
+- **GAME** Offscreen frames carry transparency: the world part has alpha 0. In an ordinary viewer that looks white or see-through. Drop the alpha channel before judging a frame.
+- **GAME** A `RegisterHook` callback can fire in the middle of another call and break the probe's `log()` ("bad self", "attempt to index a function value"). Poll from the tick for anything that is called often.
+- **GAME** Several original journeys share a start date, so the probe can launch the wrong one. Use `nthmatch=N` in the expect file and check the roads it offers.
+- **GAME** Lab saves carry over between runs of the same campaign id. Build a fresh id for party tests.
+- **SIM** `work/morning-browser.cjs` fails without readings from a running family lab session. `work/check.mjs` needs a folder argument. Neither is a fault in the code.
