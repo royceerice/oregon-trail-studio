@@ -883,7 +883,7 @@ Fear and Loathing, read from its script into a campaign, was played in the isola
 The second imported story, and the first to reach Home in one unbroken run. The numbers are in `docs/FINDINGS.md` ("Story scripts" and the lines on dysentery).
 
 - **Seen in the game:** 28 scenes to the ending "Dinner", then 11 scenes from a save of day 43 to "The ice fact". Money, remembered facts and who is away were right after every choice. Text and choices fit on the four pages looked at.
-- **A third run,** with the third choices in 4.3 and 4.4, was still playing when this was written. Its result is not in here.
+- **A third run** from the same save, with the third choices in 4.3 and 4.4, brought everybody back by name as well. It ended on day 61 in scene 5.2, not at Home: it was told to pay $1000 there and the party had $850, so the game kept the choice closed. That was a mistake in the plan of the run, which left out what the shops cost. The ending "The long way round" has not been seen.
 - **Illness is the weak spot.** Hygiene falls to 0 by day 53, dysentery follows, and somebody died in both runs.
 - **Two faults in the lab probe, not fixed:** `picks=` loses a scene title with a colon in it ("Meanwhile: dinner for two" took choice 1 instead of 3, the only failure the runner reported), and it looks after traveler 1 nearly always.
 - **Not run:** the endings "Four cars" and "Quiet car", and the story with the medicine and clothes that are being added.
