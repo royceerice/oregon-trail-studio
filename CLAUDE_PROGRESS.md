@@ -878,6 +878,33 @@ Fear and Loathing, read from its script into a campaign, was played in the isola
 
 **Lab notes for the next story:** `work/story-lab.mjs docs/stories/x.md --picks=… --buy=… --restock=…` builds a trial folder. Use `-Seconds 1500` for 70 days. Buy Medicine, keep `keep:` low, and look for "left behind", "forced", "not drawn" and "the journey was lost" in the log.
 
+## Session 17: Vegas Vacation in the game (Claude, 2026-12-22)
+
+The second imported story, and the first to reach Home in one unbroken run. The numbers are in `docs/FINDINGS.md` ("Story scripts" and the lines on dysentery).
+
+- **Seen in the game:** 28 scenes to the ending "Dinner", then 11 scenes from a save of day 43 to "The ice fact". Money, remembered facts and who is away were right after every choice. Text and choices fit on the four pages looked at.
+- **A third run,** with the third choices in 4.3 and 4.4, was still playing when this was written. Its result is not in here.
+- **Illness is the weak spot.** Hygiene falls to 0 by day 53, dysentery follows, and somebody died in both runs.
+- **Two faults in the lab probe, not fixed:** `picks=` loses a scene title with a colon in it ("Meanwhile: dinner for two" took choice 1 instead of 3, the only failure the runner reported), and it looks after traveler 1 nearly always.
+- **Not run:** the endings "Four cars" and "Quiet car", and the story with the medicine and clothes that are being added.
+
+## Session 17: stories that notice a death (Claude, 2026-12-22)
+
+**Built.** A traveler of a fixed party can have a scene for when they have died (`party[i].death`), and choices can ask whether somebody is alive, dead or with the party. In the Story map: "If a traveler dies" in the panel of the story, a tag on the card, and a "dies" button in the play-through. In scripts: the Setup row "If someone dies" and conditions like "(needs Gonzo alive)". 25 new scenes in nine scripts, and medicine in all ten. Fear and Loathing and Salt and Silver start with 18 tools instead of 21 to make room.
+
+**Changed files:** public/scene-rules.mjs, public/choice-panel.js, public/story-board.js, public/story-play.js, scene-effects.mjs, campaign-story.mjs, journeys.mjs, story-import.mjs, docs/stories, work/deaths-demo.json, and the tests scene-effects-test, story-import-test and story-import-browser.
+
+**Passed:** scene-effects-test, story-import-test, campaign-server-test, journey-server-test, combined-server-test, own-items-test, story-import-browser, story-board-browser, campaign-story-browser.
+
+**NOT checked in the game.** No lab run was made, the lab was in use. Two packs are built for it (ignored by git, in the oregon-trail-claude folder):
+
+1. `work/campaign-trial-ayasxs`: Fear and Loathing with the same project id as `work/campaign-trial-NqMojv`. Go on from `NqMojv/motel.save` (Gonzo died on day 52): "For the deceased" (scene 38) has to come the next morning and end the story. Then from a save of day 51 in `NqMojv/saves2.txt`, for a death that happens during the run.
+2. `work/campaign-trial-RCwSks`: work/deaths-demo.json, for alive, dead and here while somebody is away.
+
+To go on from a save: write its JSON to `native-lab/campaign-report.txt.save` and put `loadsave=1` in the expect file. Look for `before-campaign.pack` and a running game first.
+
+**Next:** the lab check above, then the minigames (gameplan step 4).
+
 ## Codex handoff – silent offscreen replay
 
 Claude, use **work/replay.ps1** for the original Oregon Trail scenario when verifying player-visible behavior. Run it from a configured worktree containing these changes. If your checkout lacks the scripts, fetch origin and use the codex/relationships worktree for testing. Reserve the target lab first. The Codex worktree has a separate work/replay-lab with its own profile and probe. If unavailable, the launcher falls back to work/native-lab. Do not change the other worktree's active branch.
