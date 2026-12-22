@@ -177,10 +177,10 @@ try {
   // Typed on an ordinary keyboard, with amounts, a woman, and Windows line ends: the same story.
   const plain = importStory(good, {cache, id: 'x'}).project;
   const typed = importStory('\uFEFF' + good.replace(/[−–]/g, '-').replaceAll('→', '->').replaceAll('\n', '\r\n')
-    .replace('| $300, Coffee, Water, Clothes |', '| $300, 7 Coffee, Water (in a barrel), 3 Clothes |').replace('Gonzo: Banker, Hedonist, Pugnacious', 'Gonzo: Banker, Hedonist, Pugnacious, woman'), {cache, id: 'x'});
+    .replace('| $300, Coffee, Water, Clothes, 21 Toolbox', '| $300, 7 Coffee, Water (in a barrel), 3 Clothes, 21 Toolbox').replace('Gonzo: Banker, Hedonist, Pugnacious', 'Gonzo: Banker, Hedonist, Pugnacious, woman'), {cache, id: 'x'});
   assert(typed.ok, typed.problems.join('\n'));
   assert.deepEqual(typed.project.scenes.map(s => s.options), JSON.parse(JSON.stringify(plain.scenes.map(s => s.options)).replace(/[−–]/g, '-')));
-  assert.deepEqual(typed.project.campaign.supplies.map(s => [s.item, s.count]), [['ItemCoffee', 7], ['ItemWater', 25], ['ItemClothes', 3]]);
+  assert.deepEqual(typed.project.campaign.supplies.map(s => [s.item, s.count]), [['ItemCoffee', 7], ['ItemWater', 25], ['ItemClothes', 3], ['ItemToolbox', 21]]);
   assert.deepEqual(typed.project.campaign.party.map(m => m.gender), ['M', 'F']);
   assert.deepEqual(typed.notes.find(n => n.title === 'Check the portraits').list, ['Duke']);
 
@@ -195,7 +195,8 @@ try {
   without('*Marshal* +1, Morale +1, +200 Fish', '*Marshal* +1, Morale +1', /pounds are still missing/); // one choice of three
   without(', 200 Foodstuffs (in the coat)', '', /start with none\. With what the scenes hand out/);
   assert.equal(road(jay.replace(', 200 Foodstuffs (in the coat)', '').replaceAll('+100 Foodstuffs', '+300 Foodstuffs')).title, 'Not enough food for the road', 'food at the very end comes too late');
-  assert.match(road(good).text, /start with none\. The rest costs about \$\d+ in the shops, and the journey starts with \$350\.$/);
+  assert.match(road(good).text, /start with none\. With what the scenes hand out, about \d+0 pounds are still missing\. That costs about \$\d+ in the shops, and the journey starts with \$350\.$/);
+  assert.match(road(read('vegas-vacation.md')).text, /start with 100\. The rest costs about \$\d+ in the shops, and the journey starts with \$950\.$/); // no food from scenes
 
   // [New items] are items of the story: price and looks from the table, safe from accidents when no shop sells them.
   assert.deepEqual(plain.items.map(i => [i.id, i.name, i.price, i.looks, !!i.safe, i.kind, i.shops.length]), [['own-mystery-case', 'Mystery case', 9.99, 'ItemSafe', true, 'thing', 0], ['own-portrait', 'Portrait', 60, 'ItemGuidebook', false, 'thing', 0]]);

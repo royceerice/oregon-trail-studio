@@ -11,10 +11,12 @@ How to read the script: [README.md](README.md#how-to-read-a-script).
 | **When** | Starts June 1968, ends in the 1990s. The game's calendar cannot jump, so each chapter opens by saying the year |
 | **Party** | Danny (leader): Banker, Charming, Optimistic. Porter: Adventurer, Funny, Slack. Beth: Physician, Kind, Heroic |
 | **Vehicle** | An old car, then small planes. Until those exist: the sail wagon |
-| **Start with** | $200, Clothes, Guitar |
+| **Start with** | $200, Clothes, Guitar, 24 Toolbox (his father's) |
 | **Goal text** | Never be broke. |
 | **Final text** | A table, and two chairs. That was all of it, the whole time. |
 | **What makes it different** | *Heat* rises with every success, big money is counted apart from the wallet, and trust decides who sells you out |
+
+**Tools.** The wagon wears out as it goes: some 20 to 33 of its 36 places break on the way, and what lay there has to go somewhere else. Without repairs the food soon has no room, even when there is money for it. So the party starts with 24 pieces of a toolbox, from his father, who is a plumber. Each one mends one place.
 
 ## The heart of it
 
