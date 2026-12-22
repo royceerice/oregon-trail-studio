@@ -549,4 +549,4 @@ Written fresh, with no lines from the film. The film is about real people, so th
 
 The tables, the shell, the tap, Porter's boats, Mateo and all of chapter 6 except the motel are new. So are four of the five endings. In the film only the first one happens. Nothing here explains how any of it was really done, and it should stay that way.
 
-**Depends on choosing who leaves.** Beth and Porter must each leave in their own scene. With today's tools the game would pick the person itself. See [README.md](README.md#what-the-stories-need-from-the-studio).
+**Who leaves is named.** Beth and Porter each leave in their own scene, and the Studio sends away that person and nobody else.

@@ -68,15 +68,15 @@ try {
     }
     fs.rmSync(stage, {recursive: true, force: true});
 
-    // Everybody the script moves is in the warning, unless there is only one person who can go.
-    const moving = [...read(file).matchAll(/^- .*?\b\w+ (?:leaves|returns)\b.*$/gm)].length;
-    const warned = notes.filter(n => n.level === 'warning' && /leave or come back/.test(n.title));
-    assert.equal(warned.length, moving && p.campaign.party.length > 2 ? 1 : 0, file + ' warning about people who leave');
-    for (const n of warned) for (const s of p.scenes) {
-      const moves = s.options.some(o => R.outcomes(o).some(x => x.effects.some(e => e.kind === 'leave' || e.kind === 'return')));
-      assert.equal(n.list.some(l => l.startsWith(s.number + ' ')), moves, file + ' ' + s.number + ' in the warning');
+    // Everybody the script sends away or brings back is the same person in the project, choice by choice.
+    const moves = o => R.outcomes(o).flatMap(x => x.effects).filter(e => e.kind === 'leave' || e.kind === 'return'), moved = new Set(); let moving = 0;
+    for (const [i, s] of readScript(read(file)).scenes.entries()) for (const [k, o] of s.options.entries()) {
+      const said = [...o.text.replace(/\*\*.+?\*\*/, '').matchAll(/([A-Z]\w*) (leaves|returns)\b/g)].map(m => [m[1], m[2]]), made = moves(p.scenes[i].options[k]);
+      assert.equal(made.length, said.length, file + ' ' + s.number); moving += said.length;
+      made.forEach((e, n) => { assert.equal(e.kind, said[n][1] === 'leaves' ? 'leave' : 'return'); assert(e.person > 1 && p.campaign.party[e.person - 1].name.split(' ').includes(said[n][0]), `${file} ${s.number}: ${said[n].join(' ')}, not traveler ${e.person}`); });
     }
-    assert.deepEqual(notes.filter(n => n.level === 'warning' && !warned.includes(n)).map(n => n.title), [], file + ' other warnings');
+    assert.equal(moving, {'blow.md': 8, 'salt-and-silver.md': 4, 'the-last-full-tank.md': 18, 'vegas-vacation.md': 19}[file] || 0, file + ' people who leave or come back');
+    assert.deepEqual(notes.filter(n => n.level === 'warning').map(n => n.title), [], file + ' warnings');
     assert.deepEqual(p.campaign.script, {file, notes});
 
     // Played with random choices: always to an ending, and never stuck. An ending that chance does not find
@@ -91,7 +91,13 @@ try {
       while (s.options.length) {
         const open = s.options.filter(o => R.allowed(o, w)); assert(open.length, file + ': stuck in ' + s.number);
         const o = open.map(o => [o, worth(o)]).sort((a, b) => b[1] - a[1])[0][0], step = {choice: s.options.indexOf(o), ...R.roll(o, w, game, rand)};
+        const left = [...w.left], from = s;
         steps.push(step); s = byId.get(R.apply(o, step.failed, w, step)); assert(s, file + ' stops without an ending'); seen.add(s.id);
+        // Nobody is sent away twice or brought back from nowhere: what the script says always happens.
+        for (const e of R.outcomes(o)[+step.failed].effects.filter(e => e.person)) {
+          const who = `${file} ${from.number}: ${p.campaign.party[e.person - 1].name}`;
+          assert.equal(left.includes(e.person - 1), e.kind === 'return', who + ' is ' + (e.kind === 'leave' ? 'already' : 'not') + ' away'); assert.equal(w.left.includes(e.person - 1), e.kind === 'leave', who); moved.add(e.kind + e.person);
+        }
       }
       most = Math.max(most, steps.length + 1); ends.set(s.id, (ends.get(s.id) || 0) + 1); kept = [steps, s, w];
       return s.id;
@@ -107,7 +113,8 @@ try {
     }
     assert.deepEqual(p.scenes.slice(1).filter(s => !seen.has(s.id)).map(s => s.number), [], file + ': scenes never reached');
     assert.equal(ends.size, endings.length);
-    console.log(`${file}: ${count.join(' / ')} chapters, scenes, choices · ${warned[0]?.list.length || 0} scenes in the warning · ${PLAYS} plays, up to ${most} scenes, all ${ends.size} endings${rare.length ? ' (' + rare.map(s => s.title).join(', ') + ' only when aimed at)' : ''}`);
+    assert.equal(moved.size, new Set(p.scenes.flatMap(s => s.options.flatMap(moves)).map(e => e.kind + e.person)).size, file + ': everybody named has left and come back in the plays');
+    console.log(`${file}: ${count.join(' / ')} chapters, scenes, choices · ${moving} times somebody named leaves or comes back · ${PLAYS} plays, up to ${most} scenes, all ${ends.size} endings${rare.length ? ' (' + rare.map(s => s.title).join(', ') + ' only when aimed at)' : ''}`);
   }
 
   if ('broken'.includes(only)) {
@@ -140,7 +147,9 @@ try {
     fails('If *Fast car* at least 1: *Haze* +1, Morale +1;', 'If the car is fast: *Haze* +1, Morale +1;', /^Scene 1\.5 .*I do not understand the condition “the car is fast”/),
     fails('- **Pay the deposit and smile.** −$60', '- Pay the deposit and smile. −$60', /^Scene 1\.2 .*I cannot read this choice/),
     fails('and this time, you put it all in. **Ends the story.**', 'and this time, you put it all in.', /^Scene 5\.4e .*it has no choices/),
-    fails('−$60, *Nina* = 1, +1 [Portrait]', 'Nina leaves', /^Scene 4\.2a? .*not in the party/),
+    fails('−$60, *Nina* = 1, +1 [Portrait]', 'Nina leaves', /^Scene 4\.2a? .*not in the party.*The party is Duke, Gonzo\./),
+    fails('−$60, *Nina* = 1, +1 [Portrait]', 'Gonso leaves', /^Scene 4\.2a? \(line \d+\), choice .*“Gonso leaves” names somebody who is not in the party\. Did you mean Gonzo\?/),
+    fails('−$60, *Nina* = 1, +1 [Portrait]', 'Duke returns', /^Scene 4\.2a? .*Duke is the leader, and the leader can never leave/),
     fails('Gonzo: Banker, Hedonist, Pugnacious', 'Gonzo: Lawyer, Hedonist, Pugnacious', /^Setup, Party .*Gonzo: “Lawyer” is not a class/),
     fails('Gonzo: Banker, Hedonist, Pugnacious', 'Gonzo: Banker, Hedonist', /^Setup, Party .*a class and two traits/),
     fails('| **When** | March 1971 |', '| **When** | A long time ago |', /^Setup, When .*write a year/),
@@ -153,6 +162,11 @@ try {
   assert(both.some(m => /^Scene 1\.1 /.test(m)) && both.some(m => /^Scene 1\.3 /.test(m)), both.join('\n'));
   assert.match(importStory('# Shopping list\n\n- eggs\n', {cache}).problems[0], /does not look like a story script.*"## Setup".*"## Route".*any scenes/);
   assert.match(importStory('', {cache}).problems[0], /does not look like a story script/);
+
+  // A name two travelers share does not say who; "Someone" stays a random traveler.
+  const salt = read('salt-and-silver.md');
+  assert.match(importStory(salt.replace('Wyatt leaves', 'Harlan leaves'), {cache}).problems[0], /^Scene 4\.4 .*“Harlan leaves” could be Cole Harlan or Wyatt Harlan/);
+  assert.deepEqual(importStory(salt.replace('Wyatt leaves', 'Someone leaves'), {cache}).project.scenes.flatMap(s => s.options.flatMap(o => R.outcomes(o).flatMap(x => x.effects))).filter(e => e.kind === 'leave'), [{kind: 'leave'}, {kind: 'leave', person: 2}]);
 
   // Typed on an ordinary keyboard, with amounts, a woman, and Windows line ends: the same story.
   const plain = importStory(good, {cache, id: 'x'}).project;

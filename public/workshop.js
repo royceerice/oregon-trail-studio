@@ -644,7 +644,7 @@ function render(){
  el(card,'h2',s.title);el(card,'p',s.setup);
  if(!s.options.length)el(card,'p','The end');
  // A choice with a chance offers both ways it can turn out.
- s.options.forEach(o=>{const ways=sceneRules.outcomes(o);ways.forEach((w,i)=>button(card,o.label+(ways.length<2?'':i?' · it does not work':' · it works'),()=>{history.push({id:s.id,morale:w.morale});current=w.to||'end';render()}));const does=sceneRules.choiceText(o,p.facts);if(does)el(card,'p',does)})
+ s.options.forEach(o=>{const ways=sceneRules.outcomes(o);ways.forEach((w,i)=>button(card,o.label+(ways.length<2?'':i?' · it does not work':' · it works'),()=>{history.push({id:s.id,morale:w.morale});current=w.to||'end';render()}));const does=sceneRules.choiceText(o,p.facts,sceneRules.partyOf(p));if(does)el(card,'p',does)})
  }
  if(history.length)button(card,'Back',()=>{current=history.pop().id;render()});
  button(card,'Restart',()=>{history=[];current=null;render()});return

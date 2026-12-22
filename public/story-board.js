@@ -111,7 +111,7 @@ const placed=s=>s.board&&Number.isFinite(s.board.x)&&Number.isFinite(s.board.y);
 const estimate=s=>98+27*Math.max(1,s.options.length)+s.options.reduce((n,o)=>n+(o.chance?27:0)+(sceneRules.choiceText(o)?32:0),0)+(s.options.length<4?28:0);
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 // What reaches the game from a scene (compileJourney): place, title, narration and choices.
-const shown=(s,a)=>({weather:s.weather||'',place:a.trail.find(l=>l.id===s.stop)?.name||s.location||'',title:s.title||'',text:s.setup||'',options:s.options.map(o=>({label:o.label,to:o.to||'',morale:o.morale||0,hint:sceneRules.choiceText(o,a.facts),more:JSON.stringify([o.effects||[],o.result||'',o.chance||null,o.needs||[],!!o.hide])}))});
+const shown=(s,a)=>({weather:s.weather||'',place:a.trail.find(l=>l.id===s.stop)?.name||s.location||'',title:s.title||'',text:s.setup||'',options:s.options.map(o=>({label:o.label,to:o.to||'',morale:o.morale||0,hint:sceneRules.choiceText(o,a.facts,sceneRules.partyOf(a)),more:JSON.stringify([o.effects||[],o.result||'',o.chance||null,o.needs||[],!!o.hide])}))});
 
 document.addEventListener('keydown',e=>{
  const m=state.mounted;
@@ -121,7 +121,15 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Escape')m.escape();
 });
 
-return function storyBoard(host,ui){
+// A traveler was taken out of the party (campaign-editor.js): the choices that name travelers follow, and so
+// do the copies Undo goes back to, or an undo would name somebody else.
+storyBoard.personRemoved=(p,place)=>{
+ sceneRules.personRemoved(p.scenes,place);
+ const stack=state.undo.get(p.id)||[];
+ stack.forEach((v,i)=>{const x=JSON.parse(v);sceneRules.personRemoved(x.scenes,place);stack[i]=JSON.stringify(x)});
+};
+return storyBoard;
+function storyBoard(host,ui){
  const {p,uid}=ui,R=window.sceneRules;
  const camp=p.mode==='campaign';
  const acts=camp?(p.legs||[]).map((l,i)=>({id:l.id,leg:l,title:l.name||'Leg '+(i+1),trigger:'',summary:''})):p.story;
@@ -183,7 +191,7 @@ return function storyBoard(host,ui){
   const out=new Map(),add=(s,m)=>{if(!out.has(s.id))out.set(s.id,[]);out.get(s.id).push(m)};
   for(const s of p.scenes){
    if(!s.setup?.trim())add(s,'Write what happens in this scene.');
-   for(const m of R.sceneProblems(s,p.facts||[]))add(s,m);
+   for(const m of R.sceneProblems(s,p.facts||[],R.partyOf(p)))add(s,m);
    if(s.options.some(o=>R.targets(o).some(to=>to&&!scene(to))))add(s,'A choice leads to a scene that was deleted.');
   }
   const seen=new Set(),visit=s=>{if(!s||seen.has(s.id))return;seen.add(s.id);for(const o of s.options)for(const to of R.targets(o))if(to)visit(scene(to))};
@@ -318,7 +326,7 @@ return function storyBoard(host,ui){
      const d=h(other,'i','sb-dot'+(to?'':' end'));d.dataset.k=k;d.dataset.other='1';
      d.title=to?'Then leads to '+(scene(to)?.title||'?')+' · drag to relink':'Then ends the journey · drag to a scene to link';
     }
-    const does=R.choiceText(o,p.facts);if(does)h(n,'div','sb-does',does);
+    const does=R.choiceText(o,p.facts,R.partyOf(p));if(does)h(n,'div','sb-does',does);
    });
    if(!s.options.length)h(n,'div','sb-port ends','No choices · the journey ends');
    if(s.options.length<4)btn(n,'＋ Choice',()=>{snapshot();s.options.push({label:'Continue',to:'',morale:0});state.sel={pid:p.id,kind:'scene',id:s.id};changed()},'sb-more');

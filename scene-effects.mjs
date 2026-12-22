@@ -21,6 +21,9 @@ export const resultPage = (scene, choice, failed) => 10000 * (choice + 1) + (fai
 const all = list => list.length === 1 ? list[0] : ['And', all(list.slice(0, list.length >> 1)), all(list.slice(list.length >> 1))];
 const PARTY = ['GroupAlive'];
 export const AWAY = ['#away1', '#away2', '#away3']; // three can be away from a party of four
+// The game's number for the traveler in place 1, 2, 3, 4 of the party is 1, 2, 4, 8, and a group is their
+// sum: seen in the lab, where 4 sent away the third one and 3 was nobody. 0 is nobody.
+export const travelerNumber = place => 1 << (place - 1);
 const COMPARE = {atLeast: 'GreaterOrEqual', below: 'Less', is: 'Equal'};
 
 // The sky and weather a scene brings (scene.weather), set just before its page. They last a day unless
@@ -59,13 +62,28 @@ export function choiceCompiler({project, sd, node, str, advance, resume}) {
         // Nobody to leave (the leader is alone) or to come back: the story goes on without it.
         // Who is away is remembered in quest variables, last one first, as the game's own breakdown
         // event does (HelpChar): GroupAbandoned did not give travelers who are "Away" back in the lab.
+        // A named traveler (e.person, their place in the party)
+        // goes on the same list and can come back from anywhere in it, so named and unnamed ones mix.
+        // Named, but dead, already away (for the story or for the game's own breakdown event), or the
+        // leader by now because the first one died: they do not leave. Not on the list: they do not come
+        // back. The rest of the choice happens all the same.
         const who = local('StudioGone'), away = AWAY.map(fact), saved = v => ['GetQuestValue', storageQuest, v];
         const shift = (values, id) => values.reduceRight((n, [v, value]) => node('SetQuestVariable', {QuestVariable: v, SetDataFunc: value, ...next(n)}), id);
         if (e.kind === 'leave') {
           const group = ['GroupSubtract', PARTY, '$Char1'];
           const go = shift([[away[2], saved(away[1])], [away[1], saved(away[0])], [away[0], who]], node('PartyAbandon', {Reason: 'Away', Character: who, ...next(then)}));
+          if (e.person != null) {
+            const here = ['Greater', ['CountGroup', group], ['CountGroup', ['GroupSubtract', group, who]]];
+            return node('SetLocal', {VariableName: 'StudioGone', Value: travelerNumber(e.person), Next: node('IfElse', {Condition: here, SuccessNext: go, ...next(then)})});
+          }
           const pick = node('SetLocal', {VariableName: 'StudioGone', Value: ['SelectCharacterFromGroup', group], Next: go});
           return node('IfElse', {Condition: ['Greater', ['CountGroup', group], 0], SuccessNext: pick, ...next(then)});
+        }
+        if (e.person != null) {
+          // Taken off the list wherever they are on it; those who left before them move up.
+          const back = node('SetLocal', {VariableName: 'StudioGone', Value: travelerNumber(e.person), Next: node('PartyRejoin', {Character: who, ...next(then)})});
+          const off = i => shift(away.slice(i).map((v, j, rest) => [v, j + 1 < rest.length ? saved(rest[j + 1]) : 0]), back);
+          return away.reduceRight((other, v, i) => node('IfElse', {Condition: ['Equal', saved(v), travelerNumber(e.person)], SuccessNext: off(i), ...next(other)}), then);
         }
         const go = shift([[away[0], saved(away[1])], [away[1], saved(away[2])], [away[2], 0]], node('PartyRejoin', {Character: who, ...next(then)}));
         const pick = node('SetLocal', {VariableName: 'StudioGone', Value: saved(away[0]), Next: go});

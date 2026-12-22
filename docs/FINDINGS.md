@@ -61,9 +61,14 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** A choice whose requirement is not met is greyed out, and the game refuses it even when it is pressed through the API.
 - **GAME** Remembered facts are quest variables (`StudioFact…`). They and the person who left survive a save and a load in a fresh process.
 - **GAME** Someone who leaves is `AbandonState: "Away"` in the save and is **not** in `GroupAbandoned`. Store who left in a quest variable, as the game's own breakdown event does, or they cannot be brought back.
-- **FILES** "Someone leaves" picks a random traveler other than the leader, and "someone comes back" brings the last one who left (`scene-effects.mjs`). A story cannot name the person yet. In a party of two it is always the same person, so there a script can name them.
+- **GAME** A choice can name who leaves and who comes back, in a campaign with a fixed party. Seen on 2026-12-22 (`work/who-leaves-lab.mjs`): three people away at once, back in another order than they left, one from the middle first, also after a save and a load in a fresh process.
+  - Without a name, the one who left last comes back (**GAME**, same run), and a random traveler other than the leader leaves (**FILES**, `scene-effects.mjs`).
+  - **GAME** Sending away somebody who is away already, or bringing back somebody who is not away, does nothing. The rest of the choice still happens.
+  - **SIM** Somebody who died is not sent away and does not come back. If the leader died, the next one alive leads, and that person does not leave even when a choice names them, so somebody is always left to drive. Somebody who is away for the game's own breakdown event is left to that event.
 - **FILES** Chance of passing a skill check by stat, 0 to 6: 10, 33, 50, 67, 83, 95 and 100% (`SkillCheckChances`). An easy check counts as 2 points more and a hard one as 2 less (`SkillCheckDifficultyShifts`). A traveler starts with the `StatSettings` default plus what the class and the two traits add (`ClassStatModifiers`, `TraitStatModifiers`). The Studio's play-through uses these tables.
-- **GAME** Travellers are numbered from 1. 0 means nobody.
+- **GAME** In events the travelers in places 1, 2, 3 and 4 of the party are the numbers **1, 2, 4 and 8**, 0 is nobody, and a group is their sum. So 3 is not the third traveler but the first two together.
+  - Correction: this line said "numbered from 1", which is only right for the first two. It was found because a pack that sent away 2, 3 and 4 made the second and the *third* one leave, and the fourth stayed.
+  - In `scene-effects.mjs` the place becomes the number in `travelerNumber`. The offline test counts the same way now, and fails with the wrong numbers.
 - **GAME** Moods and health hold fractions. Compare them with "at least" or "less than", never "exactly".
 - **SIM** Choices hidden instead of greyed out, wagon repair, the item variants of a requirement, and remembered facts in one build with the family quest.
 

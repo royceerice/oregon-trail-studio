@@ -346,7 +346,7 @@ function editor(host,ui){
   field(row,m,'class','Class',catalog.classes.map(x=>[x,words(x)+(catalog.classItems?.[x]?' · brings '+catalog.classItems[x]:'')]));
   field(row,m,'trait1','Trait',traits);
   field(row,m,'trait2','Second trait',traits);
-  if(c.party.length>1)button(row,'Remove traveller',()=>{c.party.splice(i,1);mark();render()});
+  if(c.party.length>1)button(row,'Remove traveller',()=>{c.party.splice(i,1);storyBoard.personRemoved(a,i+1);mark();render()});
  });
  if(c.party.length&&c.party.length<4)button(party,'＋ Traveller',()=>{
   const [name,gender,cls,trait1,trait2]=PARTY.find(x=>!c.party.some(m=>m.name===x[0]));

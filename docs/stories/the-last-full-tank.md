@@ -492,4 +492,4 @@ Music: drums only until chapter 5. Pip's radio is the one tune before that. Afte
 
 The world, slang, names, places, plot and every line are invented. Keep it that way: no known names, cars, masks or slogans from the films. Then this story can be shared as it is.
 
-**Depends on choosing who leaves and comes back.** Boone, Oda and Tick must each return in their own scene. With today's tools the game would pick the person itself. See [README.md](README.md#what-the-stories-need-from-the-studio).
+**Who leaves and comes back is named.** Boone, Oda and Tick each return in their own scene, and the Studio brings back that person and nobody else.

@@ -719,3 +719,53 @@ Step 2 of the gameplan. Every road and every town of a campaign can have its own
 **No lab run of this step reached its finish.** One run of the demo ended during the third scene's day when its time was up. The next one, all three weather tests and the picture tour stalled on the road, at 105, 218, 305, 349 and 413 miles. That is open question 2 in the findings, which now has a lead: wear on the wagon. It also happens without our mods, but five in a row is more than before.
 
 **Next:** the missing preview pictures, then step 3 of the gameplan, items.
+
+## Session 14: naming who leaves and who comes back (Claude, 2026-12-22)
+
+A choice can say **Ellen leaves** and **Ellen comes back** instead of leaving it to chance. It works in the Studio, in story scripts, in the Story map's play-through and in the real game.
+
+- **In the Studio:** under "What it does", *Someone leaves* and *Someone comes back* have a list with the names of the party. "Anyone but the leader" and "whoever left last" are still there and work as before. Naming people needs a fixed party. Without one the panel says so.
+- **The leader can never leave.** The Studio refuses it with a message.
+- **Taking a traveler out of the party** keeps everybody else's name right, also after Undo. Choices that named the one who is gone ask for somebody else.
+- **In a script,** "Ellen leaves" is Ellen. Part of a name is enough when only one traveler has it ("Oda" for Mother Oda). An unknown name, the leader, or a name two travelers share gives a message with the scene number and the line. "Someone leaves" is a random traveler. The warning about people picked by chance is gone.
+- **What happens when it cannot:** see [docs/FINDINGS.md](docs/FINDINGS.md), "What a choice can do". In short: nobody moves, and the rest of the choice happens.
+
+**The lab found a mistake the offline tests could not.** The project's notes said travelers are numbered from 1. In the game they are 1, 2, 4 and 8. The first pack sent away Ellen and Rusty and left Audrey behind. The offline test now counts the way the game does.
+
+**Files**
+
+| File | What |
+|---|---|
+| `public/scene-rules.mjs` | `person` on the leave and return effects (place 2 to 4 in the party), its messages and words, and the model. `partyOf`, `personName` and `personRemoved` are new |
+| `scene-effects.mjs` | The event steps for a named person. `travelerNumber` turns a place into the game's number |
+| `public/choice-panel.js`, `public/story-board.js`, `public/story-play.js`, `public/campaign-editor.js`, `public/workshop.js` | The list of names, the names on the cards, who really left in the play-through, taking somebody out of the party |
+| `story-import.mjs`, `journeys.mjs` | Names in scripts, the check before staging |
+| `work/who-leaves-demo.json`, `work/who-leaves-lab.mjs` (new) | A family of four who leave and return in another order, and the lab check: play it, then go on from the game's own save in a fresh process |
+| `work/choices-verify.mjs` | Says by name who is away, and compares the story's list with the game's own |
+
+**Seen in the game (isolated lab, never the live install)**
+
+`node work/who-leaves-lab.mjs` builds the demo, plays it, then goes on from the game's own save in a fresh process. Both runs reached the finish. After every choice, the people away in the game's save were the ones the story says.
+
+| Scene | What the choice does | Away after it, in the game's save |
+|---|---|---|
+| Seven o'clock | Ellen, Rusty and Audrey leave | Ellen, Rusty, Audrey |
+| Still gone | Rusty leaves again | No change |
+| Rusty first | Rusty comes back, from the middle of the list | Ellen, Audrey |
+| Whoever left last | Someone comes back | Ellen |
+| One more bet | Rusty leaves again | Ellen, Rusty |
+| The song | Ellen comes back | Rusty |
+| A table for four | Rusty comes back, twice in one choice | Nobody |
+
+**After a save and a load** (from the morning when all three were away, with other choices): Audrey and Rusty come back in one choice and Ellen stays away. Then "whoever left last" brings Ellen. Bringing Ellen back once more changes nothing, and Rusty stays away until he is named.
+
+**Tests passed**, all after the last change: `scene-effects-test`, `story-import-test`, `atlas-test`, `map-asset-test`, `map-marker-test`, `test-family`, `campaign-server-test`, `journey-server-test`, `combined-server-test`, and in a browser `story-import`, `story-board`, `campaign-story`, `campaign`, `route-board`, `branch`, `event` and `places`. The older projects in `work/` compile to exactly the same files as before this step.
+
+**Limits**
+
+- Campaigns imported from a script before today keep their random travelers. Import the script again, or pick the names in the Story map.
+- Someone who died, a new leader, and somebody away for the game's own breakdown event are only simulated.
+- The demo does not use a random leave, so this run did not show one.
+- **No imported story has run in the game yet.** The lab run used the demo.
+
+**Next:** a first lab run of an imported story, Vegas Vacation.

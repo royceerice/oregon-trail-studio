@@ -48,7 +48,7 @@ It has a number, a title, the town where it waits, the text, and up to four choi
 | [Fuel can] | A new item. Each script names an existing item to use until then |
 | `slots` | A minigame. Until it exists, the choice works as written, with luck or a check |
 | Morale +1 | For everyone, unless it says leader or someone (a random traveler) |
-| Ellen leaves | That person is out of the party until "Ellen returns" |
+| Ellen leaves | That person is out of the party until "Ellen returns". Anyone in the party except the leader. "Someone leaves" is a random traveler |
 
 A choice that leads straight to an ending has no result page. The ending is the result.
 
@@ -76,7 +76,7 @@ These come from how the Studio and the game work today. Keep to them when you ch
 | A car, bus or plane | All eight. The sail wagon needs no oxen and can stand in, but has not been tried in a campaign | Step 5 |
 | Words other than "wagon" | All eight | Step 6 |
 | New items | Fear and Loathing, EuroTrip, Salt and Silver, Last Full Tank, Long Way North | Step 3 |
-| **Choosing who leaves and who comes back.** Today it is a random traveler | Vegas Vacation, Blow, Last Full Tank | **Not in the plan yet** |
+| Choosing who leaves and who comes back | Vegas Vacation, Blow, Last Full Tank | **Done** on 2026-12-22. A choice names the traveler, in a script and in the Studio |
 | Hunting started from a scene | Salt and Silver, later Last Full Tank | Step 4 |
 | Scenes in a random order | Long Way North | After step 1 |
 | **A new traveler name halfway** | Long Way North | **Not in the plan yet.** The text can carry the names |
@@ -85,15 +85,13 @@ These come from how the Studio and the game work today. Keep to them when you ch
 | A lab run after the year 2000 | EuroTrip, Last Full Tank | Only simulated so far |
 | A lab run with a party of one or three | Long Way North, Blow | Only simulated so far |
 
-Choosing who leaves matters most: Vegas Vacation is about who is missing, so it should come before that story is built.
-
 **Made once, used again:** Las Vegas (three stories), the dam and the slot machine (two), a car (five), the desert roads (all but two).
 
 ## Starting a story in the Studio
 
 1. Open **Story, Trail & Scene Workshop** and press **＋ Story from a script**.
 2. Press **Make a campaign** next to a story. For a script of your own, press **Choose a script file…**.
-3. Read the notes at the top. They say what the script could not settle: who leaves is picked by chance, which portraits to check, which minigames were left out.
+3. Read the notes at the top. They say what the script could not settle: which portraits to check, which minigames were left out.
 4. Press **Go to the Story map**, then **▶ Play**, and play the story there.
 5. Press **Save Journey** to keep it.
 
@@ -105,7 +103,6 @@ It is now a normal campaign. Changing it does not change the script, and picking
 
 | Part | What you get |
 |---|---|
-| "Ellen leaves", "Ellen returns" | A random traveler leaves, and the last one who left comes back. The notes list the scenes |
 | Men and women | Everybody gets a man's portrait. Change it under Party, or write "woman" after the person's traits in the script |
 | Minigames | The choice works as written, with luck, a check or a plain result |
 | New items | The existing item the script names in its item table |

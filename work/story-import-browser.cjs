@@ -1,8 +1,8 @@
 // Browser regression for "Story from a script" and playing a story in the Story map (public/story-import.js,
 // public/story-play.js, story-import.mjs). Starts a disposable server on port 3497 (GAME_DIR and
 // STUDIO_WORKSPACE in a fresh work/trial folder, never the live install or a real profile), refuses a broken
-// script with its scene number, imports Vegas Vacation from the list, plays it to an ending, saves, reloads,
-// stages and builds it. Also reads all eight scripts through the server's own campaign check.
+// script with its scene number, imports Vegas Vacation from the list, plays it to an ending with the right
+// people leaving and coming back, picks who leaves by name, saves, reloads, stages and builds it. Also reads all eight scripts through the server's own campaign check.
 //   node work/story-import-browser.cjs [folder for screenshots]
 const {chromium}=require('C:/Users/royce/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const {spawn,execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),assert=require('assert');
@@ -39,24 +39,24 @@ await shot('1-pick');
 const projects=()=>t.locator('#journeyList .journey-project').allInnerTexts();
 const before=await projects();
 
-// A script with two mistakes: both are listed, with their scenes, and nothing is added.
+// A script with three mistakes: all are listed, with their scenes, and nothing is added.
 const vegas=fs.readFileSync('docs/stories/vegas-vacation.md','utf8');
 const first=vegas.match(/^\*\*1\.1 .+\*\* · (.+)$/m)[1];
-fs.writeFileSync(path.join(root,'mine.md'),vegas.replace('** · '+first,'** · Nowhere').replace(/^(\*\*3\.1 [^]*?\n- \*\*[^\n]*?)Ellen leaves/m,'$1Ellen goes'));
+fs.writeFileSync(path.join(root,'mine.md'),vegas.replace('** · '+first,'** · Nowhere').replace('Ellen returns','Elen returns').replace(/^(\*\*3\.1 [^]*?\n- \*\*[^\n]*?)Ellen leaves/m,'$1Ellen goes'));
 await page.locator('input[type=file]').setInputFiles(path.join(root,'mine.md'));
-await page.getByText('mine.md cannot be used yet. 2 things need fixing:').waitFor();
+await page.getByText('mine.md cannot be used yet. 3 things need fixing:').waitFor();
 const wrong=await page.locator('.si-problems li').allInnerTexts();
 assert.match(wrong[0],/^Scene 1\.1 \(line \d+\): “Nowhere” is not a town/);assert.match(wrong[1],/^Scene 3\.1 \(line \d+\), choice .*“Ellen goes”/);
+assert.match(wrong[2],/^Scene 4\.4 \(line \d+\), choice .*“Elen returns” names somebody who is not in the party\. Did you mean Ellen\?/);
 assert.deepEqual(await projects(),before,'nothing added');
 await shot('2-broken');
 console.log('broken script refused:\n  '+wrong.join('\n  '));
 
-// The real one becomes a campaign, with the warning about who leaves on top.
+// The real one becomes a campaign. The script names who leaves, so there is nothing to warn about.
 await page.getByRole('button',{name:'Make a campaign from Vegas Vacation'}).click();
 const notes=t.locator('[data-section="Import notes"]');await notes.waitFor();
 const warn=notes.locator('.si-note.warning');
-assert.equal(await warn.count(),1);
-assert.deepEqual((await warn.locator('li').allInnerTexts()).map(x=>x.split(' ')[0]),['3.1','4.3','4.4']);
+assert.equal(await warn.count(),0,'no warnings');assert(!/by chance/.test(await notes.innerText()));
 assert.equal((await projects()).length,before.length+1);
 await t.waitForFunction(()=>document.querySelector('p[data-ok]')?.dataset.ok==='yes');
 await shot('3-notes');
@@ -66,7 +66,9 @@ assert.equal(await story.locator('.sb-node').count(),33);
 assert.match(await story.locator('.sb-status').innerText(),/Ready to stage/);
 assert.equal((await story.locator('.sb-lane-head small').allInnerTexts()).length,6,'five legs and the empty column');
 assert.equal(await story.locator('.sb-node .sb-num').first().innerText(),'1.1');
-console.log('imported: 33 scenes in the Story map, warning for scenes 3.1, 4.3, 4.4');
+const card=n=>story.locator('.sb-node').filter({has:t.locator('.sb-num',{hasText:new RegExp('^'+n.replace('.','\\.')+'$')})});
+assert.match(await card('3.1').innerText(),/Ellen leaves, Rusty leaves, Audrey leaves/);assert.match(await card('4.4').innerText(),/Ellen comes back/);
+console.log('imported: 33 scenes in the Story map, no warnings, and the cards say who leaves');
 
 // Play it: the first choice that is open, to an ending.
 await story.getByText('▶ Play',{exact:true}).click();
@@ -77,14 +79,16 @@ const money=()=>play.locator('dd').evaluateAll(es=>es.map(e=>e.textContent).find
 assert.equal(await money(),'$950','$900 from the script and $50 a Banker brings');
 assert.equal(await play.locator('.sp-bar b').innerText(),'Scene 1 of this play · 1.1');
 assert.equal(await story.locator('.sb-node.playing .sb-num').innerText(),'1.1');
-let scenes=1,results=0,flipped=0,greyed=0,away='';
+let scenes=1,results=0,flipped=0,greyed=0,number='';const away=[]; // [scene, who is crossed out after it]
 for(let n=0;n<120;n++){
  const title=await play.locator('.sp-bar b').innerText();
  if(title==='The end')break;
  const text=await play.locator('.gs-text').innerText(),after=title==='After the choice';
  assert(text.trim(),'an empty page');
  if(after)results++;else{scenes++;greyed+=await play.locator('.gs-btn.off').count()}
- {const now=(await play.locator('.sp-state s').allInnerTexts()).join();if(now.length>away.length)away=now}
+ if(!after)number=title.split(' · ')[1];
+ {const now=(await play.locator('.sp-state s').allInnerTexts()).join();if(now!==(away.at(-1)?.[1]||''))away.push([number,now])}
+ if(after&&number==='3.1')assert.match(await play.locator('.sp-last').first().innerText(),/Ellen leaves, Rusty leaves, Audrey leaves/);
  // Luck and checks can be looked at both ways, once.
  const flip=play.getByText('See it go the other way');
  if(after&&!flipped&&await flip.count()){
@@ -92,15 +96,15 @@ for(let n=0;n<120;n++){
   await flip.click();assert.equal(await play.locator('.gs-text').innerText(),text);flipped++;await shot('5-result',play);
  }
  // Back and forward again comes to the same page.
- if(n===6){await play.getByText('← Back').click();assert.notEqual(await play.locator('.gs-text').innerText(),text);await play.getByText('Restart').click();scenes=1;results=0;continue}
+ if(n===6){await play.getByText('← Back').click();assert.notEqual(await play.locator('.gs-text').innerText(),text);await play.getByText('Restart').click();scenes=1;results=0;away.length=0;continue}
  await play.locator('.gs-btn:not(.off)').first().click();
 }
 assert.equal(await play.locator('.sp-bar b').innerText(),'The end');
 assert.match(await play.locator('.gs-note').innerText(),/The lawn needs cutting/);
 assert(scenes>20&&results>15&&flipped===1,JSON.stringify({scenes,results,flipped}));
-assert(away.split(',').length===3,'the three who left are crossed out: '+away);
+assert.deepEqual(away,[['3.1','Ellen,Rusty,Audrey'],['4.3','Ellen'],['4.4','']],'all three leave, the children come back first, then Ellen');
 await shot('6-end',play);
-console.log('played to an ending:',scenes-1,'scenes,',results,'result pages, away for a while:',away+',',greyed,'greyed-out choices seen');
+console.log('played to an ending:',scenes-1,'scenes,',results,'result pages,',away.map(([n,who])=>'after '+n+(who?' without '+who:' together again')).join(', ')+',',greyed,'greyed-out choices seen');
 
 // An edit while playing shows at once.
 await play.getByText('Restart').click();
@@ -109,12 +113,38 @@ await story.locator('.sb-insp').getByLabel('What happens').fill('A new opening l
 assert.match(await play.locator('.gs-text').innerText(),/A new opening line\./);
 await play.getByText('✕ Close').click();assert.equal(await play.count(),0);assert.equal(await story.locator('.sb-node.playing').count(),0);
 
+// Who leaves is picked by name, and a traveler taken out of the party is asked for again.
+const party=t.locator('.sheet,section,div').filter({has:t.getByRole('heading',{name:'Party',exact:true})}).last();
+await story.locator('.sb-node').first().locator('.sb-text').click();
+const does=story.locator('.sb-insp .cp').first();
+if(await does.getAttribute('open')===null)await does.locator('summary').click();
+await does.getByLabel('Add an effect').first().selectOption('leave');
+const leaves=does.getByLabel('Who leaves');
+assert.deepEqual(await leaves.locator('option').allInnerTexts(),['anyone but the leader','Ellen','Rusty','Audrey']);
+assert.match(await does.locator('summary').innerText(),/someone leaves/);
+await leaves.selectOption({label:'Rusty'});
+assert.match(await does.locator('summary').innerText(),/Rusty leaves/);assert.match(await card('1.1').innerText(),/Rusty leaves/);
+await shot('7-who',does);
+await party.getByRole('button',{name:'Remove traveller'}).nth(2).click();
+assert.match(await story.locator('.sb-status').innerText(),/3 problems/,'scenes 1.1, 3.1 and 4.3 name him');
+await card('1.1').locator('.sb-text').click();
+assert.match(await story.locator('.sb-insp').innerText(),/no longer in the party/);
+assert.equal(await leaves.locator('option:checked').innerText(),'Choose who…');
+assert.match(await card('4.4').innerText(),/Ellen comes back/);assert.match(await card('4.3').innerText(),/Audrey comes back/);
+await shot('8-gone',story);
+// Undo goes back to before Rusty was picked in 1.1, not to the old places in the party.
+await story.getByText('↶ Undo',{exact:true}).click();
+assert.match(await card('1.1').innerText(),/someone leaves/);assert.match(await card('3.1').innerText(),/Ellen leaves, \? leaves, Audrey leaves/,'undo keeps who is who');
+console.log('who leaves is picked by name; a traveler who is taken out is asked for again');
+await workshop();await t.getByText('＋ Story from a script',{exact:true}).click();
+await page.getByRole('button',{name:'Make a campaign from Vegas Vacation'}).click();await notes.waitFor();
+
 // Saved, reloaded: the campaign and its notes are still there. Hiding them is saved too.
 const posted=()=>t.waitForResponse(r=>r.url().endsWith('/api/studio-projects')&&r.request().method()==='POST').then(r=>r.json());
 {const r=posted();await t.getByText('Save draft',{exact:true}).click();assert((await r).ok)}
 await workshop();
 await t.locator('.journey-project',{hasText:'Vegas Vacation'}).click();await notes.waitFor();
-assert.equal(await warn.count(),1,'the warning survives a save');
+assert((await notes.locator('.si-note').count())>1,'the notes survive a save');
 await notes.getByText('Hide these notes').click();assert.equal(await notes.count(),0);
 // The same script again is another campaign.
 await t.getByText('＋ Story from a script',{exact:true}).click();
@@ -122,7 +152,8 @@ await page.getByRole('button',{name:'Make a campaign from Vegas Vacation'}).clic
 assert((await projects()).some(x=>x.includes('Vegas Vacation (2)')));
 
 // Staged and built: every scene's text is in the pack.
-{const r=posted();await t.getByText('Stage campaign',{exact:true}).click();const s=await r;assert(s.ok,s.error);assert(s.project.routes.every(x=>x.scenery),'road scenery is kept')}
+{const r=posted();await t.getByText('Stage campaign',{exact:true}).click();const s=await r;assert(s.ok,s.error);assert(s.project.routes.every(x=>x.scenery),'road scenery is kept');
+ assert.deepEqual(s.project.scenes.find(x=>x.number==='3.1').options[0].effects.filter(e=>e.kind==='leave').map(e=>e.person),[2,3,4],'who leaves is kept')}
 fs.mkdirSync(path.join(root,'TheOregonTrail/Content/Paks/~mods'),{recursive:true});
 const out=await (await t.request.post(home+'/api/build-mod')).json();assert(out.ok,out.error);
 assert.equal(out.nativeMap.campaigns[0].scenes,33);assert.equal(out.nativeMap.campaigns[0].legs.length,5);

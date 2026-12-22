@@ -9,9 +9,9 @@
 //               left out, the compilers do a dry run here.
 //   listScripts(folder) -> [{file, title, scenes, choices}]
 //
-// What the Studio cannot do yet is imported as the nearest thing it can, and said in a note: a named
-// person who leaves or returns is a random traveler, a new item is its stand-in, a minigame code is
-// left out, the vehicle is the sail wagon. "Road looks like" becomes route.scenery (scenery.mjs); the scripts
+// "Ellen leaves" and "Ellen returns" become that traveler's place in the party (effect.person); "Someone
+// leaves" stays a random traveler. What the Studio cannot do yet is imported as the nearest thing it can,
+// and said in a note: a new item is its stand-in, a minigame code is left out, the vehicle is the sail wagon. "Road looks like" becomes route.scenery (scenery.mjs); the scripts
 // say nothing about towns, so those keep the look of Fort Kearny. scene.number is the script's own number, for the Story map and for messages.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -189,7 +189,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
   // --- scenes ------------------------------------------------------------------------------------
   const numbers = new Map(), sceneId = n => 's' + n.replace('.', '-');
   for (const s of scenes) if (numbers.has(s.number)) say(`Scene ${s.number} is there twice: lines ${numbers.get(s.number).line} and ${s.line}. Give one of them another number.`); else numbers.set(s.number, s);
-  const people = [], minigames = [], silent = [], long = [];
+  const minigames = [], silent = [], long = [];
   const nextMain = i => scenes.slice(i + 1).find(s => !/[a-z]$/.test(s.number))?.number;
   const signed = x => +x.replace(/[−–-]/, '-').replace('+', '');
   const stats = Object.keys(R.STATS), SIGNED = '([+−–-]\\d+)';
@@ -206,7 +206,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
     if ((m = s.match(/^(at least|below) (\d+) (.+)$/))) return {kind: 'item', item: item(m[3], at), op: op(m[1]), value: +m[2]};
     say(`${at}I do not understand the condition ${quote(s)}. It can be like: *Haze* at least 3, leader's Wit below 4, at least $20, at least 1 Coffee.`);
   }
-  function effect(s, at, scene) {
+  function effect(s, at) {
     let m;
     if (/^nothing changes$/i.test(s)) return null;
     if ((m = s.match(/^([+−–-])\$(\d+)( or what you have)?$/))) return {kind: 'money', value: signed(m[1] + m[2]), ...(m[3] ? {upTo: true} : {})};
@@ -214,11 +214,14 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
     if ((m = s.match(new RegExp('^vehicle ' + SIGNED + '$', 'i')))) return {kind: 'wagon', value: signed(m[1])};
     if ((m = s.match(/^\*(.+)\* (?:= ([−–-]?\d+)|([+−–-]\d+))$/))) return {kind: 'fact', fact: fact(m[1], at), op: m[2] != null ? 'set' : 'add', value: signed(m[2] ?? m[3])};
     if ((m = s.match(/^(.+) (leaves|returns)$/))) {
-      const who = m[1], known = party.find(p => p.name === who || p.name.split(' ').includes(who));
-      if (!known && !/^some(one|body)$/i.test(who)) say(`${at}${quote(s)} names somebody who is not in the party.${closest(who, party.map(p => p.name))}`);
-      else if (known && known === party[0]) say(`${at}${who} is the leader, and the leader cannot leave.`);
-      else if (known) people.push({scene, what: s});
-      return {kind: m[2] === 'leaves' ? 'leave' : 'return'};
+      // The whole name, or a part of it that only one traveler has ("Oda" for Mother Oda).
+      const kind = m[2] === 'leaves' ? 'leave' : 'return', who = m[1];
+      if (/^some(one|body)$/i.test(who)) return {kind};
+      const whole = party.filter(p => p.name === who), known = whole.length ? whole : party.filter(p => p.name.split(' ').includes(who));
+      if (!known.length) say(`${at}${quote(s)} names somebody who is not in the party.${closest(who, party.flatMap(p => [p.name, ...p.name.split(' ')]))}${party.length ? ` The party is ${party.map(p => p.name).join(', ')}.` : ''}`);
+      else if (known.length > 1) say(`${at}${quote(s)} could be ${known.map(p => p.name).join(' or ')}. Give each traveler a name of their own and write the whole name.`);
+      else if (known[0] === party[0]) say(`${at}${who} is the leader, and the leader can never leave.`);
+      return {kind, person: party.indexOf(known[0]) + 1};
     }
     if ((m = s.match(new RegExp("^(leader['’]s |someone['’]s )?([A-Za-z]+) " + SIGNED + '$')))) {
       if (R.STATS[m[2]]) return {kind: 'stat', stat: m[2], who: m[1] ? m[1][0] === 'l' ? 'leader' : 'random' : 'party', value: signed(m[3])};
@@ -256,7 +259,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
         const target = numbers.get(to), words = plain(result?.text || '');
         if (!words && target && target.options.length) silent.push(`${s.number} ${s.title}: ${label}`);
         if (words.length > PAGE) long.push(`${s.number} ${s.title}: the result of ${quote(label)} is ${words.length} letters`);
-        return {to: to ? sceneId(to) : '', effects: list ? list.split(/,\s*/).map(e => effect(e.trim(), here, s)).filter(Boolean) : [], result: words};
+        return {to: to ? sceneId(to) : '', effects: list ? list.split(/,\s*/).map(e => effect(e.trim(), here)).filter(Boolean) : [], result: words};
       };
       const out = {label, morale: 0};
       if (m[2]) out.needs = m[2].split(/,\s*/).map(n => need(n.trim(), here)).filter(Boolean);
@@ -288,7 +291,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
 
   // --- the rules every Studio story follows, said with scene numbers ---------------------------------
   const label = s => `Scene ${s.number} ${quote(s.title)}: `, byId = new Map(built.map(s => [s.id, s]));
-  for (const s of built) for (const m of R.sceneProblems(s, facts)) say(label(s) + m);
+  for (const s of built) for (const m of R.sceneProblems(s, facts, party)) say(label(s) + m);
   const reached = new Set([built[0].id]);
   for (const x of reached) for (const o of byId.get(x).options) for (const to of R.targets(o)) reached.add(to);
   for (const s of built) if (!reached.has(s.id)) say(label(s) + 'no choice leads here. Add an arrow to it, like → ' + s.number + '.');
@@ -315,11 +318,6 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
 
   // --- what to know about this import -------------------------------------------------------------
   const note = (level, title, text, list) => notes.push({level, title, text, ...(list ? {list: [...new Set(list)]} : {})});
-  const moves = [...new Set(people.map(x => x.scene))].map(s => `${s.number} ${s.title}: ${[...new Set(people.filter(x => x.scene === s).map(x => x.what))].join(', ')}`);
-  if (people.length && party.length > 2) note('warning', 'People who leave or come back are picked by chance',
-    'The Studio cannot choose the person yet. In these scenes the script names somebody, but the game picks a random traveler (never the leader), and whoever left last comes back first. The text may name somebody else than the one who really goes.',
-    moves);
-  else if (people.length) note('info', `When somebody leaves, it is always ${party[1]?.name}`, 'The game picks a random traveler who is not the leader, and there is only one.', moves);
   // Scenes the player may never see in the right place (rules 1, 2 and 6 of the scripts).
   const avoids = skip => { const seen = new Set([start]); for (const t of seen) for (const r of roads) if (r.from === t && r.to !== skip) seen.add(r.to); return seen.has(finish); };
   const last = built.filter(s => s.stop === finish), missed = built.filter(s => s.stop && ![start, finish].includes(s.stop) && avoids(s.stop));

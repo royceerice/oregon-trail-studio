@@ -81,8 +81,13 @@ return function(host,{p,show,close}){
   if(last){
    const line=el(main,'p',null,'sp-last'),c=last.option.chance;
    line.append('Last choice: ');el(line,'b','“'+last.option.label+'”');
-   const gone=(last.step.gone==null?[]:[last.step.gone].flat()).slice(0,way.effects.filter(e=>e.kind==='leave').length);
-   const parts=way.effects.map(e=>e.kind==='leave'?(gone.length?names[gone.shift()]+' leaves':'someone leaves'):R.effectText(e,p.facts));
+   // Who really left or came back: a named person can be away already.
+   const moved=[...w.moved];
+   const parts=way.effects.map(e=>{
+    if(e.kind!=='leave'&&e.kind!=='return')return R.effectText(e,p.facts);
+    const i=moved.shift(),leaves=e.kind==='leave',who=names[i??e.person-1];
+    return i!=null?who+(leaves?' leaves':' comes back'):who?who+(leaves?' was away already':' was not away'):leaves?'nobody is left to leave':'nobody was away';
+   });
    if(way.morale)parts.unshift((way.morale>0?'+':'−')+Math.abs(way.morale)+' Morale');
    line.append((c?' · '+R.chanceText(c,p.facts)+': '+(last.step.failed?(c.kind==='if'?'no':'it did not work'):(c.kind==='if'?'yes':'it worked')):'')+' · '+(parts.join(', ')||'nothing changed'));
    // Luck is only a roll of the dice: look at the other way without starting over.

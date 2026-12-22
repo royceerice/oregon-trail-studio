@@ -12,8 +12,8 @@
 //         {kind:'stat', stat, who:'leader'|'party'|'random', value}
 //         {kind:'time', value} hours, {kind:'wagon', value} parts damaged (<0) or repaired
 //         {kind:'leave'} someone other than the leader goes, {kind:'return'} the last who left is back;
-//           with person:2..4, a place in the campaign's fixed party (1 is the leader, as the game numbers
-//           travelers), that one goes or comes back. Nothing happens when a person who should leave is
+//           with person:2..4, a place in the campaign's fixed party (1 is the leader),
+//           that one goes or comes back. Nothing happens when a person who should leave is
 //           dead, already away or leading the party by now, or one who should return is not away.
 //         {kind:'fact', fact, op:'set'|'add', value}
 // need:   {kind:'money'|'item'|'stat'|'party'|'fact', ..., op:'atLeast'|'below'|'is', value}
@@ -184,9 +184,10 @@ export function choiceText(o,facts=[],party=[]){
 // ---- play -----------------------------------------------------------------------------------------
 // What choices do to a party, worked out from the project alone: the Story map's play-through
 // (story-play.js) and the tests, which compare it with the compiled event and with the game's own saves.
-// world: {money, items, facts, wagon (parts damaged), hours, chars:[{stat:number}], left:[who is away]}
+// world: {money, items, facts, wagon (parts damaged), hours, chars:[{stat:number}], left:[who is away],
+//         moved:[who the last choice sent away or brought back, one per such effect, null for nobody]}
 const present=w=>w.chars.map((_,i)=>i).filter(i=>!w.left.includes(i));
-export const world=({money=400,party=4,items={},stat=3,chars}={})=>({money,items:{...items},facts:{},wagon:0,hours:0,left:[],
+export const world=({money=400,party=4,items={},stat=3,chars}={})=>({money,items:{...items},facts:{},wagon:0,hours:0,left:[],moved:[],
  chars:chars?chars.map(c=>({...c})):Array.from({length:party},()=>new Proxy({},{get:(t,k)=>t[k]??stat}))});
 export function meets(n,w){
  const v=n.kind==='money'?w.money:n.kind==='item'?w.items[n.item]||0:n.kind==='stat'?w.chars[0][n.stat]:n.kind==='party'?w.chars.length-w.left.length:w.facts[n.fact]||0;
@@ -198,6 +199,7 @@ export const allowed=(o,w)=>gates(o).every(n=>meets(n,w));
 export function apply(o,failed,w,{who=0,gone=null}={}){
  const out=outcomes(o)[failed?1:0],clamp=v=>Math.max(0,Math.min(6,v)),going=[gone].flat();
  const stat=(i,k,v)=>{w.chars[i][k]=clamp(w.chars[i][k]+v)};
+ w.moved=[];
  if(out.morale)stat(0,'Morale',out.morale);
  for(const e of out.effects){
   if(e.kind==='money')w.money=Math.max(0,w.money+e.value);
@@ -206,13 +208,19 @@ export function apply(o,failed,w,{who=0,gone=null}={}){
   if(e.kind==='wagon')w.wagon=Math.max(0,w.wagon-e.value);
   if(e.kind==='time')w.hours+=e.value;
   if(e.kind==='stat')for(const i of e.who==='party'?present(w):[e.who==='random'?who:0])stat(i,e.stat,e.value);
-  if(e.kind==='leave'&&e.person!=null){if(e.person>1&&e.person<=w.chars.length&&!w.left.includes(e.person-1))w.left.push(e.person-1)}
-  else if(e.kind==='leave'&&w.chars.length-w.left.length>1){
-   while(going.length>1&&w.left.includes(going[0]))going.shift(); // somebody this choice named went first
-   w.left.push(going.length>1?going.shift():going[0]);
+  if(e.kind==='leave'){
+   let i=null;
+   if(e.person!=null){if(e.person>1&&e.person<=w.chars.length&&!w.left.includes(e.person-1))i=e.person-1}
+   else if(w.chars.length-w.left.length>1){
+    while(going.length>1&&w.left.includes(going[0]))going.shift(); // somebody this choice named went first
+    i=going.length>1?going.shift():going[0];
+   }
+   if(i!=null)w.left.push(i);w.moved.push(i);
   }
-  if(e.kind==='return'&&e.person!=null)w.left=w.left.filter(i=>i!==e.person-1);
-  else if(e.kind==='return')w.left.pop(); // the last one to leave comes back first
+  if(e.kind==='return'){ // without a name, the last one to leave comes back first
+   const i=e.person==null?w.left.at(-1)??null:w.left.includes(e.person-1)?e.person-1:null;
+   w.left=w.left.filter(x=>x!==i);w.moved.push(i);
+  }
  }
  return out.to;
 }
