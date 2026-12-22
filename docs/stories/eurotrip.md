@@ -593,7 +593,7 @@ Later: catching the train as a real action game.
 
 ## New things and pictures
 
-| Item | Price | What it does | Stand-in for now |
+| Item | Price | What it does | Looks like |
 |---|---|---|---|
 | [Sealed parcel] | not sold | Worth $80 in London, and more than that in Rome | Safe |
 

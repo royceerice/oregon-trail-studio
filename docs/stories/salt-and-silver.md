@@ -556,7 +556,7 @@ It's got your name on it already, there on the back of the chair, in your own ha
 
 ## New things and pictures
 
-| Item | Price | What it does | Stand-in for now |
+| Item | Price | What it does | Looks like |
 |---|---|---|---|
 | [Fake badge] | not sold | Opens doors, raises questions | Guidebook |
 

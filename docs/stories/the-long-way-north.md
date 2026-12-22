@@ -633,7 +633,7 @@ Also: the game's rafting for the river crossing in 2.4.
 
 ## New things and pictures
 
-| Item | Price | What it does | Stand-in for now |
+| Item | Price | What it does | Looks like |
 |---|---|---|---|
 | [Car keys] | not sold | One loud way over the river | Razor |
 | [Ministry stamp] | not sold | Opens one door, once | Knife |

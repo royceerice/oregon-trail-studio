@@ -45,7 +45,7 @@ It has a number, a title, the town where it waits, the text, and up to four choi
 | (needs …) | Greyed out unless the player has it |
 | → 2.2a | Jumps to that scene. Without an arrow, the next scene without a letter plays |
 | 2.2a | A side scene. Only an arrow leads to it |
-| [Fuel can] | A new item. Each script names an existing item to use until then |
+| [Fuel can] | An item of the story’s own. The table at the end of the script gives its price, what it does and which item of the game it looks like |
 | `slots` | A minigame. Until it exists, the choice works as written, with luck or a check |
 | Morale +1 | For everyone, unless it says leader or someone (a random traveler) |
 | Ellen leaves | That person is out of the party until "Ellen returns". Anyone in the party except the leader. "Someone leaves" is a random traveler |
@@ -106,7 +106,7 @@ It is now a normal campaign. Changing it does not change the script, and picking
 |---|---|
 | Men and women | Everybody gets a man's portrait. Change it under Party, or write "woman" after the person's traits in the script |
 | Minigames | The choice works as written, with luck, a check or a plain result |
-| New items | The existing item the script names in its item table |
+| Uses and shops of new items | A new item is made with the picture of the game item its table names. Set its own picture, its shops and what using it does under **Items** |
 | Road scenery | Each road looks the way the script says |
 | Town scenery | Scripts do not say it. Towns look like Fort Kearny until you pick a look under **Towns** |
 | Weather | Scripts do not say it. Pick it per scene in the Story map |

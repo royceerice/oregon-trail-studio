@@ -178,6 +178,13 @@ try {
   assert.deepEqual(typed.project.campaign.party.map(m => m.gender), ['M', 'F']);
   assert.deepEqual(typed.notes.find(n => n.title === 'Check the portraits').list, ['Duke']);
 
+  // [New items] are items of the story: price and looks from the table, safe from accidents when no shop sells them.
+  assert.deepEqual(plain.items.map(i => [i.id, i.name, i.price, i.looks, !!i.safe, i.kind, i.shops.length]), [['own-mystery-case', 'Mystery case', 9.99, 'ItemSafe', true, 'thing', 0], ['own-portrait', 'Portrait', 60, 'ItemGuidebook', false, 'thing', 0]]);
+  assert.equal(plain.items[0].text, 'Heavy, and useful as payment');
+  assert(plain.scenes.some(s => s.options.some(o => R.outcomes(o).some(x => x.effects.some(e => e.item === 'own-mystery-case')))), 'scenes use it');
+  assert.match(importStory(good.replace('useful as payment | Safe |', 'useful as payment | Saef |'), {cache}).problems[0], /^New things \(line \d+\): “Saef” is not an item in the game/);
+  assert.match(importStory(good.replace('| [Portrait] | $60', '| [Painting] | $60'), {cache}).problems[0], /the new item \[Portrait\] has no row/);
+
   // Mistakes that do not stop the import are warnings.
   const warns = (from, to, title, line) => {
     const r = importStory(good.replace(from, () => to), {cache}); assert(r.ok, r.problems.join('\n'));

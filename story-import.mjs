@@ -11,7 +11,8 @@
 //
 // "Ellen leaves" and "Ellen returns" become that traveler's place in the party (effect.person); "Someone
 // leaves" stays a random traveler. What the Studio cannot do yet is imported as the nearest thing it can,
-// and said in a note: a new item is its stand-in, a minigame code is left out, the vehicle is the sail wagon. "Road looks like" becomes route.scenery (scenery.mjs); the scripts
+// and said in a note: a minigame code is left out, the vehicle is the sail wagon. A [New item] becomes an item
+// of the story (own-items.mjs) with the picture of the game item its table row names. "Road looks like" becomes route.scenery (scenery.mjs); the scripts
 // say nothing about towns, so those keep the look of Fort Kearny. scene.number is the script's own number, for the Story map and for messages.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -126,16 +127,22 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
 
   // --- items -------------------------------------------------------------------------------------
   const itemId = new Map(Object.entries(R.ITEMS).map(([k, v]) => [v.toLowerCase(), k])), itemNames = Object.values(R.ITEMS);
-  const standIn = new Map(rows(section('New things')).filter(r => r.cells.length === 4).map(r => [r.cells[0].toLowerCase(), {name: r.cells[3], line: r.line}])), stoodIn = new Map();
+  const standIn = new Map(rows(section('New things')).filter(r => r.cells.length === 4).map(r => [r.cells[0].toLowerCase(), {name: r.cells[3], price: r.cells[1], does: r.cells[2], line: r.line}])), items = [];
   const item = (name, at) => {
-    let real = name;
     if (name.startsWith('[')) {
       const s = standIn.get(name.toLowerCase());
-      if (!s) return say(`${at}the new item ${name} has no row in the table under "New things and pictures". The row names an item of the game to use until then.`);
-      real = s.name; stoodIn.set(name, real);
+      if (!s) return say(`${at}the new item ${name} has no row in the table under "New things and pictures". The row says what it costs, what it does and which item of the game it looks like.`);
+      const label = name.slice(1, -1).trim(), key = 'own-' + slug(label), looks = itemId.get(s.name.toLowerCase());
+      if (items.some(i => i.id === key)) return key;
+      if (!looks) return say(`New things (line ${s.line}): ${quote(s.name)} is not an item in the game.${closest(s.name, itemNames)}`);
+      const cost = +(s.price.match(/^\$(\d+(?:\.\d\d?)?)$/)?.[1] || 0), stock = db.Items[looks];
+      if (label.length > 30) say(`New things (line ${s.line}): the item name ${quote(label)} is longer than 30 letters.`);
+      // One that no shop sells matters to the story, so an accident cannot take it away.
+      items.push({id: key, name: label, plural: '', text: plain(s.does).slice(0, 300), kind: stock.Type === 'Food' ? 'food' : 'thing', price: cost || Math.max(0.01, stock.BaseCost / 100), stack: Math.min(999, stock.StackCount), looks, ...(cost ? {} : {safe: true}), shops: [], use: null});
+      return key;
     }
-    const found = itemId.get(real.toLowerCase());
-    if (!found) say(`${at}${quote(real)} is not an item in the game.${closest(real, itemNames)}`);
+    const found = itemId.get(name.toLowerCase());
+    if (!found) say(`${at}${quote(name)} is not an item in the game.${closest(name, itemNames)}`);
     return found;
   };
   const startRow = given('Start with'), supplies = [], guessed = [];
@@ -145,9 +152,9 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
     const found = m ? item(m[2].trim(), at) : say(at + `I cannot read ${quote(part)}. Write items with commas between them, like "$300, Coffee, 20 Water".`);
     if (!found || supplies.some(s => s.item === found)) continue;
     // Without a number: a full slot of food or ammunition, water as the game's own journey, clothes for everyone, one of the rest.
-    const type = db.Items[found].Type, some = type === 'Food' || type === 'Ammo' ? db.Items[found].StackCount : found === 'ItemWater' ? 25 : found === 'ItemClothes' ? Math.max(1, party.length) : 1;
+    const type = db.Items[found]?.Type, some = type === 'Food' || type === 'Ammo' ? db.Items[found].StackCount : found === 'ItemWater' ? 25 : found === 'ItemClothes' ? Math.max(1, party.length) : 1;
     supplies.push({item: found, count: m[1] ? +m[1] : some});
-    if (!m[1]) guessed.push(some + ' ' + R.ITEMS[found]);
+    if (!m[1]) guessed.push(some + ' ' + R.itemName(found, items));
   }
 
   // --- remembered --------------------------------------------------------------------------------
@@ -291,7 +298,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
 
   // --- the rules every Studio story follows, said with scene numbers ---------------------------------
   const label = s => `Scene ${s.number} ${quote(s.title)}: `, byId = new Map(built.map(s => [s.id, s]));
-  for (const s of built) for (const m of R.sceneProblems(s, facts, party)) say(label(s) + m);
+  for (const s of built) for (const m of R.sceneProblems(s, facts, party, items)) say(label(s) + m);
   const reached = new Set([built[0].id]);
   for (const x of reached) for (const o of byId.get(x).options) for (const to of R.targets(o)) reached.add(to);
   for (const s of built) if (!reached.has(s.id)) say(label(s) + 'no choice leads here. Add an arrow to it, like → ' + s.number + '.');
@@ -304,7 +311,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
     legs: chapters.map(c => ({id: 'chapter-' + c, name: script.chapters.find(x => x.n === c).title, end: roads.filter(r => r.chapter === c).at(-1).to, map: {base: 'LegS01', towns: {}}})),
     trail: towns.map(t => ({...t, arrival: '', store: t.id === finish ? {type: 'none'} : {type: 'standard', percent: prices.get(t.id) || 100, stock: []}})),
     routes: roads.map((r, i) => ({id: 'road-' + (i + 1), from: r.from, to: r.to, miles: r.miles, road: r.name, ...(r.scenery ? {scenery: r.scenery} : {})})),
-    story: [], facts, scenes: built,
+    story: [], facts, ...(items.length ? {items} : {}), scenes: built,
   };
   if (problems.length) return {ok: false, problems, notes};
   try {
@@ -332,7 +339,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
   if (long.length) note('warning', 'Longer than the game’s own pages', `The game’s longest page is ${PAGE} letters and its longest button ${BUTTON}. Nobody has seen how a longer one looks.`, long);
   if (silent.length) note('info', 'Choices without a page after them', 'The next scene follows at once.', silent);
   if (unsaid.size) note('info', 'Check the portraits', 'The script does not say who is a man and who is a woman. These travelers have a man’s portrait until you change it under Party, or write "woman" after their traits in the script.', party.filter(p => unsaid.has(p)).map(p => p.name));
-  if (stoodIn.size) note('info', 'Stand-ins for new items', 'New items cannot be made yet. Until then the story uses an item of the game.', [...stoodIn].map(([a, b]) => a.slice(1, -1) + ' is ' + b));
+  if (items.length) note('info', 'New items', 'Each has the picture and size of an item of the game. Under Items you can give it its own picture, sell it in shops and say what using it does.', items.map(i => i.name + ' looks like ' + R.ITEMS[i.looks]));
   if (minigames.length) note('info', 'Minigames are left out', 'These choices work as written, with luck, a check or a plain result.', minigames);
   note('info', 'Set for you', 'You can change all of this below.', [
     'The vehicle is the sail wagon, which needs no oxen.',

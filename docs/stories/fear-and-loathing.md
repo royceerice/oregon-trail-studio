@@ -543,7 +543,7 @@ You are on page two when somebody knocks. It is Officer Dell, with his hat in hi
 
 ## New things and pictures
 
-| Item | Price | What it does | Stand-in for now |
+| Item | Price | What it does | Looks like |
 |---|---|---|---|
 | [Mystery case] | not sold | Heavy, and useful as payment | Safe |
 | [Portrait] | $60 | Nothing at all. Duke keeps it | Guidebook |
