@@ -22,7 +22,7 @@ delete project.campaign.cardArt;for(const l of project.legs)for(const pin of Obj
 const saved=await post('/api/studio-projects',{...project,profile:(await (await fetch(URL0+'/api/studio-projects')).json()).profile});assert(!saved.error,saved.error);
 // Pictures come from the lab; without any the pickers must still work.
 const catalog=await (await fetch(URL0+'/api/campaign-catalog')).json();
-assert.equal(catalog.scenery.roads.length,38);assert.equal(catalog.scenery.towns.length,62);
+assert.equal(catalog.scenery.roads.length,37);assert.equal(catalog.scenery.towns.length,61);
 for(const [q,want] of [['kind=road&id=..%2F..%2Fserver',404],['kind=town&id=constructor',404],['kind=x&id=Desert',404]])assert.equal((await fetch(URL0+'/api/scenery?'+q)).status,want,q);
 for(const p of catalog.pictures){const [k,...id]=p.split('-');assert.equal((await fetch(URL0+'/api/scenery?kind='+k+'&id='+encodeURIComponent(id.join('-')))).status,200,p)}
 
@@ -37,7 +37,7 @@ assert.equal(await looks('town').count(),6);assert.equal(await looks('road').cou
 assert.match(await looks('town').first().innerText(),/Lake Tahoe/);assert.match(await looks('road').first().innerText(),/California forest/);
 // another look for the first town, and the first road back to the usual one
 await looks('town').first().click();
-assert.equal(await t.locator('.looks .look-card').count(),62);assert.equal(await t.locator('.look-card.on').getAttribute('data-id'),'CT_LakeTahoe');
+assert.equal(await t.locator('.looks .look-card').count(),61);assert.equal(await t.locator('.look-card.on').getAttribute('data-id'),'CT_LakeTahoe');
 if(shots)await t.screenshot({path:path.join(shots,'town-looks.png')});
 await t.locator('.look-card[data-id=ChimneyRock]').click();
 assert.match(await looks('town').first().innerText(),/Chimney Rock/);assert.equal(await t.locator('.looks').count(),0);

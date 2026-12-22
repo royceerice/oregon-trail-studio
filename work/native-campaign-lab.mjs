@@ -1,5 +1,5 @@
 // Isolated lab build of a native campaign.
-//   node work/native-campaign-lab.mjs [project.json] [--db-only] [--no-wear]
+//   node work/native-campaign-lab.mjs [project.json] [--db-only] [--no-wear] [--buy=item:stacks,…] [--use=day:item:who,…]
 // Compiles the campaign database (native-campaign.mjs) and, unless --db-only, its journey card and
 // leg maps (native-campaign-assets.mjs), packs work/campaign-trial-*/StudioCampaign_P.pak, verifies the
 // pack and writes campaign-expect.txt for work/test-campaign.ps1. The ID ledger lives in the trial
@@ -7,6 +7,9 @@
 // --db-only reuses the stock S_Default journey card and the Leg1/Leg2 maps (simulation-only check).
 // --no-wear puts the campaign's own roads in the game's Tutorial region, where the wagon takes no wear. For
 // lab runs only: wear is suspected of making the wagon stand still (docs/FINDINGS.md, open question 2).
+// --buy and --use: what the probe buys in the starting shop and uses on the way (story phase), by the item's id
+// in the project or its key in the game. who is a traveler, 1 to 4, or 0 when it works for everyone.
+// work/items-verify.mjs <trial> then checks the saves. work/items-demo.json is the story for it.
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -73,6 +76,14 @@ for (const rel of new Set(files)) assert(fs.readFileSync(path.join(check, rel)).
 fs.rmSync(check, {recursive: true});
 
 const expect = campaignExpect(project, camp, assets, stage);
+const option = name => (args.find(a => a.startsWith('--' + name + '=')) || '').split('=')[1];
+const gameItem = id => { const k = camp.items.get(id) || id; assert(camp.out.Items[k], 'No item ' + id); return k; };
+if (option('buy')) expect.buy = option('buy').split(',').map(x => { const [id, n] = x.split(':'); return [gameItem(id), n].join(':'); }).join(',');
+if (option('use')) expect.use = option('use').split(',').map(x => { const [day, id, who] = x.split(':'); return [day, gameItem(id), who].join(':'); }).join(',');
+if (project.items?.length) {
+  const plain = {...project, items: project.items.map(i => ({...i, art: undefined}))};
+  fs.writeFileSync(path.join(trial, 'items.json'), JSON.stringify({project: plain, keys: Object.fromEntries(camp.items), buy: expect.buy, use: expect.use}, null, 1));
+}
 fs.writeFileSync(path.join(trial, 'campaign-expect.txt'), expectText(expect));
 if (assets) fs.writeFileSync(path.join(trial, 'campaign-assets.json'), JSON.stringify(assets.summary, null, 2));
 console.log(JSON.stringify({trial, pack, scenario: camp.scenario, legs: camp.legs.map(l => l.key), files: files.length}, null, 1));

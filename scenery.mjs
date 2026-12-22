@@ -9,7 +9,9 @@
 // hygiene), which of the game's random events can come up, the fishing water and the usual illness.
 // Without a look a road is a copy of Route04 and a town looks like Fort Kearny, as before looks existed.
 //
-// Not offered: T_CompatibilityTest(Route), which are the game's own test rows.
+// Not offered: T_CompatibilityTest(Route), which are the game's own test rows, and the road HotDesert, a row
+// without ground, background or horizon that no road of the game uses, and the town FortWallaWalla, which no
+// town of the game uses either. In both the wagon hangs in the sky.
 import assert from 'node:assert/strict';
 
 export const DEFAULT_ROAD = 'PrairiesFlat', DEFAULT_TOWN = 'FortKearny';
@@ -52,7 +54,6 @@ export const ROADS = {
   CarlinCanyonDescent: ['Canyon, going down', 'dry'],
   TruckeeMeadows: ['Truckee meadows', 'dry'],
   Desert: ['Desert', 'desert'],
-  HotDesert: ['Red-hot desert', 'desert'],
   '40MileDesert': ['Forty Mile Desert', 'desert'],
   S_LostHollow: ['Lost Hollow (dream country)', 'desert'],
   ConiferousForest: ['Mountain firs', 'mountain'],
@@ -78,7 +79,6 @@ export const TOWNS = {
   CT_FortHall: ['Fort Hall, 1851', 'fort'],
   FortBoise: ['Fort Boise', 'fort'],
   FortNezPerces: ['Fort Nez Percés', 'fort'],
-  FortWallaWalla: ['Fort Walla Walla', 'fort'],
   Independence: ['Independence', 'town'],
   OregonCity: ['Oregon City', 'town'],
   TheDalles: ['The Dalles', 'town'],
@@ -140,6 +140,7 @@ const known = (list, id, what, where) => assert(Object.hasOwn(list, id), `${wher
 // The fields a road's look puts in its Routes row, on top of the Route04 copy.
 export function roadRow(scenery, where = 'Road') {
   if (!scenery) return {};
+  if (scenery === 'HotDesert') scenery = 'Desert'; // offered until it was seen in the game
   known(ROADS, scenery, 'road scenery', where);
   return {...LANDS[ROADS[scenery][1]].row, ArrivalVisualLink: scenery, DepartureVisualLink: scenery};
 }
@@ -149,7 +150,7 @@ export function roadRow(scenery, where = 'Road') {
 // They stand where the original town with this look has that service, or stay unseen (HiddenNPC, which the
 // game uses itself) and are reached through the town's menu.
 export function townLook(stock, scenery, where = 'Town') {
-  if (!scenery || scenery === DEFAULT_TOWN) return null;
+  if (!scenery || scenery === DEFAULT_TOWN || scenery === 'FortWallaWalla') return null; // the last one was offered until it was seen in the game
   known(TOWNS, scenery, 'town scenery', where);
   const rows = Object.entries(stock.LocationVisuals).filter(([, v]) => v.VisualLink === scenery);
   const places = new Set(rows.map(([k]) => k.split('#')[0]));

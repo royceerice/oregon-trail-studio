@@ -284,6 +284,12 @@
        "kind": "item",
        "item": "own-coin",
        "value": 1
+      },
+      {
+       "kind": "stat",
+       "stat": "Morale",
+       "who": "party",
+       "value": -2
       }
      ],
      "result": "It is warm."
