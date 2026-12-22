@@ -38,12 +38,18 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** A scene without choices must be a menu with one "Continue" option. As a `DisplayPage` it was never drawn. Caution: that was seen in session 6 with the old probe, which hid pages by itself (see Scenery), so a `DisplayPage` may work after all. Not tested again.
 - **GAME** The untitled event on the road is `E_WagonWearFallout` (worn wagon): a speech bubble, then a wait of 20 real seconds. See open question 2.
 
+- **FILES** A scene without choices always ends the story (`campaign-story.mjs`, `journeys.mjs`: its "Continue" saves "finished"). A card in the middle of a story needs at least one choice.
+- **FILES** A campaign is over the moment the party reaches its final town (the scenario event `native-campaign.mjs` writes tests only that). Scenes that have not played by then are lost, so endings belong on the last road.
+- **SIM** A scene at a town on one side of a fork still plays after the roads join again, for a party that took the other side (`downstream()` was run on such a fork). Do not put scenes in towns a player can pass by.
+- **FILES** Most miles a day, from the `Paces` table (hours x 2.3 mph): Steady 18, Strenuous 28, Gruelling 37. **GAME** 26 miles in one day at the stock trail's Strenuous pace. With one scene per morning, allow about 40 miles for each scene still to come.
+
 ## What a choice can do
 
 - **GAME** Money, items, stats, remembered facts, wagon damage, hours, luck, skill checks, "depends on" and result pages all work, both ways where there are two ways.
 - **GAME** A choice whose requirement is not met is greyed out, and the game refuses it even when it is pressed through the API.
 - **GAME** Remembered facts are quest variables (`StudioFact…`). They and the person who left survive a save and a load in a fresh process.
 - **GAME** Someone who leaves is `AbandonState: "Away"` in the save and is **not** in `GroupAbandoned`. Store who left in a quest variable, as the game's own breakdown event does, or they cannot be brought back.
+- **FILES** "Someone leaves" picks a random traveler other than the leader, and "someone comes back" brings the last one who left (`scene-effects.mjs`). A story cannot name the person yet.
 - **GAME** Travellers are numbered from 1. 0 means nobody.
 - **GAME** Moods and health hold fractions. Compare them with "at least" or "less than", never "exactly".
 - **SIM** Choices hidden instead of greyed out, wagon repair, the item variants of a requirement, and remembered facts in one build with the family quest.

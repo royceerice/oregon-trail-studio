@@ -7,6 +7,7 @@ On the configured PC, run **launch.bat** from the original folder. Git tracks so
 ## Development notes
 
 - [Gameplan: make your own story](docs/GAMEPLAN.md), the goals and the order of work
+- [Story outlines](docs/stories/README.md): chapters, scenes, missions and endings for the eight planned stories
 - [Studio and campaign handoff](CLAUDE_HANDOFF.md) and [campaign progress](CLAUDE_PROGRESS.md)
 - [Families and relationships](FAMILY_PROGRESS.md) and [design](DESIGN_OUTLINE.md)
 - [Original architecture and engine rules](README_HANDOFF.md)

@@ -598,3 +598,11 @@ Campaigns also accept the years 1800–2100 and a fixed party of one to four.
 **Tests passed:** `scene-effects-test` (800 played journeys, 22 outcomes), `test-family`, `journey-server-test`, `campaign-server-test`, `combined-server-test`, `story-board-browser`, `campaign-story-browser`, `route-board-browser`, `campaign-browser`, `event-browser`, `map-asset-test`, `map-marker-test` and `node --check` on every script. `morning-browser` fails without live readings from a family lab session, as before.
 
 **Next:** step 2 of the gameplan, Places: let each town and road pick its own scenery. Then the Fear and Loathing test story with placeholder art.
+
+## Session 10: outlines for the eight stories (Claude, 2026-12-21)
+
+No code changed. New: [docs/stories/](docs/stories/README.md), one outline per story in the gameplan, with chapters, scenes, choices, missions, minigames, items, pictures and endings, plus an index with a build order and what the stories still need from the Studio.
+
+- **Checked offline only.** A throwaway script turned each outline into a campaign project. All eight pass `campaignLegs`, `compileCampaign` and `compileCampaignStory`, and 20,000 random plays of each reach every choice and every ending. Nothing was run in the game.
+- **Missing from the gameplan, found while writing:** choosing which traveler leaves or comes back (Vegas Vacation, Blow, The Last Full Tank), a new traveler name halfway (The Long Way North), and jumping the calendar by years (Blow).
+- Five engine facts that shape stories were added to [docs/FINDINGS.md](docs/FINDINGS.md).
