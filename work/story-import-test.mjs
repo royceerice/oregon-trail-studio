@@ -231,6 +231,21 @@ try {
   assert.match(importStory(salt.replace('Wyatt leaves', 'Harlan leaves'), {cache}).problems[0], /^Scene 4\.4 .*“Harlan leaves” could be Cole Harlan or Wyatt Harlan/);
   assert.deepEqual(importStory(salt.replace('Wyatt leaves', 'Someone leaves'), {cache}).project.scenes.flatMap(s => s.options.flatMap(o => R.outcomes(o).flatMap(x => x.effects))).filter(e => e.kind === 'leave'), [{kind: 'leave'}, {kind: 'leave', person: 2}]);
 
+  // Scenes that come right away: on the same morning, never the first one, and not where a death scene has to play.
+  fails('**1.1 The assignment** · Los Angeles', '**1.1 The assignment** · right away', /^Scene 1\.1 .*the first scene cannot come right away/);
+  fails('**5.9a For the deceased** · road', '**5.9a For the deceased** · right away', /^Setup, If someone dies .*scene 5\.9a comes right away\. It has to play the next morning/);
+  const quick = importStory(fs.readFileSync('work/right-away-demo.md', 'utf8'), {cache, id: 'quick'}), q = quick.project;
+  assert.deepEqual(quick.problems, []); assert.deepEqual(q.scenes.filter(s => s.now).map(s => s.number), ['1.2a', '1.2b', '1.2c', '1.2d', '1.3b', '1.3c', '1.4a']);
+  assert(q.scenes.every(s => !s.now || !s.stop));
+  // Five pages on the first morning, three on the second, two on the third.
+  const day = []; { const w = R.world(R.playStart(q, game)), done = []; for (let s = q.scenes[0]; s;) { day.push(R.morningOf(done, s)); const option = s.options[0]; if (!option) break; done.push({scene: s, option}); s = q.scenes.find(x => x.id === R.apply(option, false, w, {})); } }
+  assert.deepEqual(day, [1, 1, 1, 1, 1, 2, 2, 2, 3, 3]);
+  { const at = path.join(root, 'quick'); fs.mkdirSync(at); const camp = compileCampaign(q, at, cache, path.join(root, 'ledger-quick')); compileCampaignStory(q, at, cache, camp);
+    const nodes = JSON.parse(fs.readFileSync(path.join(at, 'TheOregonTrail/Content/Events/Trigger/E_StartDay.json'), 'utf8')).Nodes, local = v => Object.values(nodes).filter(x => x.VariableName === 'StudioCampaignScene' && x.Value === v);
+    // The page after a choice goes straight on to a scene that comes right away, and to nothing before a new morning.
+    const after = (scene, choice, failed = 0) => local((1 + choice) * 10000 + scene + failed * 5000).map(x => x.Next).filter(x => !x?.startsWith('MenuSelect')), enters = n => Object.keys(nodes).filter(k => nodes[k] === local(n)[0]);
+    assert.equal(local(2).length, 1); assert.deepEqual(after(1, 0), enters(2)); assert.deepEqual(after(5, 0), [undefined]); assert.deepEqual(after(5, 1), enters(2)); }
+
   // "Gonzo alive" and the like are conditions, for a check and for a choice; the row for deaths can be left out.
   const asked = importStory(good.replace('If *Fast car* at least 1: *Haze* +1, Morale +1;', 'If Gonzo is dead: *Haze* +1, Morale +1;').replace('- **Pay the deposit and smile.** −$60', '- **Pay the deposit and smile.** (needs Duke here) −$60'), {cache});
   assert(asked.ok, asked.problems?.join('\n'));

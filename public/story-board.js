@@ -209,9 +209,11 @@ function storyBoard(host,ui){
   for(const s of p.scenes)if(seen.has(s.id)&&!done.has(s.id))add(s,'These scenes loop forever. Give one choice a way out.');
   return out;
  }
+ // Where a scene plays: a town, anywhere, or (campaigns) right after the choice that leads to it.
+ const NOW='#now',setPlace=(s,v)=>{if(v===NOW&&p.scenes[0]!==s){s.now=true;s.stop=''}else{delete s.now;s.stop=v===NOW?'':v}if(s.stop)s.location=''};
  const diedTag=s=>{const who=R.partyOf(p).filter((m,i)=>R.afterDeath(p).some(x=>x.person===i+1&&x.to===s.id)).map(m=>m.name);return who.length?'If '+who.join(' or ')+(who.length>1?' die':' dies'):''};
  const milesTo=i=>p.trail.slice(0,i+1).reduce((n,l)=>n+(parseFloat(l.distance)||0),0);
- const placeName=s=>{const i=p.trail.findIndex(l=>l.id===s.stop);return i<0?null:(camp?'At or after ':'')+p.trail[i].name+(p.mode==='miles'?' · mile '+milesTo(i):'')};
+ const placeName=s=>{if(camp&&s.now)return 'Right away, same morning';const i=p.trail.findIndex(l=>l.id===s.stop);return i<0?null:(camp?'At or after ':'')+p.trail[i].name+(p.mode==='miles'?' · mile '+milesTo(i):'')};
  function select(sel){state.sel=sel&&{pid:p.id,...sel};for(const n of board.querySelectorAll('.sb-node'))n.classList.toggle('sel',state.sel?.kind==='scene'&&n.dataset.id===state.sel.id);for(const n of board.querySelectorAll('.sb-lane-head'))n.classList.toggle('sel',state.sel?.kind==='act'&&n.dataset.id===state.sel.id);drawEdges();drawInspector()}
  function newScene(lane,x,y){
   if(p.scenes.length>=300){ui.toast('A journey can have up to 300 scenes.');return null}
@@ -278,15 +280,16 @@ function storyBoard(host,ui){
  }
  function drawPlaces(){
   places.replaceChildren();h(places,'span',null,camp?'Towns · drop a scene on one to hold it until the party gets there:':'Places · drop a scene on one to set where it happens:');
-  const counts=new Map();for(const s of p.scenes)counts.set(s.stop||'',(counts.get(s.stop||'')||0)+1);
+  const whereOf=s=>camp&&s.now?NOW:s.stop||'',counts=new Map();for(const s of p.scenes)counts.set(whereOf(s),(counts.get(whereOf(s))||0)+1);
   const chip=(id,name,extra)=>{
    const c=h(places,'span','sb-place',name);c.dataset.stop=id;
    if(extra)h(c,'em',null,extra);
-   c.onpointerenter=()=>{for(const [sid,n] of nodeEls)n.classList.toggle('dim',(scene(sid).stop||'')!==id)};
+   c.onpointerenter=()=>{for(const [sid,n] of nodeEls)n.classList.toggle('dim',whereOf(scene(sid))!==id)};
    c.onpointerleave=()=>{for(const n of nodeEls.values())n.classList.remove('dim')};
    return c;
   };
   chip('',camp?'Any town':'Any place',String(counts.get('')||0));
+  if(camp)chip(NOW,'Right away',String(counts.get(NOW)||0)).title='Right after the choice that leads to it, on the same morning';
   p.trail.forEach((l,i)=>chip(l.id,(i+1)+' · '+(l.name||'Stop'),(p.mode==='miles'?'mile '+milesTo(i)+' · ':'')+(counts.get(l.id)||0)));
   if(camp)btn(places,'Edit towns in Journey flow',()=>ui.goTab('Journey flow'));
   else btn(places,p.trail.length?'Edit places on the map':'＋ Add places on the map',()=>ui.goTab('Trail'));
@@ -419,7 +422,7 @@ function storyBoard(host,ui){
    if(!moved)return select({kind:'scene',id:s.id});
    const chip=under(u,'.sb-place');
    snapshot();
-   if(chip){s.stop=chip.dataset.stop;if(s.stop)s.location='';ui.toast((s.title||'Scene')+' happens at '+chip.firstChild.textContent.replace(/^\d+ · /,''))}
+   if(chip){setPlace(s,chip.dataset.stop);ui.toast((s.title||'Scene')+(s.now?' comes right away, on the same morning':' happens at '+chip.firstChild.textContent.replace(/^\d+ · /,'')))}
    else{
     const x=n.offsetLeft,lane=laneAt(x+NODE_W/2);
     s.beat=lane.act?.id||'';s.board={x:Math.max(8,x-lane.x),y:Math.max(0,n.offsetTop-HEAD)};
@@ -513,7 +516,7 @@ function storyBoard(host,ui){
   const refresh=()=>{ui.mark();drawBoard();listProblems();schedulePreview()};
   input(insp,'Scene title',s.title,v=>{s.title=v;head.firstChild.textContent=v||'Untitled scene';refresh()});
   input(insp,camp?'Leg':'Act',s.beat||'',v=>{snapshot();s.beat=v;delete s.board;arrange(new Set([s]));refresh();reveal(s)},'select',[['',camp?'Not in a leg':'Not in an act'],...acts.map((a,k)=>[a.id,(camp?'Leg ':'Act ')+(k+1)+' · '+(a.title||'Untitled')])]);
-  input(insp,camp?'Town (waits until the party gets there)':'Place',s.stop||'',v=>{s.stop=v;if(v)s.location='';drawInspector();refresh()},'select',[['',camp?'Any town':'Any place'],...p.trail.map((l,k)=>[l.id,(k+1)+' · '+(l.name||'Stop')+(p.mode==='miles'?' · mile '+milesTo(k):'')])]);
+  input(insp,camp?'When (a town waits until the party gets there)':'Place',camp&&s.now?NOW:s.stop||'',v=>{setPlace(s,v);drawInspector();refresh()},'select',[['',camp?'The next morning, in any town':'Any place'],...(camp&&i?[[NOW,'Right after the choice, on the same morning']]:[]),...p.trail.map((l,k)=>[l.id,(k+1)+' · '+(l.name||'Stop')+(p.mode==='miles'?' · mile '+milesTo(k):'')])]);
   if(!s.stop)input(insp,'Place name shown in game (optional)',s.location,v=>{s.location=v;refresh()});
   input(insp,'What happens (narration and dialogue)',s.setup,v=>{s.setup=v;refresh()},'long');
   input(insp,'Sky and weather (lasts about a day)',s.weather||'',v=>{snapshot();if(v)s.weather=v;else delete s.weather;refresh()},'select',[['','As it is'],...Object.entries(R.WEATHER).filter(([k,w])=>!w[3]||k===s.weather).map(([k,w])=>[k,w[0]+(w[3]?' (does not show)':'')])]);

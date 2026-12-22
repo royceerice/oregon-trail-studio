@@ -64,7 +64,7 @@ if (!args.includes('--dry')) {
   const out = execFileSync(process.execPath, ['work/native-campaign-lab.mjs', spec, ...args.filter(a => /^--(use|no-wear)/.test(a))], {encoding: 'utf8', maxBuffer: 1 << 26});
   const {trial} = JSON.parse(out.slice(out.lastIndexOf('\n{') + 1)), at = path.join(trial, 'campaign-expect.txt');
   const town = id => project.trail.find(t => t.id === id).name;
-  const line = s => [s.title, project.scenes.indexOf(s) + 1, s.stop ? downstream(project, s.stop).towns.map(town).join(',') : '*'].join('|');
+  const line = s => [s.title, project.scenes.indexOf(s) + 1, s.stop ? downstream(project, s.stop).towns.map(town).join(',') : '*', ...(s.now ? ['now'] : [])].join('|');
   const expect = fs.readFileSync(at, 'utf8').split('\n').filter(l => l && !l.startsWith('story=') && !l.startsWith('picks='));
   expect.push('story=' + way.map(line).join(';'), 'picks=' + way.filter(s => picks.has(s.number)).map(s => s.title + ':' + picks.get(s.number)).join(';'));
   // The probe looks after the wagon as a player does: it needs to know how many places wide it is.

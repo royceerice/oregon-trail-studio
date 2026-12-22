@@ -28,6 +28,7 @@ import {GAMES, isGame, newGame, gameText, ANIMALS} from './public/table-games.mj
 export const PAGE = 480, BUTTON = 64;
 // Fastest pace is 37 miles a day, and one scene plays each morning.
 const MILES_A_SCENE = 37;
+const NOW = 'right away'; // the place of a scene that follows on the same morning
 const HEADER = /^\*\*(\d+\.\d+[a-z]?) (.+)\*\* · (.+)$/;
 const NUMBER = /^(\d+\.\d+[a-z]?)\b/;
 const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
@@ -65,7 +66,7 @@ export function readScript(text) {
     if (/^(#|\||---)/.test(l)) { scene = null; return; }
     if (/^\*{0,2}\s*\d+\.\d+[a-z]?\b/.test(l)) {
       const m = l.match(HEADER), number = l.replace(/^\*+\s*/, '').match(NUMBER)[1];
-      if (!m) problems.push(`Scene ${number} (line ${line}): I cannot read its first line. Write it like this: **${number} Title** · Town, or · road when it can happen anywhere.`);
+      if (!m) problems.push(`Scene ${number} (line ${line}): I cannot read its first line. Write it like this: **${number} Title** · Town, or · road when it can happen anywhere, or · right away when it follows on the same morning.`);
       scene = {number, title: m ? plain(m[2]) : '', where: m ? m[3].trim() : 'road', line, text: [], options: [], broken: !m};
       scenes.push(scene);
       return;
@@ -224,7 +225,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
       if (!m) { say(`${at}I cannot read ${quote(part)}. Write the person and the scene with an arrow between them, like "Gonzo → 5.9a".`); continue; }
       const person = traveler(m[1], part, at), scene = numbers.get(m[2]);
       if (!scene) say(`${at}there is no scene ${m[2]}.`);
-      else if (scene.where !== 'road') say(`${at}scene ${m[2]} waits for ${scene.where}. It has to play the next morning, wherever the party is, so write "· road" there.`);
+      else if (scene.where !== 'road') say(`${at}scene ${m[2]} ${scene.where === NOW ? 'comes right away' : 'waits for ' + scene.where}. It has to play the next morning, wherever the party is, so write "· road" there.`);
       if (person && party[person - 1].death) say(`${at}${party[person - 1].name} is there twice.`);
       if (person && scene) party[person - 1].death = sceneId(m[2]);
     }
@@ -274,12 +275,13 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
 
   const built = scenes.map((s, i) => {
     const at = `Scene ${s.number} (line ${s.line}): `, words = s.text.join('\n'), ends = /\*\*Ends the story\.\*\*/.test(words), setupText = plain(words);
-    if (!s.broken && s.where !== 'road' && !townId.has(s.where)) say(`${at}${quote(s.where)} is not a town in the Route table.${closest(s.where, [...townId.keys()])} Use a town from the table, or "road".`);
+    if (!s.broken && ![NOW, 'road'].includes(s.where) && !townId.has(s.where)) say(`${at}${quote(s.where)} is not a town in the Route table.${closest(s.where, [...townId.keys()])} Use a town from the table, "road" or "right away".`);
+    if (!i && s.where === NOW) say(at + 'the first scene cannot come right away, because nothing comes before it. Use a town or "road".');
     if (!s.broken && !setupText) say(at + 'it has no text.');
     if (ends && s.options.length) say(at + 'it says "Ends the story" but it also has choices. Take one of them away.');
     if (!ends && !s.options.length) say(at + 'it has no choices. Add one, such as "- **Go on.**", or end the text with **Ends the story.**');
     if (s.options.length > 4) say(at + `it has ${s.options.length} choices. The game has room for four.`);
-    const page = [s.where === 'road' ? '' : s.where, s.title, setupText].filter(Boolean).join('\n').length;
+    const page = [['road', NOW].includes(s.where) ? '' : s.where, s.title, setupText].filter(Boolean).join('\n').length;
     if (page > PAGE) long.push(`${s.number} ${s.title}: the page is ${page} letters`);
     const options = s.options.map(o => {
       const m = o.text.match(/^[-*] \*\*(.+?)\*\*(?!\*)\s*(?:\(needs (.+?)\))?\s*(?:`([^`]*)`)?\s*(.*)$/);
@@ -335,7 +337,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
       }
       return out;
     }).filter(Boolean);
-    return {id: sceneId(s.number), number: s.number, title: s.title, setup: setupText, beat: 'chapter-' + s.number.split('.')[0], stop: s.where === 'road' ? '' : townId.get(s.where) || '', location: '', options};
+    return {id: sceneId(s.number), number: s.number, title: s.title, setup: setupText, beat: 'chapter-' + s.number.split('.')[0], stop: townId.get(s.where) || '', ...(s.where === NOW && i ? {now: true} : {}), location: '', options};
   });
   for (const s of scenes) if (!chapters.includes(s.number.split('.')[0]) && chapters.length) say(`Scene ${s.number} (line ${s.line}): there is no chapter ${s.number.split('.')[0]} in the Route table.`);
   if (problems.length) return {ok: false, problems, notes};
@@ -376,10 +378,10 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
   if (missed.length) note('warning', 'Scenes in a town the player can drive past', 'A player who takes the other road sees them later, in the wrong place.', missed.map(s => s.number + ' ' + s.title));
   const left = new Map([[finish, 0]]), count = new Map();
   for (let k = 0; k < roads.length; k++) for (const r of roads) if (left.has(r.to)) left.set(r.from, Math.min(left.get(r.from) ?? Infinity, left.get(r.to) + r.miles));
-  // Most scenes still to come, from the ends backwards (a story that loops stops growing at its length).
-  for (let grew = true, k = 0; grew && k <= built.length; k++) { grew = false; for (const s of built) { const n = 1 + Math.max(0, ...s.options.flatMap(R.targets).map(t => count.get(t) || 0)); if (n !== count.get(s.id)) { count.set(s.id, n); grew = true; } } }
+  // Most mornings with a scene still to come (one that comes right away needs none), from the ends backwards (a story that loops stops growing at its length).
+  for (let grew = true, k = 0; grew && k <= built.length; k++) { grew = false; for (const s of built) { const n = +!s.now + Math.max(0, ...s.options.flatMap(R.targets).map(t => count.get(t) || 0)); if (n !== count.get(s.id)) { count.set(s.id, n); grew = true; } } }
   const tight = built.filter(s => s.stop && s.stop !== finish && left.get(s.stop) < MILES_A_SCENE * count.get(s.id));
-  if (tight.length) note('warning', 'The road may be too short for the story', `One scene plays each morning, and a fast party covers ${MILES_A_SCENE} miles a day. From these scenes on, the party can arrive before the story is over. Make a later road longer.`, tight.map(s => `${s.number} ${s.title}: ${left.get(s.stop)} miles left for up to ${count.get(s.id)} scenes`));
+  if (tight.length) note('warning', 'The road may be too short for the story', `A new scene waits for the next morning (unless it comes right away), and a fast party covers ${MILES_A_SCENE} miles a day. From these scenes on, the party can arrive before the story is over. Make a later road longer.`, tight.map(s => `${s.number} ${s.title}: ${left.get(s.stop)} miles left for up to ${count.get(s.id)} mornings with a scene`));
   if (long.length) note('warning', 'Longer than the game’s own pages', `The game’s longest page is ${PAGE} letters and its longest button ${BUTTON}. Nobody has seen how a longer one looks.`, long);
   if (silent.length) note('info', 'Choices without a page after them', 'The next scene follows at once.', silent);
   if (unsaid.size) note('info', 'Check the portraits', 'The script does not say who is a man and who is a woman. These travelers have a man’s portrait until you change it under Party, or write "woman" after their traits in the script.', party.filter(p => unsaid.has(p)).map(p => p.name));
@@ -398,6 +400,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
   const lacks = (id, from, soonest, away) => {
     const key = id + '|' + from + '|' + away;
     if (known.has(key)) return known.get(key);
+    known.set(key, -Infinity); // back here on the same morning, through scenes that come right away: not a longer way
     const s = byId.get(id), day = Math.max(soonest, s?.stop ? (miles - (left.get(s.stop) ?? 0)) / aDay : 0), here = party.filter((_, i) => !(away >> i & 1)).length;
     let n = (Math.min(day, days) - from) * eats * here;
     if (!s?.options.length || day >= days) n = (days - from) * eats * here;
@@ -408,7 +411,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
         if (e.kind === 'leave' && e.person) gone |= 1 << e.person - 1;
         if (e.kind === 'return' && e.person) gone &= ~(1 << e.person - 1);
       }
-      return lacks(x.to, day, day + 1, gone) - food;
+      return lacks(x.to, day, byId.get(x.to)?.now ? day : day + 1, gone) - food;
     }));
     known.set(key, n);
     return n;

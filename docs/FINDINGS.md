@@ -151,6 +151,14 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** The game hands out class items to empty places too: a party of Duke and one Banker started with $150 of banker money instead of $50. Fixed: an empty place has a character type of its own with `AddCharacterItems` 0, as in all of the game's own small parties. Seen again after the fix: $50.
 - **SIM** Years after 2000, and parties of one or three.
 
+## Several scenes on one morning, and long stories
+
+- **GAME** A scene can come right away, on the same morning as the choice before it (`right away` in a script, "Right after the choice" in the Story map, `scene.now` in a project). The choice saves the next scene as always, and then goes straight on to that scene's page. Played with `work/right-away-demo.md` on 2026-12-22: five scenes with a slot machine between them on day 1, a traveler who leaves and comes back on day 2, an ending right after a town scene on day 9. 60 checks against the saves.
+- **GAME** The game saves only once such a morning is over. The checker (`work/choices-verify.mjs`) compares the whole morning with that save and takes the money from the pages in between.
+- **SIM** Quitting between two such pages: the scene that was next plays on the next morning. This follows from how it is saved. Nobody has tried it.
+- **GAME** A story of 200 scenes is no problem for the game. A made-up one with 202 scenes (event file 1.6 MB, 5,125 steps) was played from a scene near the end of the list, where the game first has to pass some 160 others every morning: pages came as fast as in a short story.
+- **OUT** A limit below 300 scenes. 200 scenes are read in and compiled in under half a second, and the Story map draws them in under one. 300 is the Studio's own limit (`journeys.mjs`).
+
 ## Story scripts
 
 - **SIM** All 18 scripts in `docs/stories` can be read into campaign projects (`story-import.mjs`) and pass everything the Studio checks before staging.

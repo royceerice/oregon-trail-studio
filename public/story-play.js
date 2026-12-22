@@ -61,7 +61,7 @@ return function(host,{p,show,close}){
   button(bar,'✕ Close',close);
 
   const place=x=>p.trail.find(t=>t.id===x.stop)?.name||x.location||'';
-  const money='$ '+(w.money+(run.game?run.game.play.net:0)),mornings=now.done.filter(d=>d.option).length,date='Morning '+Math.max(1,run.page?mornings:mornings+1);
+  const money='$ '+(w.money+(run.game?run.game.play.net:0)),date='Morning '+R.morningOf(now.done,run.page?null:s);
   let frame,shown=[];
   if(run.page)frame=gameScreens.morning({text:way.result,options:[{label:'Continue'}],hints:false,money,date});
   else if(run.game)frame=gameScreens.morning({text:run.game.now.page,options:run.game.now.options.map(x=>({label:x.text})),hints:false,money,date});
@@ -126,7 +126,7 @@ return function(host,{p,show,close}){
   names.forEach((n,i)=>{
    const li=el(who,'li'),dead=w.dead.includes(i);el(li,dead||w.left.includes(i)?'s':'span',n,dead?'dead':'');
    if(dead)li.append(' died');else if(w.left.includes(i))li.append(' is away');
-   else if(party.length>1&&there.length>1&&s&&!run.page&&!run.game){const b=button(li,'dies',()=>{run.steps.push({death:i+1});run.page=false;draw()});b.title='See what the story does when '+n+' dies now'}
+   else if(party.length>1&&there.length>1&&s&&!s.now&&!run.page&&!run.game){const b=button(li,'dies',()=>{run.steps.push({death:i+1});run.page=false;draw()});b.title='See what the story does when '+n+' dies now'}
   });
   el(side,'p','Travel, food, illness and shops are not played here.').style.cssText='color:var(--muted);margin:0';
  }

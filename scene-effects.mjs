@@ -52,9 +52,10 @@ export function weatherNodes(scene, node, page) {
 
 // project: {id}; sd: the event; node(type, data) and str(text) add a node or a text and return its id;
 // advance(to, next) adds the node that saves the next scene; resume: {Next} after the scene, or {}.
+// enter(to): the first node of a scene that comes right away (scene.now), else nothing.
 // Returns option(choice, scene number, choice number) -> a MenuSelect option.
 // items: own item id -> its key in the game (own-items.mjs).
-export function choiceCompiler({project, sd, node, str, advance, resume, items = new Map()}) {
+export function choiceCompiler({project, sd, node, str, advance, resume, enter = () => undefined, items = new Map()}) {
   const itemKey = id => items.get(id) || id;
   const local = name => { sd.Locals = {...sd.Locals, [name]: 0}; return '$' + name; };
   const next = id => id ? {Next: id} : {};
@@ -115,7 +116,7 @@ export function choiceCompiler({project, sd, node, str, advance, resume, items =
 
   // One way a choice turns out, as the id of its first node.
   function outcome(out, code) {
-    let then = resume.Next;
+    let then = enter(out.to) || resume.Next;
     if (out.result.trim()) {
       const after = node('SetLocal', {VariableName: 'StudioCampaignScene', Value: code, ...next(then)});
       const page = node('MenuSelect', {Text: str(out.result.trim()), MenuOptions: [{EditorPosition: [0, 0], Text: str('Continue'), NextNode: after}]});

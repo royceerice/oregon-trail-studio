@@ -37,7 +37,7 @@ await node('Breaking camp').waitFor();
 assert.deepEqual((await story.locator('.sb-lane-head small').allInnerTexts()).map(s=>s.toUpperCase()),['LEG 1 · 1 SCENE','NOT IN A LEG']);
 assert.equal(await story.getByText('＋ Act',{exact:true}).count(),0,'campaign acts are its legs');
 const chips=await story.locator('.sb-place').evaluateAll(es=>es.map(e=>e.firstChild.textContent));
-assert.deepEqual(chips,['Any town','1 · First Landing','2 · Middle Crossing','3 · Journey End']);
+assert.deepEqual(chips,['Any town','Right away','1 · First Landing','2 · Middle Crossing','3 · Journey End']);
 assert.match(await story.locator('.sb-status').innerText(),/Ready to stage/);
 await check(true);
 console.log('story started: lanes',(await story.locator('.sb-lane-head b').allInnerTexts()).join(' | '));
@@ -49,6 +49,15 @@ await story.getByText('⤢ Wide').click();
 await node('Set out').waitFor();
 await insp.getByLabel('Narration').fill('The ford at Middle Crossing runs high. A trader offers a raft.');
 await insp.getByLabel('Narration').press('Tab');
+// Dropped on "Right away" it follows the choice on the same morning, and the list in the panel says so too.
+await dragTo(center(await box(node('Set out').locator('.sb-head'))),center(await box(story.locator('.sb-place',{hasText:'Right away'}))));
+await node('Set out').locator('.sb-where',{hasText:'Right away, same morning'}).waitFor();
+{const when=insp.getByLabel('When (a town waits until the party gets there)');await node('Set out').locator('.sb-head').click();
+ assert.equal(await when.locator('option:checked').innerText(),'Right after the choice, on the same morning');
+ assert.match(await story.locator('.sb-status').innerText(),/Ready to stage/);
+ await when.selectOption('');await node('Set out').locator('.sb-where',{hasText:'Any place'}).waitFor();
+ // The opening scene has no choice before it, so it does not get the option.
+ await node('Breaking camp').locator('.sb-head').click();assert.equal(await when.locator('option',{hasText:'same morning'}).count(),0);}
 // Hold it at Middle Crossing by dropping its title bar on the town chip.
 await dragTo(center(await box(node('Set out').locator('.sb-head'))),center(await box(story.locator('.sb-place',{hasText:'Middle Crossing'}))));
 await node('Set out').locator('.sb-where',{hasText:'At or after Middle Crossing'}).waitFor();

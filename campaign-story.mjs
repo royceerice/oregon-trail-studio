@@ -9,6 +9,8 @@
 // 0 is the opening scene, every other scene and "finished" a hash of the project and scene ids, so
 // saves keep their place when scenes are added or edited.
 //
+// A scene that comes right away (scene.now) follows on the same morning: the choice before it saves that it is
+// next, as always, and then goes on to its page. After quitting in between it plays on the next morning.
 // A scene's place (scene.stop, a campaign town) holds it back until the party has reached that town:
 // it is at that town or any town after it, or on a road leaving one of them (IsLocationCurrent /
 // IsRoute on the keys compileCampaign gave them). Scenes with no place play on the next morning.
@@ -189,13 +191,17 @@ export function compileCampaignStory(project, stage, cache, camp) {
   };
   // In this campaign's runs the morning ends after its scenes.
   const advance = (to, then) => node('SetQuestVariable', {QuestVariable: journeySlot, SetDataFunc: to ? states.get(to) : stateFor('finished'), ...(then ? {Next: then} : {})});
-  const option = choiceCompiler({project, sd, node, str, advance, resume: {}, items: camp.items});
+  // The first nodes of the scenes that come right away, named before they exist: any choice can lead to one.
+  const entry = new Map(scenes.filter((s, i) => i && s.now).map(s => [s.id, 'SetLocal#' + n++]));
+  const option = choiceCompiler({project, sd, node, str, advance, resume: {}, enter: to => entry.get(to), items: camp.items});
   let next = {};
   for (const s of [...scenes].reverse()) {
     const Text = str([town(s.stop)?.name || s.location, s.title, s.setup].filter(Boolean).join('\n'));
     const page = s.options.length ? node('MenuSelect', {Text, MenuOptions: s.options.map((o, k) => option(o, scenes.indexOf(s) + 1, k))}) : node('MenuSelect', {Text, MenuOptions: [{EditorPosition: [0, 0], Text: str('Continue'), NextNode: advance('')}]});
     const state = ['Equal', ['GetQuestValue', storageQuest, journeySlot], states.get(s.id)];
-    const mark = node('SetLocal', {VariableName: 'StudioCampaignScene', Value: scenes.indexOf(s) + 1, Next: weatherNodes(s, node, page)});
+    const first = {VariableName: 'StudioCampaignScene', Value: scenes.indexOf(s) + 1, Next: weatherNodes(s, node, page)};
+    const mark = entry.get(s.id) || node('SetLocal', first);
+    if (entry.has(s.id)) sd.Nodes[mark] = {EditorPosition: [0, 0], ...first};
     next = {Next: node('IfElse', {Condition: s.stop ? ['And', state, reached(s.stop)] : state, SuccessNext: mark, ...next})};
   }
   const scenesFrom = next.Next, slot = ['GetQuestValue', storageQuest, journeySlot];

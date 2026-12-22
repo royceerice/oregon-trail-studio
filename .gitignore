@@ -15,6 +15,7 @@
 /work/*
 !/work/*.cjs
 !/work/*.mjs
+!/work/right-away-demo.md
 !/work/*.lua
 !/work/*.ps1
 !/work/*.py

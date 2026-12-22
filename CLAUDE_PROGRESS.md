@@ -6,6 +6,8 @@
 
 Stories to recreate: Blow, Fear and Loathing in Las Vegas, National Lampoon's Vegas Vacation, Beavis and Butt-Head travel America, and EuroTrip. Added the same day: stories in the style of Mad Max, Supernatural (the TV show) and Road 96 (the game). Added on 2026-12-22: Jay and Silent Bob, and Harold & Kumar. All of them have a full script now, and eight more by Codex (session 20).
 
+**The owner's order (2026-12-22): Codex is no longer used, Claude does everything. First bring all 18 stories to 200 scenes each. Then play Next of Kin for Hire in the game, but ask the owner before starting that.**
+
 The plan, its order and who does what are in [docs/GAMEPLAN.md](docs/GAMEPLAN.md). Steps 1 to 4 are built: choices that matter (session 9), places (13), items, and minigames (19). **Next up: step 5, people and vehicles.** What is already known, ruled out or still open is in [docs/FINDINGS.md](docs/FINDINGS.md): read it before investigating, and add to it every time something is settled.
 
 The assignment was custom town markers, road geometry, backgrounds, and the animated wagon following
@@ -1012,3 +1014,23 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 **Checks, all passed:** story-import-test (18 scripts, 3,000 plays each, every choice outcome in the new eight, a death on any morning), replay-report-test, scene-effects-test, own-items-test, campaign-, journey- and combined-server-test, story-import-browser (the server reads and checks all 18), story-board-browser, and food-room for the eight.
 
 **Not done:** none of the eight has run in the game. The first step of Codex's hand-off, playing Next of Kin for Hire in the lab once with and once without the mailing list, is still open. So is everything in STORY_EXPANSION_MASTERPLAN.md: it is a plan, and the owner has not said yes to its size.
+
+## Session 21 (2026-12-22): several scenes on one morning, and stories of 200 scenes
+
+**Why.** The owner wants 200 scenes in each of the 18 stories (661 at the start). The road has room for 30 to 35 mornings, so 200 scenes one a morning would mean most of them are never seen. Longer roads would upset food, illness and wear, which are tuned.
+
+**New: a scene can come right away.** `right away` instead of a town in a script, "Right away" among the towns or in the "When" list in the Story map, `scene.now` in a project. It follows the choice that leads to it on the same morning. Not possible for the opening scene and for the scene after a death.
+
+**Tested**
+
+- In the test copy of the game: `work/right-away-demo.md`, 10 scenes on 3 mornings, with a slot machine, luck, someone leaving and coming back on one morning. Order, days, money, items and remembered facts all as expected (60 checks against the saves).
+- A made-up story of 202 scenes in the test copy: starts, saves, shows its pages without delay.
+- All tests of the script reader, the scenes, the items, the reports, the three server tests and the three browser tests.
+- Not tried: quitting the game between two pages of one morning.
+
+**New tool:** `node work/story-weave.mjs docs/stories/<story>.md <file with new scenes>` sorts new scenes into a script, redirects old choices, draws the story map again and corrects the index.
+
+**The 18 stories at 200 scenes**, in the order of the index. Each one is finished, tested and pushed before the next one starts:
+
+| Story | State |
+|---|---|

@@ -42,7 +42,8 @@ export function journey(project, db, game, {tidy = false, plays = 200} = {}) {
         if (tidy) while (count('ItemToolbox') < 3 && w.money >= 40 && !add('ItemToolbox', 1)) w.money -= 9;
         keep(); town = false;
       }
-      if (s?.options.length && (!s.stop || s.stop === at)) { const open = s.options.filter(o => R.allowed(o, w)), o = open[Math.floor(rand() * open.length)], r = R.roll(o, w, game, rand); s = byId.get(R.apply(o, r.failed, w, r)); agree(); }
+      let more = true;
+      while (more && s?.options.length && (!s.stop || s.stop === at)) { const open = s.options.filter(o => R.allowed(o, w)), o = open[Math.floor(rand() * open.length)], r = R.roll(o, w, game, rand); s = byId.get(R.apply(o, r.failed, w, r)); more = s?.now; agree(); }
       let eat = 4 * (project.campaign.party.length - w.left.length);
       for (const p of bag.placed.filter(p => isFood(p.id)).sort((a, b) => a.count - b.count)) { const t = Math.min(eat, p.count); p.count -= t; eat -= t; if (!p.count) bag.take(p); }
       if (eat > 0) starved++;

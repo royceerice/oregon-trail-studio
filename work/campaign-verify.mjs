@@ -117,7 +117,7 @@ for (const phase of phaseList.split(',')) {
   if (phase === 'story') {
     // Each scene on the first-choice path shows once, in order, only at its own town or after it, and
     // with the right number of choices; the journey still reaches the finish.
-    const want = (E.story || '').split(';').filter(Boolean).map(x => ({title: x.split('|')[0], towns: x.split('|')[2]}));
+    const want = (E.story || '').split(';').filter(Boolean).map(x => ({title: x.split('|')[0], towns: x.split('|')[2], now: x.split('|')[3] === 'now'}));
     // "story page N <title> at <town> day D ...": a title may itself contain " at ", so take the
     // longest expected title the line starts with (else the text up to the last " at ").
     const pages = [...log.matchAll(/^story page (\d+) (.+) day (\d+) options (\d+) text (.*)$/gm)].map(m => {
@@ -180,7 +180,7 @@ for (const phase of phaseList.split(',')) {
     }
     const days = 'days ' + pages.map(p => p.day).join(',');
     if (E.storymulti) need(pages.every((p, i) => i === 0 || p.day >= pages[i - 1].day), 'story trail pages in day order (' + days + ')');
-    else need(pages.every((p, i) => i === 0 || p.day > pages[i - 1].day), 'one story scene per morning (' + days + ')');
+    else need(pages.every((p, i) => i === 0 || (want[i]?.now ? p.day === pages[i - 1].day : p.day > pages[i - 1].day)), (want.some(w => w.now) ? 'a new morning for every scene, except those that come right away (' : 'one story scene per morning (') + days + ')');
     if (E.storymiles) {
       // Scenes that wait for a mile: the miles travelled when each page opened.
       const miles = [...log.matchAll(/^story page miles (\d+)$/gm)].map(m => +m[1]);

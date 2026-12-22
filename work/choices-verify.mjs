@@ -37,6 +37,8 @@ for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
   else if (p) Object.assign(steps.at(-1), {result: decodePage(+p[1]), moneyAfter: +p[3], partyAfter: +p[4]});
   else if (k && +k[1] < 10000) steps.at(-1).pick = +k[2];
 }
+// Scenes that come right away share one morning and one save: the last of them is compared with the save, for all.
+let carry = null;
 for (const [i, s] of steps.entries()) {
   const scene = project.scenes[s.scene - 1], o = scene.options[s.pick], failed = !!s.result?.failed;
   console.log(`\n${scene.title} (day ${s.day}): ${o ? o.label : 'Continue'}${o?.chance ? failed ? ' - fails' : ' - works' : ''}   [${o ? choiceText(o, project.facts, partyOf(project)) : ''}]`);
@@ -44,11 +46,13 @@ for (const [i, s] of steps.entries()) {
   if (o.chance?.kind === 'if' && o.chance.need.kind === 'party' && s.before) { const n = s.before.Characters.filter(c => !c.AbandonState).length; need(failed === !(o.chance.need.op === 'below' ? n < o.chance.need.value : n >= o.chance.need.value), 'party of ' + n + ' counted right'); }
   if (o.chance?.kind === 'if' && o.chance.need.kind === 'person' && s.before) need(failed === !person(s.before, o.chance.need), needText(o.chance.need, project.facts, [], partyOf(project)) + ': ' + (failed ? 'no' : 'yes'));
   for (const n of (o.needs || []).filter(n => n.kind === 'person')) if (s.before) need(person(s.before, n), 'the choice was open, ' + needText(n, project.facts, [], partyOf(project)));
-  const out = outcomes(o)[+failed], after = s.saves.at(-1), before = s.before;
+  const goesOn = !!steps[i + 1] && !!project.scenes[steps[i + 1].scene - 1].now, chained = carry;
+  if (goesOn) need(!s.saves.length && steps[i + 1].day === s.day, 'the next scene comes on the same morning, without a save in between');
+  const out = outcomes(o)[+failed], after = s.saves.at(-1), before = chained ? chained.before : s.before;
   need(!!out.result === !!s.result && (!s.result || s.result.choice === s.pick), out.result ? 'the text after the choice was shown' : 'no text after this choice');
-  if (!before || !after) { console.log('note no save on both sides'); continue; }
+  if (!before || !after && !goesOn) { console.log('note no save on both sides'); carry = null; continue; }
   // A minigame, page by page: what each round took and paid, what the page said, and how it ended.
-  let left = item(before, 'Money'), used = 0;
+  let left = chained ? chained.money : item(before, 'Money'), used = 0;
   const hunts = o.chance?.game === 'hunt';
   need(!!s.game === (o.chance?.kind === 'game' && !hunts), s.game ? 'the minigame was played, ' + s.game.length + ' pages' : 'no table game here');
   need(!!s.hunt?.ends === hunts, s.hunt?.ends ? 'the hunt was played, ' + s.hunt.ends.seconds + ' seconds, ' + s.hunt.ends.shots + ' shots of the probe' : 'no hunt here');
@@ -93,14 +97,22 @@ for (const [i, s] of steps.entries()) {
     if (c.stake) left += end.Out - end.In;
   }
   const money = out.effects.filter(e => e.kind === 'money').reduce((n, e) => Math.max(0, n + e.value), left) - (s.bought || 0);
+  const effects = [...(chained?.effects || []), ...out.effects], gone0 = (chained?.used || 0) + used;
+  if (goesOn) {
+    need(steps[i + 1].money === money, `$${steps[i + 1].money} on the next page (expected $${money})`);
+    carry = {before, money, effects, used: gone0}; continue;
+  }
+  carry = null;
   need(item(after, 'Money') === money, `money ${item(before, 'Money')} -> ${item(after, 'Money')} (expected ${money})`);
-  for (const e of out.effects) {
-    if (e.kind === 'item') { const a = item(before, e.item), b = item(after, e.item), w = Math.max(0, a - (e.item === 'ItemAmmo' ? used : 0) + e.value); need(b === w, `${e.item} ${a} -> ${b} (expected ${w})`); }
-    if (e.kind === 'fact') { const v = factVariable(project.id, e.fact), a = vars(before)[v] || 0, b = vars(after)[v], w = (e.op === 'add' ? a : 0) + e.value; need(b === w, `remembers ${project.facts.find(f => f.id === e.fact).name}: ${a} -> ${b} (expected ${w})`); }
-    if (e.kind === 'wagon') { const a = wagon(before), b = wagon(after); need(e.value < 0 ? b > a : b <= a, `wagon damage ${a} -> ${b} (${e.value})`); }
+  for (const e of effects) {
+    const same = effects.filter(x => x.kind === e.kind && (e.kind === 'item' ? x.item === e.item : e.kind === 'fact' ? x.fact === e.fact : e.kind === 'wagon'));
+    if (same.length > 1 && same.at(-1) !== e) continue; // one line for several of a kind
+    if (e.kind === 'item') { const a = item(before, e.item), b = item(after, e.item), w = same.reduce((n, x) => Math.max(0, n + x.value), a - (e.item === 'ItemAmmo' ? gone0 : 0)); need(b === w, `${e.item} ${a} -> ${b} (expected ${w})`); }
+    if (e.kind === 'fact') { const v = factVariable(project.id, e.fact), a = vars(before)[v] || 0, b = vars(after)[v], w = same.reduce((n, x) => (x.op === 'add' ? n : 0) + x.value, a); need(b === w, `remembers ${project.facts.find(f => f.id === e.fact).name}: ${a} -> ${b} (expected ${w})`); }
+    if (e.kind === 'wagon') { const a = wagon(before), b = wagon(after); if (same.every(x => Math.sign(x.value) === Math.sign(e.value))) need(e.value < 0 ? b > a : b <= a, `wagon damage ${a} -> ${b} (${e.value})`); }
     if (e.kind === 'time') console.log(`note clock ${time(before) / 3600} h -> ${time(after) / 3600} h; the scene adds ${e.value} h`);
   }
-  const moves = out.effects.filter(e => e.kind === 'leave' || e.kind === 'return');
+  const moves = effects.filter(e => e.kind === 'leave' || e.kind === 'return');
   if (moves.length) {
     // Replayed on the list from before; a random traveler (0) can be anyone who left in the save.
     let want = list(before); const now = list(after);

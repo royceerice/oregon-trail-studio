@@ -1,6 +1,6 @@
 # Gameplan: make your own story
 
-Written 2026-12-21 from the owner's request. This is the shared plan for both Claude and Codex. Progress and test results stay in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and [FAMILY_PROGRESS.md](../FAMILY_PROGRESS.md).
+Written 2026-12-21 from the owner's request. Codex worked on it until 2026-12-22. The owner has stopped using it since, so everything here is Claude's now. Progress and test results stay in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and [FAMILY_PROGRESS.md](../FAMILY_PROGRESS.md).
 
 ## The goal
 
@@ -150,9 +150,9 @@ Write new dialogue instead of copying the scripts, and use the owner's own pictu
 
 ## Who does what
 
-| Claude (`claude/native-trails`) | Codex (`codex/relationships`) |
-|---|---|
-| Scenes and choices, places, items, minigames, vehicles, story kits | Relationships as a per-story add-on, meters, the dashboard, tests for both |
+Claude does everything, on `claude/native-trails`: scenes and choices, places, items, minigames, vehicles, story kits, and what was Codex's part until 2026-12-22: relationships as a per-story add-on, meters, the dashboard and their tests. Several sessions of Claude can be at work at once.
+
+**The owner's order (2026-12-22):** first all 18 stories at 200 scenes each, one after the other. Then Next of Kin for Hire in the game, but ask the owner before starting that.
 
 Agree first on changes to `server.mjs`, `public/index.html`, building packs, quest registration and shared event files, as [COLLABORATION.md](COLLABORATION.md) says.
 

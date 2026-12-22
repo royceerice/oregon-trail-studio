@@ -155,6 +155,7 @@ const eitherWay=s=>{
 export function sceneProblems(s,facts=[],party=[],own=[]){
  const out=s.options.flatMap(o=>choiceProblems(o,facts,party,own));
  if(s.weather&&!Object.hasOwn(WEATHER,s.weather))out.push('Choose the weather from the list.');
+ if(s.now&&s.stop)out.push('A scene that comes right away cannot wait for a town.');
  if(s.options.length&&s.options.every(o=>gates(o).length)&&!eitherWay(s))out.push('Every choice needs something. Leave one open to everyone, or let a cost take “what they have”.');
  return [...new Set(out)];
 }
@@ -281,6 +282,9 @@ export function roll(o,w,odds,rand=Math.random){
  }
  return step;
 }
+// scene.now: the scene comes right after the choice that leads to it, on the same morning. Any other scene is the
+// first of a new morning. Which morning a play is at, for the scenes it went through and the one on screen.
+export const morningOf=(done,scene)=>Math.max(1,[...done.filter(d=>d.option).map(d=>d.scene),scene].filter((s,i)=>s&&(!i||!s.now)).length);
 // Plays a story from its opening scene along steps [{choice, failed, who, gone, money, items}] or [{death: a place in the
 // party, from 1}], stopping where a step is no longer possible (the story was edited). Returns {world, scene
 // (null after the end), done:[{scene, option (none for a death), step}]}.
@@ -301,4 +305,4 @@ export function playStory(p,steps,start){
  }
  return {world:w,scene,done};
 }
-if(typeof window!=='undefined')window.sceneRules={WEATHER,STATS,SKILLS,WHO,TESTED,DIFFICULTY,ITEMS,LIMITS,EFFECT_KINDS,NEED_KINDS,PERSON_STATE,afterDeath,ANYONE,storyItems,itemName,partyOf,personName,personRemoved,newEffect,newNeed,newChance,outcomes,targets,relink,costs,gates,needProblem,choiceProblems,sceneProblems,factProblems,effectText,needText,chanceText,choiceText,allowed,playStart,roll,playStory};
+if(typeof window!=='undefined')window.sceneRules={morningOf,WEATHER,STATS,SKILLS,WHO,TESTED,DIFFICULTY,ITEMS,LIMITS,EFFECT_KINDS,NEED_KINDS,PERSON_STATE,afterDeath,ANYONE,storyItems,itemName,partyOf,personName,personRemoved,newEffect,newNeed,newChance,outcomes,targets,relink,costs,gates,needProblem,choiceProblems,sceneProblems,factProblems,effectText,needText,chanceText,choiceText,allowed,playStart,roll,playStory};

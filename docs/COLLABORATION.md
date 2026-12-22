@@ -1,5 +1,7 @@
 # Working together
 
+**Since 2026-12-22 the owner no longer uses Codex.** What is said about it below is history. Claude has taken over its part. The rules still count for several sessions of Claude at once.
+
 Use the original folder on main for running the Studio. Keep its untracked assets and profiles in place. The initial commit records the current working source, including known limitations in the progress notes.
 
 ## Before editing
@@ -21,4 +23,3 @@ Use the original folder on main for running the Studio. Keep its untracked asset
 ## Tests
 
 Run node --check on changed JavaScript. The proposed GitHub workflow is inactive and covers external scripts only. Use one disposable native lab session at a time. Coordinate lab access before starting. Verify absolute paths, cache inputs and the tested revision. A worktree lacks local lab files and some scripts point back to the original checkout. Keep live saves, the installed game and user profiles untouched during tests. Document which screens were rendered and which paths were simulated.
-
