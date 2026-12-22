@@ -11,7 +11,8 @@ You wake in a shuttered Vegas wedding chapel wearing a referee shirt. Your siste
 | **When** | August 2009 |
 | **Party** | Sal (leader): Banker, Neat, Paranoid. June: Physician, Slack, Brilliant, woman |
 | **Vehicle** | Casino shuttle. Until then: the sail wagon |
-| **Start with** | $420, 200 Hardtack, Coffee, [Brass token] |
+| **Start with** | $420, 200 Hardtack, Coffee, 15 Toolbox (under the shuttle's back seat), 3 Medicine (June never travels without), 6 Clothes, [Brass token] |
+| **If someone dies** | June → 5.9a, Sal → 5.9b |
 | **Goal text** | Find Ada before the noon parade. |
 | **Final text** | Home. The whistle hangs by the front door. |
 
@@ -91,6 +92,10 @@ flowchart TD
   s5_4c["5.4c The last word"]
   s5_4d["5.4d Live at noon"]
   s5_4e["5.4e Rain or shine"]
+  subgraph D["If someone dies"]
+    s5_9a(["5.9a Present: one"])
+    s5_9b(["5.9b June was right"])
+  end
   s1_1 --> s1_2a
   s1_1 --> s1_2b
   s1_2a --> s1_3
@@ -386,6 +391,16 @@ The television crew follows the bus for six blocks. By supper the story is about
 
 **5.4e Rain or shine** · road
 Umbrellas bloom down Fremont in the full sun. You walk behind the bus, returning hats. At the corner Ada tosses you the keys. "Your shift." This time you write it on your arm. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**5.9a Present: one** · road
+You keep the minutes. *Present: one*, you write, and you look at that for a while. *Sal is fine.* She would have said it back to you, slowly, the way she did when somebody was lying. "Sal. Is. *Fine*." You cross it out. You write down everything you remember about her, with the times. It takes four notebooks. You hand them in at a lost property desk. Under *Description* you put: one of a kind. **Ends the story.**
+
+**5.9b June was right** · road
+June finds your notebook. The last page says *June is wrong about this*, and under it, smaller, *June was right.* "June was right," she says slowly, to hear if it's a lie. It isn't. In your pocket there's a pencil with your teeth marks. She takes it to a lost property desk, and she fills in the form, every line. Then she sits down on the chair beside it, in case you come to pick it up. **Ends the story.**
 
 ## New things and pictures
 

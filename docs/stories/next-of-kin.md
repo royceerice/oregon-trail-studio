@@ -11,7 +11,8 @@ A struggling photographer hires three strangers to pose as her family on a promo
 | **When** | May 2013 |
 | **Party** | Nell (leader): Banker, Neat, Paranoid, woman. Gus: Carpenter, Slack, Brilliant. Kit: Farmer, Neat, Brilliant, woman. Bo: Farmer, Slack, Paranoid |
 | **Vehicle** | A rented motor home with a porch light. Until then: the sail wagon |
-| **Start with** | $420, 200 Hardtack, Coffee, [Family album] |
+| **Start with** | $420, 200 Hardtack, Coffee, 15 Toolbox (Gus brought his), 3 Medicine, 10 Clothes (matching), [Family album] |
+| **If someone dies** | Gus → 5.9a, Kit → 5.9b, Bo → 5.9c, Nell → 5.9d |
 | **Goal text** | Bring the rental family to the Tucson giveaway. |
 | **Final text** | First Street. Someone has left the porch light on. |
 
@@ -92,6 +93,12 @@ flowchart TD
   s5_4c["5.4c Wages"]
   s5_4d["5.4d Outtakes"]
   s5_4e["5.4e The buyback"]
+  subgraph D["If someone dies"]
+    s5_9a(["5.9a The latch"])
+    s5_9b(["5.9b No charge"])
+    s5_9c(["5.9c Row nine, number four"])
+    s5_9d(["5.9d The timer"])
+  end
   s1_1 --> s1_2a
   s1_1 --> s1_2b
   s1_2a --> s1_3
@@ -442,6 +449,22 @@ The host plays a reel of your conflicting childhoods. The audience loves it. The
 
 **5.4e The buyback** · road
 The cameras leave. A man hands you one dollar and takes the keys. You spend the dollar on four copies of the last photograph. A year later the studio gets a postcard signed by everybody except you. There's a seat on the bus if you want it. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**5.9a The latch** · road
+There's a latch over the stove that never stayed shut. This morning it does. Nobody knows when he did it. You open it and close it again, just to hear the click. You hired him to be your husband until the end of the tour. Now there's a form, and it wants to know what you were to him. The pen stays over *employer* for a long time. You write *family*. It's the first true thing on any of these forms. **Ends the story.**
+
+**5.9b No charge** · road
+Kit knew what an hour of anybody costs. In her bag there's an envelope with your name on it. It's a bill, in square letters. Smiling. Waving. Being related to you, nights and Sundays. There's a price beside every line, except the last one. *Breakfasts*, it says. *No charge.* You pay the rest, to the cent. In the morning you set her place anyway, and nobody takes the chair. **Ends the story.**
+
+**5.9c Row nine, number four** · road
+All he wanted was a door that he could lock. You ask at three cemeteries, until one of them has a gate with a key. "We only lock it at night," says the man. "That's when he'd want it," you say. Row nine, number four. You write it on a card, in good letters, and you put it where he could see it. It has a tree. It has quiet neighbors. And nobody will ever ask him to move on. **Ends the story.**
+
+**5.9d The timer** · road
+There's a timer on your camera. It gives you ten seconds to run into the picture. They only find that out now. There are two hundred pictures in there. In all of them they stand in a row and smile for the sponsor, and at the edge there's something blurred. It's you, running. They pick the one where you nearly make it, and they have it framed. Under it is a line for the name of the family. They write in yours. **Ends the story.**
 
 ## Expanded scene notes
 

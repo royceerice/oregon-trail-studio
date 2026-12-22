@@ -11,7 +11,8 @@ Your smoke belching truck plays a different chord in every gear. A washed-up pro
 | **When** | June 1978 |
 | **Party** | Sol (leader): Carpenter, Slack, Brilliant. Rudy: Farmer, Neat, Paranoid |
 | **Vehicle** | A converted ice cream truck. Until then: the sail wagon |
-| **Start with** | $420, 200 Hardtack, Coffee, [Master reel] |
+| **Start with** | $420, 200 Hardtack, Coffee, 15 Toolbox (Sol's own), 3 Medicine, 6 Clothes, [Master reel] |
+| **If someone dies** | Rudy → 5.9a, Sol → 5.9b |
 | **Goal text** | Get the singing truck to the Pomona festival. |
 | **Final text** | Breakfast Club. A spoon rings against a coffee cup. |
 
@@ -91,6 +92,10 @@ flowchart TD
   s5_4c["5.4c Live transmission"]
   s5_4d["5.4d Foam party"]
   s5_4e["5.4e One hit"]
+  subgraph D["If someone dies"]
+    s5_9a(["5.9a A little flat"])
+    s5_9b(["5.9b Ladies and gentlemen"])
+  end
   s1_1 --> s1_2a
   s1_1 --> s1_2b
   s1_2a --> s1_3
@@ -386,6 +391,16 @@ The marshal empties an extinguisher into the spotlight. Rudy bows in a white bea
 
 **5.4e One hit** · road
 The truck plays its little tune once. A boy near the fence asks for a lemon ice. You find one in a corner of the cooler, still solid. He gives you a dime. The first money you ever made playing music goes in the meter. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**5.9a A little flat** · road
+The truck is quiet. You didn't know that it could be. You put your elbow on the horn, where his always went, and you hold it until a dog answers. Rudy would have said that the dog was a little flat. He would have said it very formally. So you tune the horn to the dog. It takes all day. You do it by smell, like always: oil, and vanilla, and his good jacket. **Ends the story.**
+
+**5.9b Ladies and gentlemen** · road
+Rudy puts on a tie. He makes the speech to the truck, because the truck knew you best. "Ladies and gentlemen," he says. "He could smell a loose bolt from across the street. And he never told me to stop singing." He can't go on after that. He turns the key. The engine catches, and it's in tune. It's perfectly in tune, and nobody will ever find out how you did it. He lets it play until the tank is dry. **Ends the story.**
 
 ## New things and pictures
 

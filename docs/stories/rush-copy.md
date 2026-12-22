@@ -11,7 +11,8 @@ You mailed a tape of your friends roasting the dean to the scholarship jury. Som
 | **When** | May 2000 |
 | **Party** | Bea (leader): Banker, Neat, Paranoid, woman. Otis: Carpenter, Slack, Brilliant. Val: Physician, Neat, Brilliant, woman |
 | **Vehicle** | Campus bookmobile. Until then: the sail wagon |
-| **Start with** | $420, 200 Hardtack, Coffee, [Library card] |
+| **Start with** | $420, 200 Hardtack, Coffee, 15 Toolbox (the bookmobile needs it), 3 Medicine (from Val's bag), 8 Clothes, [Library card] |
+| **If someone dies** | Otis → 5.9a, Val → 5.9b, Bea → 5.9c |
 | **Goal text** | Beat the wrong tape to the scholarship screening. |
 | **Final text** | Campus Green. The bookmobile comes back full of folding chairs. |
 
@@ -91,6 +92,11 @@ flowchart TD
   s5_4c["5.4c Double feature"]
   s5_4d["5.4d Viral before lunch"]
   s5_4e["5.4e Mixed reviews"]
+  subgraph D["If someone dies"]
+    s5_9a(["5.9a Eleven seconds"])
+    s5_9b(["5.9b No metaphors"])
+    s5_9c(["5.9c Things to cut"])
+  end
   s1_1 --> s1_2a
   s1_1 --> s1_2b
   s1_2a --> s1_3
@@ -386,6 +392,19 @@ The dean's sandwich order goes out over campus television. The grant goes elsewh
 
 **5.4e Mixed reviews** · road
 An operator catches the mixup halfway through. The jury requests a resubmission. You spend Sunday at Val's kitchen table cutting a new version while her child labels everything in sight, including your forehead. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**5.9a Eleven seconds** · road
+You're an editor. You know how to take things out. Now you sit with the tapes, and you can't find anything to cut. Here he's the dean. Here he's you, talking over somebody. And here he's forgotten that the camera is on, and he's nobody. He's just Otis, looking out of a window. It's eleven seconds. You leave it in. You show it to everybody who knew him, and for eleven seconds nobody even coughs. **Ends the story.**
+
+**5.9b No metaphors** · road
+You drive all night. You write down what you're going to say, and you cut it to one line, and then you cut that. Val had no patience with metaphors. So you don't say *asleep*, and you don't say *a long trip*. You get down on your knees, in front of somebody very small, and you say it straight. Then you stay. You stay the next day too. You finish her film that winter, and it has her name on it, and nobody else's. **Ends the story.**
+
+**5.9c Things to cut** · road
+Nobody in the bookmobile finishes a sentence. They keep leaving room for you to come in and fix it. In your bag there's a list called *Things to cut*, and most of it is you. *My joke. My other joke. Me talking.* They finish the film at a kitchen table, and they put all of it back in. It's four minutes too long, and you're talking over everybody. When the lights come on, nobody gets up. **Ends the story.**
 
 ## New things and pictures
 

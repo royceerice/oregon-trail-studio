@@ -2,7 +2,7 @@
 // public/story-play.js, story-import.mjs). Starts a disposable server on port 3497 or STUDIO_TEST_PORT (GAME_DIR and
 // STUDIO_WORKSPACE in a fresh work/trial folder, never the live install or a real profile), refuses a broken
 // script with its scene number, imports Vegas Vacation from the list, plays it to an ending with the right
-// people leaving and coming back, lets a traveler die and sets what comes then, picks who leaves by name, saves, reloads, stages and builds it. Also reads all ten scripts through the server's own campaign check.
+// people leaving and coming back, lets a traveler die and sets what comes then, picks who leaves by name, saves, reloads, stages and builds it. Also reads every script through the server's own campaign check.
 //   node work/story-import-browser.cjs [folder for screenshots]
 const {chromium}=require('C:/Users/royce/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const {spawn,execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),assert=require('assert');
@@ -20,9 +20,9 @@ t.on('pageerror',e=>{console.error('PAGE',e.message);process.exitCode=1});t.on('
 const shot=async(name,l)=>{if(shots)await (l||t).screenshot({path:path.join(shots,name+'.png')})};
 const workshop=async()=>{await t.goto(home);await t.getByText(/Story, Trail & Scene Workshop/).first().click()};
 
-// All ten through the server, with the check that staging uses (art, pins and scenes).
+// All of them through the server, with the check that staging uses (art, pins and scenes).
 const {scripts}=await (await t.request.get(home+'/api/story-scripts')).json();
-assert.equal(scripts.length,10);
+assert.equal(scripts.length,fs.readdirSync('docs/stories').length-1,'every script but the README');assert(scripts.length>=18);
 await Promise.all(scripts.map(async s=>{
  const r=await (await t.request.post(home+'/api/story-import',{data:{file:s.file}})).json();
  assert(r.ok,s.file+': '+r.problems.join('\n'));assert.equal(r.project.scenes.length,s.scenes);
@@ -34,7 +34,7 @@ await workshop();
 await t.getByText('＋ Story from a script',{exact:true}).click();
 const page=t.locator('[data-section="Import"]');
 await page.locator('.si-row').first().waitFor();
-assert.equal(await page.locator('.si-row').count(),10);
+assert.equal(await page.locator('.si-row').count(),scripts.length);
 await shot('1-pick');
 const projects=()=>t.locator('#journeyList .journey-project').allInnerTexts();
 const before=await projects();

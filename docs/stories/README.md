@@ -2,7 +2,7 @@
 
 There is one draft for each of the 18 stories in the [game plan](../GAMEPLAN.md#the-ten-stories). A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
 
-Played in the game so far (isolated lab): Fear and Loathing, one way through it with 30 of the 37 scenes it had then. Of the scenes for a death, which came later, Gonzo's has run too. The other nine have only been read into the Studio and checked there.
+Played in the game so far (isolated lab): Fear and Loathing, one way through it with 30 of the 37 scenes it had then. Of the scenes for a death, which came later, Gonzo's has run too. Vegas Vacation has been played to its end as well, with two different endings. The other sixteen have only been read into the Studio and checked there.
 
 ## The ten, in suggested build order
 
@@ -25,18 +25,18 @@ The three "style" stories are original, with their own names and worlds.
 
 ## Additional scripts
 
-These eight original road stories use the selected films as references. Each has five endings. The counts above cover only the first ten.
+These eight original road stories use the selected films as references. Each has five endings and a scene for every traveler who can die (rule 13 below), and every party starts with tools, medicine and spare clothes (rules 11 and 12). The counts above cover only the first ten. None of the eight has been played in the game yet.
 
 | # | Story | Chapters | Scenes | Choices | Movie reference |
 |---|---|---|---|---|---|
-| 11 | [Next of Kin for Hire](next-of-kin.md) | 5 | 36 | 78 | We're the Millers |
-| 12 | [This Side Uphill](uphill-delivery.md) | 5 | 31 | 64 | Dumb and Dumber |
-| 13 | [Lost Property at Noon](lost-property.md) | 5 | 31 | 64 | The Hangover |
-| 14 | [Dead Air Buddies](dead-air.md) | 5 | 31 | 64 | Pineapple Express |
-| 15 | [Photo Finish](photo-finish.md) | 5 | 31 | 64 | Rat Race |
-| 16 | [High Fidelity Mufflers](high-fidelity.md) | 5 | 31 | 64 | Cheech & Chong's Up in Smoke |
-| 17 | [Rush Copy](rush-copy.md) | 5 | 31 | 64 | Road Trip |
-| 18 | [Please Hold for Earth](please-hold.md) | 5 | 31 | 64 | Paul |
+| 11 | [Next of Kin for Hire](next-of-kin.md) | 5 | 40 | 78 | We're the Millers |
+| 12 | [This Side Uphill](uphill-delivery.md) | 5 | 33 | 64 | Dumb and Dumber |
+| 13 | [Lost Property at Noon](lost-property.md) | 5 | 33 | 64 | The Hangover |
+| 14 | [Dead Air Buddies](dead-air.md) | 5 | 33 | 64 | Pineapple Express |
+| 15 | [Photo Finish](photo-finish.md) | 5 | 33 | 64 | Rat Race |
+| 16 | [High Fidelity Mufflers](high-fidelity.md) | 5 | 33 | 64 | Cheech & Chong's Up in Smoke |
+| 17 | [Rush Copy](rush-copy.md) | 5 | 34 | 64 | Road Trip |
+| 18 | [Please Hold for Earth](please-hold.md) | 5 | 33 | 64 | Paul |
 
 ## How to read a script
 

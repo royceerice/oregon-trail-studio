@@ -11,7 +11,8 @@ A millionaire has hidden the winning photograph in a county fair booth. The firs
 | **When** | April 2001 |
 | **Party** | Pip (leader): Banker, Neat, Brilliant, woman. Mack: Carpenter, Slack, Paranoid |
 | **Vehicle** | A retired school bus. Until then: the sail wagon |
-| **Start with** | $420, 200 Hardtack, Coffee, [Golden ticket] |
+| **Start with** | $420, 200 Hardtack, Coffee, 15 Toolbox (came with the bus), 3 Medicine, 6 Clothes, [Golden ticket] |
+| **If someone dies** | Mack → 5.9a, Pip → 5.9b |
 | **Goal text** | Return the winning photograph before the motorcycles. |
 | **Final text** | Union Hall. The bus still smells faintly of vanilla. |
 
@@ -91,6 +92,10 @@ flowchart TD
   s5_4c["5.4c Hostile takeover"]
   s5_4d["5.4d Under review"]
   s5_4e["5.4e Dead heat"]
+  subgraph D["If someone dies"]
+    s5_9a(["5.9a Rule 41"])
+    s5_9b(["5.9b The same price"])
+  end
   s1_1 --> s1_2a
   s1_1 --> s1_2b
   s1_2a --> s1_3
@@ -386,6 +391,16 @@ The judges unroll a list of offenses down the grandstand stairs. The crowd start
 
 **5.4e Dead heat** · road
 The judge measures the photo with a ruler. The reflection of a goat's nose is ahead by a fraction. The animal spends its winnings on the envelope. Eve and Edie finally agree about something. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**5.9a Rule 41** · road
+Mack read every rule as an invitation. You go through the rule book, all of it, and at the back there's a new one, in pencil. *Rule 41. If one of us can't finish, the other one gets both halves of the sandwich.* You've worked out odds your whole life. You never worked out these. You make one sandwich, and you cut it in two. You sit beside his half until it's dark. Somebody else wins the race. **Ends the story.**
+
+**5.9b The same price** · road
+Mack finds the odds in your coat. You kept them for everything: rain, brakes, the twins. On the last page it says *Mack does something stupid. One sandwich to one.* And under that, *Mack gets us there anyway*, at the same price. He looks up the rule for what happens now. For once he does exactly what it says. He parks the bus, he hands in the key, and he signs his name. Then he signs yours. **Ends the story.**
 
 ## New things and pictures
 

@@ -11,7 +11,8 @@ Two telephone collectors find an alien living in the hold music of their camper'
 | **When** | September 2011 |
 | **Party** | Mo (leader): Banker, Neat, Brilliant, woman. Sid: Carpenter, Slack, Paranoid |
 | **Vehicle** | A camper full of obsolete phones. Until then: the sail wagon |
-| **Start with** | $420, 200 Hardtack, Coffee, [Calling card] |
+| **Start with** | $420, 200 Hardtack, Coffee, 15 Toolbox (for the phones), 3 Medicine, 6 Clothes, [Calling card] |
+| **If someone dies** | Sid → 5.9a, Mo → 5.9b |
 | **Goal text** | Get the voice inside the machine to the dish field. |
 | **Final text** | Home Exchange. The phone rings once before breakfast. |
 
@@ -91,6 +92,10 @@ flowchart TD
   s5_4c["5.4c Home exchange"]
   s5_4d["5.4d All rights reserved"]
   s5_4e["5.4e Please hold"]
+  subgraph D["If someone dies"]
+    s5_9a(["5.9a Theories"])
+    s5_9b(["5.9b Somebody should answer"])
+  end
   s1_1 --> s1_2a
   s1_1 --> s1_2b
   s1_2a --> s1_3
@@ -386,6 +391,16 @@ The company takes the line. For weeks you hear only a polished version of the ol
 
 **5.4e Please hold** · road
 You get a human in Nebraska. She has been trying to transfer Pipette since 1963. The two of them talk until the window closes. You drive home with the machine on the front seat and an invitation to Nebraska. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**5.9a Theories** · road
+Sid had a theory about everything. You find forty pages of them. The moon, the phone company, the man at the gas station. The last page is about you. *Fixes things that nobody calls*, it says. *Why? What does she know?* You read that twice. In the machine a tiny voice begins to say that your call is important. Then it stops. It doesn't sing. It just stays on the line with you, all night. **Ends the story.**
+
+**5.9b Somebody should answer** · road
+Sid doesn't believe it. He checks everything: the papers, the signatures, the doctor's shoes. It all holds. He has waited his whole life to be right, and now he only wants to be wrong. "It's true," he tells the machine at last. It's quiet in there. "Please hold," says a tiny voice, very gently. So Sid holds. When it gets light he picks up your screwdriver, and the phone you were fixing. Somebody should answer. **Ends the story.**
 
 ## New things and pictures
 

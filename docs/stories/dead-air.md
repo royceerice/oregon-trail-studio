@@ -11,7 +11,8 @@ Two friends on a smoke break record a sheriff auctioning off the town reservoir.
 | **When** | July 2008 |
 | **Party** | Vic (leader): Carpenter, Slack, Paranoid. Len: Banker, Neat, Brilliant |
 | **Vehicle** | A mobile karaoke booth. Until then: the sail wagon |
-| **Start with** | $420, 200 Hardtack, Coffee, [Demo disc] |
+| **Start with** | $420, 200 Hardtack, Coffee, 15 Toolbox (for the booth), 3 Medicine, 6 Clothes, [Demo disc] |
+| **If someone dies** | Len → 5.9a, Vic → 5.9b |
 | **Goal text** | Get the reservoir recording on the midnight show. |
 | **Final text** | Morning Market. A hose runs across the hot pavement. |
 
@@ -91,6 +92,10 @@ flowchart TD
   s5_4c["5.4c Open lines"]
   s5_4d["5.4d Static"]
   s5_4e["5.4e Sign off"]
+  subgraph D["If someone dies"]
+    s5_9a(["5.9a The second chorus"])
+    s5_9b(["5.9b No commentary"])
+  end
   s1_1 --> s1_2a
   s1_1 --> s1_2b
   s1_2a --> s1_3
@@ -386,6 +391,16 @@ You accuse three men who turn out to be the same delivery driver. Dolly cuts to 
 
 **5.4e Sign off** · road
 You forget a name and remember a date. It is enough for a reporter to call in the morning. Until then you sit on the curb and split a bag of onion rings in the exact order of the voices on the tape. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**5.9a The second chorus** · road
+You know the recording by heart. In the second chorus there's a breath, right before Len comes in late. You never noticed it before. You write it all down for a reporter, every bid, with the times. He would have liked the times. Then you sing it once through in the empty booth. You take your own part, for the first time, quite badly. You leave room for his. **Ends the story.**
+
+**5.9b No commentary** · road
+Len has called everything: burnt toast, flat tires, your parking. Now he opens his mouth, and there's no commentary. He sits for a long time. Then he says it very quietly, the way they do it at golf. "He could sing anybody's part," he says. "He never once sang his own." So Len hums it, to have it done. Then he calls a newspaper. He gives them the sheriff, and he spells your name twice. **Ends the story.**
 
 ## New things and pictures
 

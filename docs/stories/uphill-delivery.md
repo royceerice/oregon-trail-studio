@@ -11,7 +11,8 @@ Two bakery porters mistake a snow globe marked SUMMIT for a tiny architectural m
 | **When** | March 1994 |
 | **Party** | Art (leader): Carpenter, Slack, Brilliant. Del: Farmer, Neat, Paranoid |
 | **Vehicle** | A van painted like a loaf. Until then: the sail wagon |
-| **Start with** | $420, 200 Hardtack, Coffee, [Bakery stamp] |
+| **Start with** | $420, 200 Hardtack, Coffee, 15 Toolbox (from the bakery), 3 Medicine, 6 Clothes (white), [Bakery stamp] |
+| **If someone dies** | Del → 5.9a, Art → 5.9b |
 | **Goal text** | Deliver the glass globe to Summit Hall. |
 | **Final text** | Pueblo Depot. The morning buns sell out by eight. |
 
@@ -91,6 +92,10 @@ flowchart TD
   s5_4c["5.4c Public weather"]
   s5_4d["5.4d Splash zone"]
   s5_4e["5.4e Light snow"]
+  subgraph D["If someone dies"]
+    s5_9a(["5.9a One of a kind"])
+    s5_9b(["5.9b A decisive result"])
+  end
   s1_1 --> s1_2a
   s1_1 --> s1_2b
   s1_2a --> s1_3
@@ -386,6 +391,16 @@ The seam gives with a sweet little ping. A gallon of spring lands on the head ju
 
 **5.4e Light snow** · road
 The crank stops exactly where it should. Snow falls. The tiny baker waves. You wave back. On the ride home Del asks if the people inside your television have enough air. You turn the van around. **Ends the story.**
+
+## If someone dies
+
+Anybody can die on the road, on any day, of an illness, hunger or an accident. Then this scene comes the next morning, and the story ends there. So it cannot say where it happens, what it was, or what came before.
+
+**5.9a One of a kind** · road
+They give you a box with his things in it. There's a label on it, and you read it twice, because labels are always true. It has his name, and the date, and that's all. So you get out your pencil. *This side up*, you write. *Careful. One of a kind.* Then you tell the people in the little glass town, so they don't have to hear it from a stranger. You hold them very still, until all the snow has come down. **Ends the story.**
+
+**5.9b A decisive result** · road
+Del likes an experiment with a decisive result. He says your name, and he waits, and he writes down what happens. *Nothing.* He tries it louder. He tries it with a bun. In the evening he reads his list, and he has to admit that it's decisive. He puts your cap on the dashboard, facing forward, so that it can see the road. Then he drives home very slowly, the way you liked it. **Ends the story.**
 
 ## New things and pictures
 
