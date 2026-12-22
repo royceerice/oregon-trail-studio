@@ -2,6 +2,8 @@
 
 One full script for each of the ten stories in the [game plan](../GAMEPLAN.md#the-ten-stories). A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
 
+Played in the game so far (isolated lab): Fear and Loathing, one way through it with 30 of its 37 scenes. The other nine have only been read into the Studio and checked there.
+
 ## The ten, in suggested build order
 
 | # | Story | Chapters | Scenes | Choices | Why here |

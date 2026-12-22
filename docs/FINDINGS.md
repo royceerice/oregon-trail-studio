@@ -49,6 +49,8 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
      - How it happens: the game counts open pauses (`BP_SimulationPausingController`, `GetActiveTokensCount`). Leaving some towns, it keeps one open for about 40 seconds and then goes on by itself. The probe waited 9 seconds and called `SetSimEnabled(true)`. That looks as if it worked, but the pause stays open. The next time any pause opens or closes, the game counts again and stops the simulation. A page behind which the simulation stands takes no choice.
      - Fixed: the probe waits up to 60 seconds. Twice from the same save before Baker, the game left the town by itself after 275 and 270 ticks, and the scenes that follow took their choices.
      - **OUT** What it is not: the scene, its choice, a fixed time, a lost click (20 more presses changed nothing), the open map (its own pause was closed), the wagon's load, the profile save two minutes later (`RequestLoadGameString`, only a consequence).
+     - **GAME** Later the same day: nine times the game left a town without help, after 149 to 260 ticks. Three times it had not after 400 ticks, and the probe forced it. The scenes after those three took their choices all the same. So a forced departure is a risk, not a certain hang. The same town (Last Motel) was left after 154 and 248 ticks in later runs.
+     - **OPEN** Why the game sometimes takes longer than 60 seconds. A dead traveler is not the reason: Last Motel was left both ways with one.
      - **OPEN** Whether a player waits these 40 seconds too. In the cases seen there was no `BP_PostLocationWalking_C`, the party that walks out of town. With one, the probe cuts the walk short.
      - **OPEN** Whether the hang on the original trail is the same thing. The signs match (simulation off, nothing paused), and the probe of that time left towns the same way. Not run again yet.
    - **GAME** See the day 4 queue recovery below. Keep eventinfo=1 for evidence on other trails.
@@ -103,7 +105,12 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 
 ## Story scripts
 
-- **SIM** All ten scripts in `docs/stories` can be read into campaign projects (`story-import.mjs`) and pass everything the Studio checks before staging. None of these campaigns has run in the game.
+- **SIM** All ten scripts in `docs/stories` can be read into campaign projects (`story-import.mjs`) and pass everything the Studio checks before staging.
+- **GAME** The first one has run in the game, on 2026-12-22: Fear and Loathing, from Los Angeles to Home, in two parts. Days 1 to 45 come from one run, days 46 to 73 from a second run that went on from the first one's save. In between, 30 of its 37 scenes came up in the right order and in the right town, one a morning. Every choice did what the script says to money, items and remembered facts, and the ending was "The honest one". The other nine have not run in the game.
+- **GAME** Nobody has yet finished it in one go. Two unbroken runs were lost: one party starved on day 71, one died of dysentery on day 56. In both the probe shopped badly: it held $65 back instead of buying food, and it never bought medicine.
+- **GAME** **A story does not notice that somebody died.** Gonzo died of dysentery on day 52. The nine scenes after that went on as written: he talks at the airstrip, drives the last two hundred miles and buys a dog in August. The Studio has no way to ask for it: a scene or a choice can ask for the size of the party, not whether a certain person is alive. This concerns every story with companions.
+- **FILES** None of the ten scripts gives Medicine, in the starting supplies or in a scene. Clothes are in six of them, once.
+- **GAME** A story item can be lost. When a scene gives something and the wagon is full, the game opens "Inventory Overflowed", and what finds no room can be left behind. The probe left the Portrait behind that way on day 48. So a story should remember an important thing as a fact too, and not only ask for the item.
 - **FILES** A script does not say who is a man and who is a woman, and nothing in the game's tables can fill that in. The import gives everybody a man's portrait and says so.
 - **SIM** Road scenery from a script is kept with the road (`route.scenery`), but nothing builds from it yet. See Scenery.
 
@@ -129,6 +136,8 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** Without food (from day 45 on) the two travelers made about 8 miles a day instead of 18. Morale was 0 after 4 days, health went down by 1 every few days, and on day 71 the journey was over, about 35 miles short of the next town.
 - **GAME** A lost journey looks like an arrival to a probe: game state 11 and a save without a journey, both times. Only the profile tells: `ScenarioTypesComplete` names the campaign after an arrival. The probe and `work/campaign-verify.mjs` look at that now. Before, a starved party counted as "reached Home".
 - **GAME** For probes: `UseWagonRepairItem(place in the bag, x, y)` repairs one place with one piece of a Toolbox. `GetWagonDamage({})` answers with one number per place, row by row. `SetLocationShopEnter()` opens the shop of a town the party is in, then `ShopAddItem` and `ShopCheckout` work as in the first shop.
+- **GAME** Dysentery came in both long runs of Fear and Loathing (days 35 and 49 in one, day 48 in the other) and again in the continuation. Health falls by 1 every few days, once by 2 in a night, and the other traveler catches it. **FILES** `StatusEffectDurations`: 7 to 10 days, then 4 days immune, 15 percent contagious. The daily chance to lose 1 health starts at 0 and grows by 10 points (`StatusEffects`).
+- **GAME** One Medicine took a weak traveler from health 2 to 6 in three cases. In the two of them that the saves cover, no illness was running any more. Given while dysentery was running, it left health at 3, and the illness was 2 days shorter (one case in the saves). So it pays to buy more than one. **OPEN** Whether low hygiene brings the illness. At least one of the two was between 0 and 2 on the days before.
 - **OUT** `InventoryAutoPack` and its neighbours: names in the program file, but not functions a probe can call.
 
 ## Scenery
@@ -162,6 +171,9 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** **Solved: story pages over black instead of scenery, in campaigns only.** It was the lab probe, not the campaign.
   - Cause: the opening shop switches world drawing off at the end of its opening animation, about 12 ticks after it appears, and on again when it closes. The probe checked out at once, so "off" came after "on" and stayed for the whole run. The road screen never opened either.
   - Fix: the probe waits until drawing is off (the shop is really open) before `ShopCheckout()`. The same pack then shows scenery behind every page. The probe now logs "world not drawn behind …" if it happens again.
+  - **GAME** It came back in later towns on 2026-12-22, at three of six town shops in one run (8 of 48 pages black). There the paper that plays on arriving was still over the screen when the probe's shop visit began, and the shop opened behind it, after the probe had already left. The pictures taken at that moment show it: the open shop in the three good towns, paper in the three bad ones. At two other towns with paper it went well by a few ticks.
+  - Fixed: the probe also waits in town shops, until the paper is gone and the scenery is off. In a replay the wait was needed once (21 ticks more), and the pages after it had their scenery.
+  - **OUT** The game standing still for some seconds as the cause: it did so near one of the three towns only.
   - A player has to click the checkout button on the open shop, so this should not happen in a normal game. That part is reasoned, not tested by hand.
   - **OUT** The picture of the scene (neither page had one), the fog tables, the Fort Kearny scenery (the original journey from Fort Kearny draws it), the trail tiles, sky and camera (the same in both runs), 10x travel speed (still black at normal speed).
   - Correction: the shop was first marked ruled out, because waiting 12 ticks changed nothing. 12 ticks is exactly how long the animation takes. When a test is about timing, wait for the state, not for a number of ticks.

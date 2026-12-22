@@ -897,10 +897,17 @@ function items.enter(gm,loc)
  items.stocked=items.stocked or {};items.stocked[loc]=true
  local want=items.wants(gm);if #want==0 then return false end
  log(string.format("day %d, %s: into the shop with $%d for %s",gm:GetDaysTotal(),loc,gm:GetMoneyAmount(),want[1][1].." (has "..want[1][3]..")"))
- items.visit=0;gm:SetLocationShopEnter();return true
+ items.visit=0;items.open=0;items.held=0;gm:SetLocationShopEnter();return true
 end
 function items.restock(gm)
  items.visit=items.visit+1
+ -- The shop switches the scenery off at the end of its opening. The paper that plays on arriving can hold that up.
+ -- Leave before it and the scenery stays off: the next scenes then have a black background (docs/FINDINGS.md). So
+ -- wait until the paper is gone (state 9 or 10) and the scenery is off, as in the first shop.
+ local paper=transitionState()
+ if worldDrawn(gm)=="false" and (paper=="9" or paper=="10" or paper=="none") then items.open=(items.open or 0)+1 else items.open=0 end
+ if items.visit==24 and (items.open or 0)<6 and (items.held or 0)<60 then items.held=(items.held or 0)+1;items.visit=23;return end
+ if items.visit==24 then log("the town shop: open for "..(items.open or 0).." ticks, waited "..(items.held or 0).." more, paper "..paper) end
  if items.visit==16 and render then placeShot(gm,"town shop") end
  if items.visit==24 then
   local ids={};for _,o in ipairs(gm:GetShopItems()) do local id=o:get().Item;ids[items.name(id,gm)]=id end
@@ -923,11 +930,11 @@ function items.restock(gm)
  end
  if items.visit>90 then fail("the town shop did not close");items.visit=nil end
 end
--- With expect care: medicine for a traveler at health 2 or less, fresh clothes at hygiene 1 or less, one a call.
+-- With expect care: medicine for a traveler at health 3 or less, fresh clothes at hygiene 1 or less, one a call.
 -- Both are asked of the game by their number (the order of EStat, items.stats).
 function items.nurse(gm)
  if not expect.care then return false end
- for _,m in ipairs({{"Medicine",8,2,"health"},{"Clothes",10,1,"hygiene"}}) do
+ for _,m in ipairs({{"Medicine",8,3,"health"},{"Clothes",10,1,"hygiene"}}) do
   for _,o in ipairs(gm:GetInventoryItems()) do local id=o:get().Item
    if items.name(id,gm)==m[1] then
     for c=0,gm:GetCharacterCount()-1 do

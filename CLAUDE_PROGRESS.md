@@ -844,6 +844,40 @@ It prints a folder. Then `work/test-campaign.ps1` with that pack and `-Phases st
 
 `docs/stories/jay-and-silent-bob.md` (5 chapters, 35 scenes, 96 choices, 5 endings) and `docs/stories/harold-and-kumar.md` (5, 33, 87, 5) were written in a session of their own and merged from `worktree-film-story-scripts`. That makes ten scripts. `story-import-test` and `story-import-browser` pass with all ten; the browser test now also takes `STUDIO_TEST_PORT`. Neither story has been played in the Studio page or in the game yet.
 
+## Session 16: the first imported story in the game (Claude, 2026-12-22)
+
+Fear and Loathing, read from its script into a campaign, was played in the isolated lab from Los Angeles to Home. Details and evidence are in `docs/FINDINGS.md` ("Story scripts", "The lab's loop", "The road under a story", "Scenery").
+
+**What was seen in the game**
+
+| What | Result |
+|---|---|
+| Scenes | 30 of 37 (the rest are on other branches), in order, in the right town, one a morning. Ending 5.4c "The honest one" |
+| Choices | Money, items and remembered facts after every choice as the script says (`work/choices-verify.mjs`, exit 0 over the whole trace) |
+| Own items | The Mystery case is given in 1.1 and handed over in 5.3. The Portrait is bought in 4.2a |
+| Closed choices | Greyed out where the story says so |
+| Arrival | Home on day 73, and the profile records the campaign as finished |
+
+**How it was put together:** days 1 to 45 are from one run, days 46 to 73 from a second run that went on from its save. The first run itself was lost on day 56 to dysentery. No single run has gone from start to end.
+
+**Fixed**
+
+- Small parties started with $100 too much. Empty places in the party no longer bring the goods of their class (9552151).
+- The Studio's note on food counts what a story really has, and four stories hand out food where theirs could not be paid for (7ca86e5, 650ff28).
+- Lab probe: it forced its way out of towns while the game held a pause, and a later page then took no choice. Not a fault of the game or a story (926a77d).
+- Lab probe: a starved party counted as "reached Home" (926a77d).
+- Lab probe: pages without scenery after a town shop. It now waits until the shop is really open. It also gives medicine at health 3 instead of 2.
+
+**Not done, found on the way**
+
+- A story does not notice when a companion dies. Gonzo was dead for the last nine scenes and still spoke in them.
+- No story gives medicine, and dysentery came in every long run.
+- A story item can be left behind when the wagon is full.
+- The other branches and endings of Fear and Loathing, and the other nine stories, have not run in the game.
+- Why the game sometimes needs more than 60 seconds to leave a town.
+
+**Lab notes for the next story:** `work/story-lab.mjs docs/stories/x.md --picks=… --buy=… --restock=…` builds a trial folder. Use `-Seconds 1500` for 70 days. Buy Medicine, keep `keep:` low, and look for "left behind", "forced", "not drawn" and "the journey was lost" in the log.
+
 ## Codex handoff – silent offscreen replay
 
 Claude, use **work/replay.ps1** for the original Oregon Trail scenario when verifying player-visible behavior. Run it from a configured worktree containing these changes. If your checkout lacks the scripts, fetch origin and use the codex/relationships worktree for testing. Reserve the target lab first. The Codex worktree has a separate work/replay-lab with its own profile and probe. If unavailable, the launcher falls back to work/native-lab. Do not change the other worktree's active branch.
