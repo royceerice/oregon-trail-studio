@@ -168,7 +168,7 @@
    "options": [
     {
      "label": "Try your luck",
-     "to": "again",
+     "to": "cards",
      "morale": 0,
      "effects": [
       {
@@ -184,7 +184,7 @@
       "game": "slots",
       "stake": 5,
       "percent": 50,
-      "to": "again",
+      "to": "cards",
       "effects": [
        {
         "kind": "fact",
@@ -198,22 +198,114 @@
     },
     {
      "label": "Walk past it",
-     "to": "again",
+     "to": "cards",
      "morale": 0,
      "result": "It hums at your back."
     }
    ]
   },
   {
-   "id": "again",
-   "title": "The big machine",
-   "setup": "This one is taller. A hundred dollars a pull. Your last hundred would do.",
+   "id": "cards",
+   "title": "A man with cards",
+   "setup": "He has the warmest eyes you have ever seen. Ten dollars a hand.",
    "beat": "",
    "stop": "",
    "location": "",
    "options": [
     {
-     "label": "One more time",
+     "label": "Sit down",
+     "to": "wheel",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "fact",
+       "fact": "ahead",
+       "op": "add",
+       "value": 1
+      }
+     ],
+     "result": "He shakes his head in wonder.",
+     "chance": {
+      "kind": "game",
+      "percent": 50,
+      "game": "blackjack",
+      "stake": 10,
+      "to": "wheel",
+      "effects": [
+       {
+        "kind": "fact",
+        "fact": "behind",
+        "op": "add",
+        "value": 1
+       }
+      ],
+      "result": "So close, he says. So close."
+     }
+    },
+    {
+     "label": "Not today",
+     "to": "wheel",
+     "morale": 0,
+     "result": "You keep your hands in your pockets."
+    }
+   ]
+  },
+  {
+   "id": "wheel",
+   "title": "The big wheel",
+   "setup": "It is as tall as a house, and it ticks.",
+   "beat": "",
+   "stop": "",
+   "location": "",
+   "options": [
+    {
+     "label": "Put something on it",
+     "to": "once",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "fact",
+       "fact": "ahead",
+       "op": "add",
+       "value": 1
+      }
+     ],
+     "result": "The girl at the wheel claps.",
+     "chance": {
+      "kind": "game",
+      "percent": 50,
+      "game": "wheel",
+      "stake": 20,
+      "to": "once",
+      "effects": [
+       {
+        "kind": "fact",
+        "fact": "behind",
+        "op": "add",
+        "value": 1
+       }
+      ],
+      "result": "She puts the next number under your hand."
+     }
+    },
+    {
+     "label": "Not today",
+     "to": "once",
+     "morale": 0,
+     "result": "You keep your hands in your pockets."
+    }
+   ]
+  },
+  {
+   "id": "once",
+   "title": "One spin on the house",
+   "setup": "A clown gives you a token. It is good for one spin.",
+   "beat": "",
+   "stop": "",
+   "location": "",
+   "options": [
+    {
+     "label": "Use the token",
      "to": "car",
      "morale": 0,
      "effects": [
@@ -222,18 +314,14 @@
        "fact": "ahead",
        "op": "add",
        "value": 1
-      },
-      {
-       "kind": "money",
-       "value": 10
       }
      ],
-     "result": "The bells are still ringing when you reach the door. Someone gives you ten dollars for luck.",
+     "result": "A bell rings. An acrobat lands.",
      "chance": {
       "kind": "game",
-      "game": "slots",
-      "stake": 100,
       "percent": 50,
+      "game": "wheel",
+      "stake": 0,
       "to": "car",
       "effects": [
        {
@@ -241,21 +329,16 @@
         "fact": "behind",
         "op": "add",
         "value": 1
-       },
-       {
-        "kind": "money",
-        "value": -20,
-        "upTo": true
        }
       ],
-      "result": "And twenty for the drinks."
+      "result": "The clown takes his token back."
      }
     },
     {
-     "label": "Leave it alone",
+     "label": "Not today",
      "to": "car",
-     "morale": 1,
-     "result": "You feel better already."
+     "morale": 0,
+     "result": "You keep your hands in your pockets."
     }
    ]
   },
@@ -269,7 +352,7 @@
    "options": [
     {
      "label": "Pull for the car",
-     "to": "end",
+     "to": "again",
      "morale": 0,
      "effects": [
       {
@@ -291,7 +374,7 @@
       "game": "slots",
       "stake": 0,
       "percent": 50,
-      "to": "end",
+      "to": "again",
       "effects": [
        {
         "kind": "stat",
@@ -305,9 +388,64 @@
     },
     {
      "label": "Keep walking",
-     "to": "end",
+     "to": "again",
      "morale": 0,
      "result": "You already have a car. More or less."
+    }
+   ]
+  },
+  {
+   "id": "again",
+   "title": "The big machine",
+   "setup": "This one is taller. A hundred dollars a pull. Your last hundred would do.",
+   "beat": "",
+   "stop": "",
+   "location": "",
+   "options": [
+    {
+     "label": "One more time",
+     "to": "end",
+     "morale": 0,
+     "effects": [
+      {
+       "kind": "fact",
+       "fact": "ahead",
+       "op": "add",
+       "value": 1
+      },
+      {
+       "kind": "money",
+       "value": 10
+      }
+     ],
+     "result": "The bells are still ringing when you reach the door. Someone gives you ten dollars for luck.",
+     "chance": {
+      "kind": "game",
+      "game": "slots",
+      "stake": 100,
+      "percent": 50,
+      "to": "end",
+      "effects": [
+       {
+        "kind": "fact",
+        "fact": "behind",
+        "op": "add",
+        "value": 1
+       },
+       {
+        "kind": "money",
+        "value": -20,
+        "upTo": true
+       }
+      ],
+      "result": "And twenty for the drinks."
+     }
+    },
+    {
+     "label": "Leave it alone",
+     "to": "end",
+     "morale": 1,
+     "result": "You feel better already."
     }
    ]
   },

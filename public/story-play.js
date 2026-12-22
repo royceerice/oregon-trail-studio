@@ -75,7 +75,7 @@ return function(host,{p,show,close}){
   // On to the minigame's next page, or to the end of it: then it is one step, with the money it made or cost.
   const goOn=()=>{
    const g=run.game,o=s.options[g.choice],t=g.now=window.tableGames.turn(g.play,w.money);
-   if('end' in t){run.steps.push({choice:g.choice,...R.roll(o,w,game),failed:!t.end,money:g.play.net});run.game=null;run.page=true}
+   if('end' in t){run.steps.push({choice:g.choice,...R.roll(o,w,game),items:{},...window.tableGames.ended(g.play,t)});run.game=null;run.page=true}
    draw();
   };
   if(run.page)act(buttons[0],()=>{run.page=false;draw()});
@@ -108,9 +108,11 @@ return function(host,{p,show,close}){
     return i!=null?who+(leaves?' leaves':' comes back'):who?who+(leaves?' was away already':' was not away'):leaves?'nobody is left to leave':'nobody was away';
    });
    if(way.morale)parts.unshift((way.morale>0?'+':'−')+Math.abs(way.morale)+' Morale');
-   line.append((c?' · '+R.chanceText(c,p.facts,R.storyItems(p),party)+': '+(c.kind==='game'?(c.stake&&!last.step.money?'came out even':(last.step.failed?'lost':'won')+(c.stake?' $'+Math.abs(last.step.money):'')):last.step.failed?(c.kind==='if'?'no':'it did not work'):(c.kind==='if'?'yes':'it worked')):'')+' · '+(parts.join(', ')||'nothing changed'));
+   line.append((c?' · '+R.chanceText(c,p.facts,R.storyItems(p),party)+': '+(c.kind==='game'?(c.stake&&!last.step.money?'came out even':c.game==='hunt'?(last.step.failed?'nothing':'brought down'):(last.step.failed?'lost':'won')+(c.stake?' $'+Math.abs(last.step.money):'')):last.step.failed?(c.kind==='if'?'no':'it did not work'):(c.kind==='if'?'yes':'it worked')):'')+' · '+(parts.join(', ')||'nothing changed'));
    // Luck is only a roll of the dice: look at the other way without starting over.
-   if(c&&c.kind!=='if')button(line,'See it go the other way',()=>{const x=last.step;x.failed=!x.failed;if(c.stake)[x.money,x.other]=[x.other??(x.failed?-c.stake:c.stake),x.money];run.page=true;draw()});
+   if(c&&c.kind!=='if')button(line,'See it go the other way',()=>{const x=last.step,G=window.tableGames;x.failed=!x.failed;if(c.stake)[x.money,x.other]=[x.other??(x.failed?-c.stake:c.stake),x.money];
+    if(c.game==='hunt'){const g=G.begin(c);G.pick(g,G.turn(g,0).options[+x.failed]);x.items={};Object.assign(x,G.ended(g,G.turn(g,0)))}
+    run.page=true;draw()});
   }
 
   // What the party has and what the story remembers, with the last change marked.

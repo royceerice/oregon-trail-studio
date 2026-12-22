@@ -557,7 +557,7 @@ Gonzo speaks for you. He does it at a desk, to a woman who only wants a signatur
 | Code | What it is | Kind |
 |---|---|---|
 | `desert-race` | Pick a line through the dust three times. Each guess is a risk to the jeep and a chance for notes | Table game made from scenes |
-| `wheel` | Big wheel: choose a number and a stake, spin again or walk away | Table game made from scenes |
+| `wheel` | Big wheel: choose a number, and it stops there or on the clown | Built |
 | `front-desk` | Talk your way past the desk: three questions, and *Haze* removes the sensible answers | Table game made from scenes |
 
 ## New things and pictures

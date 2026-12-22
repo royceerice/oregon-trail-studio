@@ -79,14 +79,18 @@ const money=()=>play.locator('dd').evaluateAll(es=>es.map(e=>e.textContent).find
 assert.equal(await money(),'$950','$900 from the script and $50 a Banker brings');
 assert.equal(await play.locator('.sp-bar b').innerText(),'Scene 1 of this play · 1.1');
 assert.equal(await story.locator('.sb-node.playing .sb-num').innerText(),'1.1');
-let scenes=1,results=0,flipped=0,greyed=0,pulls=0,number='';const away=[]; // [scene, who is crossed out after it]
+const games={};let scenes=1,results=0,flipped=0,greyed=0,number='';const away=[]; // [scene, who is crossed out after it]
 for(let n=0;n<120;n++){
  const title=await play.locator('.sp-bar b').innerText();
  if(title==='The end')break;
  const text=await play.locator('.gs-text').innerText(),after=title==='After the choice';
  assert(text.trim(),'an empty page');
  if(after)results++;else{scenes++;greyed+=await play.locator('.gs-btn.off').count()}
- if(title==='Slot machine'){scenes--;assert(!await play.getByRole('button',{name:'dies'}).count());pulls++}
+ if(['Slot machine','Blackjack'].includes(title)){
+  scenes--;assert(!await play.getByRole('button',{name:'dies'}).count());games[title]=(games[title]||0)+1;
+  // Blackjack goes on for as long as there is money: leave after the first hand.
+  const leave=play.locator('.gs-btn',{hasText:'Walk away'});if(title==='Blackjack'&&games[title]>1&&await leave.count()){await leave.click();continue}
+ }
  else if(!after)number=title.split(' · ')[1];
  {const now=(await play.locator('.sp-state s').allInnerTexts()).join();if(now!==(away.at(-1)?.[1]||''))away.push([number,now])}
  if(after&&number==='3.1')assert.match(await play.locator('.sp-last').first().innerText(),/Ellen leaves, Rusty leaves, Audrey leaves/);
@@ -103,7 +107,7 @@ for(let n=0;n<120;n++){
 assert.equal(await play.locator('.sp-bar b').innerText(),'The end');
 assert.match(await play.locator('.gs-note').innerText(),/The lawn needs cutting/);
 assert(scenes>20&&results>15&&flipped===1,JSON.stringify({scenes,results,flipped}));
-assert(pulls>1&&pulls<=5,pulls+' pages of the slot machine');
+assert(games['Slot machine']>1&&games['Slot machine']<=5&&games.Blackjack>1,JSON.stringify(games));
 assert.deepEqual(away,[['3.1','Ellen,Rusty,Audrey'],['4.3','Ellen'],['4.4','']],'all three leave, the children come back first, then Ellen');
 await shot('6-end',play);
 console.log('played to an ending:',scenes-1,'scenes,',results,'result pages,',away.map(([n,who])=>'after '+n+(who?' without '+who:' together again')).join(', ')+',',greyed,'greyed-out choices seen');
@@ -136,8 +140,32 @@ await play.getByText('✕ Close').click();assert.equal(await play.count(),0);ass
  await play.getByText('← Back').click();assert.match(await text(),/A new opening line/);assert.equal(await cash(),from);
  await first.click();await btn(/Pull/).click();await play.getByText('← Back').click();assert.match(await text(),/A new opening line/,'Back leaves the machine');assert.equal(await cash(),from);
  await play.getByText('✕ Close').click();
- for(let i=0;i<6&&await c.locator('summary').innerText()!==old;i++)await story.getByText('↶ Undo',{exact:true}).click();
+ // The same choice as a hunt: the play-through asks how it went, and the meat goes into the wagon.
+ await c.getByLabel('Minigame',{exact:true}).selectOption('hunt');await c.getByLabel('Animal',{exact:true}).selectOption('Elk');
+ await c.getByLabel('Where they hunt').selectOption('Snow');
+ assert.match(await c.locator('summary').innerText(),/Hunt, an elk, in the snow/);await c.getByText('Because of what it can cost, it also needs at least 1 Ammunition').waitFor();await shot('5-hunt-panel',c);
+ await story.getByText('▶ Play',{exact:true}).click();
+ // Without ammunition nobody goes, and this story has none.
+ assert.equal(await play.locator('.gs-btn.off').count(),1);assert.match(await play.innerText(),/needs at least 1 Ammunition/);await play.getByText('✕ Close').click();
+ await c.getByLabel('Minigame',{exact:true}).selectOption('slots');
+ for(let i=0;i<14&&await c.locator('summary').innerText()!==old;i++)await story.getByText('↶ Undo',{exact:true}).click();
  assert.equal(await c.locator('summary').innerText(),old);
+ // With some from the first scene they go in the second, once with a catch and once without.
+ await c.getByLabel('Add an effect').first().selectOption('item');await c.getByLabel('Item',{exact:true}).first().selectOption('ItemAmmo');
+ await story.getByText('▶ Play',{exact:true}).click();await first.click();if(await bar()==='After the choice')await first.click();
+ const next=(await bar()).split(' · ')[1];await card(next).locator('.sb-text').click();
+ const h=story.locator('.sb-insp .cp').first();if(await h.getAttribute('open')===null)await h.locator('summary').click();
+ await h.getByLabel('How it turns out',{exact:true}).selectOption('game');await h.getByLabel('Minigame',{exact:true}).selectOption('hunt');await h.getByLabel('Animal',{exact:true}).selectOption('Elk');
+ await h.getByLabel('What the player reads afterwards (optional)').fill('Elk tonight.');await h.getByLabel('What the player reads then (optional)').fill('Beans tonight.');
+ const meat=()=>play.locator('.sp-state dt',{hasText:/^Meat$/}).count();
+ await first.click();assert.equal(await bar(),'Hunt');assert.match(await text(),/The hunt itself is played in the game: an elk\./);await shot('5-hunt',play);
+ await btn('They bring down an elk').click();assert.equal(await text(),'Elk tonight.');assert.equal(await meat(),1);assert.match(await said(),/Hunt, an elk: brought down/);
+ await play.getByText('See it go the other way').click();assert.equal(await text(),'Beans tonight.');assert.equal(await meat(),0);
+ await play.getByText('← Back').click();await first.click();await btn('come back with nothing').click();assert.equal(await text(),'Beans tonight.');assert.equal(await meat(),0);
+ await play.getByText('✕ Close').click();
+ for(let i=0;i<20&&await story.getByText('↶ Undo',{exact:true}).isEnabled()&&(/Hunt/.test(await card(next).innerText())||/Ammunition/.test(await card('1.1').innerText()));i++)await story.getByText('↶ Undo',{exact:true}).click();
+ assert(!/Hunt/.test(await card(next).innerText())&&!/Ammunition/.test(await card('1.1').innerText()),'undone');
+ console.log('a hunt: closed without ammunition, then played with a catch, the other way, and without');
  console.log('a slot machine for money: 6 pulls, $'+paid+' in, $'+out+' out, left, flipped and taken back');}
 
 // Somebody dies: their scene comes next, the cards say so, and Back undoes it.

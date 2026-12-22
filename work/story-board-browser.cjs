@@ -134,7 +134,7 @@ console.log('choice panel: '+await does.innerText());
 // The same choice as a minigame: set up in the panel, undone afterwards. (Playing one: story-import-browser.cjs.)
 await node('The ferryman').locator('.sb-text').click();
 await pick('How it turns out','game');
-assert.deepEqual(await panel.getByLabel('Minigame',{exact:true}).locator('option').allInnerTexts(),['Slot machine']);
+assert.deepEqual(await panel.getByLabel('Minigame',{exact:true}).locator('option').allInnerTexts(),['Slot machine','Blackjack','Big wheel','Hunt']);
 assert.match(await t.locator('.sb-status').innerText(),/problem/,'what it costs on top has to be "or all they have"');
 await panel.getByText('or all they have').first().click();
 assert.match(await t.locator('.sb-status').innerText(),/Ready to stage/);
@@ -142,11 +142,15 @@ assert.match(await does.innerText(),/Slot machine, \$5 a pull/);assert.match(awa
 await panel.getByText('Because of what it can cost, it also needs').waitFor();
 if(process.argv.includes('--keep'))await panel.screenshot({path:path.join(root,'minigame-panel.png')});
 await pick('What they play for','story');assert.match(await does.innerText(),/Slot machine, 70% luck/);
+// Blackjack is only for money, so it brings its price along and does not ask; the wheel can be both.
+await pick('Minigame','blackjack');assert.match(await does.innerText(),/Blackjack, \$5 a hand/);assert.equal(await panel.getByLabel('What they play for',{exact:true}).count(),0);
+await pick('Minigame','wheel');assert.match(await does.innerText(),/Big wheel, \$5 a spin/);await pick('What they play for','story');assert.match(await does.innerText(),/Big wheel, 70% luck/);
+await pick('Minigame','slots');assert.match(await does.innerText(),/Slot machine, /);await pick('What they play for','story');
 await pick('What they play for','money');assert.match(await does.innerText(),/Slot machine, \$5 a pull/);
 console.log('minigame set up in the panel: '+await does.innerText());
-for(let i=0;i<20&&!/70% luck/.test(await does.innerText())||/Slot/.test(await does.innerText());i++)await t.getByText('↶ Undo',{exact:true}).click();
+for(let i=0;i<30&&!/70% luck/.test(await does.innerText())||/Slot|wheel|Black/.test(await does.innerText());i++)await t.getByText('↶ Undo',{exact:true}).click();
 await node('The ferryman').locator('.sb-text').click();
-assert.equal(await failDot.count(),1);assert.match(await does.innerText(),/70% luck/);assert(!/Slot/.test(await does.innerText()));
+assert.equal(await failDot.count(),1);assert.match(await does.innerText(),/70% luck/);assert(!/Slot|wheel|Black/.test(await does.innerText()));
 
 // Save, then edit: the card is marked EDITED and the preview compares with the last save.
 await t.locator('#saveJourneyBtn').click();await t.getByText('Journey saved').waitFor();

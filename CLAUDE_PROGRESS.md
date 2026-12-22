@@ -908,9 +908,9 @@ The second imported story, and the first to reach Home in one unbroken run. The 
 
 **Not done:** of the ten stories only Vegas Vacation has been played with the new medicine and clothes. Of the 25 death scenes only Gonzo's has been on screen.
 
-## Session 19 (2026-12-22): the first minigame, a slot machine
+## Session 19 (2026-12-22): minigames: slot machine, blackjack, big wheel, hunting
 
-Step 4 of the gameplan, first half.
+Step 4 of the gameplan. First the slot machine, then the rest (below).
 
 **What it is:** a choice can now turn out by a minigame, next to luck, a skill check and "depends on something". The slot machine can be played two ways:
 - **For money:** each pull costs $1 to $100, the machine takes and pays the money itself, and the player stops when they like. The choice "works" for those who leave with more than they put in.
@@ -928,7 +928,27 @@ Step 4 of the gameplan, first half.
 
 **Not seen in the game:** a party that runs out of money at the machine, and leaving a money machine behind. Both are covered by the offline test only.
 
-**Next:** a hunt that starts from a scene and comes back with its result, then more table games (blackjack for Vegas Vacation, the wheel for Fear and Loathing).
+### Second part: blackjack, the big wheel and hunting
+
+**Blackjack** is played for money only: another card or stay, the dealer draws up to 16, a win pays double. **The big wheel** has the numbers 1, 5 and 20 and a clown that pays nobody. It is played for money, or as one free spin with the chance the story sets. Both are entries in `GAMES` in `public/table-games.mjs`, so the Studio and the game follow the same steps.
+
+**Hunting** is the game's own. A choice names the animal (13 kinds), and if wanted a place (desert, forest, prairie, snow) and whether they keep the meat and pelts. The best shot of the party goes, and it takes ammunition. The choice "works" when something was brought down. The play-through in the Studio only asks how the hunt went.
+
+**In scripts:** `blackjack $5` Ahead: …, `wheel` Luck 40%: …, `hunt Coyote, snow, no meat` Hit: … (docs/stories/README.md). Vegas Vacation 3.2 plays "Be sensible" at $5 a hand, Fear and Loathing 2.5 spins the wheel, and Salt and Silver 3.3 hunts in the snow (by daylight: the game ignores the hour, see FINDINGS). "All of it" in Vegas Vacation 3.2 is still plain luck.
+
+**Changed files:** public/table-games.mjs, public/scene-rules.mjs, public/choice-panel.js, public/story-play.js, public/story-board.js, scene-effects.mjs, story-import.mjs, three story scripts and their README. Tests: work/hunt-demo.json (new), work/games-demo.json, work/games-lab.mjs, scene-effects-test, story-import-test, story-import-browser, story-board-browser, choices-verify, choice-model, campaign-sim.lua.
+
+**Passed:** scene-effects-test (400 plays of each demo, every page compared with the rules), story-import-test, own-items-test, journey-server-test, campaign-server-test, combined-server-test, story-import-browser, story-board-browser.
+
+**Seen in the game (isolated lab):**
+- Trial 6vK43b: five games in one campaign, down to an empty purse. Money, cards, wheel and totals agree on every page. With $35 left the $100 machine is closed, with $5 left the $20 wheel is.
+- Trial EA3nW8: the same tables in another order, so the wheel got 12 paid spins ($240 in, $80 out) and blackjack a draw. All correct.
+- Trial B7g9u6: a deer hunt from a choice. 30 pounds of meat and a pelt in the wagon, all 40 bullets gone, the choice "works". Without bullets the next hunt is greyed out.
+- Trial P8kUvE: three hunts in one campaign, played to its end. Deer (70 pounds, three pelts, "works"), a coyote in the snow without a shot fired ("otherwise"), and bison on the prairie that were all missed ("otherwise", 40 bullets gone).
+
+**Not seen in the game:** meat cut down to what one person can carry (offline test only: 104 cases), and a hunt played by hand.
+
+**Next:** keno, the odd games and the dam for Vegas Vacation, or hunting targets with the story's own pictures.
 
 ## Codex handoff – silent offscreen replay
 

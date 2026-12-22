@@ -302,7 +302,7 @@ Morning. They all look so well. They look like people in an advertisement for ha
 
 **3.2 Marty** · Grand Casino
 "First time?" says the dealer. His badge says MARTY. He has the warmest eyes that you have ever seen. "Just killing an hour," you tell him. "Best way to do it," says Marty. The cards make a sound like a small bird. You have sixteen. He has a six. You know the odds. You are a *scientist*. "It's your day off," says Marty. "Isn't it?"
-- **Five dollars. Be sensible. It's a game.** `blackjack` Luck 50%: +$40, *Fever* +1; otherwise −$40 or what you have, *Fever* +1
+- **Five dollars. Be sensible. It's a game.** `blackjack $5` Ahead: *Fever* +1; otherwise *Fever* +1
   - Works: You win. You win again. Marty shakes his head in wonder. "I've seen it before," he says, "but not often." You feel yourself get taller. You have been needing somebody to say that since March.
   - Fails: "Ooh," says Marty, as if it had happened to *him*. "So close." It was close. That is the thing. You go over it in your mind, and it was very, very close.
 - **All of it. You're due.** `blackjack` Luck 25%: +$300, *Fever* +2; otherwise −$400 or what you have, *Fever* +3
@@ -499,7 +499,7 @@ There is a folder. Of course you left a folder. It says what to do if you are si
 
 | Code | What it is | Kind |
 |---|---|---|
-| `blackjack` | Hit, stand or leave. Marty has a kind word for every loss | Table game made from scenes |
+| `blackjack` | Hit, stand or leave. Marty has a kind word for every loss | Built, for "Be sensible" in 3.2. "All of it" is still luck |
 | `slots` | Three free pulls, and three bells win the car. Shared with Beavis and Butt-Head | Built |
 | `keno` | Pick family numbers and watch them drawn | Table game made from scenes |
 | `odd-games` | Which hand, coin toss, pick a number, all against a bored dealer | Table game made from scenes |
