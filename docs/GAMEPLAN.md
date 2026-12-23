@@ -19,7 +19,7 @@ Stories to recreate:
 9. Jay and Silent Bob (added 2026-12-22; taken to mean *Jay and Silent Bob Strike Back*, 2001)
 10. Harold & Kumar (added 2026-12-22; taken to mean *Harold & Kumar Go to White Castle*, 2004)
 
-The next eight movie references have [original script drafts](stories/README.md#additional-scripts) with new characters and plots. They are in develop since 2026-12-22, load into the Studio and pass all its checks. None has been played in the game yet.
+The next eight movie references have [original script drafts](stories/README.md#additional-scripts) with new characters and plots. They are in develop since 2026-12-22, load into the Studio and pass all its checks. Each has been played once in the test copy, from its first page to an ending (2026-12-23).
 
 11. We're the Millers (2013)
 12. Dumb and Dumber (1994)
@@ -142,7 +142,7 @@ The three "style" stories add two needs to the plan:
 - **Memory between runs** (Road 96): remembered facts belong to one run today. Whether anything can carry over to the next run has to be tested.
 
 Harold & Kumar adds one more:
-- **A story that takes one night.** The game plays one scene per morning, so a story of 25 scenes takes at least 25 days on its calendar. [The script](stories/harold-and-kumar.md#one-night-many-mornings) solves it with text: every scene says what time it is, and stands for about an hour of the night or less. Still open: scenes that follow each other on the road within a day, and a night sky. Not tried in the game yet.
+- **A story that takes one night.** The game plays one scene per morning, so a story of 25 scenes takes at least 25 days on its calendar. [The script](stories/harold-and-kumar.md#one-night-many-mornings) solves it with text: every scene says what time it is, and stands for about an hour of the night or less. Several scenes can follow each other on one morning since 2026-12-22 (CLAUDE_PROGRESS.md, session 21), and the story has been played once in the test copy. Still open: a night sky.
 
 "Meters" such as sanity or heat are remembered numbers shown in scene text at first. A bar on the travel screen is a later test.
 
@@ -152,7 +152,7 @@ Write new dialogue instead of copying the scripts, and use the owner's own pictu
 
 Claude does everything, on `claude/native-trails`: scenes and choices, places, items, minigames, vehicles, story kits, and what was Codex's part until 2026-12-22: relationships as a per-story add-on, meters, the dashboard and their tests. Several sessions of Claude can be at work at once.
 
-**The owner's order (2026-12-22):** first all 18 stories at 200 scenes each, one after the other. Then Next of Kin for Hire in the game, but ask the owner before starting that.
+**The owner's order (2026-12-22):** first all 18 stories at 200 scenes each, one after the other. Then Next of Kin for Hire in the game, but ask the owner before starting that. Both are done (2026-12-23). The owner said "not now" to a second run of it. Next in the plan: step 5.
 
 Agree first on changes to `server.mjs`, `public/index.html`, building packs, quest registration and shared event files, as [COLLABORATION.md](COLLABORATION.md) says.
 
