@@ -2,7 +2,7 @@
 
 There is one draft for each of the 18 stories in the [game plan](../GAMEPLAN.md#the-ten-stories). A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
 
-Played in the game so far (isolated lab): Fear and Loathing, Vegas Vacation, Beavis and Butt-Head, Salt and Silver, and The Last Full Tank, each one way through its 200 scenes, from the first page to an ending. Of the scenes for a death only Gonzo's has run. The others have only been read into the Studio and checked there. [CLAUDE_PROGRESS.md](../../CLAUDE_PROGRESS.md) says which run is next.
+Played in the game so far (isolated lab): Fear and Loathing, Vegas Vacation, Beavis and Butt-Head, Salt and Silver, The Last Full Tank and EuroTrip, each one way through its 200 scenes, from the first page to an ending. Of the scenes for a death only Gonzo's has run. The others have only been read into the Studio and checked there. [CLAUDE_PROGRESS.md](../../CLAUDE_PROGRESS.md) says which run is next.
 
 ## The ten, in suggested build order
 
@@ -30,7 +30,7 @@ These eight original road stories use the selected films as references. Each has
 | # | Story | Chapters | Scenes | Choices | Movie reference |
 |---|---|---|---|---|---|
 | 11 | [Next of Kin for Hire](next-of-kin.md) | 5 | 200 | 560 | We're the Millers |
-| 12 | [This Side Uphill](uphill-delivery.md) | 5 | 33 | 64 | Dumb and Dumber |
+| 12 | [This Side Uphill](uphill-delivery.md) | 5 | 200 | 568 | Dumb and Dumber |
 | 13 | [Lost Property at Noon](lost-property.md) | 5 | 33 | 64 | The Hangover |
 | 14 | [Dead Air Buddies](dead-air.md) | 5 | 33 | 64 | Pineapple Express |
 | 15 | [Photo Finish](photo-finish.md) | 5 | 33 | 64 | Rat Race |
