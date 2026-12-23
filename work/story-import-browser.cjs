@@ -41,6 +41,7 @@ const before=await projects();
 
 // A script with three mistakes: all are listed, with their scenes, and nothing is added.
 const vegas=fs.readFileSync('docs/stories/vegas-vacation.md','utf8');
+const SCENES=vegas.match(/^\*\*\d+\.\d+[a-z]? .+\*\* · /gm).length;
 const first=vegas.match(/^\*\*1\.1 .+\*\* · (.+)$/m)[1];
 fs.writeFileSync(path.join(root,'mine.md'),vegas.replace('** · '+first,'** · Nowhere').replace('Ellen returns','Elen returns').replace(/^(\*\*3\.1 [^]*?\n- \*\*[^\n]*?)Ellen leaves/m,'$1Ellen goes'));
 await page.locator('input[type=file]').setInputFiles(path.join(root,'mine.md'));
@@ -62,13 +63,13 @@ await t.waitForFunction(()=>document.querySelector('p[data-ok]')?.dataset.ok==='
 await shot('3-notes');
 const story=t.locator('[data-section="Story"]');
 await notes.getByText('Go to the Story map').click();
-assert.equal(await story.locator('.sb-node').count(),37);
+assert.equal(await story.locator('.sb-node').count(),SCENES);
 assert.match(await story.locator('.sb-status').innerText(),/Ready to stage/);
 assert.equal((await story.locator('.sb-lane-head small').allInnerTexts()).length,6,'five legs and the empty column');
 assert.equal(await story.locator('.sb-node .sb-num').first().innerText(),'1.1');
 const card=n=>story.locator('.sb-node').filter({has:t.locator('.sb-num',{hasText:new RegExp('^'+n.replace('.','\\.')+'$')})});
 assert.match(await card('3.1').innerText(),/Ellen leaves, Rusty leaves, Audrey leaves/);assert.match(await card('4.4').innerText(),/Ellen comes back/);
-console.log('imported: 37 scenes in the Story map, no warnings, and the cards say who leaves');
+console.log('imported: '+SCENES+' scenes in the Story map, no warnings, and the cards say who leaves');
 
 // Play it: the first choice that is open, to an ending.
 await story.getByText('▶ Play',{exact:true}).click();
@@ -249,12 +250,12 @@ assert((await projects()).some(x=>x.includes('Vegas Vacation (2)')));
  assert.deepEqual(s.project.scenes.find(x=>x.number==='3.1').options[0].effects.filter(e=>e.kind==='leave').map(e=>e.person),[2,3,4],'who leaves is kept')}
 fs.mkdirSync(path.join(root,'TheOregonTrail/Content/Paks/~mods'),{recursive:true});
 const out=await (await t.request.post(home+'/api/build-mod')).json();assert(out.ok,out.error);
-assert.equal(out.nativeMap.campaigns[0].scenes,37);assert.equal(out.nativeMap.campaigns[0].legs.length,5);
+assert.equal(out.nativeMap.campaigns[0].scenes,SCENES);assert.equal(out.nativeMap.campaigns[0].legs.length,5);
 execFileSync('tools/repak.exe',['unpack','-q','--output',path.join(root,'unpacked'),out.outPak]);
 const csv=fs.readFileSync(path.join(root,'unpacked/TheOregonTrail/Content/StringTables/Events/ST_Events.csv'),'utf8').replaceAll('""','"');
 const staged=JSON.parse(fs.readFileSync(path.join(root,'workspace/profiles/Default/active-campaigns.json'),'utf8'))[0];
 for(const s of staged.scenes)assert(csv.includes(s.setup),s.number);
-console.log('saved, reloaded, staged and built with all 37 scenes');
+console.log('saved, reloaded, staged and built with all '+SCENES+' scenes');
 console.log('story import browser test passed');
 }catch(e){console.error(e);process.exitCode=1}
 finally{

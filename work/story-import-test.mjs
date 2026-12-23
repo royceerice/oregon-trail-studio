@@ -247,7 +247,7 @@ try {
     assert.equal(local(2).length, 1); assert.deepEqual(after(1, 0), enters(2)); assert.deepEqual(after(5, 0), [undefined]); assert.deepEqual(after(5, 1), enters(2)); }
 
   // "Gonzo alive" and the like are conditions, for a check and for a choice; the row for deaths can be left out.
-  const asked = importStory(good.replace('If *Fast car* at least 1: *Haze* +1, Morale +1 →', 'If Gonzo is dead: *Haze* +1, Morale +1;').replace('- **Pay the deposit and smile.** −$60', '- **Pay the deposit and smile.** (needs Duke here) −$60'), {cache});
+  const asked = importStory(good.replace('If *Fast car* at least 1: *Haze* +1, Morale +1 →', 'If Gonzo is dead: *Haze* +1, Morale +1 →').replace('- **Pay the deposit and smile.** −$60', '- **Pay the deposit and smile.** (needs Duke here) −$60'), {cache});
   assert(asked.ok, asked.problems?.join('\n'));
   assert.deepEqual(asked.project.scenes.flatMap(s => s.options).flatMap(o => [...(o.needs || []), ...(o.chance?.kind === 'if' ? [o.chance.need] : [])]).filter(n => n.kind === 'person'), [{kind: 'person', person: 1, state: 'here'}, {kind: 'person', person: 2, state: 'dead'}]);
   const quiet = importStory(good.replace(/\| \*\*If someone dies\*\*.+\n/, '').replace(/\n## If someone dies[\s\S]*?(?=\n## )/, ''), {cache});
@@ -294,7 +294,7 @@ try {
   warns('| 5 | Last Motel | Home | 120 | PrairiesDry |', '| 5 | Last Motel | Home | 12 | PrairiesDry |', /too short/, /^5\.4 .*12 miles left/);
   warns('**5.4 The last page** · Last Motel', '**5.4 The last page** · Home', /last town never play/, /^5\.4 /);
   warns('It was my friend.', 'It was my friend. '.repeat(5).trim() + ' It was.', /Longer than/, /^5\.4 .*button/);
-  assert.equal(readScript(good).scenes.length, 39);
+  assert.equal(readScript(good).scenes.length, good.match(/^\*\*\d+\.\d+[a-z]? .+\*\* · /gm).length);
   console.log(samples.length + ' broken scripts refused, for example:\n  ' + [samples[0], samples[4], samples[13]].map(m => m[0]).join('\n  '));
   }
 } finally { fs.rmSync(root, {recursive: true, force: true}); }
