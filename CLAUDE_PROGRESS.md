@@ -1040,9 +1040,10 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 | 2 Vegas Vacation | 200 scenes, 575 choices. Played in the test copy from start to finish: 97 scenes on 65 days, 522 checks, all right. The first try stopped on day 24 at a choice that costs food the family had eaten by then (see docs/FINDINGS.md) |
 | 3 Beavis and Butt-Head | 200 scenes, 577 choices. Played in the test copy from start to finish: 84 scenes on 64 days, 450 checks, all right |
 | 4 Salt and Silver | 200 scenes, 576 choices. All script tests pass. Played in the test copy from start to finish: 92 scenes on 69 days, past November 16, 494 checks, no difference |
-| 5 The Last Full Tank | 200 scenes, 583 choices. All script tests pass. The run in the test copy is built and waits its turn |
-| 6 EuroTrip | 200 scenes, 577 choices. All script tests pass. 11 checks that could never fail are hard ones now (see docs/FINDINGS.md). The run in the test copy is built and waits its turn |
+| 5 The Last Full Tank | 200 scenes, 583 choices. All script tests pass. Played in the test copy from start to finish: 77 scenes on 66 days, 438 checks |
+| 6 EuroTrip | 200 scenes, 577 choices. All script tests pass. 11 checks that could never fail are hard ones now (see docs/FINDINGS.md). Being played in the test copy now |
 | 7 The Long Way North | 200 scenes, 597 choices. All script tests pass. The run in the test copy is built and waits its turn |
 | 8 Blow | 200 scenes, 579 choices. All script tests pass. The run in the test copy is built and waits its turn |
 | 9 Jay and Silent Bob | 200 scenes, 585 choices. All script tests pass. The run in the test copy is built and waits its turn |
 | 10 Harold & Kumar | 200 scenes, 582 choices. All script tests pass. The run in the test copy is built and waits its turn |
+| 11 Next of Kin for Hire | 200 scenes, 560 choices. All script tests pass. Not played in the game: the owner wants to be asked before that starts |
