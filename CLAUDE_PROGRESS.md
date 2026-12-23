@@ -1032,7 +1032,7 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 
 **Second new tool:** `node work/story-stats.mjs docs/stories/<story>.md --like=<older copy> --write` plays a script 4,000 times and sets the numbers that endings and choices ask for, so that they are reached as often as in the older copy. More scenes give more of everything that is remembered, so without it every ending would be open.
 
-**The 18 stories at 200 scenes**, in the order of the index. All 18 are written, tested and pushed (3,600 scenes). What is left are the runs in the test copy, one at a time:
+**The 18 stories at 200 scenes**, in the order of the index. All 18 are written, tested and pushed (3,600 scenes), and since 2026-12-23 each has been played in the test copy from its first page to an ending: 1,777 scenes shown, 9,502 checks against the saves, no mismatch. Not played in the game: the other ways and endings, and every scene for a death except Gonzo's.
 
 | Story | State |
 |---|---|
@@ -1053,4 +1053,4 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 | 15 Photo Finish | 200 scenes, 570 choices. All script tests pass. Played in the test copy from start to finish: 117 scenes on 63 days, 635 checks |
 | 16 High Fidelity Mufflers | 200 scenes, 568 choices. All script tests pass. Played in the test copy from start to finish: 116 scenes on 62 days, 620 checks |
 | 17 Rush Copy | 200 scenes, 562 choices. All script tests pass. Played in the test copy from start to finish: 116 scenes on 62 days, 632 checks |
-| 18 Please Hold for Earth | 200 scenes, 565 choices. All script tests pass. The run in the test copy is built and waits its turn |
+| 18 Please Hold for Earth | 200 scenes, 565 choices. All script tests pass. Played in the test copy from start to finish: 117 scenes on 62 days, 640 checks |
