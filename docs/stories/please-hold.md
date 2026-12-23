@@ -1294,7 +1294,7 @@ It only wanted a minute. Sid had thought it was *thunder* it was after. So he's 
   - "I can hear you've got it, too," says Billie Stott. She means the song. She's looking at your bag. She taps her tooth. "It's *loud* in here today," says Billie. "It's not been like that since I was twenty-eight."
 
 **3.1e The front row** · right away
-Agent Moss is in the front row. He's wearing his other shirt. He's got the briefcase on his knees with both arms around it. "The company's never *had* the original," says Agent Moss. "It was thought to be lost. We've been licensing it off a copy." "I'm going to hear it," he says. "It's the *first* one. It's the one they've all been trying to be." He's saved you two seats. There's a little card on each of them, with your names.
+Agent Moss is in the front row. He's wearing his other shirt. He's got the briefcase on his knees with both arms around it. "The company's never *had* the original," says Agent Moss. "It was thought to be lost. We've been licensing it off a copy." He straightens his tie. "I'm going to hear it," he says. "It's the *first* one. It's the one they've all been trying to be." He's saved you two seats. There's a little card on each of them, with your names.
 - **Sit down next to him** *Moss* +1 → 3.2a
   - "Thank you," says Agent Moss. "I generally do these by myself." He's got mints. He offers one to the bag. He's got no idea why he did that. He looks at the mint, and he puts it on the clasp.
 - **Go and have another look at the join** *Range* +1 → 3.2a
@@ -1434,7 +1434,7 @@ You've got it in there. It's in the glass, up above the dash: it's a small blue 
   - It does its one note. She does her seven. They go back and forth like that, under the noise of the yard, until you've got to wipe the windshield. It's fogged up on the *inside*.
 
 **3.3d What he does now** · right away
-So it's yours. It's evening, they're folding up the chairs. Agent Moss has got an empty briefcase and a gray sedan. He's standing between them. "I ought to report it," says Agent Moss. "I've got a number to call. I've always *called*, on a Saturday." He looks at the phone on your wall. It's one of the black ones. "I get put on hold," he says. "I used to look forward to that all week." He isn't asking for anything. He's only standing there.
+So it's yours. It's evening, they're folding up the chairs. Agent Moss has got a briefcase and a gray sedan. He's standing between them. "I ought to report it," says Agent Moss. "I've got a number to call. I've always *called*, on a Saturday." He looks at the phone on your wall. It's one of the black ones. "I get put on hold," he says. "I used to look forward to that all week." He isn't asking for anything. He's only standing there.
 - **"Have you eaten?"** *Moss* +1 → 3.3e
   - He has to think about it. "I had an egg," says Agent Moss.
 - **"What happens if you don't call?"** *Moss* +1 → 3.3f
@@ -1531,7 +1531,7 @@ There's fog on the inside of the glass, in a pattern. There's a sort of a spiral
   - He holds the light for you. He's drawn a tiny knife and fork, for every lunch. "He'll have the soup," says Agent Moss. "He always does. It's a good twenty minutes."
 
 **3.4e Side** · right away
-He takes it very seriously. He puts his briefcase down on a radio. "I've got a pension," says Agent Moss. "I've got a plant." "I've got a chair with *arms*." He's run out. "And then there's this," says Agent Moss. He looks at the masts. He looks at a camper with a light in it, and Billie's red coat, buttoned up around a box. "I don't know what you'd *call* this," says Agent Moss. Sid's been about to say something hard. You see him think better of it.
+He takes it very seriously. He puts his briefcase down on a radio. "I've got a pension," says Agent Moss. "I've got a plant. I've got a chair with *arms*." He's run out. "And then there's this," says Agent Moss. He looks at the masts. He looks at a camper with a light in it, and Billie's red coat, buttoned up around a box. "I don't know what you'd *call* this," says Agent Moss. Sid's been about to say something hard. You see him think better of it.
 - **"You could think about it," says Sid** *Theory* +1 → 3.4g
   - "I had to think about it for *weeks*," says Sid. "I'm still on it." He gives him a page out of the notebook, a clean one. Agent Moss folds it, and he puts it in with his handkerchief.
 - **"You could come along, and see"** *Moss* +1 → 3.4g
@@ -1558,7 +1558,7 @@ He takes it very seriously. He puts his briefcase down on a radio. "I've got a p
   - It takes till morning. You've got the engine off. "I'd like to see what I do," says Pipette, "when there's nobody *on*."
 
 **3.4h Agent Moss's last form** · right away
-He's up when you get up. He's sitting at your folding table, in his vest, putting his forms in order, by *size*. "I thought that I'd come and tell you," says Agent Moss. "I've filled in the page that he gave me. The clean one. I don't know if I've done it right." He pushes it over. It's in block capitals. *I LIKE THE SONG*, it says. That's all there is. "It's been on my mind," says Agent Moss. You hand it to Sid. He's got to take off his glasses.
+He's up when you get up. He's sitting at your folding table, in his vest, putting his forms in order, by *size*. "I thought that I'd come and tell you," says Agent Moss. "I've done one that hasn't got any boxes. I don't know if I've done it right." He pushes it over. It's in block capitals. *I LIKE THE SONG*, it says. That's all there is. "It's been on my mind," says Agent Moss. You hand it to Sid. He's got to take off his glasses.
 - **Give it a stamp** *Moss* +1 → 3.4i
   - It's the one that you use for parcels. FRAGILE, it says. "Oh, thank you," says Agent Moss. He puts it at the front, on top of all of the others. It's the smallest by a long way.
 - **Read it out to Pipette** *Voice* +1 → 3.4i
@@ -1614,7 +1614,7 @@ Sid finds it with his thumb: a thread of green in the wall, running down into th
 **4.1c Eight hundred feet** · right away
 It's fifty-six degrees, and it's always been fifty-six degrees. You go down past things like melted candles. She's got *mo* and *sid* and something that might be *wet*. "There's no signal," says Sid. He's stopped on the path. "There's no wire, there's no power, there's no *speaker*." He turns all the way around, with the beam on the rock. "So where's the trick *plugged in*?" says Sid. His voice has gone up.
 - **"There isn't one"** *Theory* +1 → 4.2a
-  - He switches off the meter. After that he switches off the flashlight, and stands there. "All right," says Sid, in the dark. He says it to her. It's about the bravest thing you've ever seen a man do with his mouth.
+  - He gives the rock one more look. After that he switches off the flashlight, and stands there. "All right," says Sid, in the dark. He says it to her. It's about the bravest thing you've ever seen a man do with his mouth.
 - **Ask her what *she* thinks** *Voice* +1 → 4.2a
   - It takes both of you, on one breath. "*Here*," says the air. It isn't what you asked. Or it's exactly what you asked.
 - **Write down how it carries** *Range* +1 → 4.2a
@@ -1770,7 +1770,7 @@ So here's what's coming. It's as big as Ohio. It's got nine hundred thousand des
   - You've got the figures on your sleeve. It's a great big dish and a very small voice. Then you see it. It doesn't want to be louder. It wants to be on the gap, when the others all breathe in.
 
 **4.3f Sid's advice** · right away
-"There's three ways," says Sid. He's got a finger up. "There's you don't show. That's a coward's way, I've done it six times. There's you make a speech. I did that at the cannery. I stood on a box. They'd all gone to *lunch*." "And there's where you go up to the one person that you'd be sorry to leave," says Sid, "and you tell them first. I never did that one." He puts his hand down. "I heard that it's the good one," he says.
+"There's three ways," says Sid. He's got a finger up. "There's you don't show. That's a coward's way, I've done it six times. There's you make a speech. I did that at the cannery. I stood on a box. They'd all gone to *lunch*. And there's where you go up to the one person that you'd be sorry to leave, and you tell them first. I never did that one." He puts his hand down. "I heard that it's the good one," he says.
 - **"Who would you have told?"** *Theory* +1 → 4.3g
   - "Kid named Walt," says Sid. "On the next saw." He's never mentioned a Walt. He's got forty pages on who was out to get him, and not one of them's got Walt. He asks if he could borrow your pencil.
 - **"I've got a somebody like that," says Pipette** *Voice* +1 → 4.3g
@@ -1983,7 +1983,7 @@ A square of light appears on the gravel. Through it you see a kitchen with rain 
   - Every dish copies your movement.
 
 **5.2c On the card** · right away
-It's gone all to nothing in your hand. It was twenty dollars' worth, it had a hymn book's name on it, and now it's only a bit of plastic, and warm. "*I'll hold this for you, dear,*" says the operator. "*It'll be just as long as you need. I'm on till the end of the month.*" She's got a voice like a cardigan. There's a line now. You can feel it, tight as a fishing line, from your fist to somewhere just over the moon. "*Don't let go of your end,*" says the operator.
+It's gone all to nothing in your hand. It was twenty dollars' worth, it had a picture of a lighthouse on it, and now it's only a bit of plastic, and warm. "*I'll hold this for you, dear,*" says the operator. "*It'll be just as long as you need. I'm on till the end of the month.*" She's got a voice like a cardigan. There's a line now. You can feel it, tight as a fishing line, from your fist to somewhere just over the moon. "*Don't let go of your end,*" says the operator.
 - **"Who *are* you?" says Sid** *Theory* +1 → 5.2g
   - "*I'm the operator,*" says the operator. She seems to think that covers it. He asks what town she's in. "*Oh, I'm between,*" she says. He writes it down. *Between.* He puts a small heart.
 - **Tie it off on something solid** *Range* +1 → 5.2g
