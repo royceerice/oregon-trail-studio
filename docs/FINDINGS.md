@@ -183,6 +183,17 @@ What the Studio's stage editor uses. Code: `public/stage-rules.mjs` (rules, came
 - **OPEN** How a minigame's result gets back into the story. **FILES** `CallScript` has no field for a result (`HuntingMinigame`, `FishingMinigame` and `RaftBegin` name variables they fill), and the game mode can only read an event's variables (`GetEventVariable`). The river crossings do not need it: the event rolls the result first and the Blueprint shows it. The way to try: a hidden choice (`MenuSelect`) with won and lost, and the Blueprint calls the game mode's `SetMenuOption`, as the game's own buttons do.
 - **OPEN** The game mode also has `SetActiveVisualFilter`. A Blueprint started by a story's events may be the way to a picture filter for one story only.
 
+## Installing Unreal Engine 4.27 (2026-12-23)
+
+Read from Epic's own files and seen in its launcher on the owner's computer. This is about the tool, not the game, so the lines have no GAME mark.
+
+- **FILES** What Unreal 4.26.2 is made of, from the install list in its `.egstore` folder: the engine itself 14.5 GB, Linux 8.1, Android 6.1, iOS 5.4, templates 2.4, starter content 0.8, engine source 0.2. Not installed there: editor symbols 29.4, HoloLens 5.5, tvOS 3.4, Lumin 2.0. For our packs only the engine itself is needed.
+- **OUT** "Count on 45 GB or more" for 4.27. That took the whole 4.26 folder (37.5 GB) as the measure, and most of it is other devices.
+- Epic Games Launcher 0.139.0 has no version list on the Unreal Engine page: its Install button and the gear beside it are for the newest version (5.9.0). **OUT** Searching for "4.27" on Develop > Tools: "No tools match your filters".
+- **The way that works:** a `.uproject` file with `"EngineAssociation": "4.27"` in `Documents/Unreal Projects`. Develop > Projects then shows it with "UE 4.27, not installed", and the missing version can be installed from there (Epic's release notes, launcher 0.124.0).
+- **FILES** What arrives is 4.27.2, changelist 18319896 (`Engine/Build/Build.version`).
+- 4.26 stays installed: the owner's project `OregonTrailMod` uses it.
+
 ## Years and party size
 
 - **GAME** A campaign can start in 1971 with two travellers and be played to its finish.

@@ -1078,7 +1078,7 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 
 **Not seen in the game:** the sounds and the shaking are sent but nobody has heard or seen them. A stage with a traveler who died is only tested without the game.
 
-**Games made in Unreal: the way in is proven, no game is made yet.** A story's morning event can name a Blueprint from our own pack. The game loads it, starts it, and waits until it says "go on". Seen with a copy of the game's own empty event Blueprint under a new name. What it takes is in docs/GAMEPLAN.md, step 4: Unreal Editor 4.27, which is not installed (4.26 is, and is the wrong version).
+**Games made in Unreal: the way in is proven, no game is made yet.** A story's morning event can name a Blueprint from our own pack. The game loads it, starts it, and waits until it says "go on". Seen with a copy of the game's own empty event Blueprint under a new name. What it takes is in docs/GAMEPLAN.md, step 4: Unreal Editor 4.27. It is being installed on the owner's G: drive (2026-12-23; how, and how big: docs/FINDINGS.md, "Installing Unreal Engine 4.27"). 4.26 is there too and is the wrong version.
 
 **Checks, all passed:** stage-test, stage-browser (also three at once), story-board-, story-import-, places- and items-browser, campaign-, journey- and combined-server-test, story-import-, scene-effects- and own-items-test. The 18 stories and four demos compile to the same bytes as before the change. Do not give two server tests the same port: set `STUDIO_TEST_PORT` for each when they run side by side.
 
