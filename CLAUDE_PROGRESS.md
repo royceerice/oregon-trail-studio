@@ -1048,3 +1048,4 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 | 10 Harold & Kumar | 200 scenes, 582 choices. All script tests pass. The run in the test copy is built and waits its turn |
 | 11 Next of Kin for Hire | 200 scenes, 560 choices. All script tests pass. Not played in the game: the owner wants to be asked before that starts |
 | 12 This Side Uphill | 200 scenes, 568 choices. All script tests pass. The run in the test copy is built and waits its turn |
+| 13 Lost Property at Noon | 200 scenes, 568 choices. All script tests pass. The run in the test copy is built and waits its turn |

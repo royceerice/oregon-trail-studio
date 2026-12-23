@@ -31,7 +31,7 @@ These eight original road stories use the selected films as references. Each has
 |---|---|---|---|---|---|
 | 11 | [Next of Kin for Hire](next-of-kin.md) | 5 | 200 | 560 | We're the Millers |
 | 12 | [This Side Uphill](uphill-delivery.md) | 5 | 200 | 568 | Dumb and Dumber |
-| 13 | [Lost Property at Noon](lost-property.md) | 5 | 33 | 64 | The Hangover |
+| 13 | [Lost Property at Noon](lost-property.md) | 5 | 200 | 568 | The Hangover |
 | 14 | [Dead Air Buddies](dead-air.md) | 5 | 33 | 64 | Pineapple Express |
 | 15 | [Photo Finish](photo-finish.md) | 5 | 33 | 64 | Rat Race |
 | 16 | [High Fidelity Mufflers](high-fidelity.md) | 5 | 33 | 64 | Cheech & Chong's Up in Smoke |
