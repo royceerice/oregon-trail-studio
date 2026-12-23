@@ -1044,3 +1044,4 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 | 6 EuroTrip | 200 scenes, 577 choices. All script tests pass. 11 checks that could never fail are hard ones now (see docs/FINDINGS.md). The run in the test copy is built and waits its turn |
 | 7 The Long Way North | 200 scenes, 597 choices. All script tests pass. The run in the test copy is built and waits its turn |
 | 8 Blow | 200 scenes, 579 choices. All script tests pass. The run in the test copy is built and waits its turn |
+| 9 Jay and Silent Bob | 200 scenes, 585 choices. All script tests pass. The run in the test copy is built and waits its turn |
