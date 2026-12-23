@@ -1039,7 +1039,8 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 | 1 Fear and Loathing | 200 scenes, 588 choices. Played in the test copy from start to finish: 81 scenes on 70 days, 437 checks against the saves, all right |
 | 2 Vegas Vacation | 200 scenes, 575 choices. Played in the test copy from start to finish: 97 scenes on 65 days, 522 checks, all right. The first try stopped on day 24 at a choice that costs food the family had eaten by then (see docs/FINDINGS.md) |
 | 3 Beavis and Butt-Head | 200 scenes, 577 choices. Played in the test copy from start to finish: 84 scenes on 64 days, 450 checks, all right |
-| 4 Salt and Silver | 200 scenes, 576 choices. All script tests pass. The run in the test copy was lost on day 46, November 16: on that day the game itself ends every journey (its "winter"). Being solved, see docs/FINDINGS.md |
+| 4 Salt and Silver | 200 scenes, 576 choices. All script tests pass. The first run in the test copy was lost on November 16, the day on which the game itself ends every journey. Campaigns now switch that off (docs/FINDINGS.md, "The game's winter"). The new run is under way |
 | 5 The Last Full Tank | 200 scenes, 583 choices. All script tests pass. The run in the test copy is built and waits its turn |
 | 6 EuroTrip | 200 scenes, 577 choices. All script tests pass. 11 checks that could never fail are hard ones now (see docs/FINDINGS.md). The run in the test copy is built and waits its turn |
 | 7 The Long Way North | 200 scenes, 597 choices. All script tests pass. The run in the test copy is built and waits its turn |
+| 8 Blow | 200 scenes, 579 choices. All script tests pass. The run in the test copy is built and waits its turn |

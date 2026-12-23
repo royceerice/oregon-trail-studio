@@ -206,6 +206,9 @@ try {
     let dated = 0;
     for (const [t, rows] of Object.entries(db)) if (rows && typeof rows === 'object') for (const [k, v] of Object.entries(rows)) if (stockDb[t]?.[k]) assert.deepEqual(v, stockDb[t][k]); else if (v && 'EndYear' in v) { if (v.EndYear < 1900) continue; dated++; assert(v.EndYear > p.campaign.year, t + ' ' + k + ' is over by ' + p.campaign.year); } // earlier ends: a later period follows
     assert(dated > 5); assert.equal(db.Scenarios[camp.scenario].StartYear, 1971);
+    // Without this everybody dies in the night to November 16 (seen in the game).
+    assert(db.ContractModifiers[db.Scenarios[camp.scenario].Modifiers + '#OverrideWinterStartDate'], 'the campaign switches the game\'s winter off');
+    assert.equal(db.Scenarios.S_OregonTrail.Modifiers, '<None>', 'the game\'s own journeys keep their winter');
     assert.deepEqual([1, 2, 3, 4].map(i => db.ScenarioCharacters[camp.scenario]['Character' + i + 'Status']), ['Healthy', 'Healthy', 'NotPresent', 'NotPresent']);
     assert.deepEqual([1, 2, 3, 4].map(i => stockDb.ScenarioCharacters.S_FurTrade['Character' + i + 'Status']).slice(-1), ['NotPresent']);
     p.campaign.year = YEARS[1] + 1; assert.throws(() => compileCampaign(p, path.join(root, 'late'), cache, path.join(root, 'late-ledger')), /Start year/);

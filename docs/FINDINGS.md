@@ -198,6 +198,18 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **GAME** One crash (access violation inside UE4SS, on the game thread), 2 seconds after a second `LoopAsync` that wrote to the log. **OPEN** That the two threads got in each other's way is likely, not proven.
 - **GAME** `LoopInGameThreadWithDelay(150, scan)` does the same work on the game's own thread. `work/campaign-sim.lua` uses it now. The other probes are unchanged.
 
+### The game's winter: every journey ended on November 16 (2026-12-22, solved)
+
+- **GAME** The game has a last day. In the night from November 15 to 16 the health of every traveler goes to 0, however well they are (seen: 5 and 6 to 0 between two ticks of the change of day), and the journey is lost. Salt and Silver starts on October 1 and was lost that way on day 46, after 56 of its scenes. Of the 18 stories only that one reaches the date. Please Hold for Earth (September 1, about 74 days) ends just before it. The others have 60 days or more to spare.
+- **FILES** `Globals`: `WinterMonth` November, `WinterDay` 16, `WinterPreDays` 30 (from then on the winter's strength grows from 0 to 1). The program has its own ending for it, `ECompleteState::FailureWinter`.
+- **GAME** Proof that it is the date: the save of day 45 with only its calendar moved back 100 days plays on past day 52. Unchanged it is lost that same night, every time (a save holds the dice of the night, so loading it again never helps).
+- **GAME** The game's own count: `gm:GetDaysUntilWinter(d, e, on)` with three empty tables, then `d.Days`, `e.EffectIntensity`, `on.bWinterEnabled`. It is a function of the game mode, not of `WinterUtils`. A new Salt and Silver said 46 days, enabled. `vitals=1` in the probe's expect file logs it at every change of day, with everybody's health, morale, hygiene and stamina.
+- **GAME** **The switch.** A journey whose `Scenarios.Modifiers` names a `ContractModifierSets` row with the modifier `OverrideWinterStartDate`, all arguments 0 or empty as in the game's own Zen mode, has no winter: "360 days, enabled false". A journey that started on November 1 was played past November 16, 17 and 18, the last days from a loaded save. `native-campaign.mjs` now gives every campaign a set of its own with this one modifier. The game's own journeys keep their winter (`work/scene-effects-test.mjs` checks both).
+- **GAME** The game reads the switch when a journey begins and keeps the answer in the save. So a journey begun with an older pack still ends on November 16, also after the pack was replaced. Start it anew.
+- **OUT** Hunger, the "worn wagon" event and what was in the bag. The same night was lost with 350 pounds of food and with the state "Starvation" taken out of the save. Values in the switch's arguments (a month and a day) are not needed.
+- **FILES** Starvation, looked up on the way: each day a chance of 10 percent (10 points more every day) to lose 1 health, 1 morale a day, 10 percent of the stamina.
+- **FILES** A script's "When" gives the import a year and a month, and the journey starts on the 1st. A day in it is not read.
+
 ### The road under a story (from the lab run of Fear and Loathing, 2026-12-22)
 
 - **GAME** The wagon makes 18.4 miles a day at the Steady pace (2.3 mph from 9:00 to 17:00). 1300 miles are about 71 days, with some 30 scenes on them.

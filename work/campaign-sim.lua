@@ -1095,6 +1095,18 @@ function items.describe()
  for _,f in ipairs({"UseItem","UseItemID","GetItemUseOptions","GetCanCharacterUseItem","GetCharacterStat","GetShopItemStackCost"}) do params("/Script/TOTSimulation.OTGameMode:"..f) end
  for _,f in ipairs({"InventoryItem","ItemUse","CharacterData"}) do params("/Script/TOTSimulation."..f) end
 end
+-- expect vitals=1: at each change of day, how everybody is and how many days the game counts until its winter.
+function items.vitals(gm,when)
+ local d,e,on={},{},{};local w="?"
+ local ok,err=pcall(function() gm:GetDaysUntilWinter(d,e,on);w=tostring(d.Days).." intensity "..tostring(e.EffectIntensity).." enabled "..tostring(on.bWinterEnabled) end)
+ log("vitals "..when.." days until winter "..w..(ok and "" or " "..tostring(err):sub(1,200)))
+ for c=0,gm:GetCharacterCount()-1 do
+  local t={}
+  for _,k in ipairs({8,9,10,11}) do pcall(function() table.insert(t,k.."="..tostring(gm:GetCharacterStat(c,k,false))) end) end
+  pcall(function() local d=gm:GetCharacterData(c);for _,q in ipairs({"DeathStatChange","AbandonState","StatusEffects"}) do pcall(function() local v=d[q];local y;pcall(function() y=v:ToString() end);table.insert(t,q.."="..tostring(y or v)) end) end end)
+  log("vitals "..when.." "..(c+1).." "..table.concat(t," "))
+ end
+end
 -- All stats of all travelers as JSON. The game takes a stat as a number, so the names come from its own enum.
 function items.enum()
  local fn=StaticFindObject("/Script/TOTSimulation.OTGameMode:GetCharacterStat")
@@ -1197,7 +1209,7 @@ local function drive(gm)
   if mode=="story" and not saved:find('"ScenarioTypesComplete": %[[^%]]*'..expect.scenario) then
    local d="?";pcall(function() d=gm:GetDaysTotal() end)
    if render then placeShot(gm,"the end of a lost journey") end
-   fail("the journey was lost on day "..d.." on "..tostring(travelLog.road)..", before "..expect.finish..": the party starved or died");return
+   fail("the journey was lost on day "..d.." on "..tostring(travelLog.road)..", before "..expect.finish..": everybody died, or the game's winter came (November 16)");return
   end
   log("reached finish via "..tostring(travelLog.road).." state="..state);travelLog.finished=n;return
  end
@@ -1540,6 +1552,7 @@ local function scan()
   for f in (expect.describe or ""):gmatch("[%w_]+") do params("/Script/TOTSimulation.OTGameMode:"..f) end
   log("travel launched")
   hookSave(gm)
+  if expect.vitals then items.vitals(gm,"start") end
   -- The game can load its save again in the middle of a journey: when, and with what.
   for _,f in ipairs({"RequestLoadGameString","GameLoadComplete","ReceiveBeginPlay"}) do
    pcall(function() RegisterHook("/Game/Blueprints/Core/BP_Travel_GameMode.BP_Travel_GameMode_C:"..f,function()
@@ -1552,7 +1565,7 @@ local function scan()
    local cls=gm:GetClass():GetFullName():match("^[^ ]+ (.+)$")
    for _,f in ipairs({"DayChangeStart","DayChangeEnd"}) do
     for _,owner in ipairs({cls,"/Script/TOTSimulation.OTGameMode"}) do
-     local ok,e=pcall(function() RegisterHook(owner..":"..f,function() local d="?";pcall(function() d=gm:GetDaysTotal() end);log("hook "..f.." day "..d) end) end)
+     local ok,e=pcall(function() RegisterHook(owner..":"..f,function() local d="?";pcall(function() d=gm:GetDaysTotal() end);log("hook "..f.." day "..d);if expect.vitals then items.vitals(gm,f) end end) end)
      log("hooked "..owner..":"..f.." "..tostring(ok))
     end
    end

@@ -276,8 +276,14 @@ export function compileCampaign(project, stage, cache, ledger) {
     Nodes: {'IfElse#1': {EditorPosition: [0, 0], Condition: ['IsLocationCurrent', ids.get(c.finish)], SuccessNext: 'UpdateScenarioStatus#2'}, 'UpdateScenarioStatus#2': {EditorPosition: [300, 0], Status: 'Finished'}},
   }, null, 2);
   put('ScenarioTypes', scenario, {...stock.ScenarioTypes.S_OregonTrail, IsHidden: 0, Leaderboard: 'None', NotificationDescription: 'Journeys_Notification_Title', UIOrder: 1100});
+  // The game has a last day (Globals.WinterMonth and WinterDay): in the night to November 16 everybody dies, however
+  // well they are. A campaign has a calendar of its own, so its scenario switches that off the way Zen mode does. The
+  // game reads this when a journey begins and keeps it in the save: journeys begun with an older pack keep the winter.
+  const calm = scenario + 'NoWinter';
+  put('ContractModifierSets', calm, {});
+  put('ContractModifiers', calm + '#OverrideWinterStartDate', {...stock.ContractModifiers['ZenMode#OverrideWinterStartDate']});
   put('Scenarios', scenario, {
-    ...stock.Scenarios.S_OregonTrail,
+    ...stock.Scenarios.S_OregonTrail, Modifiers: calm,
     Difficulty: difficulty, FinalLocation: ids.get(c.finish), Inventory: inventory, IsUnlocked: 1, IncludeInAutoTests: 0,
     OxenCount: oxen, Pace: pace, Ration: ration, SelectInventory: store ? key('Shop', c.store) : 'None',
     StartDay: day, StartHour: hour, StartLocation: ids.get(c.start), StartMonth: month, StartYear: year,
