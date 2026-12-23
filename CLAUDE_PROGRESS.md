@@ -1046,9 +1046,9 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 | 8 Blow | 200 scenes, 579 choices. All script tests pass. Played in the test copy from start to finish: 95 scenes on 93 days, 507 checks |
 | 9 Jay and Silent Bob | 200 scenes, 585 choices. All script tests pass. Played in the test copy from start to finish: 86 scenes on 68 days, 443 checks |
 | 10 Harold & Kumar | 200 scenes, 582 choices. All script tests pass. Played in the test copy from start to finish: 91 scenes on 55 days, 493 checks |
-| 11 Next of Kin for Hire | 200 scenes, 560 choices. All script tests pass. Not played in the game: the owner wants to be asked before that starts |
+| 11 Next of Kin for Hire | 200 scenes, 560 choices. All script tests pass. The owner said yes to the run on 2026-12-22; it is playing now, the way with the mail for Bo |
 | 12 This Side Uphill | 200 scenes, 568 choices. All script tests pass. Played in the test copy from start to finish: 116 scenes on 62 days, 609 checks |
-| 13 Lost Property at Noon | 200 scenes, 568 choices. All script tests pass. The run in the test copy is built and waits its turn |
+| 13 Lost Property at Noon | 200 scenes, 568 choices. All script tests pass. Played in the test copy from start to finish: 116 scenes on 62 days, 615 checks |
 | 14 Dead Air Buddies | 200 scenes, 569 choices. All script tests pass. The run in the test copy is built and waits its turn |
 | 15 Photo Finish | 200 scenes, 570 choices. All script tests pass. The run in the test copy is built and waits its turn |
 | 16 High Fidelity Mufflers | 200 scenes, 568 choices. All script tests pass. The run in the test copy is built and waits its turn |

@@ -2,7 +2,7 @@
 
 There is one draft for each of the 18 stories in the [game plan](../GAMEPLAN.md#the-ten-stories). A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
 
-Played in the game so far (isolated lab): Fear and Loathing, Vegas Vacation, Beavis and Butt-Head, Salt and Silver, The Last Full Tank, EuroTrip, The Long Way North, Blow, Jay and Silent Bob, Harold & Kumar and This Side Uphill, each one way through its 200 scenes, from the first page to an ending. Of the scenes for a death only Gonzo's has run. The others have only been read into the Studio and checked there. [CLAUDE_PROGRESS.md](../../CLAUDE_PROGRESS.md) says which run is next.
+Played in the game so far (isolated lab): Fear and Loathing, Vegas Vacation, Beavis and Butt-Head, Salt and Silver, The Last Full Tank, EuroTrip, The Long Way North, Blow, Jay and Silent Bob, Harold & Kumar, This Side Uphill and Lost Property at Noon, each one way through its 200 scenes, from the first page to an ending. Of the scenes for a death only Gonzo's has run. The others have only been read into the Studio and checked there. [CLAUDE_PROGRESS.md](../../CLAUDE_PROGRESS.md) says which run is next.
 
 ## The ten, in suggested build order
 
