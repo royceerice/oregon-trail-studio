@@ -4,6 +4,8 @@ import {BASE_LAYOUT} from './map-curves.mjs';
 import {compileBranch} from './native-branch.mjs';
 import {compileCampaign,campaignCatalog} from './native-campaign.mjs';
 import {itemLooks} from './own-items.mjs';
+import {stagePictures} from './stage-sprites.mjs';
+import {PROPS} from './public/stage-rules.mjs';
 let itemPictures=null; // where the game's item pictures are, read once
 import {ROADS,TOWNS} from './scenery.mjs';
 import {compileCampaignStory,installStoryQuest,registerFacts} from './campaign-story.mjs';
@@ -41,6 +43,8 @@ const MOD_PAK_NAME = 'OregonTrailCustomCharacters_P.pak';
 const REPAK_EXE = path.join(__dirname, 'tools', 'repak.exe');
 const CACHE_DIR = path.join(__dirname, 'cache', 'extracted');
 const SCENERY_DIR = path.join(__dirname, 'cache', 'scenery');
+const STAGE_DIR = path.join(__dirname, 'cache', 'stage');
+let stageArt = null; // people and objects for the stage editor (stage-sprites.mjs)
 const WORKSPACE_DIR = process.env.STUDIO_WORKSPACE || path.join(__dirname, 'workspace');
 const SCRIPTS_DIR = path.join(__dirname, 'docs', 'stories');
 const PROFILES_DIR = path.join(WORKSPACE_DIR, 'profiles');
@@ -855,7 +859,7 @@ function listProfiles() {
 function normalizeStudioProject(input) {
   const obj = input && typeof input === 'object' ? input : {};
   const list = (v, max=300) => Array.isArray(v) ? v.slice(0,max).filter(x => x && typeof x === 'object') : [];
-  return { schemaVersion: 8, nativeMap:obj.mode==='branch'?obj.nativeMap:undefined, campaign:obj.mode==='campaign'&&obj.campaign&&typeof obj.campaign==='object'?obj.campaign:undefined, legs:obj.mode==='campaign'?list(obj.legs,8):undefined, items:obj.mode==='campaign'&&Array.isArray(obj.items)&&obj.items.length?list(obj.items,40):undefined, entryMiles:obj.entryMiles,exitMiles:obj.exitMiles,entryName:obj.entryName,exitName:obj.exitName,geometry:obj.geometry, places:list(obj.places), layout:obj.layout,road:obj.road, routes:list(obj.routes,1200), mode: ['trail','miles','routes','native','atlas','independent','branch','campaign'].includes(obj.mode)?obj.mode:'daily', title: String(obj.title || 'Untitled Journey').slice(0,120), description: String(obj.description || '').slice(0,2000), start: String(obj.start || 'Independence, Missouri').slice(0,120), destination: String(obj.destination || 'Oregon City').slice(0,120), story: list(obj.story), trail: list(obj.trail), scenes: list(obj.scenes), facts:Array.isArray(obj.facts)?list(obj.facts,60):undefined, map: obj.map && typeof obj.map === 'object' ? obj.map : { width: 800, height: 480, points: [] } };
+  return { schemaVersion: 8, nativeMap:obj.mode==='branch'?obj.nativeMap:undefined, campaign:obj.mode==='campaign'&&obj.campaign&&typeof obj.campaign==='object'?obj.campaign:undefined, legs:obj.mode==='campaign'?list(obj.legs,8):undefined, items:obj.mode==='campaign'&&Array.isArray(obj.items)&&obj.items.length?list(obj.items,40):undefined, cast:obj.mode==='campaign'&&Array.isArray(obj.cast)&&obj.cast.length?list(obj.cast,60):undefined, entryMiles:obj.entryMiles,exitMiles:obj.exitMiles,entryName:obj.entryName,exitName:obj.exitName,geometry:obj.geometry, places:list(obj.places), layout:obj.layout,road:obj.road, routes:list(obj.routes,1200), mode: ['trail','miles','routes','native','atlas','independent','branch','campaign'].includes(obj.mode)?obj.mode:'daily', title: String(obj.title || 'Untitled Journey').slice(0,120), description: String(obj.description || '').slice(0,2000), start: String(obj.start || 'Independence, Missouri').slice(0,120), destination: String(obj.destination || 'Oregon City').slice(0,120), story: list(obj.story), trail: list(obj.trail), scenes: list(obj.scenes), facts:Array.isArray(obj.facts)?list(obj.facts,60):undefined, map: obj.map && typeof obj.map === 'object' ? obj.map : { width: 800, height: 480, points: [] } };
 }
 function sendJson(res, status, obj) {
   res.writeHead(status, { 'Content-Type': 'application/json' });
@@ -912,17 +916,33 @@ const server = http.createServer(async (req, res) => {
     if(pathname==='/api/native-map'&&req.method==='GET')return sendJson(res,200,mapEditorData(CACHE_DIR,PAK_PATH));
     if(pathname==='/api/campaign-catalog'&&req.method==='GET'){
       const info=mapEditorData(CACHE_DIR,PAK_PATH);
-      const pictures=fs.existsSync(SCENERY_DIR)?fs.readdirSync(SCENERY_DIR).filter(f=>f.endsWith('.jpg')).map(f=>f.slice(0,-4)):[];
+      const shotsIn=dir=>fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>f.endsWith('.jpg')).map(f=>f.slice(0,-4)):[];
+      const pictures=shotsIn(SCENERY_DIR),backdrops=shotsIn(path.join(SCENERY_DIR,'empty'));
       itemPictures??=itemLooks(JSON.parse(fs.readFileSync(path.join(CACHE_DIR,'TheOregonTrail/Content/DB/GameDB.json'),'utf8')),CACHE_DIR,PAK_PATH);
-      return sendJson(res,200,{...campaignCatalog(CACHE_DIR),looks:itemPictures,pictures,...campaignArtCatalog(CACHE_DIR,PAK_PATH),markers:info.markers,node:{canvas:info.canvas,depart:info.custom.WagonDepartPoint,arrive:info.custom.WagonArrivePoint,half:info.half}});
+      return sendJson(res,200,{...campaignCatalog(CACHE_DIR),looks:itemPictures,pictures,backdrops,...campaignArtCatalog(CACHE_DIR,PAK_PATH),markers:info.markers,node:{canvas:info.canvas,depart:info.custom.WagonDepartPoint,arrive:info.custom.WagonArrivePoint,half:info.half}});
     }
     // Pictures of road and town looks, taken in the lab (work/scenery-tour.mjs). They stay on this computer.
     if(pathname==='/api/scenery'&&req.method==='GET'){
-      const kind=url.searchParams.get('kind'),id=url.searchParams.get('id');
+      const kind=url.searchParams.get('kind'),id=url.searchParams.get('id'),empty=url.searchParams.has('empty')?'empty':''; // without the party: the stage editor's
       const list=kind==='road'?ROADS:kind==='town'?TOWNS:null;
-      const file=list&&Object.hasOwn(list,id)?path.join(SCENERY_DIR,kind+'-'+id+'.jpg'):null;
+      const file=list&&Object.hasOwn(list,id)?path.join(SCENERY_DIR,empty,kind+'-'+id+'.jpg'):null;
       if(!file||!fs.existsSync(file))return sendJson(res,404,{error:'No picture of this look yet.'});
       res.writeHead(200,{'Content-Type':'image/jpeg','Cache-Control':'no-cache'});
+      return res.end(fs.readFileSync(file));
+    }
+    // People and objects for the stage editor: who there is with which poses, the frames of one pose, and its
+    // sheet. Taken from the owner's own game files when first asked for; they stay on this computer.
+    if(pathname.startsWith('/api/stage-')&&req.method==='GET'){
+      stageArt??=stagePictures({cache:CACHE_DIR,pak:PAK_PATH,dir:STAGE_DIR,decode:decodeUexpToPng,props:PROPS});
+      if(pathname==='/api/stage-looks')return sendJson(res,200,{looks:stageArt.looks(JSON.parse(fs.readFileSync(path.join(CACHE_DIR,'TheOregonTrail/Content/DB/GameDB.json'),'utf8')))});
+      const what={look:url.searchParams.get('look'),pose:url.searchParams.get('pose'),prop:url.searchParams.get('prop')};
+      if(pathname==='/api/stage-picture'){
+        const art=stageArt.picture(what);
+        return art?sendJson(res,200,{...art,sheets:art.sheets.length}):sendJson(res,404,{error:'No such picture.'});
+      }
+      const file=pathname==='/api/stage-sheet'?stageArt.sheet(what,Number(url.searchParams.get('n'))||0):null;
+      if(!file)return sendJson(res,404,{error:'No such picture.'});
+      res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'max-age=86400'});
       return res.end(fs.readFileSync(file));
     }
     if(pathname==='/api/campaign-check'&&req.method==='POST'){
@@ -1016,7 +1036,7 @@ const server = http.createServer(async (req, res) => {
       }
       return sendJson(res,200,templates);
     }
-    if(['/family-state.mjs','/family-dashboard.mjs','/scene-rules.mjs','/table-games.mjs','/item-rules.mjs'].includes(pathname)){
+    if(['/family-state.mjs','/family-dashboard.mjs','/scene-rules.mjs','/table-games.mjs','/item-rules.mjs','/stage-rules.mjs'].includes(pathname)){
       res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});
       return res.end(fs.readFileSync(path.join(__dirname,pathname==='/family-state.mjs'?'':'public',pathname.slice(1))));
     }
@@ -1042,7 +1062,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200,{'Content-Type':'font/ttf','Cache-Control':'public, max-age=86400'});
       return res.end(fs.readFileSync(local));
     }
-    if(pathname==='/workshop.js'||pathname==='/routes.js'||pathname==='/campaign-editor.js'||pathname==='/items-editor.js'||pathname==='/story-board.js'||pathname==='/game-screens.js'||pathname==='/route-board.js'||pathname==='/choice-panel.js'||pathname==='/story-play.js'||pathname==='/story-import.js'){
+    if(pathname==='/workshop.js'||pathname==='/routes.js'||pathname==='/campaign-editor.js'||pathname==='/items-editor.js'||pathname==='/story-board.js'||pathname==='/game-screens.js'||pathname==='/route-board.js'||pathname==='/choice-panel.js'||pathname==='/story-play.js'||pathname==='/stage-editor.js'||pathname==='/story-import.js'){
       res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});
       return res.end(fs.readFileSync(path.join(__dirname,'public',pathname.slice(1))));
     }

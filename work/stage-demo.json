@@ -1,0 +1,469 @@
+{
+ "id": "studio-stage-demo",
+ "mode": "campaign",
+ "title": "Stage Demo",
+ "description": "People come in, talk and act before the text comes.",
+ "campaign": {
+  "start": "willow",
+  "finish": "silver",
+  "year": 1971,
+  "month": "March",
+  "day": 21,
+  "hour": 8,
+  "money": 950,
+  "supplies": [
+   {
+    "item": "Flour",
+    "count": 120
+   },
+   {
+    "item": "ItemAmmo",
+    "count": 40
+   },
+   {
+    "item": "ItemClothes",
+    "count": 4
+   }
+  ],
+  "wagon": "MurphyTypeWagon",
+  "oxen": 4,
+  "pace": "Steady",
+  "ration": "Filling",
+  "difficulty": "Easy",
+  "store": "willow",
+  "party": [
+   {
+    "name": "Ray",
+    "gender": "M",
+    "class": "Banker",
+    "trait1": "Wily",
+    "trait2": "Brilliant"
+   },
+   {
+    "name": "Lou",
+    "gender": "F",
+    "class": "Guide",
+    "trait1": "Funny",
+    "trait2": "Heroic"
+   }
+  ],
+  "objective": "Reach Neon City.",
+  "success": "The lights of Neon City.",
+  "card": "S_Main_Journey_SnakeRiver",
+  "cardArt": "demo"
+ },
+ "legs": [
+  {
+   "id": "prairie",
+   "name": "City Limits",
+   "end": "redrock",
+   "map": {
+    "towns": {
+     "willow": {
+      "x": 84,
+      "y": 30
+     },
+     "cedar": {
+      "x": 62,
+      "y": 22,
+      "bend": {
+       "x": 74,
+       "y": 12
+      },
+      "art": "demo"
+     },
+     "fox": {
+      "x": 60,
+      "y": 52,
+      "marker": "Leg1_KansasRiverCrossing"
+     },
+     "redrock": {
+      "x": 20,
+      "y": 40
+     }
+    }
+   }
+  },
+  {
+   "id": "mountains",
+   "name": "The Desert",
+   "end": "silver",
+   "map": {
+    "towns": {
+     "redrock": {
+      "x": 80,
+      "y": 60
+     },
+     "pine": {
+      "x": 50,
+      "y": 30,
+      "marker": "Leg1_AlcoveSprings"
+     },
+     "silver": {
+      "x": 18,
+      "y": 52,
+      "bend": {
+       "x": 30,
+       "y": 25
+      }
+     }
+    },
+    "base": "LegS05"
+   }
+  }
+ ],
+ "trail": [
+  {
+   "id": "willow",
+   "name": "Harbor City",
+   "arrival": "The last town with an ocean.",
+   "store": {
+    "type": "copy",
+    "percent": 100,
+    "name": "Highway Supplies"
+   },
+   "scenery": "CT_LakeTahoe"
+  },
+  {
+   "id": "cedar",
+   "name": "Gas Stop",
+   "arrival": "Two pumps and a soda machine.",
+   "store": {
+    "type": "none"
+   },
+   "scenery": "CT_SuttersMill",
+   "leaving": "The soda machine hums until you cannot hear it any more."
+  },
+  {
+   "id": "fox",
+   "name": "Mirage Motel",
+   "arrival": "Every room faces the highway.",
+   "store": {
+    "type": "custom",
+    "percent": 120,
+    "stock": [
+     {
+      "item": "Flour",
+      "count": 5
+     },
+     {
+      "item": "ItemCoffee",
+      "count": 3
+     }
+    ]
+   },
+   "scenery": "JulesburgTradingPost"
+  },
+  {
+   "id": "redrock",
+   "name": "Dry Lake",
+   "arrival": "Where the city road meets the desert.",
+   "store": {
+    "type": "copy",
+    "percent": 130
+   },
+   "scenery": "CT_CityOfRocks",
+   "heal": true
+  },
+  {
+   "id": "pine",
+   "name": "Radio Hill",
+   "arrival": "One tower, one station.",
+   "store": {
+    "type": "none"
+   },
+   "scenery": "S01_Start"
+  },
+  {
+   "id": "silver",
+   "name": "Neon City",
+   "arrival": "You see the lights an hour before you arrive.",
+   "store": {
+    "type": "copy",
+    "percent": 150
+   },
+   "scenery": "OregonCity"
+  }
+ ],
+ "routes": [
+  {
+   "id": "r1",
+   "from": "willow",
+   "to": "cedar",
+   "miles": 90,
+   "road": "Coast Highway",
+   "scenery": "CaliforniaForest"
+  },
+  {
+   "id": "r2",
+   "from": "willow",
+   "to": "fox",
+   "miles": 90,
+   "road": "Motel Road",
+   "scenery": "PrairiesHills"
+  },
+  {
+   "id": "r3",
+   "from": "cedar",
+   "to": "redrock",
+   "miles": 90,
+   "road": "Old Route",
+   "scenery": "Desert"
+  },
+  {
+   "id": "r4",
+   "from": "fox",
+   "to": "redrock",
+   "miles": 90,
+   "road": "Desert Highway",
+   "scenery": "40MileDesert"
+  },
+  {
+   "id": "r5",
+   "from": "redrock",
+   "to": "pine",
+   "miles": 90,
+   "road": "Salt Flat Road",
+   "scenery": "ConiferousForestSnow"
+  },
+  {
+   "id": "r6",
+   "from": "pine",
+   "to": "silver",
+   "miles": 90,
+   "road": "Tower Road",
+   "scenery": "CarlinCanyonAscent"
+  }
+ ],
+ "facts": [],
+ "scenes": [
+  {
+   "id": "morning",
+   "title": "Somebody at the fire",
+   "setup": "Mae says the road ahead is closed. Dutch says Mae says that every morning.",
+   "beat": "prairie",
+   "stop": "",
+   "options": [
+    {
+     "label": "Ask Dutch",
+     "to": "dutch",
+     "morale": 0
+    },
+    {
+     "label": "Drive on",
+     "to": "late",
+     "morale": 1
+    }
+   ],
+   "stage": [
+    {
+     "do": "prop",
+     "prop": "campfire",
+     "at": {
+      "x": 900,
+      "y": -60
+     }
+    },
+    {
+     "do": "camera",
+     "view": "near",
+     "time": 1,
+     "wait": false
+    },
+    {
+     "do": "enter",
+     "who": "dog",
+     "at": {
+      "x": 1050,
+      "y": -180
+     }
+    },
+    {
+     "do": "enter",
+     "who": "mae",
+     "from": "left",
+     "at": {
+      "x": 700,
+      "y": -120
+     }
+    },
+    {
+     "do": "say",
+     "who": "mae",
+     "text": "Road is closed."
+    },
+    {
+     "do": "walk",
+     "who": "p1",
+     "to": {
+      "x": 520,
+      "y": -120
+     }
+    },
+    {
+     "do": "say",
+     "who": "p1",
+     "text": "Since when?",
+     "side": "right"
+    },
+    {
+     "do": "pose",
+     "who": "mae",
+     "pose": "Idle_Disappointed",
+     "face": "Right"
+    },
+    {
+     "do": "say",
+     "who": "mae",
+     "how": "shout",
+     "text": "Since ALWAYS!"
+    },
+    {
+     "do": "effect",
+     "effect": "puff",
+     "who": "mae"
+    }
+   ]
+  },
+  {
+   "id": "dutch",
+   "title": "Dutch has a theory",
+   "setup": "He draws a map in the dust. It is mostly a drawing of himself.",
+   "beat": "prairie",
+   "now": true,
+   "options": [
+    {
+     "label": "Nod",
+     "to": "late",
+     "morale": 1
+    },
+    {
+     "label": "Walk away",
+     "to": "late",
+     "morale": -1
+    }
+   ],
+   "stage": [
+    {
+     "do": "fade",
+     "to": "black",
+     "time": 1
+    },
+    {
+     "do": "enter",
+     "who": "dutch",
+     "at": {
+      "x": 900,
+      "y": -120
+     },
+     "face": "Right"
+    },
+    {
+     "do": "camera",
+     "view": "group",
+     "time": 0
+    },
+    {
+     "do": "fade",
+     "to": "clear",
+     "time": 1
+    },
+    {
+     "do": "say",
+     "who": "dutch",
+     "text": "There is a second road. It is the same road, but you drive it with confidence, and that is what the first road is afraid of.",
+     "time": 6
+    },
+    {
+     "do": "say",
+     "who": "p2",
+     "how": "think",
+     "text": "We are lost."
+    },
+    {
+     "do": "pose",
+     "who": "dutch",
+     "pose": "Celebrate",
+     "face": "Right"
+    },
+    {
+     "do": "shake",
+     "how": "hard",
+     "time": 1
+    },
+    {
+     "do": "sound",
+     "sound": "crash"
+    }
+   ]
+  },
+  {
+   "id": "late",
+   "title": "Later that week",
+   "setup": "Nobody closed anything. The wagon rolls.",
+   "beat": "prairie",
+   "options": [
+    {
+     "label": "Onward",
+     "to": "",
+     "morale": 0
+    }
+   ],
+   "stage": [
+    {
+     "do": "enter",
+     "who": "mae",
+     "from": "right",
+     "at": {
+      "x": 560,
+      "y": -160
+     },
+     "face": "Left"
+    },
+    {
+     "do": "say",
+     "who": "mae",
+     "text": "Told you."
+    },
+    {
+     "do": "exit",
+     "who": "mae",
+     "to": "left",
+     "pace": "fast",
+     "wait": false
+    },
+    {
+     "do": "walk",
+     "who": "party",
+     "to": {
+      "x": 400,
+      "y": -140
+     },
+     "pace": "slow"
+    },
+    {
+     "do": "walk",
+     "who": "party",
+     "to": "home"
+    }
+   ]
+  }
+ ],
+ "cast": [
+  {
+   "id": "mae",
+   "name": "Mae",
+   "look": "Farmer_F"
+  },
+  {
+   "id": "dutch",
+   "name": "Dutch",
+   "look": "Trapper_M"
+  },
+  {
+   "id": "dog",
+   "name": "Biscuit",
+   "look": "Dog"
+  }
+ ]
+}

@@ -70,6 +70,12 @@ return function(host,{p,show,close}){
    frame=gameScreens.morning({place:place(s),title:s.title,text:s.setup,options:shown.map(x=>({label:x.o.label})),hints:false,money,date});
   }else frame=gameScreens.note('THE END',p.campaign?.success||'The journey is over.');
   main.append(frame);
+  // What happens before the text (stage-rules.mjs) plays once; then the page is there.
+  if(s?.stage?.length&&!run.page&&!run.game){
+   const key=run.steps.length+' '+s.id,watch=()=>{frame.hidden=true;again.hidden=true;frame.after(stageEditor.player(main,{p,s,done:()=>{run.watched=key;frame.hidden=false;again.hidden=false}}))};
+   const again=button(bar,'▶ Stage',watch);again.title='Play again what happens before the text';
+   if(run.watched!==key)watch();
+  }
   const act=(b,fn)=>{b.setAttribute('role','button');b.tabIndex=0;b.onclick=fn;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();fn()}}};
   const buttons=[...frame.querySelectorAll('.gs-btn')];
   // On to the minigame's next page, or to the end of it: then it is one step, with the money it made or cost.

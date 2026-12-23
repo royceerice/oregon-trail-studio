@@ -91,12 +91,12 @@ export function campaignExpect(project, camp, assets, stage) {
     ...(assets ? {legtowns: assets.summary.legs.map(x => x.order.join('|')).join(';'), curved: assets.summary.legs.flatMap(x => x.curved).join(','), card: c.cardArt ? 'S_StudioCard_' + camp.scenario : c.card || '', portraits: (c.party || []).map(p => 'S_Common_ButtonIcon_' + p.class + '_' + (p.gender === 'F' ? 'Female' : 'Male') + '_01').join(',')} : {}),
   };
   // Story scenes (campaign-story.mjs): the scenes met by always taking the first choice, each with the
-  // towns where it may show (its town and every town after it; '*' for any).
+  // towns where it may show (its town and every town after it; '*' for any) and 'now' if it comes on the same morning.
   if (project.scenes?.length) {
     const path0 = [], seen = new Set();
     for (let s = project.scenes[0]; s && !seen.has(s.id); s = project.scenes.find(x => x.id === s.options[0]?.to)) {
       seen.add(s.id);
-      path0.push(s.title + '|' + (project.scenes.indexOf(s) + 1) + '|' + (s.stop ? downstream(project, s.stop).towns.map(id => town(id).name).join(',') : '*'));
+      path0.push(s.title + '|' + (project.scenes.indexOf(s) + 1) + '|' + (s.stop ? downstream(project, s.stop).towns.map(id => town(id).name).join(',') : '*') + (s.now ? '|now' : ''));
     }
     expect.story = path0.join(';');
     expect.storyheld = project.scenes.filter(s => s.stop).map(s => s.title + '|' + town(s.stop).name).join(';');

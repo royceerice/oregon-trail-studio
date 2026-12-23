@@ -143,6 +143,46 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **OUT** The probe cannot turn or move the hunter, neither with `SetMoveDirection` nor by writing `InputMoveDir` (probably the keys overwrite both every frame). The hunter stands still, fires to the left, and still hits what runs past.
 - **OPEN** `OTGameMode:GetDisplayPageData` returns a struct (and `bOutAnimateTalk`). It may hold the words of the page on screen. Not called yet. The probe calls it with `pagedata=1` in the expect file.
 
+## The stage of a scene: people, bubbles, cameras, objects (2026-12-23)
+
+What the Studio's stage editor uses. Code: `public/stage-rules.mjs` (rules, camera math, times), `stage-nodes.mjs` (the game's nodes), `stage-assets.mjs` (table of places), `stage-sprites.mjs` (pictures from the game's files). Checks: `work/stage-test.mjs`, `work/stage-browser.cjs`.
+
+- **GAME** A morning event can stage a scene before its page: people walk in from outside the picture, talk in bubbles, take poses and leave; travelers walk off and back; the camera moves; the picture fades to black and back. `DisplayBlankPage` first takes the old page's text away.
+- **GAME** Own rows in `DT_SpawnPositions` work, so people can stand anywhere. The position is the party's place plus the row's x and y (x grows to the left of the picture, y away from the viewer). The game has 590 rows of its own; ours are called `StudioAtX700YM120P` (M is minus).
+- **GAME** A morning holds 32 people, travelers included. The 29th stranger simply did not come. So somebody who was there before is moved and shown again (`SetCharacterMove` with Duration 0, `SetCharacterVisible`), not made anew.
+- **GAME** Times are in tenths of a second. One point of `WalkTo` speed is 3.28 units a second (measured at 80, 150 and 300). The editor's times were within 0.7 seconds of the game's in ten scenes.
+- **GAME** A speech bubble holds three lines, whatever its style. More text runs out of it at the top and the bottom. `NormalBig` is only wider: about 28 letters a line, `Normal` and `Angry` 24, thoughts 20. The Studio cuts longer lines into several bubbles.
+- **GAME, FILES** Cameras: `SetCamera` has 27 views, child actors of `BP_CameraManager`. Eleven were seen and measured (`VIEWS` in `stage-rules.mjs`). With them a place on the ground is within 2 pixels (of 800) of where the game draws it.
+- **FILES** Looks and poses: `DT_CharacterVisuals`, 154 looks, each a map from pose to flipbook. **GAME** People are drawn at exactly twice their picture's size. Pictures look to the right; "Left" mirrors them.
+- **Objects**
+  - **OUT** `AddProp` for a stage: the wagon drives on until it reaches the object (3,090 units), away from the people. The game uses it for exactly that, with `Wait MoveToModelPercent`.
+  - **GAME** `AddPropInstant {Visual, Position}` puts an object down at once and nobody moves. `RemoveProp {Position}` takes it away. **FILES** The game's own events use the first 18 times (gunslinger targets, gold nuggets) and the second 54 times. Its `Effect` is `Pop`, once `FadeIn`, once `Animation`; the last two were not tried.
+  - **GAME** Seen: campfire, wagon, broken wagon, road sign, toll gate, horse, ox, gravestone, berry bush (tiny), mushrooms, dead deer, bottle, fallen tree, well.
+  - **FILES, GAME** Campfire, sign, well, fallen tree and toll gate are small levels (`DT_PropVisuals` type NewEnumerator1, `Maps/Waypoints/L_*`). Their contents stand far from the level's middle, a well for example 860 units, and the game uses only the x of the asked place: they always stand at the same distance from the viewer. Found by comparing 13 places in frames. `PROPS` in `stage-rules.mjs` has the numbers. The other objects stand exactly where asked.
+  - **OUT** `WaypointSupplies` shows nothing: everything in its level is hidden until `SetPropGroupVisible` switches a group on (`State01` to `State03`). Not tried.
+  - **OPEN** An object with a picture of its own, a car for example. Type NewEnumerator0 is a plain flipbook, so an own flipbook in an own row should do. Not tried.
+- **Effects**
+  - **GAME** `PlayCharacterVFX` on a person shows: `HuntingCostumeChange` (a puff of dust), `FightCloud`, `Nitro_Explode_Mining`, `Nitro_Explode_Gold_Nuggets`, `Tornado` (with flying wagon parts; still turning after 15 seconds, behind the next scene too).
+  - **OUT** `Inventor_Debris` and `Lightning_01` on a person: nothing to see in 2.4 seconds.
+  - **OUT** `PlayVFX` at one of our places: nothing to see (puff, fight cloud, explosion).
+  - **GAME** An effect at a place: put an invisible person there (look `Can_Damaged`, the game's own "nothing"; hidden before it is seen) and play the effect on them. Puff, explosion and tornado were seen that way. The fight cloud was not (one try, with a stand-in that was taken away at once), so the editor offers that one only on people.
+- **GAME** Photographing a place without the party: hide the travelers, oxen and wagon, take the frame two scans later (at once they shine through) and show them again. Left hidden, the camera stops following the ground, and hilly places are seen from below it (`placeShot` in `work/campaign-sim.lua`).
+- **GAME** Bubbles, effects and objects stay correct when a traveler has walked off, and the wagon goes on normally after the scene.
+
+## Events that start a Blueprint: the way in for minigames made in Unreal (2026-12-23)
+
+- **FILES** An event's header has `VisualScriptName`. The program loads `/Game/Blueprints/Events/<name>.<name>_C`. Three events use it: the two river crossings (`BP_RiverCross_Controller`) and the gravestone (`BP_Gravestone_Controller`). `CallScript {FunctionName}`, used 32 times, calls a function of that Blueprint.
+- **FILES** The parent is `BP_EventBase`, with `EventStart`, `EventEnd` and `EventContinue`. `EventContinue` calls `SetEventContinue` of the game mode. The river's functions call it only when their animation is over. `BP_EventLoadLevel` is a child that loads a level when the event starts and drops it at the end.
+- **GAME** A Blueprint that only our pack brings is loaded and runs: `BP_EventBase` copied as `BP_StudioProof`, named in the story's morning event, was in the world during every scene (`work/script-hook-lab.mjs`). No UE4SS is needed for it.
+- **GAME** The event waits for the Blueprint. A scene that calls `EventContinue` went on at once. The same scene with a call to a function that does nothing stood still for 32 seconds, until the test ended. So a minigame can take as long as it likes and hand the story back with `EventContinue`.
+- **GAME** A trap in the parent: its `EventStart` and `EventEnd` do nothing but call `EventContinue`, so calling them does not hold the story.
+- **FILES** The program lists the event types it knows, about 120. The game's 826 events use nearly all of them. Three it knows but never uses: `AddXP`, `AudioActionSFX`, `DevDisplayDebugText`. Worth a look for later: `RevealStat`, `StatusHeal`, `SetOxen`, `SetWeatherConfig`, `SetSkyConfig`, `AudioActionMusic` (also `UI`, `Foley`, `Ambient`), `FishingMinigame`, `RaftBegin`, `RevealWaypoints`, `AddSurvivors`, `UnlockItem`, `UnlockWagon`, `QueueEvent`, `SetTimeTillRescue`, `SetChallengeSuccessDisplay`, `SetPartyHUDVisibility`, `UpdateRouteChallengeText`.
+- **FILES** The program's error messages name the fields each event type reads ("AddPropInstant: Effect is not valid"). Search the program file for the event's name to find them.
+- **FILES** To count or search nodes, unpack `TheOregonTrail/Content/Events` from the game's pack: `cache/extracted` holds only a few of the 826 events. Nodes are written `"AddProp#1"`, so a search for `"AddProp"` finds nothing.
+- **OPEN** A Blueprint made in the Unreal Editor. It must be **4.27**, the game's version: cooked files of another version are not expected to load. The editor project needs empty stand-ins for the game's own classes (`BP_EventBase` and what else is called), and only our files go into the pack. First proof: a tiny child of `BP_EventBase` with one screen and one button that calls `EventContinue`.
+- **OPEN** How a minigame's result gets back into the story. **FILES** `CallScript` has no field for a result (`HuntingMinigame`, `FishingMinigame` and `RaftBegin` name variables they fill), and the game mode can only read an event's variables (`GetEventVariable`). The river crossings do not need it: the event rolls the result first and the Blueprint shows it. The way to try: a hidden choice (`MenuSelect`) with won and lost, and the Blueprint calls the game mode's `SetMenuOption`, as the game's own buttons do.
+- **OPEN** The game mode also has `SetActiveVisualFilter`. A Blueprint started by a story's events may be the way to a picture filter for one story only.
+
 ## Years and party size
 
 - **GAME** A campaign can start in 1971 with two travellers and be played to its finish.

@@ -39,7 +39,8 @@ import {validate} from './journeys.mjs';
 import {journeySlot, storageQuest} from './save-state.mjs';
 import {UNIVERSAL_EVENT_TAGS} from './relationships.mjs';
 import {choiceCompiler, weatherNodes, personIs, factVariable, all, FACT} from './scene-effects.mjs';
-import {afterDeath} from './public/scene-rules.mjs';
+import {stageCompiler, staged} from './stage-nodes.mjs';
+import {afterDeath, targets} from './public/scene-rules.mjs';
 import {USE_EVENT} from './own-items.mjs';
 
 export const EVENT = 'TheOregonTrail/Content/Events/Trigger/E_StartDay.json';
@@ -193,13 +194,17 @@ export function compileCampaignStory(project, stage, cache, camp) {
   const advance = (to, then) => node('SetQuestVariable', {QuestVariable: journeySlot, SetDataFunc: to ? states.get(to) : stateFor('finished'), ...(then ? {Next: then} : {})});
   // The first nodes of the scenes that come right away, named before they exist: any choice can lead to one.
   const entry = new Map(scenes.filter((s, i) => i && s.now).map(s => [s.id, 'SetLocal#' + n++]));
-  const option = choiceCompiler({project, sd, node, str, advance, resume: {}, enter: to => entry.get(to), items: camp.items});
+  // Stage directions (stage-nodes.mjs): a staged story clears the stage when its morning is over, and before a
+  // scene that comes right away.
+  const stagePlay = staged(project) ? stageCompiler({project, sd, node, str}) : null, tidy = stagePlay?.tidy();
+  const clear = (s, then) => s.now ? stagePlay.hide(then, scenes.flatMap((x, i) => x.options.some(o => targets(o).includes(s.id)) ? [[x, i + 1]] : [])) : then;
+  const option = choiceCompiler({project, sd, node, str, advance, resume: tidy ? {Next: tidy} : {}, enter: to => entry.get(to), items: camp.items});
   let next = {};
   for (const s of [...scenes].reverse()) {
     const Text = str([town(s.stop)?.name || s.location, s.title, s.setup].filter(Boolean).join('\n'));
     const page = s.options.length ? node('MenuSelect', {Text, MenuOptions: s.options.map((o, k) => option(o, scenes.indexOf(s) + 1, k))}) : node('MenuSelect', {Text, MenuOptions: [{EditorPosition: [0, 0], Text: str('Continue'), NextNode: advance('')}]});
     const state = ['Equal', ['GetQuestValue', storageQuest, journeySlot], states.get(s.id)];
-    const first = {VariableName: 'StudioCampaignScene', Value: scenes.indexOf(s) + 1, Next: weatherNodes(s, node, page)};
+    const first = {VariableName: 'StudioCampaignScene', Value: scenes.indexOf(s) + 1, Next: stagePlay ? weatherNodes(s, node, clear(s, stagePlay.play(s, scenes.indexOf(s) + 1, page))) : weatherNodes(s, node, page)};
     const mark = entry.get(s.id) || node('SetLocal', first);
     if (entry.has(s.id)) sd.Nodes[mark] = {EditorPosition: [0, 0], ...first};
     next = {Next: node('IfElse', {Condition: s.stop ? ['And', state, reached(s.stop)] : state, SuccessNext: mark, ...next})};

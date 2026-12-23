@@ -5,6 +5,7 @@
 //   options: --batch N (towns in one lab run, default 8)   --list (what is missing)   --keep (leave the trial folder)
 //            --miles N (length of the roads)   --steps 0.25,0.5 (where along a road to take frames; the last one counts)
 //            --clock N (how much faster the game's clock runs between frames, default 6)
+//            --empty (without the party and its wagon, for the stage editor: pictures go to cache/scenery/empty)
 //            --wear (let the wagon wear out; without it the roads cause no wear, see native-campaign-lab.mjs)
 //
 // One lab run at a time: do not start this while another lab test runs. Each batch is a campaign without maps
@@ -22,7 +23,7 @@ const args = process.argv.slice(2), opt = n => args.includes('--' + n);
 const value = (n, usual) => args.includes('--' + n) ? args[args.indexOf('--' + n) + 1] : usual;
 const size = +value('batch', 8), miles = +value('miles', 90), steps = value('steps', '0.88'), clock = +value('clock', 6);
 const named = args.filter((a, i) => !a.startsWith('--') && !/^--(batch|miles|steps|clock)$/.test(args[i - 1] || ''));
-const out = 'cache/scenery', file = (kind, id) => path.join(out, kind + '-' + id + '.jpg');
+const out = opt('empty') ? 'cache/scenery/empty' : 'cache/scenery', file = (kind, id) => path.join(out, kind + '-' + id + '.jpg');
 fs.mkdirSync(out, {recursive: true});
 for (const id of named) if (!Object.hasOwn(ROADS, id) && !Object.hasOwn(TOWNS, id)) throw Error('No such look: ' + id);
 const wanted = (kind, list) => Object.keys(list).filter(id => named.length ? named.includes(id) : !fs.existsSync(file(kind, id)));
@@ -55,7 +56,7 @@ fs.writeFileSync(src, JSON.stringify(project));
 const built = JSON.parse(execFileSync('node', ['work/native-campaign-lab.mjs', src, '--db-only', ...(opt('wear') ? [] : ['--no-wear'])], {encoding: 'utf8'}).match(/\{\n[\s\S]*\}/)[0]);
 fs.rmSync(src);
 const expect = path.join(built.trial, 'tour-expect.txt'), shots = path.join(built.trial, 'shots');
-fs.writeFileSync(expect, fs.readFileSync(path.join(built.trial, 'campaign-expect.txt'), 'utf8').trimEnd() + '\ntour=1\nnomap=1\nroadshots=' + steps + '\nclock=' + clock + '\n');
+fs.writeFileSync(expect, fs.readFileSync(path.join(built.trial, 'campaign-expect.txt'), 'utf8').trimEnd() + '\ntour=1\nnomap=1\nroadshots=' + steps + '\nclock=' + clock + '\n' + (opt('empty') ? 'empty=1\n' : ''));
 const t0 = Date.now();
 const run = spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'work/test-campaign.ps1', '-Pack', built.pack, '-Expect', expect, '-Phases', 'story', '-Seconds', String(60 + n * (25 + Math.ceil(miles * 0.6))), '-Offscreen', '-ShotDir', shots], {encoding: 'utf8'});
 const log = run.stdout + run.stderr;

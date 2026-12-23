@@ -8,7 +8,7 @@ Stories to recreate: Blow, Fear and Loathing in Las Vegas, National Lampoon's Ve
 
 **The owner's order (2026-12-22): Codex is no longer used, Claude does everything. First bring all 18 stories to 200 scenes each. Then play Next of Kin for Hire in the game, but ask the owner before starting that.** Both are done: the owner said yes on 2026-12-22, and it was played on 2026-12-23.
 
-The plan, its order and who does what are in [docs/GAMEPLAN.md](docs/GAMEPLAN.md). Steps 1 to 4 are built: choices that matter (session 9), places (13), items, and minigames (19). **Next up: step 5, people and vehicles.** What is already known, ruled out or still open is in [docs/FINDINGS.md](docs/FINDINGS.md): read it before investigating, and add to it every time something is settled.
+The plan, its order and who does what are in [docs/GAMEPLAN.md](docs/GAMEPLAN.md). Steps 1 to 4 are built: choices that matter (session 9), places (13), items, and minigames (19). **On 2026-12-23 the owner asked for a visual scene editor like Ren'Py's, and to focus on minigames made in Unreal. The editor is built and the way in for Unreal minigames is proven (session 22). Next up: Unreal Engine 4.27 on the owner's computer and a first tiny game, then step 5, people and vehicles.** What is already known, ruled out or still open is in [docs/FINDINGS.md](docs/FINDINGS.md): read it before investigating, and add to it every time something is settled.
 
 The assignment was custom town markers, road geometry, backgrounds, and the animated wagon following
 user-designed roads on the in-game leg map, built on the native branch system.
@@ -1054,3 +1054,37 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 | 16 High Fidelity Mufflers | 200 scenes, 568 choices. All script tests pass. Played in the test copy from start to finish: 116 scenes on 62 days, 620 checks |
 | 17 Rush Copy | 200 scenes, 562 choices. All script tests pass. Played in the test copy from start to finish: 116 scenes on 62 days, 632 checks |
 | 18 Please Hold for Earth | 200 scenes, 565 choices. All script tests pass. Played in the test copy from start to finish: 117 scenes on 62 days, 640 checks |
+
+## Session 22 (2026-12-23): a visual stage editor, and the way in for games made in Unreal
+
+**Why.** The owner asked for "a scene editor like the renpy images and action editor", or else Unreal for minigames, "that really what i want to focus on now". The first needs no Unreal: the game has stage directions of its own. For the second, the way into the game had to be found.
+
+**New: the stage of a scene.** Story map, click a scene, "Open the stage". A picture of the place as the game's camera sees it. Drag people to where they stand, click one to let them walk, speak, take a pose, show an effect or leave. Put objects down, move the camera, fade to black, wait, play a sound, shake. A timeline shows what happens when; it plays in the editor, and also in the story's play-through ("Skip" and "Stage"). In the game the steps play before the scene's page. Limits are checked while editing: 32 people a morning, three lines a bubble (longer lines become several bubbles), nobody speaks who is not there.
+
+| File | What |
+|---|---|
+| `public/stage-rules.mjs` (new) | What can be on a stage, checks, sentences for each step, camera math, times. Used by the server, the editor and the tests |
+| `stage-nodes.mjs` (new) | Turns the steps into nodes of the story's morning event |
+| `stage-assets.mjs` (new) | Adds the story's own places to the game's table of places |
+| `stage-sprites.mjs` (new) | Reads looks, poses and object pictures from the game's files. They stay in `cache/` and are never committed |
+| `public/stage-editor.js` (new) | The editor, and the player for the play-through |
+| `campaign-story.mjs`, `native-campaign-assets.mjs`, `journeys.mjs`, `server.mjs`, `public/story-board.js`, `public/story-play.js`, `public/index.html` | Connect it. Stories without a stage compile to the same bytes as before |
+| `work/stage-test.mjs`, `work/stage-browser.cjs`, `work/stage-demo.json` (new) | Tests without the game, and a small story with a stage in every scene |
+| `work/campaign-sim.lua`, `work/campaign-verify.mjs`'s input in `work/lab-expect.mjs` | The probe takes frames while a stage plays (`stageshots=N` in the expect file) and notes where people are (`stagetrack=1`). The checker knows scenes that come on the same morning |
+| `work/scenery-tour.mjs --empty` | Pictures of the places without the party, for the editor |
+| `work/script-hook-lab.mjs` (new) | The proof for Unreal minigames, see below |
+
+**Seen in the game** (test copy; the last run was a whole journey with six staged scenes, every check passed): people walking in, talking, leaving and coming back; travelers walking off and back; fades; eleven cameras; the five effects, on people and at a place; the objects in the list; long lines split into bubbles. The editor's times are within 0.7 seconds of the game's.
+
+**Not seen in the game:** the sounds and the shaking are sent but nobody has heard or seen them. A stage with a traveler who died is only tested without the game.
+
+**Games made in Unreal: the way in is proven, no game is made yet.** A story's morning event can name a Blueprint from our own pack. The game loads it, starts it, and waits until it says "go on". Seen with a copy of the game's own empty event Blueprint under a new name. What it takes is in docs/GAMEPLAN.md, step 4: Unreal Editor 4.27, which is not installed (4.26 is, and is the wrong version).
+
+**Checks, all passed:** stage-test, stage-browser (also three at once), story-board-, story-import-, places- and items-browser, campaign-, journey- and combined-server-test, story-import-, scene-effects- and own-items-test. The 18 stories and four demos compile to the same bytes as before the change. Do not give two server tests the same port: set `STUDIO_TEST_PORT` for each when they run side by side.
+
+**Known limits**
+
+- The light, the weather and the height of the ground can differ from the editor's picture.
+- Campfire, sign, well, fallen tree and toll gate always stand at the same distance from the viewer. The editor shows them there.
+- The empty places are pictures of the game, so they are not in the repository. On another computer run `node work/scenery-tour.mjs --empty` until nothing is missing. Without them the editor takes the picture with the party.
+- Story scripts (`docs/stories`) have no lines for a stage yet.

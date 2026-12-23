@@ -497,6 +497,19 @@ end
 function worldDrawn(gm)
  local v="?";pcall(function() v=tostring(GS:GetEnableWorldRendering(gm)) end);return v
 end
+-- expect stageinfo=1: where the camera and everybody on the stage are, for the preview in the Studio.
+local function stageInfo(gm,what)
+ pcall(function()
+  local cm=GS:GetPlayerCameraManager(gm,0);local l,r=cm:GetCameraLocation(),cm:GetCameraRotation()
+  log(string.format("stage camera %s | %.1f,%.1f,%.1f | %.2f,%.2f,%.2f | %.2f",what,l.X,l.Y,l.Z,r.Pitch,r.Yaw,r.Roll,cm:GetFOVAngle()))
+ end)
+ for _,o in ipairs(FindAllOf("Actor") or {}) do pcall(function()
+  local c=o:GetClass():GetFName():ToString()
+  if c:find("Character",1,true) or c:find("NPC",1,true) or c:find("GroupParty",1,true) or c:find("ItemWagon",1,true) or c:find("ItemOxen",1,true) then
+   local l=o:K2_GetActorLocation();log(string.format("stage actor %s | %s | %.0f,%.0f,%.0f | hidden %s",what,c,l.X,l.Y,l.Z,tostring(o.bHidden)))
+  end end) end
+end
+
 local function sceneryDump(gm)
  log("scene world drawn "..worldDrawn(gm))
  pcall(function()
@@ -579,10 +592,29 @@ local function repack(gm)
 end
 
 -- expect places=1 or tour=1 (-Offscreen): a frame of a place. A tour leaves out the HUD: its frames are the
--- editor's previews (work/scenery-tour.mjs).
-function placeShot(gm,what)
+-- editor's previews (work/scenery-tour.mjs). empty=1: without the party, its oxen and its wagon, as the stage
+-- editor's backdrops. Two scans between hiding and the frame, or they shine through it; and shown again two scans
+-- later: with the wagon hidden for good the camera kept its height, and hilly places were seen from under the ground.
+hidden={left=0}
+function takeShot(gm,what)
  StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):ExecuteConsoleCommand(gm,FString(expect.tour and "Shot" or "Shot ShowUI"),GS:GetPlayerController(gm,0))
  log("requested frame "..what)
+end
+function showAgain()
+ if hidden.left==0 then return end
+ hidden.left=hidden.left-1
+ if hidden.left==2 then takeShot(hidden.gm,hidden.what) end
+ if hidden.left==0 then for _,o in ipairs(hidden) do pcall(function() if o:IsValid() then o:SetActorHiddenInGame(false) end end) end;hidden={left=0} end
+end
+function placeShot(gm,what)
+ if expect.empty then
+  local n=0
+  for _,c in ipairs({"BP_ItemPartyCharacter_C","BP_ItemOxen_C","BP_ItemWagon_C"}) do for _,o in ipairs(FindAllOf(c) or {}) do pcall(function() if not o.bHidden then o:SetActorHiddenInGame(true);table.insert(hidden,o);n=n+1 end end) end end
+  hidden.left=4;hidden.gm=gm;hidden.what=what
+  log("hidden for the picture: "..n)
+  return
+ end
+ takeShot(gm,what)
 end
 -- The party walking out of town. Objects of towns already left can still be there: take the one that walks.
 function townWalk()
@@ -659,6 +691,31 @@ function story.sky()
   end
  end
 end
+-- The stage directions of a scene (stage-nodes.mjs) are playing: nothing to press. expect stageshots=N (-Offscreen):
+-- a frame every N ticks, so people can be seen on their way.
+function story.staging(gm,n)
+ local S,title=story.stage,storyTitles[n] or ("scene "..n)
+ if not S or S.n~=n or S.over then S={n=n,ticks=0,began=os.clock(),title=title};story.stage=S;gameClock(gm,1.0,"stage") end
+ S.ticks=S.ticks+1
+ -- expect probeclass=BP_X_C: whether an event's own Blueprint (VisualScriptName) is running.
+ if expect.probeclass and (S.ticks==1 or S.ticks%20==0) then
+  local l={};for _,o in ipairs(FindAllOf(expect.probeclass) or {}) do pcall(function() if o:IsValid() then table.insert(l,o:GetFullName()) end end) end
+  log(string.format("probe %s in %s tick %d: %d %s",expect.probeclass,title,S.ticks,#l,table.concat(l," ; ")))
+ end
+ -- expect stagetrack=1: where people are while they walk, to measure how fast.
+ if expect.stagetrack then
+  local l={}
+  for _,c in ipairs({"BP_ItemEventNPC_C","BP_ItemPartyCharacter_C"}) do for _,o in ipairs(FindAllOf(c) or {}) do pcall(function() local n=o:GetFName():ToString();local x=o:K2_GetActorLocation().X;S.at=S.at or {};if S.at[n]~=x then S.at[n]=x;table.insert(l,n:match("%d+$")..":"..string.format("%.0f",x)) end end) end end
+  if #l>0 then log(string.format("stage track %s %.2f %s",title,os.clock()-S.began,table.concat(l," "))) end
+ end
+ local every=tonumber(expect.stageshots or "0")
+ if render and every>0 and S.ticks%every==0 then
+  StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):ExecuteConsoleCommand(gm,FString("Shot ShowUI"),GS:GetPlayerController(gm,0))
+  log(string.format("requested frame stage %s after %.1f s",title,os.clock()-S.began))
+ end
+ if S.ticks>=(tonumber(expect.stagemax or "") or 1200) then fail("the stage directions of "..title.." never ended") end
+end
+
 function story.hunting(gm,scene)
  local H=story.hunt
  if not H or H.scene~=scene or H.day~=gm:GetDaysTotal() then
@@ -758,8 +815,10 @@ local function storyEvent(gm)
   end
   scene=0
  end
+ if scene>=2000000000 then return story.staging(gm,scene-2000000000) end
  if scene>=1000000000 then return story.hunting(gm,scene) end
  if scene>0 and story.hunt and not story.hunt.over then story.hunted(gm) end
+ if scene>0 and story.stage and not story.stage.over then story.stage.over=true;log(string.format("ok  stage directions of %s ended after %.1f s, %d ticks",story.stage.title,os.clock()-story.stage.began,story.stage.ticks)) end
  -- A page of a minigame (scene-effects.mjs, minigame): the first digits count its pages, the rest is its choice.
  local game=scene>=100000 and scene//100000 or nil
  local title=scene>0 and (storyTitles[scene] or (game and "page "..game.." of the game in "..(storyTitles[scene%100000%5000] or "?")) or ("scene "..scene)) or nil
@@ -841,6 +900,7 @@ local function storyEvent(gm)
   StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):ExecuteConsoleCommand(gm,FString("Shot ShowUI"),GS:GetPlayerController(gm,0))
   log("requested frame story "..title);story.shot=story.age
   if expect.scenery then log("world drawn "..worldDrawn(gm)) end
+  if expect.stageinfo then stageInfo(gm,title) end
  end
  if title and story.age==5 and worldDrawn(gm)=="false" then log("world not drawn behind "..title.." (a menu is still open)") end
  if title and expect.scenery and story.age==5 and not story.dumped then story.dumped=true;sceneryDump(gm) end
@@ -1637,6 +1697,7 @@ local lastScan=os.time()
 local function tick()
  local still=os.time()-lastScan;lastScan=os.time()
  if still>=3 then log("game stood still for "..still.." s, "..(os.time()-began).." s after the start") end
+ pcall(showAgain)
  local ok,e=pcall(scan);if not ok then log("error "..tostring(e));log("end");done=true end
 end
 if LoopInGameThreadWithDelay then LoopInGameThreadWithDelay(150,tick) else LoopAsync(150,function() ExecuteInGameThread(tick) end) end

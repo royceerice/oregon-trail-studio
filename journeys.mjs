@@ -5,6 +5,7 @@ import path from 'path';
 import {createHash} from 'crypto';
 import {UNIVERSAL_EVENT_TAGS} from './relationships.mjs';
 import {choiceCompiler,weatherNodes} from './scene-effects.mjs';
+import {castProblems,stageProblems} from './public/stage-rules.mjs';
 import {afterDeath,factProblems,partyOf,personName,sceneProblems,storyItems,targets} from './public/scene-rules.mjs';
 
 export function selected(base){
@@ -17,6 +18,7 @@ export function validate(p){
   const ids=new Set(scenes.map(s=>s.id));
   if(ids.size!==scenes.length) throw Error('Duplicate scene IDs.');
   const facts=p.facts||[],wrong=factProblems(facts);
+  if(p.mode==='campaign')wrong.push(...castProblems(p));
   if(wrong.length) throw Error(wrong[0]);
   for(const s of scenes){
     if(!/^[a-z0-9-]{1,64}$/i.test(s.id||'') || !s.setup?.trim() || !Array.isArray(s.options)) throw Error('Check scene text and ID in '+s.title);
@@ -24,7 +26,7 @@ export function validate(p){
     for(const o of s.options){
       if(!o.label?.trim() || !Number.isInteger(o.morale) || Math.abs(o.morale)>2 || targets(o).some(to=>to!==''&&!ids.has(to))) throw Error('Check choices in '+s.title);
     }
-    const bad=sceneProblems(s,facts,partyOf(p),storyItems(p));
+    const bad=[...sceneProblems(s,facts,partyOf(p),storyItems(p)),...(p.mode==='campaign'?stageProblems(p,s):[])];
     if(bad.length) throw Error((s.title||'A scene')+': '+bad[0]);
   }
   const seen=new Set(), done=new Set();

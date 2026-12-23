@@ -48,12 +48,13 @@ So the Studio has to make whole new journeys, not only change the Oregon Trail. 
 |---|---|---|
 | Own journey, card, map, towns, roads, legs, shops | Working | |
 | Own start date, money, supplies, party | Working. Years 1800–2100, one to four travelers | The game's own random road events end in 2000, so later stories need their own |
+| The stage of a scene | Working: people walk in and out, speak in bubbles, take poses, objects, effects, eleven cameras, fades and sounds, made in a picture | Own people and objects. Stage lines in story scripts |
 | Story scenes with choices | Working: money, items, stats, hours, wagon damage, people leaving and coming back, luck, skill checks, requirements and remembered facts | Scenes in a random order. Illness as an effect |
 | Scenery | Working: each town and road takes one of the game's own looks (61 for towns, 37 for roads). Towns have their own pages for arriving and leaving. Scenes can bring weather | The owner's own backdrop for a town. A picture filter cannot be limited to one story by story files |
 | Vehicle | The game's own wagons | Room for a car or bus: the game's horse, sail wagon and railroad wagons are ordinary vehicle entries, and the sail wagon needs no oxen |
 | Items | The game's 51 items, and a story's own: name, text, picture, price, stack, room in the bag, which shops sell it, what using it does | An item the player opens and reads, such as a notebook |
 | People | The game's characters | Room for it: a character is one entry with portraits and walking pictures. The walking pictures are the most work |
-| Minigames | Slot machine, blackjack and big wheel, for money or for what the story gives. The game's hunting, started from a choice | Room for more: scenes in the original game also start fishing and rafting |
+| Minigames | Slot machine, blackjack and big wheel, for money or for what the story gives. The game's hunting, started from a choice | Room for more: scenes in the original game also start fishing and rafting. The way in for games made in Unreal 4.27 is proven, the first one is not made |
 | Music | The game's own | A scene can switch between the game's tracks. Adding a new song is not proven |
 | Overall look | The game's own | Room for it: the game has six picture filters, such as black and white, retro green and old paper |
 | Add-ons | Family relationships, for the whole game | Switching them on per story |
@@ -96,13 +97,20 @@ Fear and Loathing is the suggested test story. It is short, it is mostly one car
 Three kinds, easiest first:
 1. **Table games made from scenes:** slot machine, blackjack, roulette, dice, trivia, haggling, talking your way past a guard. These use the game's own pages, buttons and random numbers. Three of the ten stories need a casino.
 2. **The game's hunting, fishing and rafting with a new coat:** started from a scene, with the story's own targets and rewards.
-3. **Brand-new action games,** such as a car chase. These need real game code made in Unreal Editor 4.27, so they are a separate experiment and nothing else waits for them.
+3. **Brand-new action games,** such as a car chase. These are made in Unreal Editor **4.27** (not 4.26, 5 or Unreal Editor for Fortnite). The way into the game is found and proven since 2026-12-23: a story's event starts a Blueprint from our own pack and waits until the Blueprint hands the story back ([FINDINGS.md](FINDINGS.md), "Events that start a Blueprint").
 
 **Done when** a slot machine takes and pays money correctly over many spins, and a hunting game starts from a story scene and returns to the story with its result.
 
 **Status (2026-12-22): done.** A minigame is a new way for a choice to turn out, next to luck and skill checks, in the editor, the play-through, the scripts and the game (CLAUDE_PROGRESS.md, session 19). Built and played in the lab: the slot machine (over 90 paid pulls), blackjack, the big wheel, and the game's own hunting started from a scene, with a chosen animal and place.
 
+**Next for action games:** (1) the owner frees disk space and installs Unreal Engine 4.27; (2) a small project with empty stand-ins for the game's own classes; (3) first proof: one screen, one button, back to the story; (4) won or lost comes back to the story; (5) a "Your own game" kind in the Studio's minigame list; (6) then a real one, such as a short car chase for Fear and Loathing.
+
 **Still open in this step:** keno, the bored dealer's odd games and finding your way through the dam (Vegas Vacation), fishing and rafting from a scene, and hunting targets with the story's own pictures, or by night.
+
+### The stage editor (built 2026-12-23, asked for by the owner)
+A scene can be staged before its page, in a picture, the way Ren'Py's image and action editors do it: drag people into place, let them walk in, speak in bubbles, take poses, add objects and effects, move the camera, and play it on a timeline. It uses the game's own stage directions, so it needs no Unreal. How it works, what was seen in the game and what is missing: CLAUDE_PROGRESS.md, session 22.
+
+**Next for it:** stage lines in the story scripts (`docs/stories`), so that written stories can be staged too; objects with the owner's own pictures (a car first, see step 5); the owner's own people.
 
 ### Step 5. People and vehicles
 - Portraits first, then walking pictures, then a vehicle with its own art, storage and no oxen.

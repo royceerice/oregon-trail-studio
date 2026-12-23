@@ -24,6 +24,7 @@ import {readPackage, readProps, writePackage, addName, putName, addExport, addIm
 import {LAYOUT, MARKERS, ensureMapAssets, legOrder, canvasFromPercent, pixelFromCanvas, paintRoads, mapInternals as M} from './native-map.mjs';
 import {compileMarkers, spriteBuilders, markerArt} from './map-marker.mjs';
 import {compileItemArt, ITEM_VISUALS} from './own-items.mjs';
+import {compileStagePlaces, PLACE_TABLE} from './stage-assets.mjs';
 import {PIVOT_BIAS, patchBaseLayout, bendVector, bezier} from './map-curves.mjs';
 
 const content = 'TheOregonTrail/Content/';
@@ -409,7 +410,7 @@ function buildLayout(cache, leg, order, townOf, nameOf, db) {
 // Shared files several compiles of one pack may write. Data tables are read from the stage when an
 // earlier compile (a branch, another campaign) already added rows, so all rows land in one table; the
 // patched base layout is the same for everyone and is written once.
-const CHAINED_TABLES = () => [MARKERS, LEG_VISUALS, SCENARIO_VISUALS, ITEM_VISUALS];
+const CHAINED_TABLES = () => [MARKERS, LEG_VISUALS, SCENARIO_VISUALS, ITEM_VISUALS, PLACE_TABLE];
 const BASE_LAYOUT_REL = content + 'UI/Map/WBP_Map_Base_Layout';
 
 export function compileCampaignAssets(project, camp, stage, cache, {pak} = {}) {
@@ -474,6 +475,7 @@ export function compileCampaignAssets(project, camp, stage, cache, {pak} = {}) {
   JSON.parse(dbText);
   files.push([DBFILE, dbText]);
   files.push(...compileItemArt(project, camp.items, cache, tableDir, {pak}));
+  files.push(...compileStagePlaces(project, db, cache, tableDir, {pak}));
   for (const [rel, data] of files) {
     const dest = path.join(stage, rel);
     if (!shared.has(rel)) assert(!fs.existsSync(dest), 'Campaign assets conflict with staged ' + rel);

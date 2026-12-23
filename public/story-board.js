@@ -124,9 +124,9 @@ document.addEventListener('keydown',e=>{
 // A traveler was taken out of the party (campaign-editor.js): the choices that name travelers follow, and so
 // do the copies Undo goes back to, or an undo would name somebody else.
 storyBoard.personRemoved=(p,place)=>{
- sceneRules.personRemoved(p.scenes,place);
+ sceneRules.personRemoved(p.scenes,place);stageRules.travelerRemoved(p.scenes,place);
  const stack=state.undo.get(p.id)||[];
- stack.forEach((v,i)=>{const x=JSON.parse(v);sceneRules.personRemoved(x.scenes,place);x.deaths?.splice(place-1,1);stack[i]=JSON.stringify(x)});
+ stack.forEach((v,i)=>{const x=JSON.parse(v);sceneRules.personRemoved(x.scenes,place);stageRules.travelerRemoved(x.scenes,place);x.deaths?.splice(place-1,1);stack[i]=JSON.stringify(x)});
 };
 return storyBoard;
 function storyBoard(host,ui){
@@ -141,13 +141,13 @@ function storyBoard(host,ui){
  const change=s=>!old?'':!old.has(s.id)?'new':same(shown(s,p),shown(old.get(s.id),before.project))?'':'edited';
  if(state.sel&&state.sel.pid!==p.id)state.sel=null;
  const stack=state.undo.get(p.id)||state.undo.set(p.id,[]).get(p.id);
- function snapshot(){stack.push(JSON.stringify({story:p.story,scenes:p.scenes,facts:p.facts,deaths:R.partyOf(p).map(m=>m.death||'')}));if(stack.length>60)stack.shift()}
+ function snapshot(){stack.push(JSON.stringify({story:p.story,scenes:p.scenes,facts:p.facts,cast:p.cast,deaths:R.partyOf(p).map(m=>m.death||'')}));if(stack.length>60)stack.shift()}
  function changed(){ui.mark();drawBoard();drawInspector()}
  function undo(){
   const v=stack.pop();if(!v)return ui.toast('Nothing to undo');
-  const {story,scenes,facts,deaths}=JSON.parse(v);
+  const {story,scenes,facts,cast,deaths}=JSON.parse(v);
   R.partyOf(p).forEach((m,i)=>{if(deaths?.[i])m.death=deaths[i];else if(deaths&&i<deaths.length)delete m.death});
-  if(facts)p.facts=facts;else delete p.facts;p.story.splice(0,p.story.length,...story);p.scenes.splice(0,p.scenes.length,...scenes);
+  if(facts)p.facts=facts;else delete p.facts;if(cast)p.cast=cast;else delete p.cast;p.story.splice(0,p.story.length,...story);p.scenes.splice(0,p.scenes.length,...scenes);
   if(state.sel?.kind==='scene'&&!scene(state.sel.id)||state.sel?.kind==='act'&&!acts.some(a=>a.id===state.sel.id))state.sel=null;
   changed();
  }
@@ -199,6 +199,7 @@ function storyBoard(host,ui){
   for(const s of p.scenes){
    if(!s.setup?.trim())add(s,'Write what happens in this scene.');
    for(const m of R.sceneProblems(s,p.facts||[],R.partyOf(p),R.storyItems(p)))add(s,m);
+   if(camp)for(const m of stageRules.stageProblems(p,s))add(s,m);
    if(s.options.some(o=>R.targets(o).some(to=>to&&!scene(to))))add(s,'A choice leads to a scene that was deleted.');
   }
   const seen=new Set(),visit=s=>{if(!s||seen.has(s.id))return;seen.add(s.id);for(const o of s.options)for(const to of R.targets(o))if(to)visit(scene(to))};
@@ -504,6 +505,7 @@ function storyBoard(host,ui){
   const list=p.scenes.filter(s=>s.beat===a.id);
   if(list.length){h(insp,'h5',null,'Scenes');for(const s of list)btn(insp,s.title||'Untitled scene',()=>{select({kind:'scene',id:s.id});reveal(s)})}
  }
+ function openStage(s){stageEditor.open({p,id:s.id,uid,snapshot,changed,undo})}
  function sceneInspector(s){
   const i=p.scenes.indexOf(s);
   const head=h(insp,'h4',null,s.title||'Untitled scene');
@@ -520,6 +522,7 @@ function storyBoard(host,ui){
   if(!s.stop)input(insp,'Place name shown in game (optional)',s.location,v=>{s.location=v;refresh()});
   input(insp,'What happens (narration and dialogue)',s.setup,v=>{s.setup=v;refresh()},'long');
   input(insp,'Sky and weather (lasts about a day)',s.weather||'',v=>{snapshot();if(v)s.weather=v;else delete s.weather;refresh()},'select',[['','As it is'],...Object.entries(R.WEATHER).filter(([k,w])=>!w[3]||k===s.weather).map(([k,w])=>[k,w[0]+(w[3]?' (does not show)':'')])]);
+  if(camp)stageEditor.summary(insp,{p,s,open:()=>openStage(s),remove:()=>{snapshot();delete s.stage;changed()}});
   h(insp,'h5',null,'Choices ('+s.options.length+'/4)');
   if(!s.options.length)h(insp,'p',null,'No choices: the game shows the text, then the journey ends.');
   s.options.forEach((o,k)=>{
