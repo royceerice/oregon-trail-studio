@@ -1049,7 +1049,7 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 | 11 Next of Kin for Hire | 200 scenes, 560 choices. All script tests pass. Played in the test copy from start to finish, the way with the mail for Bo: 102 scenes on 63 days, 539 checks. The way without the mail has not been played |
 | 12 This Side Uphill | 200 scenes, 568 choices. All script tests pass. Played in the test copy from start to finish: 116 scenes on 62 days, 609 checks |
 | 13 Lost Property at Noon | 200 scenes, 568 choices. All script tests pass. Played in the test copy from start to finish: 116 scenes on 62 days, 615 checks |
-| 14 Dead Air Buddies | 200 scenes, 569 choices. All script tests pass. The run in the test copy is built and waits its turn |
+| 14 Dead Air Buddies | 200 scenes, 569 choices. All script tests pass. Played in the test copy from start to finish: 116 scenes on 62 days, 611 checks |
 | 15 Photo Finish | 200 scenes, 570 choices. All script tests pass. The run in the test copy is built and waits its turn |
 | 16 High Fidelity Mufflers | 200 scenes, 568 choices. All script tests pass. The run in the test copy is built and waits its turn |
 | 17 Rush Copy | 200 scenes, 562 choices. All script tests pass. The run in the test copy is built and waits its turn |
