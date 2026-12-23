@@ -1,5 +1,6 @@
 {
 	"about": "The smallest game there is: one page with one button. The button closes the page and hands the story back.",
+	"play": { "blueprint": "BP_StudioGame", "function": "StudioPlay", "page": "WBP_StudioProof", "button": "DoneButton" },
 	"standins": [
 		{ "path": "/Game/Blueprints/Events/BP_EventBase", "parent": "/Script/Engine.Actor", "functions": ["EventStart", "EventEnd", "EventContinue"] }
 	],
@@ -17,10 +18,10 @@
 					{ "class": "/Script/UMG.VerticalBox", "name": "Page",
 						"slot": { "LayoutData": "(Offsets=(Left=0,Top=0,Right=900,Bottom=400),Anchors=(Minimum=(X=0.5,Y=0.5),Maximum=(X=0.5,Y=0.5)),Alignment=(X=0.5,Y=0.5))" },
 						"children": [
-							{ "class": "/Script/UMG.TextBlock", "name": "Title", "set": { "Text": "\"A GAME MADE IN UNREAL\"", "Font": "(Size=48)", "Justification": "Center" }, "slot": { "Padding": "(Bottom=24)" } },
-							{ "class": "/Script/UMG.TextBlock", "name": "Words", "set": { "Text": "\"This page came from our own pack. Press the button to go back to the story.\"", "Font": "(Size=24)", "Justification": "Center", "AutoWrapText": "True" }, "slot": { "Padding": "(Bottom=40)" } },
+							{ "class": "/Script/UMG.TextBlock", "name": "Title", "set": { "Text": "A GAME MADE IN UNREAL", "Font": "(Size=48)", "Justification": "Center" }, "slot": { "Padding": "(Bottom=24)" } },
+							{ "class": "/Script/UMG.TextBlock", "name": "Words", "set": { "Text": "This page came from our own pack. Press the button to go back to the story.", "Font": "(Size=24)", "Justification": "Center", "AutoWrapText": "True" }, "slot": { "Padding": "(Bottom=40)" } },
 							{ "class": "/Script/UMG.Button", "name": "DoneButton", "slot": { "HorizontalAlignment": "HAlign_Center" },
-								"children": [{ "class": "/Script/UMG.TextBlock", "name": "DoneWords", "set": { "Text": "\"Back to the story\"", "Font": "(Size=28)", "ColorAndOpacity": "(SpecifiedColor=(R=0.02,G=0.02,B=0.02,A=1))" }, "slot": { "Padding": "(Left=40,Top=14,Right=40,Bottom=14)" } }] }
+								"children": [{ "class": "/Script/UMG.TextBlock", "name": "DoneWords", "set": { "Text": "Back to the story", "Font": "(Size=28)", "ColorAndOpacity": "(SpecifiedColor=(R=0.02,G=0.02,B=0.02,A=1))" }, "slot": { "Padding": "(Left=40,Top=14,Right=40,Bottom=14)" } }] }
 						] }
 				]
 			},

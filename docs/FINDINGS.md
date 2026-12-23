@@ -179,7 +179,12 @@ What the Studio's stage editor uses. Code: `public/stage-rules.mjs` (rules, came
 - **FILES** The program lists the event types it knows, about 120. The game's 826 events use nearly all of them. Three it knows but never uses: `AddXP`, `AudioActionSFX`, `DevDisplayDebugText`. Worth a look for later: `RevealStat`, `StatusHeal`, `SetOxen`, `SetWeatherConfig`, `SetSkyConfig`, `AudioActionMusic` (also `UI`, `Foley`, `Ambient`), `FishingMinigame`, `RaftBegin`, `RevealWaypoints`, `AddSurvivors`, `UnlockItem`, `UnlockWagon`, `QueueEvent`, `SetTimeTillRescue`, `SetChallengeSuccessDisplay`, `SetPartyHUDVisibility`, `UpdateRouteChallengeText`.
 - **FILES** The program's error messages name the fields each event type reads ("AddPropInstant: Effect is not valid"). Search the program file for the event's name to find them.
 - **FILES** To count or search nodes, unpack `TheOregonTrail/Content/Events` from the game's pack: `cache/extracted` holds only a few of the 826 events. Nodes are written `"AddProp#1"`, so a search for `"AddProp"` finds nothing.
-- **OPEN** A Blueprint made in the Unreal Editor. It must be **4.27**, the game's version: cooked files of another version are not expected to load. The editor project needs empty stand-ins for the game's own classes (`BP_EventBase` and what else is called), and only our files go into the pack. First proof: a tiny child of `BP_EventBase` with one screen and one button that calls `EventContinue`.
+- **GAME** **A minigame made in Unreal 4.27 runs in the game** (2026-12-23, `unreal/games/proof.json`, trial W2LRpP). The morning event calls our Blueprint, our page comes up over the darkened trail, its button closes it and calls `EventContinue`, and the scene plays as usual. The whole journey went on to its end, six scenes, no UE4SS needed for the game itself.
+  - The page's button was pressed by the probe (`OnClicked:Broadcast()`), with `gamepage`, `gamebutton` and `gamepress` in the expect file. **OPEN** A real mouse click, and a controller.
+  - The pack holds only our two files. They name the game's `BP_EventBase`, and the game uses its own. The empty stand-in with the same function names was enough for the editor.
+  - **FILES** Cooked with `-Unversioned`, our files carry the same version marks as the game's.
+  - The Blueprint made for the morning stays in the world for the whole morning, over several scenes. A new morning makes a new one.
+  - Unreal's own font (Roboto) and grey button work without being in our pack. The game's font and buttons would need stand-ins too.
 - **OPEN** How a minigame's result gets back into the story. **FILES** `CallScript` has no field for a result (`HuntingMinigame`, `FishingMinigame` and `RaftBegin` name variables they fill), and the game mode can only read an event's variables (`GetEventVariable`). The river crossings do not need it: the event rolls the result first and the Blueprint shows it. The way to try: a hidden choice (`MenuSelect`) with won and lost, and the Blueprint calls the game mode's `SetMenuOption`, as the game's own buttons do.
 - **OPEN** The game mode also has `SetActiveVisualFilter`. A Blueprint started by a story's events may be the way to a picture filter for one story only.
 
@@ -194,8 +199,9 @@ Read from Epic's own files and seen in its launcher on the owner's computer. Thi
 - **FILES** What arrives is 4.27.2, changelist 18319896 (`Engine/Build/Build.version`).
 - 4.26 stays installed: the owner's project `OregonTrailMod` uses it.
 - Installed on 2026-12-23, about 19 GB with templates. `UE4Editor-Cmd.exe <project> -run=CompileAllBlueprints -unattended -nullrhi -nosplash` starts and ends in 40 seconds. Its one error is in a tutorial file of Epic's (`IWBE_Blutility`), not ours.
-- **C++ add-ons for the editor** need the .NET Framework SDK (4.6 or later). Without it Epic's build tool stops with "Could not find NetFxSDK install dir". In Visual Studio Build Tools 2022 it is the part `Microsoft.Net.Component.4.8.SDK` (6 MB to download). Not installed yet.
-- **SIM** The compiler that is there (MSVC 14.44, much newer than 4.27) takes 4.27's headers and our add-on without errors, tested by calling it directly. So the older VS 2019 compiler does not seem to be needed. **OPEN** The real build.
+- **C++ add-ons for the editor** need the .NET Framework SDK (4.6 or later). Without it Epic's build tool stops with "Could not find NetFxSDK install dir". In Visual Studio Build Tools 2022 it is the part `Microsoft.Net.Component.4.8.SDK` (6 MB to download), installed on 2026-12-23. An administrator's yes is needed.
+- The compiler that is there (MSVC 14.44, much newer than 4.27) builds our add-on with 4.27 without changes: 66 seconds the first time, 13 after a change. The older VS 2019 compiler is not needed.
+- Making the Blueprints takes 11 to 34 seconds, cooking 11, all without a window (`work/unreal-games.mjs`).
 - **FILES** `BP_EventBase` is a child of `Actor` with `EventStart`, `EventEnd`, `EventContinue` and `CreateSimSequence`. That is all a stand-in needs.
 
 ## Years and party size

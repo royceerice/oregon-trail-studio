@@ -74,6 +74,8 @@ static void SetProperties(UObject* Target, const FObj& Values)
 		FProperty* P = Target->GetClass()->FindPropertyByName(*Pair.Key);
 		if (!P) { Problem(FString::Printf(TEXT("%s has no property %s"), *Target->GetClass()->GetName(), *Pair.Key)); continue; }
 		const FString Text = Pair.Value->AsString();
+		// Words for the player are taken as they are: Unreal's own form would show its quotation marks.
+		if (FTextProperty* Words = CastField<FTextProperty>(P)) { Words->SetPropertyValue_InContainer(Target, FText::FromString(Text)); continue; }
 		if (!P->ImportText(*Text, P->ContainerPtrToValuePtr<void>(Target), PPF_None, Target))
 			Problem(FString::Printf(TEXT("%s.%s does not take %s"), *Target->GetName(), *Pair.Key, *Text));
 	}

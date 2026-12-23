@@ -702,6 +702,22 @@ function story.staging(gm,n)
   local l={};for _,o in ipairs(FindAllOf(expect.probeclass) or {}) do pcall(function() if o:IsValid() then table.insert(l,o:GetFullName()) end end) end
   log(string.format("probe %s in %s tick %d: %d %s",expect.probeclass,title,S.ticks,#l,table.concat(l," ; ")))
  end
+ -- expect gamepage=WBP_X_C, gamebutton=Name, gamepress=N: the page of a minigame made in Unreal. A picture before the
+ -- press, the press after N ticks (the button's own OnClicked), and a look whether the page is gone.
+ if expect.gamepage and not (S.gone and S.ticks>S.gone+20) then
+  local page;for _,o in ipairs(FindAllOf(expect.gamepage) or {}) do pcall(function() if o:IsValid() and o:IsInViewport() then page=o end end) end
+  local press=tonumber(expect.gamepress or "60")
+  if page and not S.seen then S.seen=S.ticks;log("game page up at tick "..S.ticks.." "..page:GetFullName()) end
+  if render and page and (S.ticks==press-30 or S.ticks==press-2) then
+   StaticFindObject("/Script/Engine.Default__KismetSystemLibrary"):ExecuteConsoleCommand(gm,FString("Shot ShowUI"),GS:GetPlayerController(gm,0));log("requested frame game page tick "..S.ticks)
+  end
+  if page and S.ticks>=press and not S.pressed then
+   S.pressed=S.ticks;local ok,e=pcall(function() page[expect.gamebutton].OnClicked:Broadcast() end)
+   log("game button "..expect.gamebutton.." pressed at tick "..S.ticks.." "..tostring(ok).." "..tostring(e or ""))
+  end
+  if S.pressed and not page and not S.gone then S.gone=S.ticks;log("game page gone at tick "..S.ticks) end
+  if S.ticks==press and not S.seen then log("game page never came") end
+ end
  -- expect stagetrack=1: where people are while they walk, to measure how fast.
  if expect.stagetrack then
   local l={}
