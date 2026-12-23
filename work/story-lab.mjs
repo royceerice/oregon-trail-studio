@@ -41,6 +41,8 @@ for (let s = project.scenes[0]; s;) {
   const k = picks.get(s.number) || 1, o = s.options[k - 1];
   if (!o) throw Error(s.number + ' has no choice ' + k);
   const closed = worlds.filter(w => !R.allowed(o, w)).length;
+  const spends = o.effects.filter(e => e.kind === 'item' && e.value < 0 && !e.upTo);
+  if (spends.length) console.log(`  Take care: ${s.number}, choice ${k} costs ${spends.map(e => -e.value + ' ' + e.item).join(', ')}. When that has been eaten or used up by then, the game keeps the choice closed and the run stops there.`);
   if (closed) throw Error(`${s.number}: choice ${k} (${o.label}) ${closed === worlds.length ? 'is closed' : 'can be closed, depending on the dice'}`);
   const next = new Map(), to = new Set();
   for (const w of worlds) for (const failed of !o.chance ? [false] : o.chance.kind === 'if' ? [!R.meets(o.chance.need, w)] : [false, true]) {

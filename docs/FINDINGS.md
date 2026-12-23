@@ -158,6 +158,8 @@ Longer explanations are in [CLAUDE_PROGRESS.md](../CLAUDE_PROGRESS.md) and FAMIL
 - **SIM** Quitting between two such pages: the scene that was next plays on the next morning. This follows from how it is saved. Nobody has tried it.
 - **GAME** A story of 200 scenes is no problem for the game. A made-up one with 202 scenes (event file 1.6 MB, 5,125 steps) was played from a scene near the end of the list, where the game first has to pass some 160 others every morning: pages came as fast as in a short story.
 - **GAME** A real script of 200 scenes plays to its end: Fear and Loathing on 2026-12-22, 81 scenes with up to five pages a morning, 1,300 miles, 70 days, ending "The honest one". Order, days, money, items and remembered numbers all matched the saves (437 checks). A choice without a result page that leads to a scene right away works too.
+- **GAME** Vegas Vacation with 200 scenes, too: 97 scenes, 65 days, ending "The long way round", 522 checks (2026-12-22).
+- **GAME** A choice that costs goods without "or what you have" (for example −1 Foodstuffs) stays closed when those goods are gone, and food is eaten on the road. Seen with Vegas Vacation 2.3, choice 3, on day 24. The game does what the script says. For a lab run take a route without such choices: `work/story-lab.mjs` now warns about them ("Take care").
 - **SIM** One trip through a 200-scene story shows about 80 pages on 29 mornings (4,000 random plays, `work/story-stats.mjs`).
 - **OUT** A limit below 300 scenes. 200 scenes are read in and compiled in under half a second, and the Story map draws them in under one. 300 is the Studio's own limit (`journeys.mjs`).
 

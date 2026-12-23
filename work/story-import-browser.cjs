@@ -81,7 +81,7 @@ assert.equal(await money(),'$950','$900 from the script and $50 a Banker brings'
 assert.equal(await play.locator('.sp-bar b').innerText(),'Scene 1 of this play · 1.1');
 assert.equal(await story.locator('.sb-node.playing .sb-num').innerText(),'1.1');
 const games={};let scenes=1,results=0,flipped=0,greyed=0,number='';const away=[]; // [scene, who is crossed out after it]
-for(let n=0;n<120;n++){
+for(let n=0;n<600;n++){
  const title=await play.locator('.sp-bar b').innerText();
  if(title==='The end')break;
  const text=await play.locator('.gs-text').innerText(),after=title==='After the choice';
@@ -173,7 +173,8 @@ await play.getByText('✕ Close').click();assert.equal(await play.count(),0);ass
 const tags=()=>story.locator('.sb-node .sb-tag.death').allInnerTexts();
 assert.deepEqual(await tags(),['If Ellen dies','If Rusty dies','If Audrey dies','If Clark dies']);
 await story.getByText('▶ Play',{exact:true}).click();
-await play.locator('.gs-btn:not(.off)').first().click();if(/After the choice/.test(await play.locator('.sp-bar b').innerText()))await play.locator('.gs-btn').first().click();
+// Nobody dies between two pages of one morning, only on the road: on to the next morning.
+for(let i=0;i<30&&(!i||!await play.getByRole('button',{name:'dies'}).count());i++)await play.locator('.gs-btn:not(.off)').first().click();
 const due=await play.locator('.gs-text').innerText();
 assert.equal(await play.getByRole('button',{name:'dies'}).count(),4);
 await play.locator('.sp-state li',{hasText:'Rusty'}).getByRole('button').click();
