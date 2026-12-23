@@ -193,6 +193,10 @@ Read from Epic's own files and seen in its launcher on the owner's computer. Thi
 - **The way that works:** a `.uproject` file with `"EngineAssociation": "4.27"` in `Documents/Unreal Projects`. Develop > Projects then shows it with "UE 4.27, not installed", and the missing version can be installed from there (Epic's release notes, launcher 0.124.0).
 - **FILES** What arrives is 4.27.2, changelist 18319896 (`Engine/Build/Build.version`).
 - 4.26 stays installed: the owner's project `OregonTrailMod` uses it.
+- Installed on 2026-12-23, about 19 GB with templates. `UE4Editor-Cmd.exe <project> -run=CompileAllBlueprints -unattended -nullrhi -nosplash` starts and ends in 40 seconds. Its one error is in a tutorial file of Epic's (`IWBE_Blutility`), not ours.
+- **C++ add-ons for the editor** need the .NET Framework SDK (4.6 or later). Without it Epic's build tool stops with "Could not find NetFxSDK install dir". In Visual Studio Build Tools 2022 it is the part `Microsoft.Net.Component.4.8.SDK` (6 MB to download). Not installed yet.
+- **SIM** The compiler that is there (MSVC 14.44, much newer than 4.27) takes 4.27's headers and our add-on without errors, tested by calling it directly. So the older VS 2019 compiler does not seem to be needed. **OPEN** The real build.
+- **FILES** `BP_EventBase` is a child of `Actor` with `EventStart`, `EventEnd`, `EventContinue` and `CreateSimSequence`. That is all a stand-in needs.
 
 ## Years and party size
 

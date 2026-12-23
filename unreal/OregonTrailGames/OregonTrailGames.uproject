@@ -1,0 +1,13 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "4.27",
+	"Category": "",
+	"Description": "Minigames for Oregon Trail Mod Studio stories",
+	"Modules": [
+		{
+			"Name": "StudioForge",
+			"Type": "Editor",
+			"LoadingPhase": "Default"
+		}
+	]
+}

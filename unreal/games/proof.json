@@ -1,0 +1,60 @@
+{
+	"about": "The smallest game there is: one page with one button. The button closes the page and hands the story back.",
+	"standins": [
+		{ "path": "/Game/Blueprints/Events/BP_EventBase", "parent": "/Script/Engine.Actor", "functions": ["EventStart", "EventEnd", "EventContinue"] }
+	],
+	"blueprints": [
+		{
+			"path": "/Game/StudioGames/WBP_StudioProof",
+			"parent": "/Script/UMG.UserWidget",
+			"variables": [{ "name": "Story", "type": "object", "class": "/Game/Blueprints/Events/BP_EventBase.BP_EventBase_C" }],
+			"root": {
+				"class": "/Script/UMG.CanvasPanel", "name": "Root",
+				"children": [
+					{ "class": "/Script/UMG.Border", "name": "Back",
+						"set": { "BrushColor": "(R=0.015,G=0.012,B=0.03,A=0.97)" },
+						"slot": { "LayoutData": "(Offsets=(Left=0,Top=0,Right=0,Bottom=0),Anchors=(Minimum=(X=0,Y=0),Maximum=(X=1,Y=1)))" } },
+					{ "class": "/Script/UMG.VerticalBox", "name": "Page",
+						"slot": { "LayoutData": "(Offsets=(Left=0,Top=0,Right=900,Bottom=400),Anchors=(Minimum=(X=0.5,Y=0.5),Maximum=(X=0.5,Y=0.5)),Alignment=(X=0.5,Y=0.5))" },
+						"children": [
+							{ "class": "/Script/UMG.TextBlock", "name": "Title", "set": { "Text": "\"A GAME MADE IN UNREAL\"", "Font": "(Size=48)", "Justification": "Center" }, "slot": { "Padding": "(Bottom=24)" } },
+							{ "class": "/Script/UMG.TextBlock", "name": "Words", "set": { "Text": "\"This page came from our own pack. Press the button to go back to the story.\"", "Font": "(Size=24)", "Justification": "Center", "AutoWrapText": "True" }, "slot": { "Padding": "(Bottom=40)" } },
+							{ "class": "/Script/UMG.Button", "name": "DoneButton", "slot": { "HorizontalAlignment": "HAlign_Center" },
+								"children": [{ "class": "/Script/UMG.TextBlock", "name": "DoneWords", "set": { "Text": "\"Back to the story\"", "Font": "(Size=28)", "ColorAndOpacity": "(SpecifiedColor=(R=0.02,G=0.02,B=0.02,A=1))" }, "slot": { "Padding": "(Left=40,Top=14,Right=40,Bottom=14)" } }] }
+						] }
+				]
+			},
+			"graphs": [{
+				"name": "EventGraph",
+				"nodes": [
+					{ "id": "click", "kind": "widgetEvent", "widget": "DoneButton", "event": "OnClicked" },
+					{ "id": "close", "kind": "call", "class": "/Script/UMG.Widget", "function": "RemoveFromParent" },
+					{ "id": "story", "kind": "get", "variable": "Story" },
+					{ "id": "goOn", "kind": "call", "class": "/Game/Blueprints/Events/BP_EventBase.BP_EventBase_C", "function": "EventContinue" }
+				],
+				"links": [["click.then", "close.execute"], ["close.then", "goOn.execute"], ["story.Story", "goOn.self"]]
+			}]
+		},
+		{
+			"path": "/Game/Blueprints/Events/BP_StudioGame",
+			"parent": "/Game/Blueprints/Events/BP_EventBase.BP_EventBase_C",
+			"functions": ["StudioPlay"],
+			"graphs": [{
+				"name": "StudioPlay",
+				"nodes": [
+					{ "id": "start", "kind": "entry" },
+					{ "id": "make", "kind": "call", "class": "/Script/UMG.WidgetBlueprintLibrary", "function": "Create", "pins": { "WidgetType": "/Game/StudioGames/WBP_StudioProof.WBP_StudioProof_C" } },
+					{ "id": "page", "kind": "cast", "class": "/Game/StudioGames/WBP_StudioProof.WBP_StudioProof_C" },
+					{ "id": "me", "kind": "self" },
+					{ "id": "tell", "kind": "set", "class": "/Game/StudioGames/WBP_StudioProof.WBP_StudioProof_C", "variable": "Story" },
+					{ "id": "show", "kind": "call", "class": "/Script/UMG.UserWidget", "function": "AddToViewport", "pins": { "ZOrder": "500" } }
+				],
+				"links": [
+					["start.then", "make.execute"], ["make.then", "page.execute"], ["make.ReturnValue", "page.Object"],
+					["page.then", "tell.execute"], ["page.result", "tell.self"], ["me.self", "tell.Story"],
+					["tell.then", "show.execute"], ["page.result", "show.self"]
+				]
+			}]
+		}
+	]
+}

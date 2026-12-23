@@ -39,6 +39,14 @@
 !/work/lantern-road.json
 !/work/native-test.json
 !/docs/
+!/unreal/
+/unreal/*
+!/unreal/README.md
+!/unreal/games/
+!/unreal/OregonTrailGames/
+/unreal/OregonTrailGames/*
+!/unreal/OregonTrailGames/OregonTrailGames.uproject
+!/unreal/OregonTrailGames/Source/
 !/.github/
 *.pak
 *.exe
