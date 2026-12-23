@@ -750,7 +750,7 @@ It's a wall phone from a bowling alley, avocado green. He holds it like a baby. 
 **1.3d Seven notes in gold** · right away
 Agent Moss isn't a policeman. He's Licensing. His company, Consolidated Hold, owns the tune that plays when you're waiting for someone to pick up, and they've owned it since 1951. Now it's coming out of your camper, for free, with an extra note on it. "I'm obliged to follow it," says Agent Moss. "I do hope you won't take it personally." He's got a gray sedan. He's got a folding umbrella, in a desert. He's parked right behind you. He waves.
 - **"Did you say *1951*?"** *Range* +1 → 1.3e
-  - It's the same year. You look at the machine. It's gone very quiet. "I may have been *humming*," says Pipette.
+  - You look at the machine. It's gone very quiet. "I'd only just got here," says Pipette. "I may have been *humming*."
 - **Ask him what he'll do if he catches her** *Moss* +1 → 1.3f
   - "Catches who?" says Agent Moss. He's got a form out. It has a box for *instrument* and one for *venue*. There isn't one for *who*.
 - **Let Sid lose him** *Theory* +1 → 1.3g
@@ -1174,7 +1174,7 @@ You can't write it down. It hasn't any vowels. It smells like a hair dryer in a 
   - It's nine million minutes. You work it out on your fingers. It's seventeen years. You'd thought that it'd be longer. So where'd she been for the rest of it? "Sometimes they'd *hang up*," says Pipette.
 
 **2.4c Nights are free** · right away
-"*Are* nights free?" says Sid. "If you're only on hold," you tell him, "then I'd say that it's all night." You've got the bill spread out on the table. It's got every call on it. It isn't just the times. It's who, and where, and how long they'd held out. *2:14. 0:51. 26:00.* It goes back to 1951. You weren't going to look. You've got a clean ruler, and you're going down it, line by line, and it's getting on for October.
+"*Are* nights free?" says Sid. "If you're only on hold," you tell him, "then I'd say that it's all night." You've got the bill spread out on the table. It's got every call on it. It isn't just the times. It's who, and where, and how long they'd held out. *2:14. 0:51. 26:00.* It goes back to 1951. You weren't going to look. You've got a clean ruler, and you're going down it, line by line, and it's getting near a year that you know.
 - **Look** *Saved* +1 → 2.4d
   - There's his number. You'd know it anywhere. It's got an *Oct.* beside it, and a *26*.
 - **Look for the very first one** *Voice* +1 → 2.4e
@@ -1470,7 +1470,7 @@ You drive Billie Stott home. It's a small brick house, with a wind chime that sh
   - "I kept on meaning to," says Billie. She's brushing the collar. "She'd only have told me what it *cost*." She brushes it the other way. "I'd have liked to have been told," says Billie.
 
 **3.3h Not in that direction** · right away
-You're going out past the last streetlight, and Sid hasn't said a word since supper. He pulls over. "I've been thinking," says Sid. "I'm good at this. I've been doing it all my life. I look at a thing, and I say, *Who'd gain by it?*" He's looking right ahead. "Who'd gain by *that*?" says Sid. "By an old lady, and a tooth?" There's a moth on the glass. "It doesn't go in that *direction*," says Sid. "It only goes in the one where somebody's *nice*."
+You're going out past the last streetlight, and Sid hasn't said a word since supper. He pulls over. "I've been thinking," says Sid. "I'm good at this. I've been doing it all my life. I look at a thing, and I say, *Who'd gain by it?*" He's looking right ahead. "Who'd gain by *that*?" says Sid. "By an old lady, and a coat?" There's a moth on the glass. "It doesn't go in that *direction*," says Sid. "It only goes in the one where somebody's *nice*."
 - **"So what does that make it?"** *Theory* +1 → 3.3i
   - "It makes it *worse*," says Sid. He's got both hands on his hat. "A thing like that, you'd have to just —" He can't get the word out. It's *believe*. You both sit there and look at it.
 - **"Write it down, Sid"** *Voice* +1 → 3.3i
@@ -1549,7 +1549,7 @@ He takes it very seriously. He puts his briefcase down on a radio. "I've got a p
   - "It's for *instruments*. You can't take a *person* in a van. There's a law." He's stopped. He's got his hand halfway to his mouth. He's heard it. He looks at you. "I'm only saying what they'd *say*," says Sid.
 
 **3.4g A hole on the map** · right away
-"There," says Sid. It's got a name, but there's nothing around it. "It's a cave," says Sid. "It's eight hundred feet down. I've always wanted to go, but they make you sign the *book*." "There won't be any signal," you say. You look at the machine. She's in a phone, she's in a wire, she's in the tooth of an old lady. She's always had something to be in. "Would I still be there?" says Pipette. No one's got an answer to that.
+"There," says Sid. It's got a name, but there's nothing around it. "It's a cave," says Sid. "It's eight hundred feet down. I've always wanted to go, but they make you sign the *book*." "There won't be any signal," you say. You look at the machine. She's in a phone, she's in a wire, she's in the kettle. She's always had something to be in. "Would I still be there?" says Pipette. No one's got an answer to that.
 - **"I'll hold on to you," you say** *Voice* +1 → 3.4h
   - "What *by*?" says Pipette. She's got you there. You think about it. "I'll keep on talking," you tell her. "You do that when you can't see someone."
 - **Pack some copper, just in case** *Range* +1 → 3.4h
@@ -1851,7 +1851,7 @@ There are four rooms and a stuffed owl. The rain's stopped, or it's all gone up.
   - He isn't being clever. He's turning that last fuse over and over.
 
 **4.4e Dear Next** · right away
-"*Dear valued*," says Pipette. "No." You've got a pencil. She's got the lid up, and she's looking at the ceiling. "*We are writing to inform*. No." It's one in the morning. There's a moth. "*Dear Next*," says Pipette. "*I went out. I didn't mean to be so long. There was a man.*" She stops. She has you read it back. "*You'd have liked it*," says Pipette. "*They've got a thing called a porch.*" You've filled up both sides of a paper bag. You're having some trouble with the light.
+"*Dear valued*," says Pipette. "No." You've got a pencil. "*We are writing to inform*. No." It's one in the morning. There's a moth. "*Dear Next*," says Pipette. She means the next chair. "*I went out. I didn't mean to be so long. There was a man.*" She stops. She has you read it back. "*You'd have liked it*," says Pipette. "*They've got a thing called a porch.*" You've filled up both sides of a paper bag. You're having some trouble with the light.
 - **"How does it finish?"** *Voice* +1 → 4.4h
   - "'*Is your lamp all right?*'" says Pipette. You write it down. You look at that for some time. If anybody ever got a letter with that in it, you think, they'd know they had been missed.
 - **"Can I borrow some of this?" you say** *Saved* +1 → 4.4h
@@ -2032,7 +2032,7 @@ You leave the light on. It lies there on the gravel like a rug, and Sid's put a 
 - **"What would you want to take with you?"** *Voice* +1 → 5.2i
   - "The coat," says Pipette. "The way that you say hello. A cow, if they've got the room." She thinks. "And I'd want to leave something," she says. "So there'd be a reason."
 - **Measure it, in case it shuts** *Range* +1 → 5.2i
-  - It's thirty-one inches by eighty. Sid's got it on the back of his hand. "I could hang something on that," says Sid. "Something *proper*. Oak." He's got that look. You haven't seen it since the shelf.
+  - It's thirty-one inches by eighty. Sid's got it on the back of his hand. "I could hang something on that," says Sid. "Something *proper*. Oak." He's got that look. You haven't seen it since Roswell.
 - **Agent Moss would like to know if it's been *inspected*** *Moss* +1 → 5.2i
   - He puts one foot over the line. He looks at that foot. It's in another country, it's in another *sky*. "It's lino," calls Agent Moss. His voice has gone all to pieces. "It's just ordinary *lino*."
 
@@ -2105,7 +2105,7 @@ You write it down, but it won't go. It starts off like a door, and there's a bee
 So there's the bill. It's got one line, and it's sixty years long. Agent Moss has got it flat on the hood under a lamp. "I've been over it and over it," says Agent Moss. "It's got *who performed it*, and it's got *how long*. I've only to put who *owes*." He's got his pen out. It's shaking. "I've always put the other person," he says. The number's got so many naughts in it that they go around the corner. You can see the word at the bottom, very small, in pencil.
 - **"Put *us*," says Pipette** *Voice* +1 → 5.3h
   - Nobody knows what she means. She's got her light on the paper.
-- **"Turn it round, Arthur," you say** *Moss* +1 → 5.3f
+- **"Turn it round, Mr. Moss," you say** *Moss* +1 → 5.3f
   - He doesn't follow. You take hold of the corner, and turn it, so it's facing the other way.
 - **"There'll be small print," says Sid** *Theory* +1 → 5.3g
   - He's got his glasses on. He's got his other glasses on over those.
@@ -2120,7 +2120,7 @@ It's got a FROM on it, and a TO. If you turn it around, then that's the FROM. "T
   - It goes down the short lead, all of its pages. There's a silence, from the East. There's a very long silence. You think that you can hear someone sitting down.
 
 **5.3g Both pairs of glasses** · right away
-"Here," says Sid. "*Here.* It says, *Work made on the Company's time.* She wasn't *on* the Company's time. She was on a *break*." He's been reading small print since he could read, looking for the place where they get you. He's never once found the place where they *don't*. "You hum a thing on your break, it's yours," says Sid. "That's the *law*. I knew a guy who whittled." "I found one," says Sid. "I found a real one. And it's on *our side*."
+"Here," says Sid. "*Here.* It says, *Work made on the Company's time.* She wasn't *on* the Company's time. She was on a *break*." He's been reading small print since he could read, looking for the place where they get you. He's never once found the place where they *don't*. "You hum a thing on your break, it's yours," says Sid. "That's the *law*. I knew a guy who whittled." He's got to sit down. "I found one," says Sid. "I found a real one. And it's on *our side*."
 - **Shake his hand** *Theory* +1 → 5.3i
   - You all do. Agent Moss does it twice. "I'd like to have that framed," says Agent Moss. Sid takes off one of the pairs, and he wipes them. "It was just sitting there," he says. "Anybody could've read it."
 - **"What does she have to do?"** *Voice* +1 → 5.3i
@@ -2158,7 +2158,7 @@ Her name's Dot. She's six months off her pension. The boy's called Kevin, it's h
 **5.3k A colleague** · right away
 "You're Moss," says Dot. "You're *Licensing*. We thought you'd been *eaten*." Agent Moss gets up off the bumper. He's got no tie on. He's got a sunburn, and somebody's jam on his cuff. He looks down at himself, as if he was going to say sorry for it. "They'll want to know what I tell them, Arthur," says Dot. She isn't unkind. "I've got to put *something*. What's it like out here?"
 - **He opens his mouth, and sings it to her** (needs *Moss* at least 10) *Moss* +1, *Voice* +1 → 5.3l
-  - It's the bass. It's the one that was only his. It goes along the rail, and up the dishes, and it comes back down as rain. When it's over Dot's got her hand flat on her front. "Well, I can't put *that*," she says. She tears off the sheet. "I'll put that we were at lunch."
+  - It's a bass like a truck starting up, and there's nobody who owns that tune but him. It goes along the rail, and up the dishes, and it comes back down as rain. When it's over Dot's got her hand flat on her front. "Well, I can't put *that*," she says. She tears off the sheet. "I'll put that we were at lunch."
 - **"It's very large," says Agent Moss** *Moss* +1 → 5.3l
   - "It's this size on a *Tuesday*," says Agent Moss. He shows her with his arms. She has a look around. She's been in a van for thirty years. She doesn't write anything. She licks the pencil, and puts it behind her ear.
 - **"Put that you're on hold," you say** *Trace* −1 → 5.3l
@@ -2179,8 +2179,8 @@ That's a hundred and fourteen lines and nine dishes, and they've all got to come
   - It's stiff at first, and then it isn't. There's a faint smell of peppermint. "Hold on, dear," you say, to try it. All the little lamps come up. In the box there's not a sound. "You've got her *voice*," says Pipette. "When you say that. It's only the way you say it."
 - **Try the plugs till your hands know it** *Range* +1 → 5.3n
   - You do it with your eyes open, and you do it with your eyes shut. At first you've got Hagerman on the Crab Nebula. After an hour it's like knitting. After two you've stopped looking down.
-- **"You finished the shelf," you tell him** *Theory* +1 → 5.3n
-  - He's got his back to you. He's picking up his nails. "Eight years," says Sid. "I didn't want to be *done*. I thought that once I was done I'd have to go home." He counts the nails. "Then I thought, *where'd that be?*"
+- **"That's the first thing you ever finished," you tell him** *Theory* +1 → 5.3n
+  - He's picking up his nails. "There's your shelf," says Sid. "That's eight years. I didn't want to be *done*. I thought that once I was done I'd have to go home." He counts the nails. "Then I thought, *where'd that be?*"
 
 **5.3n The notebook** · right away
 It's dark. He isn't up on the roof, he isn't by the van. You find him way out by the ninth dish, sitting on the rail. He's got the notebook open on his knee. He's looking at the first page. It's got the moon on it. "I've got to go up there tomorrow and *help*," says Sid. "I can't be any use to her if I'm looking for the wires." He turns over a leaf. "I don't know how you stop," says Sid.
