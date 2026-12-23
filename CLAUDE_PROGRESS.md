@@ -1043,10 +1043,11 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 | 5 The Last Full Tank | 200 scenes, 583 choices. All script tests pass. Played in the test copy from start to finish: 77 scenes on 66 days, 438 checks |
 | 6 EuroTrip | 200 scenes, 577 choices. All script tests pass. 11 checks that could never fail are hard ones now (see docs/FINDINGS.md). Played in the test copy from start to finish: 83 scenes on 85 days, 415 checks |
 | 7 The Long Way North | 200 scenes, 597 choices. All script tests pass. Played in the test copy from start to finish: 75 scenes on 68 days, 402 checks |
-| 8 Blow | 200 scenes, 579 choices. All script tests pass. The run in the test copy is built and waits its turn |
+| 8 Blow | 200 scenes, 579 choices. All script tests pass. Played in the test copy from start to finish: 95 scenes on 93 days, 507 checks |
 | 9 Jay and Silent Bob | 200 scenes, 585 choices. All script tests pass. The run in the test copy is built and waits its turn |
 | 10 Harold & Kumar | 200 scenes, 582 choices. All script tests pass. The run in the test copy is built and waits its turn |
 | 11 Next of Kin for Hire | 200 scenes, 560 choices. All script tests pass. Not played in the game: the owner wants to be asked before that starts |
 | 12 This Side Uphill | 200 scenes, 568 choices. All script tests pass. The run in the test copy is built and waits its turn |
 | 13 Lost Property at Noon | 200 scenes, 568 choices. All script tests pass. The run in the test copy is built and waits its turn |
 | 14 Dead Air Buddies | 200 scenes, 569 choices. All script tests pass. The run in the test copy is built and waits its turn |
+| 15 Photo Finish | 200 scenes, 570 choices. All script tests pass. The run in the test copy is built and waits its turn |
