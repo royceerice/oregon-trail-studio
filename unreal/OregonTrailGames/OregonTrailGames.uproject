@@ -5,6 +5,11 @@
 	"Description": "Minigames for Oregon Trail Mod Studio stories",
 	"Modules": [
 		{
+			"Name": "TOTSimulation",
+			"Type": "Runtime",
+			"LoadingPhase": "PreDefault"
+		},
+		{
 			"Name": "StudioForge",
 			"Type": "Editor",
 			"LoadingPhase": "Default"

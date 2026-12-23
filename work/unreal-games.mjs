@@ -7,9 +7,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
+import {pathToFileURL} from 'node:url';
 process.chdir(path.join(import.meta.dirname, '..'));
 const args = process.argv.slice(2), onlyAt = args.indexOf('--only'), only = onlyAt < 0 ? null : args.splice(onlyAt, 2)[1].split(',');
-const game = args[0] || 'proof', spec = path.resolve('unreal/games/' + game + '.json'), source = path.resolve('unreal/OregonTrailGames');
+const game = args[0] || 'proof', spec = ['.mjs', '.json'].map(e => path.resolve('unreal/games/' + game + e)).find(f => fs.existsSync(f)), source = path.resolve('unreal/OregonTrailGames');
 const installed = 'C:/ProgramData/Epic/UnrealEngineLauncher/LauncherInstalled.dat';
 const engine = process.env.UE427 || (fs.existsSync(installed) && JSON.parse(fs.readFileSync(installed, 'utf8')).InstallationList.find(e => e.AppName === 'UE_4.27')?.InstallLocation) || 'G:/offload games/UE_4.27';
 if (!fs.existsSync(engine + '/Engine/Binaries/Win64/UE4Editor-Cmd.exe')) throw Error('Unreal Engine 4.27 not found. Set UE427 to its folder.');
@@ -23,12 +24,12 @@ const run = (name, file, a, good) => {
   console.log(name, ok ? 'ok' : 'FAILED (' + r.status + ')', Math.round((Date.now() - t) / 1000) + ' s', log);
   if (!ok) { console.log((r.stdout || '').split('\n').filter(l => /error|StudioForge:/i.test(l)).slice(0, 30).join('\n').slice(0, 6000)); process.exit(1); }
 };
-const data = JSON.parse(fs.readFileSync(spec, 'utf8')), mine = data.blueprints.map(b => b.path), all = [...(data.standins || []), ...data.blueprints];
+const data = spec.endsWith('.json') ? JSON.parse(fs.readFileSync(spec, 'utf8')) : (await import(pathToFileURL(spec))).default(out), mine = [...(data.textures || []), ...data.blueprints].map(b => b.path), all = [...(data.standins || []), ...data.blueprints];
 if (!only || only.includes('sync')) { fs.cpSync(source, project, {recursive: true}); console.log('sync ok', project); }
 run('build', engine + '/Engine/Binaries/DotNET/UnrealBuildTool.exe', ['OregonTrailGamesEditor', 'Win64', 'Development', '-Project=' + uproject, '-WaitMutex', '-NoHotReload']);
 if (!only || only.includes('make')) {
-  for (const b of all) fs.rmSync(path.join(project, 'Content', b.path.replace('/Game/', '') + '.uasset'), {force: true});
-  fs.mkdirSync(out, {recursive: true}); fs.writeFileSync(path.join(out, 'spec.json'), JSON.stringify({blueprints: all}));
+  for (const b of [...(data.textures || []), ...all]) fs.rmSync(path.join(project, 'Content', b.path.replace('/Game/', '') + '.uasset'), {force: true});
+  fs.mkdirSync(out, {recursive: true}); fs.writeFileSync(path.join(out, 'spec.json'), JSON.stringify({textures: data.textures, blueprints: all}, null, 1));
 }
 run('make', editor, [uproject, '-run=StudioForge', '-spec=' + path.join(out, 'spec.json').replaceAll('\\', '/'), ...quiet], r => /StudioForge: finished with 0 problems/.test(r.stdout));
 const cooked = path.join(project, 'Saved/Cooked/WindowsNoEditor/OregonTrailGames/Content');

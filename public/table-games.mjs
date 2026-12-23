@@ -9,7 +9,8 @@
 //   stake 0     for whatever the story gives: a few free rounds, and percent is the chance that it works out.
 //
 // Hunts are different: the game's own hunting is played there, and scene-effects.mjs starts it. The Studio cannot
-// play it, so here the player says how it went. It works out when they bring something down.
+// play it, so here the player says how it went. It works out when they bring something down. The car chase is the same
+// for the Studio: it is a game of our own, made in Unreal (unreal/games/studio.mjs).
 //
 // steps: name -> one of
 //   {set: variable, to: value, next}            {roll: variable, from, to, next}      a whole number, both included
@@ -149,13 +150,26 @@ function hunt(c) {
   };
 }
 
+// ---- a car chase ------------------------------------------------------------------------------------
+// Made in Unreal. The level sets how fast it is, how close the cars come and how many bumps the car takes.
+export const LEVELS = {Easy: 'easy', Normal: 'normal', Hard: 'hard'};
+const chase = c => ({
+  start: {page: `The chase itself is played in the game: ${LEVELS[c.level]}.\nHow does it go this time?`, options: [{text: 'They get away', next: 'away'}, {text: 'They are caught', next: 'caught'}]},
+  away: {end: true}, caught: {end: false},
+});
+
+// ask: the game is played in the real game only, and the Studio asks how it went. ask holds the words for both ways:
+// [title in the editor, on a card, after the play-through]. made: made in Unreal, started by this function of BP_StudioGames.
 // round: what one round is called in the editor. paid: can be played for money. luck: can be played for what the
 // story gives, with the chance it sets. auto: which button to press when nobody plays (finish), otherwise the first.
 export const GAMES = {
   slots: {name: 'Slot machine', round: 'a pull', paid: true, luck: true, build: slots},
   blackjack: {name: 'Blackjack', round: 'a hand', paid: true, build: blackjack, auto: (play, t) => t.options[1].text === 'Stay' && play.vars.You > 15 ? 1 : 0},
   wheel: {name: 'Big wheel', round: 'a spin', paid: true, luck: true, build: wheel, auto: (play, t, rand) => Math.floor(rand() * 3)},
-  hunt: {name: 'Hunt', build: hunt, auto: (play, t, rand) => rand() < .6 ? 0 : 1, start: {animal: 'Deer', place: '', keep: true}},
+  hunt: {name: 'Hunt', build: hunt, auto: (play, t, rand) => rand() < .6 ? 0 : 1, start: {animal: 'Deer', place: '', keep: true},
+    ask: {won: ['When they bring something down', 'if they hit', 'brought down'], lost: ['When they come back with nothing', 'if they miss', 'nothing']}, note: 'The game’s own hunting: the best shot of the party goes, and it needs ammunition. The play-through only asks how it went.'},
+  chase: {name: 'Car chase', build: chase, auto: (play, t, rand) => rand() < .6 ? 0 : 1, start: {level: 'Normal'}, made: c => 'PlayChase' + (Object.keys(LEVELS).indexOf(c.level) + 1),
+    ask: {won: ['When they get away', 'if they get away', 'got away'], lost: ['When they are caught', 'if they are caught', 'caught']}, note: 'A game made for the Studio: the player steers a car through traffic with somebody behind them. The play-through only asks how it went.'},
 };
 // The settings a game starts with in the editor.
 export const newGame = game => ({game, stake: GAMES[game].paid ? 5 : 0, percent: 50, ...GAMES[game].start});
@@ -168,9 +182,10 @@ export function gameProblem(c) {
   if (g.luck && !c.stake && !whole(c.percent, 1, 99)) return 'Luck is 1 to 99 percent.';
   if (c.game === 'hunt' && !Object.hasOwn(ANIMALS, c.animal)) return 'Choose an animal to hunt.';
   if (c.game === 'hunt' && !Object.hasOwn(PLACES, c.place || '')) return 'Choose where they hunt.';
+  if (c.game === 'chase' && !Object.hasOwn(LEVELS, c.level)) return 'Choose how hard the chase is.';
 }
 // One line for cards and lists.
-export const gameText = c => !isGame(c.game) ? '?' : c.game === 'hunt' ? 'Hunt, ' + huntText(c) : GAMES[c.game].name + ', ' + (c.stake ? '$' + c.stake + ' ' + GAMES[c.game].round : c.percent + '% luck');
+export const gameText = c => !isGame(c.game) ? '?' : c.game === 'hunt' ? 'Hunt, ' + huntText(c) : c.game === 'chase' ? 'Car chase, ' + (LEVELS[c.level] || '?') : GAMES[c.game].name + ', ' + (c.stake ? '$' + c.stake + ' ' + GAMES[c.game].round : c.percent + '% luck');
 export const isGame = kind => Object.hasOwn(GAMES, kind);
 export const gameSteps = c => GAMES[c.game].build({...c, stake: c.stake || 0, percent: c.percent || 50});
 
@@ -210,4 +225,4 @@ export function finish(c, money, rand = Math.random, rounds = 5) {
     pick(play, o?.open ? o : t.options.at(-1));
   }
 }
-if (typeof window !== 'undefined') window.tableGames = {GAMES, STAKE, ANIMALS, PLACES, isGame, newGame, begin, turn, pick, ended, finish};
+if (typeof window !== 'undefined') window.tableGames = {GAMES, STAKE, ANIMALS, PLACES, LEVELS, isGame, newGame, begin, turn, pick, ended, finish};

@@ -18,9 +18,11 @@ import {factVariable, travelerNumber, AWAY} from '../scene-effects.mjs';
 import * as R from '../public/scene-rules.mjs';
 import {world, decodePage, apply, open} from './choice-model.mjs';
 import * as G from '../public/table-games.mjs';
+import {compileMadeGames} from '../unreal-minigames.mjs';
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const cache = 'cache/extracted', load = f => JSON.parse(fs.readFileSync(f, 'utf8'));
-const stockDb = load(path.join(cache, DBFILE)), demo = load('work/choices-demo.json'), family = load('work/who-leaves-demo.json'), deaths = load('work/deaths-demo.json'), games = load('work/games-demo.json'), hunt = load('work/hunt-demo.json');
+const stockDb = load(path.join(cache, DBFILE)), demo = load('work/choices-demo.json'), family = load('work/who-leaves-demo.json'), deaths = load('work/deaths-demo.json'), games = load('work/games-demo.json'), hunt = load('work/hunt-demo.json'), chase = load('work/chase-demo.json');
+for (const s of chase.scenes) delete s.now; // this test plays one scene a morning
 fs.mkdirSync('work/trial', {recursive: true});
 const root = fs.mkdtempSync(path.resolve('work/trial/effects-'));
 const forms = new Set(); // node forms used, compared with the stock events below
@@ -79,12 +81,15 @@ function play(sd, strings, w, save, {scenario = 'S_OregonTrail', pick, rand, log
       const page = L.StudioCampaignScene, options = n.MenuOptions.map(o => ({text: strings.get(o.Text), on: !o.Condition || ev(o.Condition), hidden: !o.DisplayIfDisabled, id: o.NextNode}));
       assert(shows && options.every(o => o.text), 'texts exist'); assert(options.some(o => o.on), 'never stuck');
       // On a minigame's pages: a round more often than not, so that long games come up too.
+      // The two answers after a game made in Unreal: its page takes one of them (SetMenuOption), never the player.
+      if (log.made?.open) { assert.equal(page, log.made.page); assert.equal(options.length, 2); assert(options.every(o => o.on)); log.made.open = false; id = options[+!log.made.won].id; continue; }
       if (page >= 100000) { const on = options.filter(o => o.on), k = on.length > 1 && rand() < .25 ? on.length - 1 : Math.floor(rand() * Math.max(1, on.length - 1)); log.game.push({page, text: shows, options, chose: options.indexOf(on[k]), money: w.money}); id = on[k].id; continue; }
       log.pages.push({page, text: shows, options});
       if (page >= 10000) { assert.equal(options.length, 1); id = options[0].id; }
       else { const on = options.filter(o => o.on), o = on[pick(on.length)]; log.choice = options.indexOf(o); log.who = null; log.rolls = []; id = o.id; }
     } else if (type === 'AudioActionUI') log.sounds++;
     else if (type === 'DisplayBlankPage') {}
+    else if (type === 'CallScript') { assert.equal(sd.VisualScriptName, 'BP_StudioGames'); log.made = {open: true, won: rand() < .5, name: n.FunctionName, page: L.StudioCampaignScene}; }
     // The game's hunting: some meat or none, more than one person can carry now and then. It needs a bullet.
     else if (type === 'HuntingMinigame') {
       assert((w.items.ItemAmmo || 0) > 0, 'a hunt needs ammunition'); who(ev(n.PartyMember));
@@ -104,7 +109,7 @@ function check(name, scenario, demo, compile, parties = [1, 2, 3, 4], dying = 0)
   for (const f of demo.facts) assert(db.QuestVariables[STORY_QUEST + '#' + factVariable(demo.id, f.id)], f.name + ' is a variable of the story quest');
   for (const [t, rows] of Object.entries(stockDb)) if (rows && typeof rows === 'object') for (const k in rows) assert.deepEqual(db[t][k], rows[k]);
   let seed = 7; const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const seen = new Set(), answered = new Set(); let early = 0, pulls = 0, longest = 0, hunts = 0, heavy = 0;
+  const seen = new Set(), answered = new Set(); let early = 0, pulls = 0, longest = 0, hunts = 0, heavy = 0, mades = 0;
   for (let run = 0; run < 400; run++) {
     const start = {money: [0, 5, 12, 40, 400, 2000][run % 6], party: parties[run % parties.length], ...(run % 3 && demo.scenes.some(s => s.options.some(o => o.chance?.game === 'hunt')) ? {items: {ItemAmmo: 20}} : {})}, real = world(start), model = world(start), save = {}, ended = [];
     let at = demo.scenes[0].id;
@@ -125,7 +130,7 @@ function check(name, scenario, demo, compile, parties = [1, 2, 3, 4], dying = 0)
       if (!s.options.length) { assert.deepEqual(first.options.map(x => x.text), ['Continue']); at = ''; continue; } // the last page
       assert.deepEqual(first.options.map(x => x.on), s.options.map(x => open(x, model)), 'who may choose what');
       // Which way it went: the result page's number; both ways of every demo chance have one.
-      const failed = log.last >= 10000 && decodePage(log.last).failed;
+      const failed = log.made ? !log.made.won : log.last >= 10000 && decodePage(log.last).failed; // a chase can go badly without a text
       if (log.last >= 10000) { assert.equal(decodePage(log.last).choice, log.choice); assert.equal(log.pages[1].text, R.outcomes(o)[+failed].result); }
       assert.equal(log.pages.length, R.outcomes(o)[+failed].result ? 2 : 1);
       seen.add(s.id + '/' + log.choice + (failed ? '-' : '+'));
@@ -134,6 +139,8 @@ function check(name, scenario, demo, compile, parties = [1, 2, 3, 4], dying = 0)
       if (o.chance?.game === 'hunt') {
         const h = log.hunt; assert.equal(failed, !h.kills); assert.deepEqual(decodePage(h.page), {scene: demo.scenes.indexOf(s) + 1, choice: log.choice, failed: false, hunt: true}); hunts++;
         if (o.chance.keep && h.kills) items = {Meat: Math.min(h.food, h.most), ItemPeltLarge: h.kills}; if (h.food > h.most) heavy++;
+      } else if (G.GAMES[o.chance?.game]?.made) {
+        const m = log.made; assert.equal(failed, !m.won); assert.equal(m.name, G.GAMES[o.chance.game].made(o.chance)); assert.deepEqual(decodePage(m.page), {scene: demo.scenes.indexOf(s) + 1, choice: log.choice, failed: false, made: true}); mades++;
       } else if (o.chance?.kind === 'game') {
         const g = G.begin(o.chance), dice = [...log.rolls], from = model.money;
         for (const [i, shown] of log.game.entries()) {
@@ -157,7 +164,7 @@ function check(name, scenario, demo, compile, parties = [1, 2, 3, 4], dying = 0)
   const every = demo.scenes.flatMap(s => s.options.flatMap((o, k) => R.outcomes(o).map((_, i) => s.id + '/' + k + (i ? '-' : '+'))));
   assert.deepEqual(every.filter(x => !seen.has(x)), [], 'every outcome was played');
   if (dying) assert(answered.size === R.afterDeath(demo).length && early, 'every death was answered, and one after the end was not');
-  console.log(name + ': 400 runs, all ' + every.length + ' outcomes match the model' + (pulls ? ', ' + pulls + ' pages of minigames, up to ' + longest + ' in one game' : '') + (hunts ? ', ' + hunts + ' hunts, ' + heavy + ' with more than one can carry' : ''));
+  console.log(name + ': 400 runs, all ' + every.length + ' outcomes match the model' + (pulls ? ', ' + pulls + ' pages of minigames, up to ' + longest + ' in one game' : '') + (hunts ? ', ' + hunts + ' hunts, ' + heavy + ' with more than one can carry' : '') + (mades ? ', ' + mades + ' games made in Unreal' : ''));
   if (hunts) assert(heavy);
   return {sd, strings};
 }
@@ -167,6 +174,12 @@ try {
   check('campaign', 'ZZTest', demo, asCampaign(demo));
   check('games', 'ZZTest', games, asCampaign(games));
   check('hunts', 'ZZTest', hunt, asCampaign(hunt));
+  // Games made in Unreal: the event names their Blueprint, and the pack gets the files (stand-ins here: nothing is built).
+  { const built = path.join(root, 'unreal-games/test/TheOregonTrail/Content/Blueprints/Events'); fs.mkdirSync(built, {recursive: true}); fs.writeFileSync(path.join(built, 'BP_StudioGames.uasset'), 'x');
+    process.env.STUDIO_GAMES = 'test'; const here = path.join(root, 'extracted'); assert.deepEqual(compileMadeGames(chase, root, here).map(f => f[0]), ['TheOregonTrail/Content/Blueprints/Events/BP_StudioGames.uasset']); assert.deepEqual(compileMadeGames(hunt, root, here), []);
+    process.env.STUDIO_GAMES = 'none'; assert.throws(() => compileMadeGames(chase, root, here), /not built on this computer/); delete process.env.STUDIO_GAMES;
+    const {sd} = check('chases', 'ZZTest', chase, asCampaign(chase)); assert.equal(sd.VisualScriptName, 'BP_StudioGames');
+    assert.deepEqual([...new Set(Object.values(sd.Nodes).map(n => n.FunctionName).filter(f => /^PlayChase/.test(f)))].sort(), ['PlayChase1', 'PlayChase2', 'PlayChase3']); }
 
   // Named travelers: random picks first, then what cannot happen in the play-through.
   { const {sd, strings} = check('who leaves', 'ZZTest', family, asCampaign(family), [4]);
@@ -229,7 +242,7 @@ try {
   bad(p => { p.scenes[2].options[0].chance.percent = 100; }, /1 to 99 percent/);
   const game = (more, effects) => p => { const o = p.scenes[2].options[0]; if (effects) o.effects = effects; o.chance = {...o.chance, effects: [], kind: 'game', game: 'slots', stake: 5, percent: 50, ...more}; };
   bad(game({game: 'chess'}), /Choose a minigame/); bad(game({stake: 101}), /1 to 100 whole dollars a round/); bad(game({stake: 0, percent: 0}), /1 to 99 percent/);
-  bad(game({game: 'hunt', stake: 0, animal: 'Cow'}), /Choose an animal/); bad(game({game: 'hunt', stake: 0, animal: 'Deer', place: 'Moon'}), /Choose where/); bad(game({game: 'hunt', stake: 5, animal: 'Deer'}), /not played for money/); bad(game({game: 'blackjack', stake: 0}), /Blackjack is played for money: say what a hand costs/);
+  bad(game({game: 'hunt', stake: 0, animal: 'Cow'}), /Choose an animal/); bad(game({game: 'hunt', stake: 0, animal: 'Deer', place: 'Moon'}), /Choose where/); bad(game({game: 'hunt', stake: 5, animal: 'Deer'}), /not played for money/); bad(game({game: 'chase', stake: 0, level: 'Fast'}), /Choose how hard the chase is/); bad(game({game: 'blackjack', stake: 0}), /Blackjack is played for money: say what a hand costs/);
   for (const [k, [, food]] of Object.entries(G.ANIMALS)) assert.deepEqual([stockDb.HuntingAnimals[k].Food, stockDb.HuntingAnimals[k].Pelts], [food, 1], k);
   for (const k in G.PLACES) assert(!k || stockDb.GeneratedHuntingArenas[k + 'HuntingArena'], k);
   bad(game({effects: [{kind: 'money', value: -20}]}), /can be gone after a minigame/);

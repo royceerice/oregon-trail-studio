@@ -30,6 +30,7 @@
 !/work/deaths-demo.json
 !/work/games-demo.json
 !/work/hunt-demo.json
+!/work/chase-demo.json
 !/work/games-lab.mjs
 !/work/deaths-lab.mjs
 !/work/wagon-room.mjs
@@ -43,6 +44,9 @@
 /unreal/*
 !/unreal/README.md
 !/unreal/games/
+!/unreal/forge.mjs
+!/unreal/play.mjs
+!/unreal/pixels.mjs
 !/unreal/OregonTrailGames/
 /unreal/OregonTrailGames/*
 !/unreal/OregonTrailGames/OregonTrailGames.uproject

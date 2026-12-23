@@ -1,7 +1,7 @@
 # Headless campaign regression for the isolated lab. Never touches the live install.
 #   powershell -NoProfile -ExecutionPolicy Bypass -File work/test-campaign.ps1 -Pack <pak> -Expect <expect.txt> [-Phases menu,play,travel,reload,stock,story] [-Offscreen]
 # Temporarily replaces the lab's StudioProbe_P.pak and probe main.lua; always restores both.
-param([Parameter(Mandatory=$true)][string]$Pack,[Parameter(Mandatory=$true)][string]$Expect,[string[]]$Phases=@('menu','travel','reload','stock'),[int]$Seconds=150,[switch]$Offscreen,[string]$ShotDir='')
+param([Parameter(Mandatory=$true)][string]$Pack,[Parameter(Mandatory=$true)][string]$Expect,[string[]]$Phases=@('menu','travel','reload','stock'),[int]$Seconds=150,[switch]$Offscreen,[switch]$Window,[string]$ShotDir='')
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/lab-audio.ps1"
 $Phases=@($Phases | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
@@ -18,7 +18,8 @@ $probe="$bin/ue4ss/Mods/Probe/Scripts/main.lua"
 $target="$dir/TheOregonTrail/Content/Paks/StudioProbe_P.pak"
 $backup="$dir/before-campaign.pack"
 $report="$dir/campaign-report.txt"
-$render=if($Offscreen){'-RenderOffscreen -windowed -ResX=1280 -ResY=800'}else{'-nullrhi'}
+# -Window: a real window that stays hidden (and beside the screen), so that key messages can reach the game (lab-keys.ps1).
+$render=if($Offscreen){'-RenderOffscreen -windowed -ResX=1280 -ResY=800'}elseif($Window){'-windowed -ResX=1280 -ResY=800 -WinX=-4000 -WinY=100'}else{'-nullrhi'}
 $env:STUDIO_CAMPAIGN_RENDER=if($Offscreen){'1'}else{'0'}
 # -Offscreen: frames requested by the probe (Shot ShowUI) are copied to work/campaign-shots/<phase>-N.png
 $shots="$dir/profile/Saved/Screenshots/WindowsNoEditor"

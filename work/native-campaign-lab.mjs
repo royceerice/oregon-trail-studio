@@ -52,6 +52,8 @@ if (!dbOnly) {
     assert(project.legs[leg.index].map?.pixels || share > 0.9, 'leg background does not come from ' + base);
   }
 }
+// The minigames made in Unreal come with the pictures of a campaign; here without them.
+if (dbOnly) for (const [f, data] of (await import('../unreal-minigames.mjs')).compileMadeGames(project, stage, 'cache/extracted')) { fs.mkdirSync(path.dirname(path.join(stage, f)), {recursive: true}); fs.writeFileSync(path.join(stage, f), data); files.push(f); }
 // Story scenes (campaign-story.mjs) on the morning event, then the progress guard the studio adds
 // to every build (save-state.mjs).
 const story = compileCampaignStory(project, stage, 'cache/extracted', camp);

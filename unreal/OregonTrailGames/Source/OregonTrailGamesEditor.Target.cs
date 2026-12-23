@@ -6,6 +6,6 @@ public class OregonTrailGamesEditorTarget : TargetRules
 	{
 		Type = TargetType.Editor;
 		DefaultBuildSettings = BuildSettingsVersion.V2;
-		ExtraModuleNames.Add("StudioForge");
+		ExtraModuleNames.AddRange(new string[] { "TOTSimulation", "StudioForge" });
 	}
 }

@@ -9,12 +9,16 @@
 #include "EdGraphSchema_K2.h"
 #include "Engine/Blueprint.h"
 #include "Engine/BlueprintGeneratedClass.h"
+#include "Engine/Texture2D.h"
+#include "IImageWrapper.h"
+#include "IImageWrapperModule.h"
 #include "K2Node_CallFunction.h"
 #include "K2Node_ComponentBoundEvent.h"
 #include "K2Node_CustomEvent.h"
 #include "K2Node_DynamicCast.h"
 #include "K2Node_Event.h"
 #include "K2Node_FunctionEntry.h"
+#include "K2Node_FunctionResult.h"
 #include "K2Node_IfThenElse.h"
 #include "K2Node_Self.h"
 #include "K2Node_VariableGet.h"
@@ -147,6 +151,12 @@ static UEdGraphNode* MakeNode(UBlueprint* BP, UEdGraph* Graph, const FObj& O)
 		Graph->GetNodesOfClass(Entries);
 		return Entries.Num() ? Entries[0] : nullptr;
 	}
+	if (Kind == TEXT("result"))
+	{
+		TArray<UK2Node_FunctionResult*> Results;
+		Graph->GetNodesOfClass(Results);
+		return Results.Num() ? Results[0] : nullptr;
+	}
 	if (Kind == TEXT("custom")) return Place<UK2Node_CustomEvent>(Graph, [&](UK2Node_CustomEvent* N) { N->CustomFunctionName = *Str(O, TEXT("name")); });
 	if (Kind == TEXT("self")) return Place<UK2Node_Self>(Graph, [](UK2Node_Self*) {});
 	if (Kind == TEXT("branch")) return Place<UK2Node_IfThenElse>(Graph, [](UK2Node_IfThenElse*) {});
@@ -212,6 +222,8 @@ static void MakeGraph(UBlueprint* BP, const FObj& O)
 			Graph = FBlueprintEditorUtils::CreateNewGraph(BP, UEdGraphSchema_K2::GN_EventGraph, UEdGraph::StaticClass(), UEdGraphSchema_K2::StaticClass());
 			FBlueprintEditorUtils::AddUbergraphPage(BP, Graph);
 		}
+		// The greyed-out events the editor puts into every new graph would be there twice.
+		for (UEdGraphNode* Ghost : TArray<UEdGraphNode*>(Graph->Nodes)) if (Ghost->IsAutomaticallyPlacedGhostNode()) Graph->RemoveNode(Ghost);
 	}
 	else
 	{
@@ -285,8 +297,12 @@ static void MakeBlueprint(const FObj& O)
 	}
 	for (const auto& V : List(O, TEXT("functions")))
 	{
-		UEdGraph* G = FBlueprintEditorUtils::CreateNewGraph(BP, *V->AsString(), UEdGraph::StaticClass(), UEdGraphSchema_K2::StaticClass());
-		FBlueprintEditorUtils::AddFunctionGraph<UClass>(BP, G, true, nullptr);
+		const FName FunctionName = *V->AsString();
+		UEdGraph* G = FBlueprintEditorUtils::CreateNewGraph(BP, FunctionName, UEdGraph::StaticClass(), UEdGraphSchema_K2::StaticClass());
+		// A name the parent has too replaces the parent's function, with its inputs and its answer.
+		UFunction* Inherited = Parent->FindFunctionByName(FunctionName);
+		if (Inherited) FBlueprintEditorUtils::AddFunctionGraph<UClass>(BP, G, false, Inherited->GetOwnerClass());
+		else FBlueprintEditorUtils::AddFunctionGraph<UClass>(BP, G, true, nullptr);
 	}
 	FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(BP);
 	for (const auto& V : List(O, TEXT("graphs"))) MakeGraph(BP, V->AsObject());
@@ -296,10 +312,35 @@ static void MakeBlueprint(const FObj& O)
 	for (const TSharedRef<FTokenizedMessage>& M : Results.Messages)
 		if (M->GetSeverity() <= EMessageSeverity::Error) Problem(Path + TEXT(": ") + M->ToText().ToString());
 	if (BP->Status == BS_Error) Problem(Path + TEXT(" does not compile"));
+	if (BP->GeneratedClass) SetProperties(BP->GeneratedClass->GetDefaultObject(), Sub(O, TEXT("defaults")));
 
 	FAssetRegistryModule::AssetCreated(BP);
 	const FString File = FPackageName::LongPackageNameToFilename(Path, FPackageName::GetAssetPackageExtension());
 	if (!UPackage::SavePackage(Package, BP, RF_Public | RF_Standalone, *File)) Problem(TEXT("could not save ") + File);
+	else UE_LOG(LogStudioForge, Display, TEXT("StudioForge: made %s"), *Path);
+}
+
+// A picture for a page: a PNG file, kept as it is (sharp pixels, no compression).
+static void MakeTexture(const FObj& O)
+{
+	const FString Path = Str(O, TEXT("path")), From = Str(O, TEXT("file"));
+	TArray<uint8> Raw, Pixels;
+	IImageWrapperModule& Images = FModuleManager::LoadModuleChecked<IImageWrapperModule>(TEXT("ImageWrapper"));
+	TSharedPtr<IImageWrapper> Png = Images.CreateImageWrapper(EImageFormat::PNG);
+	if (!FFileHelper::LoadFileToArray(Raw, *From) || !Png->SetCompressed(Raw.GetData(), Raw.Num()) || !Png->GetRaw(ERGBFormat::BGRA, 8, Pixels)) { Problem(TEXT("not a PNG picture: ") + From); return; }
+	UPackage* Package = CreatePackage(*Path);
+	UTexture2D* T = NewObject<UTexture2D>(Package, *FPackageName::GetShortName(Path), RF_Public | RF_Standalone);
+	T->Source.Init(Png->GetWidth(), Png->GetHeight(), 1, 1, TSF_BGRA8, Pixels.GetData());
+	T->CompressionSettings = TC_EditorIcon;
+	T->MipGenSettings = TMGS_NoMipmaps;
+	T->LODGroup = TEXTUREGROUP_UI;
+	T->Filter = TF_Nearest;
+	T->SRGB = true;
+	T->NeverStream = true;
+	T->UpdateResource();
+	FAssetRegistryModule::AssetCreated(T);
+	const FString File = FPackageName::LongPackageNameToFilename(Path, FPackageName::GetAssetPackageExtension());
+	if (!UPackage::SavePackage(Package, T, RF_Public | RF_Standalone, *File)) Problem(TEXT("could not save ") + File);
 	else UE_LOG(LogStudioForge, Display, TEXT("StudioForge: made %s"), *Path);
 }
 
@@ -309,6 +350,7 @@ int32 UStudioForgeCommandlet::Main(const FString& Params)
 	FObj Root;
 	if (!FParse::Value(*Params, TEXT("spec="), File) || !FFileHelper::LoadFileToString(Text, *File)) { Problem(TEXT("give a file: -spec=...")); return 1; }
 	if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) || !Root.IsValid()) { Problem(File + TEXT(" is not valid JSON")); return 1; }
+	for (const auto& V : List(Root, TEXT("textures"))) MakeTexture(V->AsObject());
 	for (const auto& V : List(Root, TEXT("blueprints"))) MakeBlueprint(V->AsObject());
 	UE_LOG(LogStudioForge, Display, TEXT("StudioForge: finished with %d problems"), GProblems);
 	return GProblems ? 1 : 0;

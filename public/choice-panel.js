@@ -108,8 +108,8 @@ function panel(host,x){
   t.onfocus=()=>snapshot();t.oninput=()=>{set(t.value);refresh()};
  };
 
- const played=o.chance?.kind==='game',paid4=played&&o.chance.stake>0,hunts=played&&o.chance.game==='hunt';
- el(box,'h6',paid4?'When they leave with more than they put in':hunts?'When they bring something down':played?'When they win':'When it works');
+ const played=o.chance?.kind==='game',paid4=played&&o.chance.stake>0,ask=played&&window.tableGames.GAMES[o.chance.game]?.ask,hunts=played&&o.chance.game==='hunt';
+ el(box,'h6',paid4?'When they leave with more than they put in':ask?ask.won[0]:played?'When they win':'When it works');
  // The list is stored on the choice once it holds something, so untouched stories stay as saved.
  effects(box,o.effects||[],list=>{if(list.length)o.effects=list;else delete o.effects});
  text(box,()=>o.result,v=>{if(v)o.result=v;else delete o.result},'What the player reads afterwards (optional)');
@@ -131,15 +131,16 @@ function panel(host,x){
    select(row,c.place||'',pairs(G.PLACES),edit(v=>{c.place=v}),'Where they hunt');
    tick('they keep the meat and pelts','keep');
   }
+  if(c.game==='chase')select(row,c.level,pairs(G.LEVELS),edit(v=>{c.level=v}),'How hard it is');
   if(G.GAMES[c.game]?.paid&&G.GAMES[c.game].luck)select(row,c.stake?'money':'story',[['money','for money'],['story','for what the story gives']],shape(v=>{c.stake=v==='money'?5:0;c.percent||=50}),'What they play for');
   if(c.stake){el(row,'span','$');number(row,c.stake,G.STAKE.min,G.STAKE.max,edit(v=>{c.stake=v}),'Dollars a round');el(row,'span',G.GAMES[c.game]?.round||'a round')}
   else if(G.GAMES[c.game]?.luck){number(row,c.percent,1,99,edit(v=>{c.percent=v}),'Chance to win in percent');el(row,'span','% of the players win')}
-  el(box,'p',c.stake?'The game takes and pays the money itself, and the player stops when they like. Add money below only for something extra.':hunts?'The game’s own hunting: the best shot of the party goes, and it needs ammunition. The play-through only asks how it went.':'A few free rounds. What they win or lose is what you write below.','cp-note');
+  el(box,'p',c.stake?'The game takes and pays the money itself, and the player stops when they like. Add money below only for something extra.':ask?G.GAMES[c.game].note:'A few free rounds. What they win or lose is what you write below.','cp-note');
  }
  if(c?.kind==='if'){select(row,c.need.kind,kinds,shape(v=>{c.need=R.newNeed(v,facts())}),'Depends on');need(row,c.need)}
  if(c){
   const other=el(box,'div',null,'cp-else');
-  el(other,'h6',c.kind==='if'||paid4?'Otherwise':hunts?'When they come back with nothing':played?'When they lose':'When it does not work');
+  el(other,'h6',c.kind==='if'||paid4?'Otherwise':ask?ask.lost[0]:played?'When they lose':'When it does not work');
   const to=el(other,'div',null,'cp-row');el(to,'span','Leads to');
   select(to,c.to||'',[['','Ends the journey'],...x.links],shape(v=>{c.to=v}),'Leads to');
   c.effects??=[];effects(other,c.effects);

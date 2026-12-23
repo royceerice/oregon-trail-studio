@@ -9,18 +9,19 @@
 // lab probe reads it. StudioWho and StudioGone hold the traveler a check or an effect picked.
 // On the pages of a minigame (public/table-games.mjs) it is 100000 x (page of this game, from 1) more than on the
 // choice's result page, so that every page has a number of its own. The game's variables are locals named StudioGame….
-// During a hunt it is 1000000000 more than on the result page, and 0 when the hunt is over.
+// During a hunt it is 1000000000 more than on the result page, and 0 when the hunt is over. During a game made in
+// Unreal (unreal-minigames.mjs) it is 1500000000 more, and 0 after it.
 // Facts are variables of the event's own quest, named StudioFact<hash of project and fact id>, so
 // renaming or reordering them keeps saves. registerFacts (campaign-story.mjs) adds them to the quest.
 import {createHash} from 'node:crypto';
 import {storageQuest} from './save-state.mjs';
 import {gates,outcomes,WEATHER} from './public/scene-rules.mjs';
-import {gameSteps} from './public/table-games.mjs';
+import {gameSteps, GAMES} from './public/table-games.mjs';
 
 export const FACT = /^StudioFact[0-9a-f]{12}$/;
 export const factVariable = (project, fact) => 'StudioFact' + createHash('sha256').update(project + '\0' + fact).digest('hex').slice(0, 12);
 export const resultPage = (scene, choice, failed) => 10000 * (choice + 1) + (failed ? 5000 : 0) + scene;
-export const GAME_PAGE = 100000, HUNT_PAGE = 1000000000;
+export const GAME_PAGE = 100000, HUNT_PAGE = 1000000000, MADE_PAGE = 1500000000;
 
 // Balanced And of conditions (the event system's And takes two).
 export const all = list => list.length === 1 ? list[0] : ['And', all(list.slice(0, list.length >> 1)), all(list.slice(list.length >> 1))];
@@ -183,13 +184,24 @@ export function choiceCompiler({project, sd, node, str, advance, resume, enter =
       .reduce((after, [VariableName, Value]) => node('SetLocal', {VariableName, Value, Next: after}), node('DisplayBlankPage', {Next: game}));
   }
 
+  // A game made in Unreal. The event waits in CallScript until the game's page calls EventContinue. Then comes a menu
+  // with the two ways it can go, still behind that page, and the page picks one of them (SetMenuOption) and closes. A
+  // player only sees this menu if the page is missing, and then can still go on.
+  function made(c, scene, k, won, lost) {
+    sd.VisualScriptName = 'BP_StudioGames';
+    const over = then => node('SetLocal', {VariableName: 'StudioCampaignScene', Value: 0, ...next(then)});
+    const [good, bad] = gameSteps(c).start.options.map(x => x.text);
+    const menu = node('MenuSelect', {Text: text(GAMES[c.game].name), MenuOptions: [[good, won], [bad, lost]].map(([t, then]) => ({EditorPosition: [0, 0], Text: text(t), NextNode: over(then)}))});
+    return node('SetLocal', {VariableName: 'StudioCampaignScene', Value: MADE_PAGE + resultPage(scene, k, false), Next: node('DisplayBlankPage', {Next: node('CallScript', {FunctionName: GAMES[c.game].made(c), Next: menu})})});
+  }
+
   return function option(o, scene, k) {
     const [good, bad] = outcomes(o), c = o.chance;
     let NextNode = outcome(good, resultPage(scene, k, false));
     if (c) {
       const failed = outcome(bad, resultPage(scene, k, true));
       if (c.kind === 'luck') NextNode = node('IfElse', {Condition: ['LessOrEqual', ['RandomInt', 1, 100], c.percent], SuccessNext: NextNode, Next: failed});
-      else if (c.kind === 'game') NextNode = (c.game === 'hunt' ? hunt : minigame)(c, scene, k, NextNode, failed);
+      else if (c.kind === 'game') NextNode = (c.game === 'hunt' ? hunt : GAMES[c.game].made ? made : minigame)(c, scene, k, NextNode, failed);
       else if (c.kind === 'if') NextNode = node('IfElse', {Condition: condition(c.need), SuccessNext: NextNode, Next: failed});
       else {
         const member = c.who === 'leader' ? '$Char1' : local('StudioWho');

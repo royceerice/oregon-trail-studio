@@ -1,3 +1,4 @@
+import {compileMadeGames} from './unreal-minigames.mjs';
 import {journeySlot,storageQuest} from './save-state.mjs';
 import {routeConditions,distances} from './trail.mjs';
 import fs from 'fs';
@@ -101,6 +102,7 @@ export function compileJourney(p,root,cache){
     next={Next:node('IfElse',{Condition,SuccessNext:mark,...next})};
   }
   gate.SuccessNext=next.Next;
+  for(const [file,data] of compileMadeGames(p,root,cache)) write(file,data);
   write(event,JSON.stringify(sd,null,2));
   write(table,csv+'\r\n'+rows.join('\r\n')+'\r\n');
 }

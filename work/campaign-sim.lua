@@ -797,6 +797,83 @@ function story.hunting(gm,scene)
   if ok2 then H.shots=H.shots+1 elseif not H.badFire then H.badFire=true;log("hunt: cannot fire: "..tostring(e2)) end
  end
 end
+-- Drives the car chase (unreal/games/chase.mjs) with the page's own Up and Down, what the keys set. To be won: into the
+-- lane that stays free the longest. To be lost: into whoever comes next.
+function story.driving(gm,page,P,age)
+ local function v(k) local x;pcall(function() x=page[k] end);return x end
+ local phase=v("Phase") or 0
+ -- To be played with keys: the probe only asks for them ("keys: press Up"), and work/lab-keys.ps1 presses them.
+ local keys=P.how=="keys" or P.keys
+ local function press(k) if P.held~=k then if P.held then log("keys: release "..P.held) end;if k then log("keys: press "..k) end;P.held=k end end
+ if keys then
+  P.keys=true
+  local s=string.format("up %s down %s phase %.0f",tostring(v("Up")),tostring(v("Down")),phase)
+  if s~=P.state then P.state=s;log("chase has "..s..string.format(" y %.0f",v("Y"))) end
+  if age==20 then P.level=v("Level");press("Enter") elseif age==24 then press(nil) end
+ elseif age==20 then P.level=v("Level");local ok,e=pcall(function() page.DriveButton.OnClicked:Broadcast() end);log("chase: level "..tostring(P.level).." started "..tostring(ok).." "..tostring(e or "")) end
+ if phase>1.5 then
+  P.ended=(P.ended or 0)+1
+  if P.ended==1 then log(string.format("chase over: won %s bumps %.0f way %.2f after %d s",tostring(v("Won")),v("Hits"),v("Way"),os.time()-P.drove)) end
+  if P.ended==9 and render then placeShot(gm,"chase over") end
+  if keys then if P.ended==1 then press(nil) elseif P.ended==16 then press("SpaceBar") elseif P.ended==18 then P.how=v("Won") and "won" or "lost";press(nil) end;return end
+  if P.ended==16 then P.how=v("Won") and "won" or "lost";local ok,e=pcall(function() page.EndButton.OnClicked:Broadcast() end);log("chase: Continue pressed "..tostring(ok).." "..tostring(e or "")) end
+  return
+ end
+ if phase<.5 then return end
+ P.drove=P.drove or os.time();P.on=(P.on or 0)+1
+ local y,near,hits=v("Y"),v("Near"),v("Hits")
+ if P.on%20==1 or hits~=P.hits then log(string.format("chase tick %d way %.2f y %.0f speed %.0f bumps %.0f police %.0f",P.on,v("Way"),y,near,hits,v("PoliceX"))) end
+ if render and (P.on==14 or P.on==50 or P.on==90 or hits~=P.hits and P.hits) then placeShot(gm,"chase") end
+ P.hits=hits
+ local cars={};for i=0,5 do table.insert(cars,{x=v("X"..i),y=v("Y"..i)}) end
+ local function meets(s,at) for _,c in ipairs(cars) do if math.abs(c.x+near*s-1190)<370 and math.abs(c.y-at)<74 then return true end end return false end
+ local stuck=meets(0,y)
+ local best,to=nil,y
+ for _,lane in ipairs({624,736,848,960}) do
+  local free=1.6
+  for s=(stuck and math.abs(lane-y)>40) and .3 or 0,1.6,.05 do
+   if meets(s,y+math.max(-520*s,math.min(520*s,lane-y))) then free=s;break end
+  end
+  local good=((P.how=="won" or keys) and free or -free)*1000-math.abs(lane-y)/50
+  if not best or good>best then best,to=good,lane end
+ end
+ -- Arrow keys on the first half of the way, W and S on the second.
+ if keys then local late=v("Way")>.5;press(to<y-45 and (late and "W" or "Up") or to>y+45 and (late and "S" or "Down") or nil);return end
+ pcall(function() page.Up=to<y-45;page.Down=to>y+45 end)
+end
+-- A minigame made in Unreal (unreal-minigames.mjs). expect gameplay=won,lost: how to play the first, the second one …
+-- (won when nothing is said). The test page (unreal/games/won-lost.mjs) has a button for each; the car chase is driven.
+function story.playing(gm,scene)
+ local P=story.play
+ if not P or P.scene~=scene or P.over then
+  story.plays=(story.plays or 0)+1
+  local how,n="won",0;for x in (expect.gameplay or ""):gmatch("%a+") do n=n+1;if n==story.plays then how=x end end
+  P={scene=scene,ticks=0,how=how,began=os.time()};story.play=P
+  log("made game begins in "..(storyTitles[scene%100000%5000] or "?").." day "..gm:GetDaysTotal()..", to be "..how)
+  trace("made "..scene.." begins "..how);gameClock(gm,1.0,"made game")
+  if not story.signed then
+   story.signed=true;local c=gm:GetClass()
+   for _=1,4 do pcall(function() c:ForEachFunction(function(f) local s=f:GetFName():ToString();if s=="GetEventVariable" or s=="SetMenuOption" or s=="SetEventContinue" then local l={};f:ForEachProperty(function(x) table.insert(l,x:GetFName():ToString()..":"..x:GetClass():GetFName():ToString()) end);log("signature "..s.." "..table.concat(l,",")) end end) end);pcall(function() c=c:GetSuperStruct() end) end
+  end
+ end
+ P.ticks=P.ticks+1
+ if P.ticks>1600 then stuckReport(gm,"made game");fail("the made game does not end");return end
+ local page,kind=nil,nil
+ for _,k in ipairs({"WBP_StudioWonLost_C","WBP_StudioChase_C"}) do for _,o in ipairs(FindAllOf(k) or {}) do pcall(function() if o:IsValid() and o:IsInViewport() then page,kind=o,k end end) end end
+ if not page then
+  if P.seen and not P.gone then P.gone=P.ticks;log("made game page gone at tick "..P.ticks) end
+  if P.ticks%40==0 then log("made game: no page after "..P.ticks.." ticks, options "..#gm:GetEventMenuOptions()) end
+  return
+ end
+ if not P.seen then P.seen=P.ticks;log("made game page up at tick "..P.ticks.." "..kind) end
+ local age=P.ticks-P.seen
+ if render and age==12 then placeShot(gm,"made game") end
+ if kind=="WBP_StudioWonLost_C" then
+  if age==20 then local ok,e=pcall(function() page[P.how=="won" and "WonButton" or "LostButton"].OnClicked:Broadcast() end);log("made game: pressed "..P.how.." "..tostring(ok).." "..tostring(e or "")) end
+  return
+ end
+ story.driving(gm,page,P,age)
+end
 function story.hunted(gm)
  local H=story.hunt;H.over=true
  local v={};for _,k in ipairs({"Meat","Pelts","Limit"}) do v[k]=0;pcall(function() v[k]=gm:GetEventVariable(FName("StudioGame"..k)) end) end
@@ -832,7 +909,9 @@ local function storyEvent(gm)
   scene=0
  end
  if scene>=2000000000 then return story.staging(gm,scene-2000000000) end
+ if scene>=1500000000 then return story.playing(gm,scene) end
  if scene>=1000000000 then return story.hunting(gm,scene) end
+ if story.play and not story.play.over then local P=story.play;P.over=true;log("made game over: scene number "..scene.." after "..P.ticks.." ticks");trace("made "..P.scene.." ends "..P.how.." seconds "..(os.time()-P.began)) end
  if scene>0 and story.hunt and not story.hunt.over then story.hunted(gm) end
  if scene>0 and story.stage and not story.stage.over then story.stage.over=true;log(string.format("ok  stage directions of %s ended after %.1f s, %d ticks",story.stage.title,os.clock()-story.stage.began,story.stage.ticks)) end
  -- A page of a minigame (scene-effects.mjs, minigame): the first digits count its pages, the rest is its choice.

@@ -335,7 +335,7 @@ function storyBoard(host,ui){
     dot.title=o.to?'Leads to '+(scene(o.to)?.title||'?')+' · drag to relink':'Ends the journey · drag to a scene to link';
     if(o.chance){
      const other=h(n,'div','sb-port fail'),to=o.chance.to;
-     h(other,'span',null,(o.chance.kind==='if'||o.chance.stake?'otherwise':o.chance.game==='hunt'?'if they miss':o.chance.kind==='game'?'if they lose':'if it fails'));
+     h(other,'span',null,(o.chance.kind==='if'||o.chance.stake?'otherwise':o.chance.kind==='game'&&window.tableGames.GAMES[o.chance.game]?.ask?window.tableGames.GAMES[o.chance.game].ask.lost[1]:o.chance.kind==='game'?'if they lose':'if it fails'));
      const d=h(other,'i','sb-dot'+(to?'':' end'));d.dataset.k=k;d.dataset.other='1';
      d.title=to?'Then leads to '+(scene(to)?.title||'?')+' · drag to relink':'Then ends the journey · drag to a scene to link';
     }

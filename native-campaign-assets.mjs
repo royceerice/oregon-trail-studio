@@ -25,6 +25,7 @@ import {LAYOUT, MARKERS, ensureMapAssets, legOrder, canvasFromPercent, pixelFrom
 import {compileMarkers, spriteBuilders, markerArt} from './map-marker.mjs';
 import {compileItemArt, ITEM_VISUALS} from './own-items.mjs';
 import {compileStagePlaces, PLACE_TABLE} from './stage-assets.mjs';
+import {compileMadeGames} from './unreal-minigames.mjs';
 import {PIVOT_BIAS, patchBaseLayout, bendVector, bezier} from './map-curves.mjs';
 
 const content = 'TheOregonTrail/Content/';
@@ -476,6 +477,7 @@ export function compileCampaignAssets(project, camp, stage, cache, {pak} = {}) {
   files.push([DBFILE, dbText]);
   files.push(...compileItemArt(project, camp.items, cache, tableDir, {pak}));
   files.push(...compileStagePlaces(project, db, cache, tableDir, {pak}));
+  files.push(...compileMadeGames(project, stage, cache));
   for (const [rel, data] of files) {
     const dest = path.join(stage, rel);
     if (!shared.has(rel)) assert(!fs.existsSync(dest), 'Campaign assets conflict with staged ' + rel);

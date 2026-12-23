@@ -164,9 +164,15 @@ await play.getByText('✕ Close').click();assert.equal(await play.count(),0);ass
  await play.getByText('See it go the other way').click();assert.equal(await text(),'Beans tonight.');assert.equal(await meat(),0);
  await play.getByText('← Back').click();await first.click();await btn('come back with nothing').click();assert.equal(await text(),'Beans tonight.');assert.equal(await meat(),0);
  await play.getByText('✕ Close').click();
- for(let i=0;i<20&&await story.getByText('↶ Undo',{exact:true}).isEnabled()&&(/Hunt/.test(await card(next).innerText())||/Ammunition/.test(await card('1.1').innerText()));i++)await story.getByText('↶ Undo',{exact:true}).click();
- assert(!/Hunt/.test(await card(next).innerText())&&!/Ammunition/.test(await card('1.1').innerText()),'undone');
- console.log('a hunt: closed without ammunition, then played with a catch, the other way, and without');
+ // The same choice as a car chase: how hard it is, its own words, and the question how it went.
+ await h.getByLabel('Minigame',{exact:true}).selectOption('chase');assert.equal(await h.getByLabel('Animal',{exact:true}).count(),0);await h.getByLabel('How hard it is',{exact:true}).selectOption('Hard');
+ assert(await h.getByText('When they get away').isVisible()&&await h.getByText('When they are caught').isVisible());assert.match(await card(next).innerText(),/if they are caught/);await shot('6-chase-panel',h);
+ await story.getByText('▶ Play',{exact:true}).click();await play.getByText('Restart').click();for(let i=0;i<4&&await bar()!=='Car chase';i++)await first.click();
+ assert.match(await text(),/The chase itself is played in the game: hard\./);await btn('They are caught').click();assert.equal(await text(),'Beans tonight.');assert.match(await said(),/Car chase, hard: caught/);
+ await play.getByText('See it go the other way').click();assert.equal(await text(),'Elk tonight.');assert.match(await said(),/Car chase, hard: got away/);await play.getByText('✕ Close').click();
+ for(let i=0;i<30&&await story.getByText('↶ Undo',{exact:true}).isEnabled()&&(/Hunt|Car chase/.test(await card(next).innerText())||/Ammunition/.test(await card('1.1').innerText()));i++)await story.getByText('↶ Undo',{exact:true}).click();
+ assert(!/Hunt|Car chase/.test(await card(next).innerText())&&!/Ammunition/.test(await card('1.1').innerText()),'undone');
+ console.log('a hunt: closed without ammunition, then played with a catch, the other way, and without; a car chase: caught, and the other way');
  console.log('a slot machine for money: 6 pulls, $'+paid+' in, $'+out+' out, left, flipped and taken back');}
 
 // Somebody dies: their scene comes next, the cards say so, and Back undoes it.

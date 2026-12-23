@@ -8,7 +8,7 @@ Stories to recreate: Blow, Fear and Loathing in Las Vegas, National Lampoon's Ve
 
 **The owner's order (2026-12-22): Codex is no longer used, Claude does everything. First bring all 18 stories to 200 scenes each. Then play Next of Kin for Hire in the game, but ask the owner before starting that.** Both are done: the owner said yes on 2026-12-22, and it was played on 2026-12-23.
 
-The plan, its order and who does what are in [docs/GAMEPLAN.md](docs/GAMEPLAN.md). Steps 1 to 4 are built: choices that matter (session 9), places (13), items, and minigames (19). **On 2026-12-23 the owner asked for a visual scene editor like Ren'Py's, and to focus on minigames made in Unreal. The editor is built and the way in for Unreal minigames is proven (session 22). Next up: Unreal Engine 4.27 on the owner's computer and a first tiny game, then step 5, people and vehicles.** What is already known, ruled out or still open is in [docs/FINDINGS.md](docs/FINDINGS.md): read it before investigating, and add to it every time something is settled.
+The plan, its order and who does what are in [docs/GAMEPLAN.md](docs/GAMEPLAN.md). Steps 1 to 4 are built: choices that matter (session 9), places (13), items, and minigames (19). **On 2026-12-23 the owner asked for a visual scene editor like Ren'Py's, and to focus on minigames made in Unreal. The editor is built (session 22), Unreal Engine 4.27 is installed, and the first action game, a car chase, is played in the test copy and changes the story (session 23). Next: more games and other looks for the chase (docs/GAMEPLAN.md, step 4).** What is already known, ruled out or still open is in [docs/FINDINGS.md](docs/FINDINGS.md): read it before investigating, and add to it every time something is settled.
 
 The assignment was custom town markers, road geometry, backgrounds, and the animated wagon following
 user-designed roads on the in-game leg map, built on the native branch system.
@@ -1091,3 +1091,32 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 - Story scripts (`docs/stories`) have no lines for a stage yet.
 
 **Fixed the same day:** "Import JSON" refused a project without a story arc ("Invalid story list"), `work/stage-demo.json` among them. A missing list now counts as empty, and `work/stage-browser.cjs` imports that file through the button.
+
+## Session 23 (2026-12-23): the first action game: a car chase
+
+**What there is now.** A choice can be played out as a car chase: the red car goes to the left, the way the trail runs, through slower traffic, with the police behind. The player steers up and down with the arrow keys, W and S, a controller, or two arrows on the screen. Every bump lets the police come closer. Reaching the end is "they get away", the last bump is "they are caught", and each leads to its own text, effects and next scene.
+
+- **In the editor:** How it turns out > Minigame > Car chase, then easy, normal or hard. The play-through asks how it went, as it does for hunts.
+- **In story scripts:** `car chase, hard` Away: … ; otherwise … (docs/stories/README.md). Scene 3.3 of Fear and Loathing uses it ("Make him catch you. Then be polite about it."). A story that was imported before keeps its old scene: import it again, or set the minigame on that choice.
+- **To build packs with it,** the computer needs the finished files once: `node work/unreal-games.mjs studio` (Unreal 4.27; about half a minute). They are in `cache/`, not in the repository. Without them the build stops and says so.
+
+| File | What |
+|---|---|
+| `unreal/games/chase.mjs`, `chase-art.mjs`, `studio.mjs`, `won-lost.mjs` (new) | The chase: rules, page, levels, its own pictures. The build with all games. A test page |
+| `unreal/forge.mjs`, `play.mjs`, `pixels.mjs` (new) | Rules and pages written short, for Unreal and for tests |
+| `unreal/OregonTrailGames/Source/` | The add-on also makes pictures, own versions of Unreal's functions (`OnKeyDown`) and default values. New stand-in `TOTSimulation` |
+| `unreal-minigames.mjs` (new) | Puts the finished files into a story's pack |
+| `scene-effects.mjs`, `public/table-games.mjs`, `public/choice-panel.js`, `story-board.js`, `story-play.js`, `story-import.mjs`, `native-campaign-assets.mjs`, `journeys.mjs` | Know the new kind. The words of a game that is only played in the real game (hunt, chase) are now in one place, `ask` in `table-games.mjs` |
+| `work/chase-test.mjs`, `work/chase-demo.json`, `work/lab-keys.ps1` (new), `work/games-lab.mjs`, `campaign-sim.lua`, `choices-verify.mjs`, `test-campaign.ps1` | Tests, and the probe that drives the car |
+
+**Seen in the game** (test copy, `work/chase-demo.json`, three chases in one story, two of them on one morning; every run also travelled the whole trail to the end):
+
+| Trial | How it was played | Result |
+|---|---|---|
+| WdOlpG | Test page with two buttons: won, won, won, then lost, won, lost | Passed. In the first of the two runs the checker complained about two scenes on one morning, which the demo has on purpose. It knows that now |
+| KF9mPM | The chase, driven by the probe: away on easy, caught on normal, away on hard. With pictures | Passed |
+| ZA8ODA | Easy with real key presses (Enter, arrows, W and S, space bar), away. Then away on normal, caught on hard | Passed |
+
+**Checks, all passed:** chase-test (720 chases: a careful player gets away nearly always; somebody who reacts late 98, 58 and 7 times out of 100 on easy, normal and hard; somebody who does nothing never), scene-effects-test (400 stories with chases), story-import-test, story-import-, story-board- and campaign-story-browser, campaign- and journey-server-test, chase-server-test (two stories with chases in one pack), stage-test.
+
+**Not seen yet:** a real mouse on the page's buttons, and a real controller. There is no sound. On a screen that is not 16 to 9 there are dark bars above and below.

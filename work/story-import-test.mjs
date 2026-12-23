@@ -187,6 +187,8 @@ try {
     fails('Luck 50%: *Gonzo* +1 → 2.1c; otherwise *Angry hotel* +1 → 2.1d', '`slots $5` Ahead: *Gonzo* +1', /^Scene 2\.1 .*names its price and says "Ahead"/),
     fails('Luck 50%: *Gonzo* +1 → 2.1c; otherwise *Angry hotel* +1 → 2.1d', '`hunt Cow` Hit: *Gonzo* +1; otherwise *Angry hotel* +1', /^Scene 2\.1 .*“Cow” is not an animal to hunt/),
     ...['`hunt Deer` Luck 40%', 'Hit', '`hunt Deer, night` Hit', '`hunt Coyote, snow, night` Hit', '`slots` Hit'].map(x => fails('Luck 50%: *Gonzo* +1 → 2.1c; otherwise *Angry hotel* +1 → 2.1d', x + ': *Gonzo* +1; otherwise *Angry hotel* +1', /^Scene 2\.1 .*a hunt names its animal and says "Hit"/)),
+    fails('Luck 50%: *Gonzo* +1 → 2.1c; otherwise *Angry hotel* +1 → 2.1d', '`car chase, wild` Away: *Gonzo* +1; otherwise *Angry hotel* +1', /^Scene 2\.1 .*“wild” is not how hard a chase can be\. There are easy, normal, hard/),
+    ...['`car chase` Luck 40%', 'Away', '`car chase` Hit', '`hunt Deer` Away'].map(x => fails('Luck 50%: *Gonzo* +1 → 2.1c; otherwise *Angry hotel* +1 → 2.1d', x + ': *Gonzo* +1; otherwise *Angry hotel* +1', /^Scene 2\.1 .*a car chase says "Away" and "otherwise"/)),
     fails('Luck 50%: *Gonzo* +1 → 2.1c; otherwise *Angry hotel* +1 → 2.1d', '`slots $500` Ahead: *Gonzo* +1; otherwise *Angry hotel* +1', /^Scene 2\.1 .*costs 1 to 100 whole dollars/),
     fails('Luck 50%: *Gonzo* +1 → 2.1c; otherwise *Angry hotel* +1 → 2.1d', '`slots $5` Ahead: *Gonzo* +1; otherwise −$20', /^Scene 2\.1 .*or all they have/),
     fails('If *Fast car* at least 1: *Haze* +1, Morale +1 →', 'If the car is fast: *Haze* +1, Morale +1 →', /^Scene 1\.5 .*I do not understand the condition “the car is fast”/),
@@ -214,6 +216,8 @@ try {
     ['`slots $5` Ahead', {kind: 'game', game: 'slots', stake: 5, percent: 50}, 'Minigames', /slot machine, \$5 a pull$/], ['`slots` Luck 40%', {kind: 'game', game: 'slots', stake: 0, percent: 40}, 'Minigames', /slot machine$/],
     ['`hunt Deer` Hit', {kind: 'game', game: 'hunt', stake: 0, percent: 50, animal: 'Deer', place: '', keep: true}, 'Minigames', /hunt, a deer$/],
     ['`hunt grizzly bear, snow, no meat` Hit', {kind: 'game', game: 'hunt', stake: 0, percent: 50, animal: 'GrizzlyBear', place: 'Snow', keep: false}, 'Minigames', /hunt, a grizzly bear, in the snow$/],
+    ['`car chase` Away', {kind: 'game', game: 'chase', stake: 0, percent: 50, level: 'Normal'}, 'Minigames', /car chase, normal$/],
+    ['`Car chase, hard` Away', {kind: 'game', game: 'chase', stake: 0, percent: 50, level: 'Hard'}, 'Minigames', /car chase, hard$/],
     ['`poker` Luck 40%', {kind: 'luck', percent: 40}, 'Minigames are left out', /poker$/]]) {
     const r = importStory(good.replace('Luck 50%: *Gonzo* +1 → 2.1c; otherwise *Angry hotel* +1 → 2.1d', () => said + ': *Gonzo* +1 → 2.1c; otherwise *Angry hotel* +1 → 2.1d'), {cache}); assert(r.ok, r.problems?.join('\n'));
     const o = r.project.scenes.find(s => s.number === '2.1').options.find(o => o.chance?.kind === chance.kind && o.chance.percent === chance.percent), {to, effects, result, ...made} = o.chance;

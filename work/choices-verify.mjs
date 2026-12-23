@@ -7,7 +7,7 @@ import {slots,unpack} from '../family-state.mjs';
 import {STATS, outcomes, choiceText, needText, partyOf} from '../public/scene-rules.mjs';
 import {factVariable, AWAY} from '../scene-effects.mjs';
 import {decodePage} from './choice-model.mjs';
-import {SLOTS, WHEEL} from '../public/table-games.mjs';
+import {SLOTS, WHEEL, GAMES} from '../public/table-games.mjs';
 const [spec, file] = process.argv.slice(2), parsed = JSON.parse(fs.readFileSync(spec, 'utf8')), project = parsed.project ?? parsed;
 let bad = 0;
 const need = (ok, msg) => { console.log((ok ? 'ok  ' : 'BAD ') + msg); if (!ok) bad++; };
@@ -38,6 +38,8 @@ for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
   if (said) steps.at(-1).game.at(-1).text = said[2];
   const h = line.match(/^hunt (\d+) (begins|ends) (.*?) bag (.*)/); // the bag as Name=count@place
   if (h) { const bag = {}; for (const [, k, n] of h[4].matchAll(/(\w+)=(\d+)@/g)) { const kind = /ammo|ammunition|bullet/i.test(k) ? 'ammo' : /pelt/i.test(k) ? 'pelts' : /^meat/i.test(k) ? 'meat' : ''; if (kind) bag[kind] = (bag[kind] || 0) + +n; } const v = h[3].split(' '); (steps.at(-1).hunt ||= {...decodePage(+h[1])})[h[2]] = {...Object.fromEntries(v.flatMap((x, i) => i % 2 ? [] : [[x, +v[i + 1]]])), bag}; }
+  const m = line.match(/^made (\d+) (begins|ends) (\w+)(?: seconds (\d+))?/);
+  if (m) Object.assign(steps.at(-1).made ||= {...decodePage(+m[1])}, {how: m[3], [m[2]]: +m[4] || 1});
   if (bought && steps.length) steps.at(-1).bought = (steps.at(-1).bought || 0) + +bought[1]; // the probe shopped after this scene
   if (p && +p[1] < 10000) steps.push({scene: +p[1], day: +p[2], money: +p[3], party: +p[4], before: last, saves: []});
   else if (p) Object.assign(steps.at(-1), {result: decodePage(+p[1]), moneyAfter: +p[3], partyAfter: +p[4]});
@@ -71,8 +73,10 @@ for (const [i, s] of steps.entries()) {
   if (!before || !after && !goesOn) { console.log('note no save on both sides'); carry = null; continue; }
   // A minigame, page by page: what each round took and paid, what the page said, and how it ended.
   let left = chained ? chained.money : item(before, 'Money'), used = 0;
-  const hunts = o.chance?.game === 'hunt';
-  need(!!s.game === (o.chance?.kind === 'game' && !hunts), s.game ? 'the minigame was played, ' + s.game.length + ' pages' : 'no table game here');
+  const hunts = o.chance?.game === 'hunt', made = o.chance?.kind === 'game' && !!GAMES[o.chance.game].made;
+  need(!!s.made?.ends === made, s.made?.ends ? `the game made in Unreal was played, ${s.made.ends} seconds` : 'no game made in Unreal here');
+  if (s.made?.ends) need(s.made.scene === s.scene && s.made.choice === s.pick && failed === (s.made.how === 'lost'), `it was ${s.made.how}, so the choice ${failed ? 'fails' : 'works'}`);
+  need(!!s.game === (o.chance?.kind === 'game' && !hunts && !made), s.game ? 'the minigame was played, ' + s.game.length + ' pages' : 'no table game here');
   need(!!s.hunt?.ends === hunts, s.hunt?.ends ? 'the hunt was played, ' + s.hunt.ends.seconds + ' seconds, ' + s.hunt.ends.shots + ' shots of the probe' : 'no hunt here');
   if (s.hunt?.ends) {
     // The bag is read on the page after the hunt, so it has what the story gives there too.

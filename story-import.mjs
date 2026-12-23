@@ -22,7 +22,7 @@ import {compileCampaignStory} from './campaign-story.mjs';
 import {validate} from './journeys.mjs';
 import {ROADS} from './scenery.mjs';
 import * as R from './public/scene-rules.mjs';
-import {GAMES, isGame, newGame, gameText, ANIMALS} from './public/table-games.mjs';
+import {GAMES, isGame, newGame, gameText, ANIMALS, LEVELS} from './public/table-games.mjs';
 
 // What the scripts keep to, counted over the game's own pages (docs/FINDINGS.md). Longer is allowed.
 export const PAGE = 480, BUTTON = 64;
@@ -92,6 +92,11 @@ export function listScripts(folder) {
   }).filter(s => s.scenes);
 }
 
+// "car chase, hard" as the settings of a chase, or null. How hard it is can be left out.
+function chased(code) {
+  const m = code?.match(/^car chase(?:, (\w+))?$/i); if (!m) return null;
+  return {...newGame('chase'), ...(m[1] ? {level: Object.keys(LEVELS).find(k => k.toLowerCase() === m[1].toLowerCase()) || m[1]} : {})};
+}
 // "hunt Grizzly bear, snow, no meat" as the settings of a hunt, or null.
 function hunted(code) {
   const m = code?.match(/^hunt ([A-Za-z ]+?)(?:, (desert|forest|prairie|snow))?(, no meat)?$/i); if (!m) return null;
@@ -290,9 +295,10 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
       // A minigame the Studio has, in the place of plain luck: `slots` Luck 35%: … for what the script gives, or
       // `slots $5` Ahead: … when the machine itself takes and pays the money. `hunt Coyote, snow` Hit: … is the
       // game's own hunting. Others are left out, with a note.
-      const hunt = hunted(m[3]);
+      // `car chase, hard` Away: … is the Studio's own, made in Unreal.
+      const hunt = hunted(m[3]), chase = chased(m[3]);
       const code = m[3]?.match(/^([\w-]+)(?: \$(\d+))?$/), known = code && isGame(code[1]) && (GAMES[code[1]].luck && /^Luck \d+%:/.test(m[4]) || GAMES[code[1]].paid && /^Ahead:/.test(m[4]));
-      if (m[3] != null) (known || hunt ? playable : minigames).push(`${s.number} ${s.title}: ${hunt ? gameText(hunt).replace(/^H/, 'h') : known ? GAMES[code[1]].name.toLowerCase() + (code[2] ? ', $' + code[2] + ' ' + GAMES[code[1]].round : '') : m[3]}`);
+      if (m[3] != null) (known || hunt || chase ? playable : minigames).push(`${s.number} ${s.title}: ${hunt || chase ? gameText(hunt || chase).replace(/^./, l => l.toLowerCase()) : known ? GAMES[code[1]].name.toLowerCase() + (code[2] ? ', $' + code[2] + ' ' + GAMES[code[1]].round : '') : m[3]}`);
       if (label.length > BUTTON) long.push(`${s.number} ${s.title}: the button ${quote(label)} is ${label.length} letters`);
       if (/^\(needs\b/.test(m[4])) say(here + 'the part in brackets after "needs" has no closing bracket.');
       // One way it turns out: its effects, where it leads, and the page after it.
@@ -311,15 +317,17 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
       const priced = 'a minigame for money names its price and says "Ahead", like: `slots $5` Ahead: Morale +1; otherwise Morale −1. One without a price has luck: `slots` Luck 35%: … The Studio has: ' + Object.keys(GAMES).filter(k => GAMES[k].paid).join(', ') + '.';
       if (hunt && !ANIMALS[hunt.animal]) say(`${here}${quote(hunt.animal)} is not an animal to hunt.${closest(hunt.animal, Object.keys(ANIMALS))} There are ${Object.keys(ANIMALS).join(', ')}.`);
       if (!hunt !== !/^Hit:.*; otherwise/.test(m[4])) say(here + 'a hunt names its animal and says "Hit" and "otherwise", like: `hunt Deer` Hit: Morale +1; otherwise Morale −1. It can also say where and what for: `hunt Coyote, snow, no meat`.');
+      if (chase && !LEVELS[chase.level]) say(`${here}${quote(chase.level)} is not how hard a chase can be. There are ${Object.values(LEVELS).join(', ')}.`);
+      if (!chase !== !/^Away:.*; otherwise/.test(m[4])) say(here + 'a car chase says "Away" and "otherwise", like: `car chase` Away: Morale +1; otherwise Morale −1. It can also say how hard it is: `car chase, hard`.');
       const results = o.results.map(r => { const x = r.text.match(/^(Works|If so|Fails|If not):\s*(.*)$/); return {line: r.line, good: x ? /^(Works|If so)$/.test(x[1]) : null, text: x ? x[2] : r.text}; });
-      const c = m[4].match(/^(?:Luck (\d+)%|(\w+) check(?: \((easy|hard)\))?|If (.+?)|(Ahead)|(Hit)): ?(.*?); otherwise(?: (.*))?$/);
+      const c = m[4].match(/^(?:Luck (\d+)%|(\w+) check(?: \((easy|hard)\))?|If (.+?)|(Ahead)|(Hit|Away)): ?(.*?); otherwise(?: (.*))?$/);
       if (c) {
         if (results.some(r => r.good == null)) say(here + 'it can turn out two ways, so its results start with "Works:" and "Fails:" (or "If so:" and "If not:").');
         else if (results.length > 2 || results.filter(r => r.good).length > 1 || results.filter(r => !r.good).length > 1) say(here + 'it has the same kind of result twice.');
         Object.assign(out, way(c[7], results.find(r => r.good)));
         let chance;
         if (c[5] ? !known || !code[2] : code?.[2]) say(here + priced);
-        if (c[6]) chance = {kind: 'game', ...hunt};
+        if (c[6]) chance = {kind: 'game', ...(chase || hunt)};
         else if (known && (c[1] || c[5])) chance = {kind: 'game', game: code[1], stake: +code[2] || 0, percent: +c[1] || 50};
         else if (c[1] || c[5]) chance = {kind: 'luck', percent: +c[1] || 50};
         else if (c[2]) {
@@ -329,7 +337,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
         out.chance = {...chance, ...way(c[8] || '', results.find(r => r.good === false))};
       } else {
         if (/^Ahead\b/.test(m[4]) || code?.[2]) say(here + priced);
-        else if (hunt || /^Hit\b/.test(m[4])) {} // said above
+        else if (hunt || chase || /^(Hit|Away)\b/.test(m[4])) {} // said above
         else if (/\botherwise\b|\bcheck\b|\bLuck \d|^If /.test(m[4])) { say(here + `I cannot read ${quote(m[4])} Something that can turn out two ways is written like: Luck 40%: +$80; otherwise −$20. Instead of "Luck 40%" it can say "Wit check" or "If *Haze* at least 3".`); return null; }
         if (results.length > 1) say(here + 'it has more than one result, but nothing that decides between them (luck, a check or "If").');
         else if (results.some(r => r.good != null)) say(here + 'its result starts with "Works:" or "Fails:", but nothing decides between them (luck, a check or "If").');

@@ -134,7 +134,7 @@ console.log('choice panel: '+await does.innerText());
 // The same choice as a minigame: set up in the panel, undone afterwards. (Playing one: story-import-browser.cjs.)
 await node('The ferryman').locator('.sb-text').click();
 await pick('How it turns out','game');
-assert.deepEqual(await panel.getByLabel('Minigame',{exact:true}).locator('option').allInnerTexts(),['Slot machine','Blackjack','Big wheel','Hunt']);
+assert.deepEqual(await panel.getByLabel('Minigame',{exact:true}).locator('option').allInnerTexts(),['Slot machine','Blackjack','Big wheel','Hunt','Car chase']);
 assert.match(await t.locator('.sb-status').innerText(),/problem/,'what it costs on top has to be "or all they have"');
 await panel.getByText('or all they have').first().click();
 assert.match(await t.locator('.sb-status').innerText(),/Ready to stage/);

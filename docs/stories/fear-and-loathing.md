@@ -1515,9 +1515,9 @@ Lights in the mirror. He gets out slowly, puts his hat on, and walks up like a m
 - **"Home, officer. I'm trying to go home."** If *Loose end* at least 3: −$60 or what you have, Composure −1 → 3.3b; otherwise *Haze* −1, *Dell* = 1 → 3.3a
   - If so: "Uh-huh," says Dell. He unfolds a sheet of paper with a list on it. You can see your own number plate, upside down. "We'll start with the speeding," he says, "and see how we feel."
   - If not: He takes the can and pours it out on the road, without any anger. "There's a rest stop a mile up," he says. "I want you to go there and sleep. I'll drive past at noon. I'd like to see you sleeping."
-- **Make him catch you. Then be polite about it.** If *Fast car* at least 1: *Notes* +1, Morale +1 → 3.3c; otherwise vehicle −2, −$80 or what you have → 3.3d
-  - If so: For nine minutes the two of you are the only things moving in California. When you stop at last, he is grinning. He tries to put it away. "Don't do that again," he says. He pats the hood.
-  - If not: It lasts forty seconds. Something falls off the car. He brings it to your window. "Yours?" says Dell.
+- **Make him catch you. Then be polite about it.** `car chase` Away: *Notes* +1, Morale +1 → 3.3c; otherwise vehicle −2, −$80 or what you have → 3.3d
+  - Works: For nine minutes the two of you are the only things moving in California. When you stop at last, he is grinning. He tries to put it away. "Don't do that again," he says. He pats the hood.
+  - Fails: It does not last long. Something falls off the car. He brings it to your window. "Yours?" says Dell.
 - **Tell him the truth. The whole truth.** 4 hours, *Notes* +1, *Dell* = 1 → 3.3a
   - It takes a while. He leans on the door and listens. At the end he takes his hat off and looks inside it. "My brother was like your friend," he says. Then: "Go and sleep, son."
 - **"We're from Idaho, officer."** (needs *Idaho* at least 1) → 3.3h
@@ -2465,6 +2465,7 @@ Gonzo speaks for you. He does it at a desk, to a woman who only wants a signatur
 |---|---|---|
 | `desert-race` | Pick a line through the dust three times. Each guess is a risk to the jeep and a chance for notes | Table game made from scenes |
 | `wheel` | Big wheel: choose a number, and it stops there or on the clown | Built |
+| `car chase` | Steer the red car through the traffic with the patrolman behind you. Every bump lets him come closer | Built, made in Unreal |
 | `front-desk` | Talk your way past the desk: three questions, and *Haze* removes the sensible answers | Table game made from scenes |
 
 ## New things and pictures
