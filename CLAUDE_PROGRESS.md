@@ -1040,3 +1040,4 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 | 2 Vegas Vacation | 200 scenes, 575 choices. Played in the test copy from start to finish: 97 scenes on 65 days, 522 checks, all right. The first try stopped on day 24 at a choice that costs food the family had eaten by then (see docs/FINDINGS.md) |
 | 3 Beavis and Butt-Head | 200 scenes, 577 choices. All script tests pass. Run in the test copy is under way |
 | 4 Salt and Silver | 200 scenes, 576 choices. All script tests pass. The run in the test copy is built and waits its turn |
+| 5 The Last Full Tank | 200 scenes, 583 choices. All script tests pass. The run in the test copy is built and waits its turn |

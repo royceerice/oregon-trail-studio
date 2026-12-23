@@ -12,14 +12,14 @@ Played in the game so far (isolated lab): Fear and Loathing and Vegas Vacation, 
 | 2 | [Vegas Vacation](vegas-vacation.md) | 5 | 200 | 575 | Reuses Las Vegas and the desert, adds the casino games |
 | 3 | [Beavis and Butt-Head](beavis-and-butt-head.md) | 5 | 200 | 577 | Reuses Las Vegas, the dam and the slot machine |
 | 4 | [Salt and Silver](salt-and-silver.md) (Supernatural style) | 6 | 200 | 576 | Separate cases, so it can grow one town at a time. First use of hunting |
-| 5 | [The Last Full Tank](the-last-full-tank.md) (Mad Max style) | 5 | 35 | 83 | Needs fuel as an item, and chases |
+| 5 | [The Last Full Tank](the-last-full-tank.md) (Mad Max style) | 5 | 200 | 583 | Needs fuel as an item, and chases |
 | 6 | [EuroTrip](eurotrip.md) | 6 | 45 | 111 | Simple rules, but the most new pictures: seven cities |
 | 7 | [The Long Way North](the-long-way-north.md) (Road 96 style) | 5 | 42 | 119 | Best once scenes can come in a random order |
 | 8 | [Blow](blow.md) | 6 | 40 | 98 | The longest road, and based on real people. It needs the most care |
 | 9 | [Jay and Silent Bob](jay-and-silent-bob.md) | 5 | 37 | 96 | Added later. Simple rules, one desert and one ape, so it could move up |
 | 10 | [Harold & Kumar](harold-and-kumar.md) | 5 | 35 | 87 | Added later. Takes one night, so it is best once scenes can follow each other within a day |
 
-Scenes include the endings, five in every story, and the scenes for when a traveler dies. Together that is 1,034 scenes, 2,910 choices and about 208,000 words of game text. One play of a story with 200 scenes shows 80 to 95 of them on 26 to 30 mornings, and one with about 40 scenes shows 24 to 32. So nobody sees all of it the first time.
+Scenes include the endings, five in every story, and the scenes for when a traveler dies. Together that is 1,199 scenes, 3,410 choices and about 241,000 words of game text. One play of a story with 200 scenes shows 80 to 95 of them on 26 to 30 mornings, and one with about 40 scenes shows 24 to 32. So nobody sees all of it the first time.
 
 The three "style" stories are original, with their own names and worlds.
 
