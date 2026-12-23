@@ -1038,6 +1038,7 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 |---|---|
 | 1 Fear and Loathing | 200 scenes, 588 choices. Played in the test copy from start to finish: 81 scenes on 70 days, 437 checks against the saves, all right |
 | 2 Vegas Vacation | 200 scenes, 575 choices. Played in the test copy from start to finish: 97 scenes on 65 days, 522 checks, all right. The first try stopped on day 24 at a choice that costs food the family had eaten by then (see docs/FINDINGS.md) |
-| 3 Beavis and Butt-Head | 200 scenes, 577 choices. All script tests pass. Run in the test copy is under way |
-| 4 Salt and Silver | 200 scenes, 576 choices. All script tests pass. The run in the test copy is built and waits its turn |
+| 3 Beavis and Butt-Head | 200 scenes, 577 choices. Played in the test copy from start to finish: 84 scenes on 64 days, 450 checks, all right |
+| 4 Salt and Silver | 200 scenes, 576 choices. All script tests pass. Run in the test copy is under way |
 | 5 The Last Full Tank | 200 scenes, 583 choices. All script tests pass. The run in the test copy is built and waits its turn |
+| 6 EuroTrip | 200 scenes, 577 choices. All script tests pass. 11 checks that could never fail are hard ones now (see docs/FINDINGS.md). The run in the test copy is built and waits its turn |
