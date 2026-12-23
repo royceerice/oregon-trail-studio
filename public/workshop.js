@@ -33,7 +33,7 @@ const style=el(document.head,'style',`
 `);
 function normalize(a){
  for(const k of ['story','trail','scenes']){
-  if(!Array.isArray(a[k])||a[k].length>300)throw Error('Invalid '+k+' list');
+  a[k]??=[];if(!Array.isArray(a[k])||a[k].length>300)throw Error('Invalid '+k+' list');
   for(const r of a[k]){
    if(!r||typeof r!=='object'||Array.isArray(r))throw Error('Invalid '+k+' entry');
    r.id ||= uid();

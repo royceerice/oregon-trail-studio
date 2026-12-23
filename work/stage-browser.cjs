@@ -85,6 +85,12 @@ const check=await post('/api/campaign-check',p2);assert(check.ok,check.error);
 await t.getByText('▶ Play from the start').first().click().catch(()=>t.getByText(/▶ Play/).first().click());
 await t.locator('.se-play canvas').waitFor();await shot('stage-through');await t.getByText('Skip ▸').click();
 await t.locator('.sp .gs-frame').waitFor();assert.match(await t.locator('.sp').innerText(),/▶ Stage/);
+// the example file itself, imported the way a person does it, keeps its stage and its people
+await t.goto(URL0);await t.getByText(/Story, Trail & Scene Workshop/).first().click();await t.locator('.journey-project').first().waitFor();
+await t.locator('#importJourneyInput').setInputFiles(path.resolve('work/stage-demo.json'));
+await t.locator('.journey-project',{hasText:'(copy)'}).waitFor();await card('Somebody at the fire').locator('.sb-text').click();
+await t.getByText('🎬 Open the stage').click();await steps.nth(10).waitFor();assert.equal(await steps.count(),11);
+assert.deepEqual(await se.locator('.se-cast input').evaluateAll(l=>l.map(x=>x.value)),JSON.parse(fs.readFileSync('work/stage-demo.json','utf8')).cast.map(c=>c.name));
 console.log('stage editor: all checks passed');
 }finally{await b?.close();server.kill();await new Promise(r=>setTimeout(r,300));fs.rmSync(root,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1});

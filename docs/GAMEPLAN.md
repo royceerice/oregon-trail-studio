@@ -103,7 +103,7 @@ Three kinds, easiest first:
 
 **Status (2026-12-22): done.** A minigame is a new way for a choice to turn out, next to luck and skill checks, in the editor, the play-through, the scripts and the game (CLAUDE_PROGRESS.md, session 19). Built and played in the lab: the slot machine (over 90 paid pulls), blackjack, the big wheel, and the game's own hunting started from a scene, with a chosen animal and place.
 
-**Next for action games:** (1) the owner frees disk space and installs Unreal Engine 4.27; (2) a small project with empty stand-ins for the game's own classes; (3) first proof: one screen, one button, back to the story; (4) won or lost comes back to the story; (5) a "Your own game" kind in the Studio's minigame list; (6) then a real one, such as a short car chase for Fear and Loathing.
+**Next for action games:** (1) the owner frees disk space and installs Unreal Engine 4.27 (4.26 takes 39 GB on the owner's computer, so count on 45 GB or more; on 2026-12-23 the emptiest drive had 12 GB free); (2) a small project with empty stand-ins for the game's own classes; (3) first proof: one screen, one button, back to the story; (4) won or lost comes back to the story; (5) a "Your own game" kind in the Studio's minigame list; (6) then a real one, such as a short car chase for Fear and Loathing.
 
 **Still open in this step:** keno, the bored dealer's odd games and finding your way through the dam (Vegas Vacation), fishing and rafting from a scene, and hunting targets with the story's own pictures, or by night.
 

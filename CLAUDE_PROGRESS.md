@@ -1086,5 +1086,8 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 
 - The light, the weather and the height of the ground can differ from the editor's picture.
 - Campfire, sign, well, fallen tree and toll gate always stand at the same distance from the viewer. The editor shows them there.
+- All 98 empty places are photographed on the owner's computer (2026-12-23), each looked at.
 - The empty places are pictures of the game, so they are not in the repository. On another computer run `node work/scenery-tour.mjs --empty` until nothing is missing. Without them the editor takes the picture with the party.
 - Story scripts (`docs/stories`) have no lines for a stage yet.
+
+**Fixed the same day:** "Import JSON" refused a project without a story arc ("Invalid story list"), `work/stage-demo.json` among them. A missing list now counts as empty, and `work/stage-browser.cjs` imports that file through the button.
