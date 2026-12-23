@@ -2,7 +2,7 @@
 
 There is one draft for each of the 18 stories in the [game plan](../GAMEPLAN.md#the-ten-stories). A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
 
-Played in the game so far (isolated lab): Fear and Loathing, Vegas Vacation, Beavis and Butt-Head, Salt and Silver, The Last Full Tank, EuroTrip, The Long Way North and Blow, each one way through its 200 scenes, from the first page to an ending. Of the scenes for a death only Gonzo's has run. The others have only been read into the Studio and checked there. [CLAUDE_PROGRESS.md](../../CLAUDE_PROGRESS.md) says which run is next.
+Played in the game so far (isolated lab): Fear and Loathing, Vegas Vacation, Beavis and Butt-Head, Salt and Silver, The Last Full Tank, EuroTrip, The Long Way North, Blow and Jay and Silent Bob, each one way through its 200 scenes, from the first page to an ending. Of the scenes for a death only Gonzo's has run. The others have only been read into the Studio and checked there. [CLAUDE_PROGRESS.md](../../CLAUDE_PROGRESS.md) says which run is next.
 
 ## The ten, in suggested build order
 
@@ -34,7 +34,7 @@ These eight original road stories use the selected films as references. Each has
 | 13 | [Lost Property at Noon](lost-property.md) | 5 | 200 | 568 | The Hangover |
 | 14 | [Dead Air Buddies](dead-air.md) | 5 | 200 | 569 | Pineapple Express |
 | 15 | [Photo Finish](photo-finish.md) | 5 | 200 | 570 | Rat Race |
-| 16 | [High Fidelity Mufflers](high-fidelity.md) | 5 | 33 | 64 | Cheech & Chong's Up in Smoke |
+| 16 | [High Fidelity Mufflers](high-fidelity.md) | 5 | 200 | 568 | Cheech & Chong's Up in Smoke |
 | 17 | [Rush Copy](rush-copy.md) | 5 | 34 | 64 | Road Trip |
 | 18 | [Please Hold for Earth](please-hold.md) | 5 | 33 | 64 | Paul |
 
