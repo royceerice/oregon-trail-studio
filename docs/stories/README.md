@@ -8,7 +8,7 @@ Played in the game so far (isolated lab): Fear and Loathing, one way through it 
 
 | # | Story | Chapters | Scenes | Choices | Why here |
 |---|---|---|---|---|---|
-| 1 | [Fear and Loathing](fear-and-loathing.md) | 5 | 39 | 99 | The test story. Two people, one car, one desert |
+| 1 | [Fear and Loathing](fear-and-loathing.md) | 5 | 200 | 588 | The test story. Two people, one car, one desert |
 | 2 | [Vegas Vacation](vegas-vacation.md) | 5 | 37 | 83 | Reuses Las Vegas and the desert, adds the casino games |
 | 3 | [Beavis and Butt-Head](beavis-and-butt-head.md) | 5 | 37 | 87 | Reuses Las Vegas, the dam and the slot machine |
 | 4 | [Salt and Silver](salt-and-silver.md) (Supernatural style) | 6 | 41 | 98 | Separate cases, so it can grow one town at a time. First use of hunting |
@@ -19,7 +19,7 @@ Played in the game so far (isolated lab): Fear and Loathing, one way through it 
 | 9 | [Jay and Silent Bob](jay-and-silent-bob.md) | 5 | 37 | 96 | Added later. Simple rules, one desert and one ape, so it could move up |
 | 10 | [Harold & Kumar](harold-and-kumar.md) | 5 | 35 | 87 | Added later. Takes one night, so it is best once scenes can follow each other within a day |
 
-Scenes include the endings, five in every story, and the scenes for when a traveler dies. Together that is 388 scenes, 961 choices and about 77,000 words of game text. One play of a story shows 24 to 32 scenes at most, so nobody sees all of it the first time.
+Scenes include the endings, five in every story, and the scenes for when a traveler dies. Together that is 549 scenes, 1,450 choices and about 111,000 words of game text. One play of a story shows 24 to 32 scenes at most, so nobody sees all of it the first time.
 
 The three "style" stories are original, with their own names and worlds.
 
@@ -94,8 +94,7 @@ These come from how the Studio and the game work today. Keep to them when you ch
 11. **Feed them.** Everybody eats 4 pounds a day, and a day is 18 miles, so two people need about 600 pounds on the way. Either the party can pay for that (flour is $16 for 100 pounds, and a scene that takes the money away takes the food too), or the scenes hand it out, like *+150 Foodstuffs*. Then put it in a place that every player comes through, and in every choice there. The import works out the worst way through and says "Not enough food for the road" if somebody would go hungry. It does not look at room. The wagon has 36 places, and 100 pounds of Foodstuffs take 4 of them, as many as 200 of Meat. Some 15 to 25 places break in 70 days, so give every party 12 to 24 Toolbox at the start: more for a long journey, fewer where the wagon starts nearly full. Hardtack takes the least room, because it fits into any single place. One piece mends one place.
 12. **Keep them clean, and give them medicine.** A dirty traveler gets dysentery, and that is what people die of. In both stories played in the lab so far, somebody did. Hygiene starts at 6 and is used up after some 50 days. One of Clothes gives 3 back, so give every party 2 or 3 for each person at the start. Ten share one stack. Medicine (3 pieces to a stack) gives a weak traveler health back. Each stack takes 2 places, so do not add more than the food can spare. But all of this takes room from the food: `node work/wagon-room.mjs` shows how many sacks of flour the first shop can add to each script.
 13. **Somebody can die on any day.** Give every traveler a scene for it, in the Setup row "If someone dies". The rest of the story talks to them as if they were there, so the easiest way is to let that scene end the story. It plays the same morning the game says who has died, wherever the party is. So it must not say where they are, what it was, or anything that only some players saw.
-
-14. **Two hundred scenes are for more than one trip.** The road has room for 30 to 35 mornings, so nobody sees them all. Give each choice pages of its own, and let small things from the first chapters come back in the last ones. The Studio takes 300 scenes at most. To add scenes, write them in a file and let `node work/story-weave.mjs docs/stories/<story>.md <file>` sort them in. It draws the story map again and corrects the index.
+14. **Two hundred scenes are for more than one trip.** The road has room for 30 to 35 mornings, so nobody sees them all. Give each choice pages of its own, and let small things from the first chapters come back in the last ones. The Studio takes 300 scenes at most. A choice that leads to a scene right away may go without a result page, so that people can simply talk. To add scenes, write them in a file and let `node work/story-weave.mjs docs/stories/<story>.md <file>` sort them in. It draws the story map again and corrects the index. More scenes give more of everything that is remembered, so let `node work/story-stats.mjs docs/stories/<story>.md --like=<the copy before> --write` set the numbers that endings and choices ask for.
 
 ## What the stories need from the Studio
 

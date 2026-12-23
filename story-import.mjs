@@ -302,7 +302,7 @@ export function importStory(text, {cache, file = '', id = '', check} = {}) {
         if (!to) say(here + 'no scene comes after this one. Add an arrow to an ending, like → 5.4a.');
         else if (!numbers.has(to)) say(here + `it leads to scene ${to}, and there is no scene with that number.`);
         const target = numbers.get(to), words = plain(result?.text || '');
-        if (!words && target && target.options.length) silent.push(`${s.number} ${s.title}: ${label}`);
+        if (!words && target && target.options.length && target.where !== NOW) silent.push(`${s.number} ${s.title}: ${label}`);
         if (words.length > PAGE) long.push(`${s.number} ${s.title}: the result of ${quote(label)} is ${words.length} letters`);
         return {to: to ? sceneId(to) : '', effects: list ? list.split(/,\s*/).map(e => effect(e.trim(), here)).filter(Boolean) : [], result: words};
       };

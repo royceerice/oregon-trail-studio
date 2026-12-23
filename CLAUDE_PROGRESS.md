@@ -1030,7 +1030,10 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 
 **New tool:** `node work/story-weave.mjs docs/stories/<story>.md <file with new scenes>` sorts new scenes into a script, redirects old choices, draws the story map again and corrects the index.
 
+**Second new tool:** `node work/story-stats.mjs docs/stories/<story>.md --like=<older copy> --write` plays a script 4,000 times and sets the numbers that endings and choices ask for, so that they are reached as often as in the older copy. More scenes give more of everything that is remembered, so without it every ending would be open.
+
 **The 18 stories at 200 scenes**, in the order of the index. Each one is finished, tested and pushed before the next one starts:
 
 | Story | State |
 |---|---|
+| 1 Fear and Loathing | 200 scenes, 588 choices. Played in the test copy from start to finish: 81 scenes on 70 days, 437 checks against the saves, all right |

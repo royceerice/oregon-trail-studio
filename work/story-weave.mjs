@@ -6,6 +6,7 @@
 //   @ 1.1#2 → 1.1b            the second choice of scene 1.1
 //   @ 1.2#2 → 1.2a | 1.2c     when it works | when it does not
 // "-" instead of a number takes the arrow away, so the next scene without a letter comes.
+// Lines like "+ *Dog*: 1 if you remember the dog" add something to remember to the table "Remembered".
 // Without new scenes it only draws the map again. Story map: one box a scene, a dotted arrow to a scene that comes right away.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,12 +26,16 @@ const put = (i, block) => {
   if (at > 0) b[at] = block; else { let k = b.findIndex((x, k) => k && key(x) > key(block)); if (k < 0) k = b.length; b.splice(k, 0, block); }
   parts[i] = b.join('\n\n') + '\n\n';
 };
-const turns = [];
-for (const f of more) for (const b of blocks(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n').split('\n').filter(l => l.startsWith('@') ? (turns.push(l), false) : true).join('\n')).slice(1)) {
+const turns = [], facts = [];
+for (const f of more) for (const b of blocks(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n').split('\n').filter(l => l.startsWith('@') ? (turns.push(l), false) : l.startsWith('+ *') ? (facts.push(l), false) : true).join('\n')).slice(1)) {
   const n = b.match(HEAD)[1], id = b.match(/^\*\*(\S+)/)[1];
   put(blocks(parts[endings]).slice(1).some(x => x.startsWith(`**${id} `)) || /\*\*Ends the story\.\*\*/.test(b) ? endings : chapter(n), b);
 }
 text = parts.join('');
+for (const f of facts) {
+  const m = f.match(/^\+ (\*.+?\*): (.+)$/); if (!m) throw Error('I cannot read ' + f);
+  if (!text.includes(`\n| ${m[1]} |`)) text = text.replace(/(^## Remembered\n[\s\S]*?)\n(?=\n)(?!\n\|)/m, (_, table) => `${table}\n| ${m[1]} | ${m[2]} |\n`).replace(/(\|\n)\n(\| \*[^\n]+\|\n)/, '$1$2');
+}
 for (const t of turns) {
   const m = t.match(/^@ (\S+?)#(\d) → (\S+)(?: \| (\S+))?$/); if (!m) throw Error('I cannot read ' + t);
   const lines = text.split('\n'), at = lines.findIndex(l => l.startsWith(`**${m[1]} `)); if (at < 0) throw Error('No scene ' + m[1]);
@@ -65,7 +70,13 @@ fs.writeFileSync(file, crlf ? text.replace(/\n/g, '\r\n') : text);
 const index = path.join(path.dirname(file), 'README.md'), was = fs.readFileSync(index, 'utf8'), choices = scenes.reduce((n, s) => n + s.options.length, 0);
 const row = new RegExp(`^(\\| \\d+ \\| \\[[^\\]]+\\]\\(${path.basename(file).replace('.', '\\.')}\\).*?\\| )\\d+ \\| \\d+ \\| \\d+ \\|`, 'm');
 if (!row.test(was)) throw Error('The index does not list ' + path.basename(file));
-fs.writeFileSync(index, was.replace(row, `$1${chapters.length} | ${scenes.length} | ${choices} |`));
-const words = scenes.reduce((n, s) => n + [...s.text, ...s.options.flatMap(o => [o.text, ...o.results.map(r => r.text)])].join(' ').split(/\s+/).length, 0);
+const count = list => list.reduce((n, s) => n + [...s.text, ...s.options.flatMap(o => [o.text.match(/\*\*(.+?)\*\*/)?.[1] || '', ...o.results.map(r => r.text)])].join(' ').split(/\s+/).length, 0), words = count(scenes);
+let now = was.replace(row, `$1${chapters.length} | ${scenes.length} | ${choices} |`);
+// "Together that is …" stands under a table and counts the scripts of that table.
+now = now.replace(/((?:^\|.*\n)+)((?:(?!^\|).*\n)*?.*?Together that is )[\d,]+ scenes, [\d,]+ choices and about [\d,]+ words/gm, (_, table, before) => {
+  const all = [...table.matchAll(/^\| \d+ \| \[[^\]]+\]\(([\w-]+\.md)\)/gm)].map(m => readScript(fs.readFileSync(path.join(path.dirname(file), m[1]), 'utf8').replace(/\r\n/g, '\n')).scenes), n = x => x.toLocaleString('en-US');
+  return `${table}${before}${n(all.flat().length)} scenes, ${n(all.flat().reduce((k, s) => k + s.options.length, 0))} choices and about ${n(Math.round(all.reduce((k, s) => k + count(s), 0) / 1000) * 1000)} words`;
+});
+fs.writeFileSync(index, now);
 console.log(`${title}: ${scenes.length} scenes (${scenes.filter(s => s.where === 'right away').length} right away), ${choices} choices, ${words} words`);
 for (const c of chapters) console.log(`  ${c.n}. ${c.title}: ${scenes.filter(s => s.number.startsWith(c.n + '.')).length}`);
