@@ -15,8 +15,9 @@ const item = (run, name) => run.Inventory.filter(i => i.Item === name).reduce((n
 // What a party can eat, and how many pounds it has eaten so far.
 const FOOD = ['Flour', 'Meat', 'ItemFoodstuffs', 'ItemHardtack', 'ItemCorn', 'ItemFish'], eaten = run => run.FoodConsumedThisRun || 0;
 // The game also saves when an achievement is reached, on whatever page that is. It then writes the last save
-// again with the achievement in it: not a save of the journey.
-const journey = ({AchievementsCompletedThisRun, RouteChallenges, ...run}) => JSON.stringify(run);
+// again with the achievement in it: not a save of the journey. Things without a place on the wagon (a place below 0)
+// may get another number for that, -999.
+const journey = ({AchievementsCompletedThisRun, RouteChallenges, ...run}) => JSON.stringify(run, (k, v) => k === 'Position' && v?.[0] < 0 ? 'none' : v);
 const time = run => run.DateTime[1], wagon = run => run.WagonDamage.reduce((a, b) => a + b, 0);
 const vars = run => run.Quests?.[parsed.quest ?? "ZZStudioStory"]?.Variables || {};
 const stat = (c, k) => c.Stats?.[k]?.[0];
