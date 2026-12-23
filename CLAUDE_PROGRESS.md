@@ -6,7 +6,7 @@
 
 Stories to recreate: Blow, Fear and Loathing in Las Vegas, National Lampoon's Vegas Vacation, Beavis and Butt-Head travel America, and EuroTrip. Added the same day: stories in the style of Mad Max, Supernatural (the TV show) and Road 96 (the game). Added on 2026-12-22: Jay and Silent Bob, and Harold & Kumar. All of them have a full script now, and eight more by Codex (session 20).
 
-**The owner's order (2026-12-22): Codex is no longer used, Claude does everything. First bring all 18 stories to 200 scenes each. Then play Next of Kin for Hire in the game, but ask the owner before starting that.**
+**The owner's order (2026-12-22): Codex is no longer used, Claude does everything. First bring all 18 stories to 200 scenes each. Then play Next of Kin for Hire in the game, but ask the owner before starting that.** Both are done: the owner said yes on 2026-12-22, and it was played on 2026-12-23.
 
 The plan, its order and who does what are in [docs/GAMEPLAN.md](docs/GAMEPLAN.md). Steps 1 to 4 are built: choices that matter (session 9), places (13), items, and minigames (19). **Next up: step 5, people and vehicles.** What is already known, ruled out or still open is in [docs/FINDINGS.md](docs/FINDINGS.md): read it before investigating, and add to it every time something is settled.
 
@@ -1013,7 +1013,7 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 
 **Checks, all passed:** story-import-test (18 scripts, 3,000 plays each, every choice outcome in the new eight, a death on any morning), replay-report-test, scene-effects-test, own-items-test, campaign-, journey- and combined-server-test, story-import-browser (the server reads and checks all 18), story-board-browser, and food-room for the eight.
 
-**Not done:** none of the eight has run in the game. The first step of Codex's hand-off, playing Next of Kin for Hire in the lab once with and once without the mailing list, is still open. So is everything in STORY_EXPANSION_MASTERPLAN.md: it is a plan, and the owner has not said yes to its size.
+**Not done:** of the first step of Codex's hand-off, playing Next of Kin for Hire in the lab once with and once without the mail for Bo, the first half is done (2026-12-23, table in session 21). The run without the mail is still open. So is everything in STORY_EXPANSION_MASTERPLAN.md: it is a plan, and the owner has not said yes to its size.
 
 ## Session 21 (2026-12-22): several scenes on one morning, and stories of 200 scenes
 
@@ -1046,7 +1046,7 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 | 8 Blow | 200 scenes, 579 choices. All script tests pass. Played in the test copy from start to finish: 95 scenes on 93 days, 507 checks |
 | 9 Jay and Silent Bob | 200 scenes, 585 choices. All script tests pass. Played in the test copy from start to finish: 86 scenes on 68 days, 443 checks |
 | 10 Harold & Kumar | 200 scenes, 582 choices. All script tests pass. Played in the test copy from start to finish: 91 scenes on 55 days, 493 checks |
-| 11 Next of Kin for Hire | 200 scenes, 560 choices. All script tests pass. The owner said yes to the run on 2026-12-22; it is playing now, the way with the mail for Bo |
+| 11 Next of Kin for Hire | 200 scenes, 560 choices. All script tests pass. Played in the test copy from start to finish, the way with the mail for Bo: 102 scenes on 63 days, 539 checks. The way without the mail has not been played |
 | 12 This Side Uphill | 200 scenes, 568 choices. All script tests pass. Played in the test copy from start to finish: 116 scenes on 62 days, 609 checks |
 | 13 Lost Property at Noon | 200 scenes, 568 choices. All script tests pass. Played in the test copy from start to finish: 116 scenes on 62 days, 615 checks |
 | 14 Dead Air Buddies | 200 scenes, 569 choices. All script tests pass. The run in the test copy is built and waits its turn |
