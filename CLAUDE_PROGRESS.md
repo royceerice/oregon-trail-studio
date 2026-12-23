@@ -1116,7 +1116,8 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 | WdOlpG | Test page with two buttons: won, won, won, then lost, won, lost | Passed. In the first of the two runs the checker complained about two scenes on one morning, which the demo has on purpose. It knows that now |
 | KF9mPM | The chase, driven by the probe: away on easy, caught on normal, away on hard. With pictures | Passed |
 | ZA8ODA | Easy with real key presses (Enter, arrows, W and S, space bar), away. Then away on normal, caught on hard | Passed |
+| ZA8ODA again | The finished version with pictures: caught on easy, caught on normal, away on hard. A bumped car is pushed ahead and the red car stays in sight | Passed |
 
 **Checks, all passed:** chase-test (720 chases: a careful player gets away nearly always; somebody who reacts late 98, 58 and 7 times out of 100 on easy, normal and hard; somebody who does nothing never), scene-effects-test (400 stories with chases), story-import-test, story-import-, story-board- and campaign-story-browser, campaign- and journey-server-test, chase-server-test (two stories with chases in one pack), stage-test.
 
-**Not seen yet:** a real mouse on the page's buttons, and a real controller. There is no sound. On a screen that is not 16 to 9 there are dark bars above and below.
+**Not seen yet:** a real mouse on the page's buttons, and a real controller. There is no sound. Fear and Loathing itself has not been played with the chase in it: its script passes every check, and the chase was played in the demo story. On a screen that is not 16 to 9 there are dark bars above and below.
