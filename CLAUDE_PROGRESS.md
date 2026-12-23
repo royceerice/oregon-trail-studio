@@ -1045,3 +1045,4 @@ The owner asked for it ("Bring them in"). `origin/codex/relationships` (8d3e2c5)
 | 7 The Long Way North | 200 scenes, 597 choices. All script tests pass. The run in the test copy is built and waits its turn |
 | 8 Blow | 200 scenes, 579 choices. All script tests pass. The run in the test copy is built and waits its turn |
 | 9 Jay and Silent Bob | 200 scenes, 585 choices. All script tests pass. The run in the test copy is built and waits its turn |
+| 10 Harold & Kumar | 200 scenes, 582 choices. All script tests pass. The run in the test copy is built and waits its turn |

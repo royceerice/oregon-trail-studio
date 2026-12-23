@@ -2,7 +2,7 @@
 
 There is one draft for each of the 18 stories in the [game plan](../GAMEPLAN.md#the-ten-stories). A script holds the whole story: what it is really about, how each person talks, every scene with its dialogue, every choice with what happens next, the branches, the missions and all the endings. They are drafts for the owner to change.
 
-Played in the game so far (isolated lab): Fear and Loathing, Vegas Vacation and Beavis and Butt-Head, each one way through its 200 scenes, from the first page to an ending. Of the scenes for a death only Gonzo's has run. The others have only been read into the Studio and checked there. [CLAUDE_PROGRESS.md](../../CLAUDE_PROGRESS.md) says which run is next.
+Played in the game so far (isolated lab): Fear and Loathing, Vegas Vacation, Beavis and Butt-Head, and Salt and Silver, each one way through its 200 scenes, from the first page to an ending. Of the scenes for a death only Gonzo's has run. The others have only been read into the Studio and checked there. [CLAUDE_PROGRESS.md](../../CLAUDE_PROGRESS.md) says which run is next.
 
 ## The ten, in suggested build order
 
@@ -17,9 +17,9 @@ Played in the game so far (isolated lab): Fear and Loathing, Vegas Vacation and 
 | 7 | [The Long Way North](the-long-way-north.md) (Road 96 style) | 5 | 200 | 597 | Best once scenes can come in a random order |
 | 8 | [Blow](blow.md) | 6 | 200 | 579 | The longest road, and based on real people. It needs the most care |
 | 9 | [Jay and Silent Bob](jay-and-silent-bob.md) | 5 | 200 | 585 | Added later. Simple rules, one desert and one ape, so it could move up |
-| 10 | [Harold & Kumar](harold-and-kumar.md) | 5 | 35 | 87 | Added later. Takes one night, so it is best once scenes can follow each other within a day |
+| 10 | [Harold & Kumar](harold-and-kumar.md) | 5 | 200 | 582 | Added later. Takes one night, so it is best once scenes can follow each other within a day |
 
-Scenes include the endings, five in every story, and the scenes for when a traveler dies. Together that is 1,835 scenes, 5,324 choices and about 367,000 words of game text. One play of a story with 200 scenes shows 80 to 95 of them on 26 to 30 mornings, and one with about 40 scenes shows 24 to 32. So nobody sees all of it the first time.
+Scenes include the endings, five in every story, and the scenes for when a traveler dies. Together that is 2,000 scenes, 5,819 choices and about 402,000 words of game text. One play of a story with 200 scenes shows 80 to 95 of them on 26 to 30 mornings, and one with about 40 scenes shows 24 to 32. So nobody sees all of it the first time.
 
 The three "style" stories are original, with their own names and worlds.
 
